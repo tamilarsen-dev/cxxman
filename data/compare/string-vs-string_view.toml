@@ -1,0 +1,37 @@
+id       = "string-vs-string_view"
+title    = "string vs string_view"
+subjects = ["string", "string_view"]
+tags     = ["string parameter", "non-owning", "view", "which string", "const string&"]
+
+[[row]]
+label  = "Owns the characters"
+values = ["yes", "no: points into other storage"]
+
+[[row]]
+label  = "Copy cost"
+values = ["O(n), may allocate", "O(1): a pointer and a size"]
+
+[[row]]
+label  = "Null-terminated"
+values = ["yes, c_str()", "not guaranteed"]
+
+[[row]]
+label  = "Modify"
+values = ["yes", "no, only shrink the view"]
+
+[[row]]
+label  = "Lifetime"
+values = ["its own", "must not outlive the source"]
+
+[[row]]
+label  = "Since"
+values = ["C++98", "C++17"]
+
+[[verdict]]
+text = "Use string_view for read-only parameters."
+
+[[verdict]]
+text = "Store string in members and containers: a view can dangle."
+
+[[verdict]]
+text = "Use string when a C API needs a terminating '\\0'."

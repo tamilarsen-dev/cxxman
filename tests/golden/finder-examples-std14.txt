@@ -1,4 +1,4 @@
- cxxman ❯ unique                                                                 C++14 · 12 / 2,875
+ cxxman ❯ unique                                                                 C++14 · 12 / 2,880
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌unique                <algorithm> │ std::unique  <algorithm>           C++98 · ⚑ constexpr C++20 │
 │ unique_ptr            <memory>    │                                                              │

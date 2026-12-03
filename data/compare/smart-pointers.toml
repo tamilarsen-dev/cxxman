@@ -1,0 +1,37 @@
+id       = "smart-pointers"
+title    = "unique_ptr vs shared_ptr vs weak_ptr"
+subjects = ["unique_ptr", "shared_ptr", "weak_ptr"]
+tags     = ["smart pointer", "ownership", "raw pointer", "reference count", "memory leak"]
+
+[[row]]
+label  = "Ownership"
+values = ["sole owner", "shared, reference-counted", "none: observes a shared_ptr"]
+
+[[row]]
+label  = "Copy"
+values = ["no, move only", "yes, bumps the count", "yes"]
+
+[[row]]
+label  = "Create with"
+values = ["make_unique (C++14)", "make_shared", "a shared_ptr"]
+
+[[row]]
+label  = "Access"
+values = ["*, ->", "*, ->", "lock(), then *, ->"]
+
+[[row]]
+label  = "Size (typical)"
+values = ["one pointer", "two pointers", "two pointers"]
+
+[[row]]
+label  = "Cycles"
+values = ["n/a", "leak when they own each other", "break shared_ptr cycles"]
+
+[[verdict]]
+text = "Default to unique_ptr; it moves into a shared_ptr later if needed."
+
+[[verdict]]
+text = "Use shared_ptr only when ownership is really shared."
+
+[[verdict]]
+text = "Observe with a raw pointer or reference; never own through one."

@@ -20,6 +20,13 @@ exit 0
       "headers": 1
     },
     {
+      "target": "compare",
+      "name": "string-vs-string_view",
+      "header": null,
+      "summary": "string vs string_view",
+      "headers": 1
+    },
+    {
       "target": "recipe",
       "name": "read-file",
       "header": null,
@@ -65,13 +72,6 @@ exit 0
       "target": "index",
       "name": "string_view",
       "header": "string_view",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "basic_string",
-      "header": "string",
       "summary": null,
       "headers": 1
     }

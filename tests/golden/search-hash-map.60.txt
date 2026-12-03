@@ -2,6 +2,7 @@ $ cxxman -s hash map --width 60 --color never
 exit 0
 ≠ map-vs-unordered_map  compare          map vs unordered_m…
 # iterate-map           recipe           Visit every key-va…
+≠ set-vs-unordered_set  compare          set vs unordered_s…
   map                   <map>            no card yet
   hash                  <stacktrace>     no card yet
   flat_map              <flat_map>       no card yet
@@ -9,4 +10,3 @@ exit 0
   owner_hash            <memory>         no card yet
   unordered_map         <unordered_map>  no card yet
   map::operator==       <map>            no card yet
-  hash<Arithmetic>      <functional>     no card yet

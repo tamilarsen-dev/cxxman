@@ -1,0 +1,29 @@
+id       = "sort-vs-stable_sort-vs-partial_sort"
+title    = "sort vs stable_sort vs partial_sort"
+subjects = ["sort", "stable_sort", "partial_sort"]
+tags     = ["sorting", "stable", "top k", "which sort", "order"]
+
+[[row]]
+label  = "Sorts"
+values = ["the whole range", "the whole range", "the first k; the rest unspecified"]
+
+[[row]]
+label  = "Equal elements"
+values = ["any order", "keep their order", "not guaranteed"]
+
+[[row]]
+label  = "Comparisons"
+values = ["O(n log n)", "O(n log n), O(n log² n) without memory", "about n log k"]
+
+[[row]]
+label  = "Extra memory"
+values = ["none", "a buffer when it can get one", "none"]
+
+[[verdict]]
+text = "Default to sort."
+
+[[verdict]]
+text = "Use stable_sort when equal keys must keep their order."
+
+[[verdict]]
+text = "Use partial_sort for the top k; nth_element if they need no order."

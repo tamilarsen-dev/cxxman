@@ -2,4 +2,6 @@ $ cxxman -c zzzz yyyy --width 80 --color never
 exit 1
 --- stderr
 cxxman: no compare for 'zzzz yyyy'
-  compares: map-vs-unordered_map
+  compares: map-vs-unordered_map set-vs-unordered_set smart-pointers
+            sort-vs-stable_sort-vs-partial_sort string-vs-string_view
+            vector-vs-deque-vs-list

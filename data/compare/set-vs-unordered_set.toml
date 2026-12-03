@@ -1,0 +1,30 @@
+id       = "set-vs-unordered_set"
+title    = "set vs unordered_set"
+subjects = ["set", "unordered_set"]
+tags     = ["hash set", "which set", "ordered set", "membership", "unique values"]
+
+[[row]]
+label  = "Order"
+values = ["sorted", "unspecified"]
+
+[[row]]
+label  = "Lookup / insert"
+values = ["O(log n)", "O(1) average, O(n) worst"]
+
+[[row]]
+label  = "Key requires"
+values = ["operator< (or a comparator)", "std::hash<Key> and =="]
+
+[[row]]
+label  = "Insert invalidates"
+values = ["nothing", "iterators on rehash (references survive)"]
+
+[[row]]
+label  = "Range queries"
+values = ["lower_bound, upper_bound, equal_range", "none"]
+
+[[verdict]]
+text = "Default to unordered_set for membership tests in hot paths."
+
+[[verdict]]
+text = "Use set for sorted output, range queries, or keys without a hash."

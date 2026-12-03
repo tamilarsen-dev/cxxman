@@ -1,0 +1,37 @@
+id       = "vector-vs-deque-vs-list"
+title    = "vector vs deque vs list"
+subjects = ["vector", "deque", "list"]
+tags     = ["sequence container", "which container", "linked list", "queue", "dynamic array"]
+
+[[row]]
+label  = "Random access"
+values = ["O(1)", "O(1)", "none: walk O(n)"]
+
+[[row]]
+label  = "Add/remove at end"
+values = ["amortized O(1)", "O(1)", "O(1)"]
+
+[[row]]
+label  = "Add/remove at front"
+values = ["O(n)", "O(1)", "O(1)"]
+
+[[row]]
+label  = "Insert in the middle"
+values = ["O(n)", "O(n)", "O(1) at an iterator"]
+
+[[row]]
+label  = "Memory"
+values = ["one contiguous block", "fixed-size blocks", "one node per element"]
+
+[[row]]
+label  = "Growth invalidates"
+values = ["all on reallocation, else end()", "all iterators, no references", "nothing"]
+
+[[verdict]]
+text = "Default to vector: contiguous memory wins in most real workloads."
+
+[[verdict]]
+text = "Use deque when you add and remove at both ends."
+
+[[verdict]]
+text = "Use list when iterators must stay valid or you splice between lists."

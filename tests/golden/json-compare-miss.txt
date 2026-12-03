@@ -5,6 +5,11 @@ exit 1
   "type": "missing",
   "name": "zzzz",
   "suggestions": [
-    "map-vs-unordered_map"
+    "map-vs-unordered_map",
+    "set-vs-unordered_set",
+    "smart-pointers",
+    "sort-vs-stable_sort-vs-partial_sort",
+    "string-vs-string_view",
+    "vector-vs-deque-vs-list"
   ]
 }
