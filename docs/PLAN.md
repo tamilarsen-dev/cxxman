@@ -998,7 +998,7 @@ and startup is ≤ 10 ms locally.
 `--list` filters, `--new`, `--coverage`.
 *Done when:* all six search acceptance cases (§8.3) pass as goldens.
 
-**M4 — Output modes and polish.** `-e`, `--sig`, `-b`, `--include`,
+**M4 — Output modes and polish.** ✅ 2026-12-03. `-e`, `--sig`, `-b`, `--include`,
 `--support`, `--url`, `--web`, `--copy`, `--json` (+ `docs/JSON.md`),
 `--std`/`--strict`, OSC 8 hyperlinks, the built-in pager,
 `--completions` for four shells (with dynamic name completion via a
