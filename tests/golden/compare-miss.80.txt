@@ -1,0 +1,5 @@
+$ cxxman -c zzzz yyyy --width 80 --color never
+exit 1
+--- stderr
+cxxman: no compare for 'zzzz yyyy'
+  compares: map-vs-unordered_map

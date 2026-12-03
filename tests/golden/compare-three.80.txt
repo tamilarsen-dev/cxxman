@@ -1,0 +1,15 @@
+$ cxxman -c list vector string --width 80 --color never
+exit 0
+string vs vector vs list
+┌──────────────┬─────────────────────┬────────────────────┬────────────────────┐
+│              │ string              │ vector             │ list               │
+├──────────────┼─────────────────────┼────────────────────┼────────────────────┤
+│ Layout       │ contiguous          │ contiguous         │ nodes linked both  │
+│              │ characters          │ elements           │ ways               │
+│ Insert       │ O(1) at the end,    │ O(1) at the end,   │ O(1) anywhere with │
+│              │ amortized           │ amortized          │ an iterator        │
+│ Invalidation │ all on reallocation │ all on             │ only the erased    │
+│              │                     │ reallocation       │ ones               │
+└──────────────┴─────────────────────┴────────────────────┴────────────────────┘
+→ Use string for text, vector for everything else, list almost never: its nodes
+  cost a pointer pair each.

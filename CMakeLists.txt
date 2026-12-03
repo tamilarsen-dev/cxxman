@@ -72,6 +72,7 @@ add_library(cxxman-core STATIC
   src/app/options.cpp
   src/model/lookup.cpp
   src/render/card.cpp
+  src/render/compare.cpp
   src/render/highlight.cpp
   src/render/json.cpp
   src/render/lists.cpp

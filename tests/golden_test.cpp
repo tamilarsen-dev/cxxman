@@ -183,6 +183,17 @@ const std::vector<Case> cases = {
     {"copy-recipe-2", {"-r", "split", "string", "--copy", "2"}, {80}},
     {"copy-recipe-3", {"-r", "split", "string", "--copy", "3"}, {80}},
     {"recipe-sig", {"-r", "split", "string", "--sig"}, {80}},
+    // Compares (PLAN §4.5): the table at 70+ columns, stacked below; subjects
+    // in any order, with std::, or found by search; cells that wrap and words
+    // too long for a column (fixtures); a miss; a modifier that does not apply.
+    {"compare-map", {"-c", "map", "unordered_map"}, {60, 70, 80, 100}},
+    {"compare-map-reversed", {"-c", "std::unordered_map", "Map"}, {80}},
+    {"compare-map-search", {"-c", "hash", "map"}, {80}},
+    {"compare-map-ascii", {"-c", "map-vs-unordered_map", "--ascii", "--width", "80"}, {}},
+    {"compare-three", {"-c", "list", "vector", "string"}, {60, 70, 80, 100}, {}, true},
+    {"compare-long-words", {"-c", "vector", "string"}, {100}, {}, true},
+    {"compare-miss", {"-c", "zzzz", "yyyy"}, {80}},
+    {"compare-examples", {"-c", "map", "unordered_map", "-e"}, {80}},
     // --new, --list, --coverage.
     {"new-17", {"--new", "17"}, {60, 80, 100}},
     {"list-vector", {"--list", "--header", "vector"}, {80}},

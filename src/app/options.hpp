@@ -40,7 +40,7 @@ struct Settings {
 };
 
 enum class Action : std::uint8_t {
-  Usage, Card, Search, Recipe, Header, List, New, Coverage, Version, Help, Changelog,
+  Usage, Card, Search, Recipe, Compare, Header, List, New, Coverage, Version, Help, Changelog,
   ConfigShow, ConfigPath, ConfigInit, Completions, Complete,
 };
 
@@ -49,7 +49,7 @@ enum class Show : std::uint8_t { Card, Examples, Signatures, Brief, Include, Url
 
 struct Invocation {
   Action action = Action::Usage;
-  std::string name;  // Card, Search, Recipe: the positional words joined by spaces
+  std::string name;  // Card, Search, Recipe, Compare: the positional words joined by spaces
   std::string header;   // Header: the header; List: a filter
   std::string missing;  // Coverage: the header whose uncovered names to list
   Std new_std = Std::Unknown;  // New

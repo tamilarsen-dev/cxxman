@@ -1,0 +1,16 @@
+$ cxxman -c map unordered_map --width 100 --color never
+exit 0
+map vs unordered_map
+┌────────────────────┬──────────────────────────────────────┬──────────────────────────────────────┐
+│                    │ map                                  │ unordered_map                        │
+├────────────────────┼──────────────────────────────────────┼──────────────────────────────────────┤
+│ Order              │ sorted by key                        │ unspecified                          │
+│ Lookup / insert    │ O(log n)                             │ O(1) average, O(n) worst             │
+│ Key requires       │ operator< (or a comparator)          │ std::hash<Key> and ==                │
+│ Insert invalidates │ nothing                              │ iterators on rehash (references      │
+│                    │                                      │ survive)                             │
+│ Range queries      │ lower_bound, upper_bound,            │ none                                 │
+│                    │ equal_range                          │                                      │
+└────────────────────┴──────────────────────────────────────┴──────────────────────────────────────┘
+→ Default to unordered_map for key lookups in hot paths.
+→ Use map for ordered iteration, range queries, or keys without a hash.

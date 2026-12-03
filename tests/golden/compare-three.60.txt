@@ -1,0 +1,14 @@
+$ cxxman -c list vector string --width 60 --color never
+exit 0
+string vs vector vs list
+
+Layout: string — contiguous characters; vector — contiguous
+  elements; list — nodes linked both ways
+Insert: string — O(1) at the end, amortized; vector — O(1)
+  at the end, amortized; list — O(1) anywhere with an
+  iterator
+Invalidation: string — all on reallocation; vector — all on
+  reallocation; list — only the erased ones
+
+→ Use string for text, vector for everything else, list
+  almost never: its nodes cost a pointer pair each.

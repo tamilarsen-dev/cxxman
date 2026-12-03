@@ -176,6 +176,7 @@ std::string_view sym(Sym s, bool ascii) {
     case Sym::Ellipsis: return ascii ? "..." : "…";
     case Sym::Newer: return ascii ? "!" : "⚑";
     case Sym::Dash: return ascii ? "-" : "—";
+    case Sym::Arrow: return ascii ? "->" : "→";
   }
   return "?";
 }

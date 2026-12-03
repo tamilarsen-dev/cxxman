@@ -4,6 +4,7 @@
 #include "app/config.hpp"
 #include "app/options.hpp"
 #include "render/card.hpp"
+#include "render/compare.hpp"
 #include "render/json.hpp"
 #include "render/lists.hpp"
 #include "render/recipe.hpp"
@@ -348,6 +349,64 @@ int show_recipe(const Invocation& inv, const Context& ctx, Output& io) {
   return 0;
 }
 
+// The subjects of a compare, or the names given to -c, as lookup keys: no
+// std::, any case, sorted.
+std::vector<std::string> subject_keys(const std::vector<std::string_view>& names) {
+  std::vector<std::string> out;
+  for (auto n : names) out.push_back(fold(normalize_name(n)));
+  std::ranges::sort(out);
+  return out;
+}
+
+// `-c <a> <b> [<c>]` or `-c <topic-id>` (PLAN §3.1): a compare id spelled by
+// the words; else the compare with exactly those subjects, in any order;
+// else the smallest compare that has them all; else the best compare in a
+// task search.
+std::int32_t find_compare(const Catalog& cat, std::string_view words) {
+  std::string id = fold(words);
+  std::ranges::replace(id, ' ', '-');
+  for (std::size_t i = 0; i < cat.compares.size(); ++i)
+    if (fold(cat.compares[i].id) == id) return static_cast<std::int32_t>(i);
+
+  std::vector<std::string_view> names;
+  for (std::size_t at = 0; at < words.size();) {
+    const auto end = std::min(words.find(' ', at), words.size());
+    if (end > at) names.push_back(words.substr(at, end - at));
+    at = end + 1;
+  }
+  const auto given = subject_keys(names);
+  std::int32_t subset = -1;
+  for (std::size_t i = 0; i < cat.compares.size(); ++i) {
+    const Compare& c = cat.compares[i];
+    const auto subjects = subject_keys({c.subjects.begin(), c.subjects.end()});
+    if (subjects == given) return static_cast<std::int32_t>(i);
+    if (std::ranges::includes(subjects, given) &&
+        (subset < 0 || c.subjects.size() < cat.compares[static_cast<std::size_t>(subset)].subjects.size()))
+      subset = static_cast<std::int32_t>(i);
+  }
+  if (subset >= 0) return subset;
+  for (const auto& h : search::search(cat, words, cat.compares.size() + search::max_hits * 4))
+    if (h.target == Target::Compare) return h.index;
+  return -1;
+}
+
+int show_compare(const Invocation& inv, const Context& ctx, Output& io) {
+  const View v = view_for(inv.settings, ctx);
+  const std::int32_t i = find_compare(ctx.catalog, inv.name);
+  if (i < 0) {
+    io.err += "cxxman: no compare for '" + inv.name + "'\n";
+    if (!ctx.catalog.compares.empty()) {
+      std::vector<render::Line> items;
+      for (const auto& c : ctx.catalog.compares) items.emplace_back().add(c.id);
+      io.err += render::paint(render::flow(render::Line().add("  compares: "), items, v.o.width, 12), v.plain);
+    }
+    return 1;
+  }
+  io.out += render::paint(render::compare(ctx.catalog, ctx.catalog.compares[static_cast<std::size_t>(i)], v.o),
+                          v.style);
+  return 0;
+}
+
 std::vector<NameInfo> names_in(std::span<const NameInfo> all, std::string_view header) {
   std::vector<NameInfo> out;
   for (const auto& n : all)
@@ -504,6 +563,7 @@ int run(std::span<const std::string> args, const Context& ctx, Output& io) {
     case Action::Card: return show_name(inv, ctx, io);
     case Action::Search: return show_search(inv, ctx, io);
     case Action::Recipe: return show_recipe(inv, ctx, io);
+    case Action::Compare: return show_compare(inv, ctx, io);
     case Action::Header: return show_header(inv, ctx, io);
     case Action::List: return show_list(inv, ctx, io);
     case Action::New: return show_new(inv, ctx, io);

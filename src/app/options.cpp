@@ -54,8 +54,7 @@ constexpr Flag flags[] = {
     {"--completions", "", "", true, "", true},
     {"--complete", "", "", true, "", true, true},
     {"--recipe", "-r", "", false, "", true},
-    // Later milestones (PLAN §12.1): known, so typos get a useful hint.
-    {"--compare", "-c", "", false, "", false},
+    {"--compare", "-c", "", false, "", true},
 };
 
 constexpr std::string_view shells[] = {"bash", "zsh", "fish", "powershell"};
@@ -142,8 +141,8 @@ std::string apply(Settings& s, std::string_view key, std::string_view v, Source 
 }
 
 constexpr bool discovery(Action a) {
-  return a == Action::Search || a == Action::Recipe || a == Action::Header || a == Action::List ||
-         a == Action::New || a == Action::Coverage;
+  return a == Action::Search || a == Action::Recipe || a == Action::Compare || a == Action::Header ||
+         a == Action::List || a == Action::New || a == Action::Coverage;
 }
 
 std::string kind_list() {
@@ -298,6 +297,8 @@ bool parse_args(Invocation& inv, std::span<const std::string> args, Source src, 
       a = Action::Search;
     } else if (flag == "--recipe") {
       a = Action::Recipe;
+    } else if (flag == "--compare") {
+      a = Action::Compare;
     } else if (flag == "--list") {
       a = Action::List;
     } else if (flag == "--coverage") {
@@ -354,8 +355,10 @@ std::string check_action(Invocation& inv, std::span<const std::string> names) {
     return std::string(inv.kind ? "--kind" : "--since") + " only filters --list";
   if (inv.action == Action::Search && names.empty()) return "--search needs words to search for";
   if (inv.action == Action::Recipe && names.empty()) return "--recipe needs a recipe id or words";
+  if (inv.action == Action::Compare && names.empty()) return "--compare needs two names or a compare id";
   const bool shell = inv.action == Action::Completions || inv.action == Action::Complete;
-  const bool words = inv.action == Action::Search || inv.action == Action::Recipe;
+  const bool words =
+      inv.action == Action::Search || inv.action == Action::Recipe || inv.action == Action::Compare;
   if ((shell || discovery(inv.action)) && !words && !names.empty())
     return "unexpected '" + names.front() + "'";
   return {};
@@ -429,7 +432,8 @@ Invocation parse(std::span<const std::string> args, const render::Getenv& env,
   const bool recipe_copy = inv.action == Action::Recipe && inv.show == Show::Copy && !inv.support;
   if (!inv.modifier.empty() && inv.action != Action::Card && !header_web && !recipe_copy)
     inv.error = inv.modifier + (inv.action == Action::Usage ? " needs a name"
-                                : inv.action == Action::Recipe ? " does not apply to a recipe"
+                                : inv.action == Action::Recipe  ? " does not apply to a recipe"
+                                : inv.action == Action::Compare ? " does not apply to a compare"
                                                                : " only applies to a card");
   else if (inv.json && inv.action != Action::Card && inv.action != Action::Search && inv.action != Action::Header)
     inv.error = "--json works with a name, -s or -H";

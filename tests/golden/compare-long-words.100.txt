@@ -1,0 +1,10 @@
+$ cxxman -c vector string --width 100 --color never
+exit 0
+string vs vector (long words)
+
+Type: string — std::basic_string<char,std::char_traits<char>>; vector —
+  std::vector<char,std::allocator<char>>::iterator
+Holds: string — characters; vector — elements
+Layout: string — characters; vector — elements
+
+→ Prefer the short names.

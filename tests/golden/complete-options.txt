@@ -2,6 +2,7 @@ $ cxxman --complete --c
 exit 0
 --changelog
 --color
+--compare
 --completions
 --config
 --copy
