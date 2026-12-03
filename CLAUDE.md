@@ -20,6 +20,10 @@ over them on conflict. If PLAN and STYLE conflict, ask the owner.
 - **Never add `Co-Authored-By`, "Generated with", or any Claude/AI
   attribution to commits, tags, or PR text.**
 - **Never push.** The owner pushes to GitHub.
+- Before any content work (writing or choosing cards, pages, topics,
+  recipes, compares), read `docs/LOOKUPS.md` and follow PLAN §12.3: log
+  misses come first. Never add or change the owner's log lines; only
+  append check results.
 - When a decision isn't covered by the plan, make the smallest
   reasonable choice, add a row to PLAN §14, and mention it in the commit.
 

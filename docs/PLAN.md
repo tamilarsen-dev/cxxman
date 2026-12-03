@@ -24,13 +24,27 @@ scraper (v0.3.x), which is kept on branch `legacy-python` (`027a863`).
 
 ## 1. Product
 
-**cxxman: fast, curated C++ standard-library reference cards in the
-terminal.** Think `tldr` with the depth of a good cheat sheet, not
-`man`. You get one screen, examples first, the pitfalls that actually
-bite, and a link to cppreference for the full story.
+**cxxman: `man` for C++, done better.** Like `man`, it is offline, in
+the terminal and part of the development workflow, and every standard
+name resolves (header, declarations, standard). Unlike `man`, it has two
+depths from one source: a **card** by default (one screen, examples
+first, the pitfalls that actually bite) and a **page** one flag away
+(`--page`: SYNOPSIS, DESCRIPTION, PARAMETERS, RETURN VALUE, EXCEPTIONS,
+PRECONDITIONS, COMPLEXITY, NOTES, a program compiled *and run* in CI,
+HISTORY, SEE ALSO), plus any single section on its own (`-S returns`).
+It finds things by intent, which `apropos` cannot, and every example is
+compiled on three compilers, which no man page is. cppreference stays
+one `--web` away for the full standardese.
+
+Until 2026-12-04 this section said "`tldr`, not `man`"; §14 (rows dated
+2026-12-04) records the change. Nothing built in M1–M6 changes meaning:
+the card is still the default.
 
 ```
 $ cxxman sort        # the card for std::sort, under 10 ms
+$ cxxman sort --page # the man-style page (§4.11)
+$ cxxman sort -S returns,throws
+$ cxxman malloc      # no card yet: header, declarations, standard, offline
 $ cxxman             # interactive fuzzy finder with live preview
 $ cxxman -s "remove duplicates"
 $ cxxman -r split string
@@ -42,8 +56,9 @@ $ cxxman -c map unordered_map
 - Not a cppreference mirror. No scraping at runtime, no stored
   cppreference prose. cppreference is a source we verify against and
   link to (§6).
-- Not exhaustive per entity. A card covers the 90% case; `--web` opens
-  the full page.
+- Not the standard. A card covers the 90% case and a page the 99% case,
+  both in our own words; wording-level detail (every constraint, every
+  LWG issue) stays one `--web` away.
 - No network use except the explicit `update` commands (§9).
 
 ### 1.2 Principles (in priority order)
@@ -54,13 +69,14 @@ $ cxxman -c map unordered_map
    changes (§6). If unsure, leave it out.
 2. **Fast.** A card appears in under 10 ms. No data parsing at runtime.
    The only file read is the optional config.
-3. **Short.** A card fits one screen (about 24 lines at 80 columns).
-   Budgets are enforced by the linter.
+3. **Short.** A card fits one screen (about 24 lines at 80 columns); a
+   page about three (≤ 70 lines at 80 columns, not counting SYNOPSIS
+   lines past 12). Budgets are enforced by the linter.
 4. **Beautiful and calm.** Consistent layouts, semantic color, graceful
    degradation from truecolor to no color, and nothing that blinks or
    nags (§4).
-5. **Useful when wrong.** "Did you mean" on typos; header + link for
-   known names without a card.
+5. **Useful when wrong.** "Did you mean" on typos; header, declarations,
+   standard and link for known names without a card.
 6. **Complete in breadth.** Every standard header and every name in it
    resolves from day one (§5.6); card depth grows by tier (§12.2).
 
@@ -91,6 +107,10 @@ $ cxxman -c map unordered_map
 | Changelog | `--changelog` | What changed in this version (cards added/updated) |
 | Config | `--config`, `--config init` | Theme, default std, width, hyperlinks… |
 | Completions | `--completions <shell>` | bash, zsh, fish, PowerShell, with live name completion |
+| Page | `cxxman <name> --page` (or `view = page`) | The `man` view: every section, still compact (§4.11) |
+| One section | `-S returns,throws` | One question answered without scrolling: what it returns, what it throws |
+| man habits | `-k`, `-f`, `-w` | `apropos` / `whatis` / `man -w` muscle memory works |
+| Editor `K` | `keywordprg=cxxman` | Vim/Neovim `K` on a symbol opens its card (`docs/EDITORS.md`) |
 
 ---
 
@@ -113,12 +133,16 @@ cxxman check-updates | self-update      v0.3 aliases of `update --check` / `upda
 cxxman --changelog | --version | --help
 cxxman --config [init|path]
 cxxman --completions bash|zsh|fish|powershell
+cxxman [options] <name> --page          man-style page (§4.11)
+cxxman [options] <name> -S <sections>   only these page sections (§3.6)
+cxxman -k <words> | -f <name> | -w <name>   man aliases of -s, -b, --url (§3.6)
 ```
 
 ### 3.2 Card modifiers
 
 `-e/--examples`, `--sig`, `-b/--brief`, `--include`, `--support`,
-`--copy [N]`, `--web`, `--url`, `--json`.
+`--copy [N]`, `--web`, `--url`, `--json`, `--page`, `-S/--section
+<list>`, `--card`, `-f` (= `-b`), `-w` (= `--url`). See §3.6.
 
 ### 3.3 Global options
 
@@ -131,6 +155,7 @@ cxxman --completions bash|zsh|fish|powershell
 | `--ascii` | auto | No Unicode box/symbols |
 | `--no-hyperlinks` | links on where supported | OSC 8 (§4.7) |
 | `--pager auto\|always\|never` | auto | Built-in pager for long output (§4.8) |
+| `--view card\|page` | card | What `cxxman <name>` shows; config key `view` (§3.6) |
 
 Precedence: CLI flag > `CXXMAN_OPTS` env (same syntax as flags) >
 config file > built-in default. `CXXMAN_STD` is a shortcut for `--std`.
@@ -145,7 +170,9 @@ config file > built-in default. `CXXMAN_STD` is a shortcut for `--std`.
    lists the candidates and exits 2. A free-function card with that name
    wins, with an "also:" line listing the member candidates.
 4. A known index name without a card prints its header, `since` (if
-   known) and the cppreference URL, and exits 0. `--web` works.
+   known), its declarations from the synopsis data (§5.9) when there are
+   any, and the cppreference URL, and exits 0. `--web` works, and
+   `--page` shows the title, SYNOPSIS and SEE ALSO only.
 5. Otherwise print up to 5 fuzzy suggestions and exit 1.
 
 Recipes and compares are never resolved by bare name; they need `-r` or
@@ -155,6 +182,32 @@ Recipes and compares are never resolved by bare name; they need `-r` or
 
 0 ok · 1 not found / no results · 2 ambiguous or usage · 3 internal ·
 4 update failed. A broken pipe exits 0 silently.
+
+### 3.6 Pages, sections and man aliases
+
+- `--page` renders the page (§4.11) of a card or an index name. It is one
+  more output choice of §3.2, so it is a usage error with `-e`, `--sig`,
+  `-b`, `--include`, `--url` and `--copy`. It works with `--std` /
+  `--strict`; `--support` is accepted and changes nothing (a page always
+  has SUPPORT when there is data); `--json` ignores it (JSON always
+  carries the page fields).
+- `-S, --section <list>`: comma-separated page sections, printed in page
+  order. With one section, the title block is one line (`std::sort —
+  returns`) followed by the body. Names: `synopsis description params
+  returns throws requires invalidates complexity examples program gotchas
+  notes support history see`. An unknown name is a usage error with a
+  did-you-mean (exit 2); a section the item does not have prints
+  `cxxman: std::sort has no <section> yet` to stderr (exit 1). Recipes
+  and compares have no sections (usage error).
+- `view = card|page` (config, `CXXMAN_OPTS`, `--view`) picks what
+  `cxxman <name>` shows; `--card` forces the card for one call.
+- man aliases, for muscle memory: `-k` = `-s` (apropos); `-f` = `-b`
+  (whatis; for an index-only name: `name <header>` and its first
+  declaration); `-w` = `--url`. No numeric sections: `cxxman 3 sort` is a
+  usage error that suggests `cxxman sort` (C++ names need no man
+  sections; `--kind` filters lists).
+- Finder: Ctrl-G switches the preview between card and page (like Ctrl-E
+  for examples); Enter and Ctrl-O use what the preview shows.
 
 ---
 
@@ -431,6 +484,80 @@ It prints `copied example 1 (3 lines)` to stderr.
 - Output is correct at 60 columns; golden tests run at 60, 80 and 100.
 - Piped output never contains escape codes unless `--color always`.
 
+### 4.11 Page (`--page`)
+
+The man-style view of the same entry. Section headings are bold caps
+(role `heading`; plain caps in `mono` and ASCII), bodies are indented 2,
+and only the sections the item has are shown, always in this order:
+SYNOPSIS, DESCRIPTION, PARAMETERS, RETURN VALUE, EXCEPTIONS,
+PRECONDITIONS, INVALIDATION, COMPLEXITY, EXAMPLES (the card's, untruncated),
+EXAMPLE PROGRAM, GOTCHAS, NOTES, SUPPORT, HISTORY, SEE ALSO. The title
+block is the card's (title line + summary). Width rules are the card's
+(60–100); taller than the terminal means the built-in pager. `--std`
+marks or hides overloads, examples and history rows as on cards.
+Overloads are numbered (1), (2) … in SYNOPSIS order, and the other
+sections refer to them by number.
+
+Illustrative mock at 80 columns (EXAMPLES, GOTCHAS, NOTES and SUPPORT
+left out; every fact is verified when the seed is written in M6.5):
+
+```
+std::sort  <algorithm>                  C++98 · constexpr C++20 · parallel C++17
+Sort a range in ascending order. Not stable.
+
+SYNOPSIS
+  #include <algorithm>
+  (1) template<class RandomIt>
+      void sort(RandomIt first, RandomIt last);
+  (2) template<class RandomIt, class Compare>
+      void sort(RandomIt first, RandomIt last, Compare comp);
+  (3) template<class ExecutionPolicy, class RandomIt>                     C++17
+      void sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last);
+  (4) …
+  (5) ranges::sort(r, comp = {}, proj = {})                               C++20
+
+DESCRIPTION
+  Reorders [first, last) into ascending order by operator< (1) or comp
+  (2). Elements that compare equal may end up in any order.
+
+PARAMETERS
+  first, last  the range; random-access iterators
+  comp         comp(a, b) -> bool: true if a goes before b
+  policy       execution policy, e.g. std::execution::par
+
+RETURN VALUE
+  (1-4) nothing  ·  (5) an iterator equal to the end of r
+
+EXCEPTIONS
+  (1-2) whatever comp, a swap or a move throws
+  (3-4) std::bad_alloc when memory runs out; other throws call terminate
+
+PRECONDITIONS                                              broken = undefined
+  comp is a strict weak ordering (never <=)
+
+COMPLEXITY
+  O(n log n) comparisons
+
+EXAMPLE PROGRAM                                        runs in CI · 3 compilers
+  int main() {
+      std::vector v{3, 1, 2};
+      std::sort(v.begin(), v.end());
+      for (int x : v) std::cout << x << ' ';
+  }
+  output:  1 2 3
+
+HISTORY
+  C++11  worst case O(n log n), not only on average
+  C++17  execution-policy overloads
+  C++20  constexpr; ranges::sort
+
+SEE ALSO
+  stable_sort partial_sort nth_element is_sorted               cxxman sort --web
+```
+
+An index-only name gets the title line (`std::malloc  <cstdlib>`),
+SYNOPSIS from §5.9, and `No page yet. Full reference: <url>`.
+
 ---
 
 ## 5. Content model
@@ -447,6 +574,7 @@ data/entries/optional/optional.toml       card (class)
 data/recipes/split-string.toml            recipe
 data/compare/map-vs-unordered_map.toml    comparison
 data/headers/algorithm.toml               header groups
+data/synopsis/<header>.toml               declarations per index name (§5.9)
 data/index/names.tsv                      every std name (§5.6)
 data/index/upstream.lock                  verification state (§6.3)
 ```
@@ -475,6 +603,7 @@ data/index/upstream.lock                  verification state (§6.3)
 | `[[example]]` | ✓ | table[] | 1–4: `code` ≤ 6 lines × 64 chars, `comment` ≤ 24, `std`. |
 | `[[gotcha]]` | | table[] | ≤ 4: `level` `ub`/`warn`/`perf`, `text` ≤ 72. |
 | `[test]` | ✓ | table | `includes`, `global`, `prelude`, `chain`, `skip` (§5.5). |
+| `[page]`, `[[page.param]]`, `[[page.history]]`, `[program]` | by kind | tables | The page layer, §5.8. |
 
 ### 5.2 Recipe fields
 
@@ -563,6 +692,74 @@ versions.
 Warnings (printed, not fatal): a card without gotchas, a class without
 `member_group`, empty `tags`, missing `verified`.
 
+### 5.8 Page fields
+
+The page layer lives in the entry's own TOML file, so one file holds the
+card and the page. Write them in our own words (STYLE.md §12).
+
+| Field | Type | Budget | Rule |
+|---|---|---|---|
+| `[page].description` | string | ≤ 6 lines × 72 | What it does in full. Refers to overloads as (1), (2) in SYNOPSIS order. |
+| `[page].returns` | string[] | 1–4, each ≤ 72 | Per overload group: `(1-2) nothing`, `(3) iterator to …`. |
+| `[page].throws` | string[] | 1–4, each ≤ 72 | What can throw and what happens. Write `none (noexcept)` or `none` explicitly. |
+| `[page].requires` | string[] | ≤ 4, each ≤ 72 | Preconditions whose violation is UB, and constraints that make a call ill-formed. |
+| `[page].invalidates` | string | ≤ 2 lines × 72 | Modifying container members: which iterators, references and pointers stay valid. |
+| `[page].notes` | string[] | ≤ 6, each ≤ 72 | Thread safety, allocation, implementation-defined behavior, ABI. |
+| `[[page.param]]` | table[] | ≤ 8: `name` ≤ 20, `text` ≤ 60 | Function and template parameters; `name` may join several (`first, last`). |
+| `[[page.history]]` | table[] | ≤ 6: `std`, `text` ≤ 60 | Changes by standard: new overloads, constexpr, deprecation, behavior-changing defect fixes. Must agree with the card's badges. |
+| `[program]` | table | `code` ≤ 20 lines × 72, `output` ≤ 10 lines, `std` | A whole program with `main`, compiled **and run** in CI on three compilers; stdout must equal `output` byte for byte (LF). Same `[test]` rules otherwise. |
+
+Linter errors (from M6.5 on, so every later card is a full page):
+- kinds `function`, `algorithm` and `member` need `description`,
+  `returns` and `throws`;
+- members of a container that insert, erase or reallocate need
+  `invalidates`;
+- `class` needs `description`;
+- the page rendered at 80 columns must be ≤ 70 lines, not counting
+  SYNOPSIS lines past 12;
+- `[[page.history]]` must not contradict a badge (`constexpr C++20` on
+  the card means a C++20 row mentioning constexpr, and the reverse).
+
+Warnings: a callable without `[[page.param]]`; a card without
+`[program]` (an error for Tier A from M9 on); a card with neither
+`data/synopsis/` declarations nor more than one `[[signature]]`.
+
+### 5.9 Synopsis data
+
+`data/synopsis/<header>.toml`, one file per header: the declarations
+`man`'s SYNOPSIS gives, for **every** index name, card or not. Generated
+by `tools/upstream/sync_synopsis.py` (M8), reviewed through `git diff`,
+fixed by hand when needed; M6.5 writes the seeds' entries by hand.
+
+```toml
+[[name]]
+name = "sort"
+
+[[name.decl]]
+text  = """
+template<class RandomIt>
+void sort(RandomIt first, RandomIt last);"""
+since = "C++98"
+attrs = ["constexpr C++20"]
+```
+
+- `name` must be an index name of that header. 1–16 `decl` per name,
+  each ≤ 6 lines × 76, optional `removed` (Std); `--std` marks/hides
+  them like signatures.
+- Canonical formatting: `template<…>` on its own line, one space after
+  commas, `/* see below */` and exposition-only names as the standard
+  writes them. Overloads keep upstream order so (1), (2) match `--web`.
+- The page's SYNOPSIS uses these when present, else the card's
+  `[[signature]]`. Cards keep their call-shape signatures: call shapes
+  for the card, declarations for the page.
+- What is stored: declarations (code, interface facts) re-formatted to
+  our style, never surrounding prose. `data/LICENSE` gets a line naming
+  cppreference.com as the source of the declarations (§14).
+- Size: about 3,000 names × ~3 declarations, ~1 MB of strings in
+  `data.cpp`. The generator prints the size; CI fails above 4 MB.
+- Coverage: `--coverage` gains a "decl" column (names with declarations
+  / total) per header.
+
 ---
 
 ## 6. Following C++ and cppreference
@@ -585,7 +782,8 @@ Shared rules:
   `.upstream-cache/` (gitignored), and at most ~600 requests per run.
 - They store **no cppreference prose** in the repo, only names, URLs,
   headers, standard versions, compiler-version numbers, feature-test
-  macros, and content hashes.
+  macros, content hashes, and declarations re-formatted to our style
+  (§5.9).
 - **Probe first (start of M8):** check what the site serves: MediaWiki
   `api.php` revision IDs, `action=raw`, or HTML only. Record the method in
   §14. Revision IDs are preferred; otherwise use a SHA-256 of the
@@ -601,6 +799,7 @@ Shared rules:
 | `sync_support.py` | Reads the compiler-support pages and the library feature-test macro table | Proposes `[support]` values per card; with `--apply`, writes only missing values; changed values are reported, never auto-applied |
 | `accept.py <id...>` | After a human/agent re-verifies a card | Updates `upstream.lock` with the current revision and bumps the card's `verified` date |
 | `report.py` | Runs all of the above read-only | A markdown report (stdout) |
+| `sync_synopsis.py` | Reads each name's declaration box | Rewrites `data/synopsis/<header>.toml` in our format (`git diff` is the review); prints added, changed and removed overloads. `report.py` includes its read-only diff |
 
 ### 6.3 `upstream.lock`
 
@@ -761,6 +960,18 @@ struct Compare { std::string_view id, title; std::span<const std::string_view> s
                  std::span<const Row> rows; };
 struct IndexName { std::string_view name, header, url; Kind kind; Std since; int32_t entry; };
 struct Header  { std::string_view header, summary; std::span<const Group> groups; };
+
+// page layer (§5.8, §5.9)
+struct Decl    { std::string_view text; Std since, removed; std::span<const std::string_view> attrs; };
+struct Param   { std::string_view name, text; };
+struct Change  { Std std; std::string_view text; };
+struct Program { std::string_view code, output; Std std; };
+struct Page    { std::string_view description, invalidates;
+                 std::span<const std::string_view> returns, throws, requires_, notes;
+                 std::span<const Param> params; std::span<const Change> history;
+                 const Program* program; };   // nullptr: none
+// Entry gains `Page page;` and IndexName gains `std::span<const Decl> synopsis;`
+// (a card reaches its declarations through its index name).
 ```
 
 There is no allocation at startup. Renderers append to one
@@ -890,6 +1101,11 @@ one artifact to verify. Separate data packs were rejected for v1.
   `--std 17` on `sort`. Also run once with `--color always --theme dark`
   to lock the escape output for one card. Set
   `CXXMAN_UPDATE_GOLDEN=1` to rewrite, and review the diffs.
+- **Page (M6.5):** goldens of `--page` for every seed card and one
+  index-only name at 60/80/100; `-S` with one, several, a missing and an
+  unknown section; `-k`, `-f`, `-w`; `view = page`; the finder's Ctrl-G
+  frame; the new linter errors as fixtures. Every `[program]` is built
+  and run by ctest on all three compilers, stdout compared with `output`.
 - **Finder:** drive the TUI through a fake terminal backend (an
   interface in `term/`) with scripted keys, and snapshot the frame
   buffer.
@@ -1024,6 +1240,34 @@ stable_sort vs partial_sort).
 *Done when:* everything compiles and passes in CI, and the compare
 goldens pass in both table and stacked form.
 
+**M6.5 — Page layer (man depth).** Make every card as deep as a man
+page without making the card longer (§1, §3.6, §4.11, §5.8, §5.9). Steps,
+one commit each:
+1. Model and `cxxman-gen`: `[page]`, `[[page.param]]`,
+   `[[page.history]]`, `[program]`, `data/synopsis/`, with the §5.8
+   linter rules and budgets.
+2. STYLE.md §12 "Pages": the voice and rules for each section, with the
+   seed pages as reference.
+3. The page renderer (§4.11), `--page`, `--view` / `view`, `--card`.
+4. `-S/--section` (and its completion values).
+5. `-k`, `-f`, `-w`, and the `cxxman 3 sort` hint.
+6. JSON: `page` and `synopsis` keys on cards and index names (additive,
+   `schema` stays 1); update `docs/JSON.md`.
+7. Finder: Ctrl-G (Ctrl-P/N already move, §4.6).
+8. `[program]` build-and-run in the snippet pipeline, on three compilers.
+9. Content: full pages and `[program]` for the five seed cards, and
+   hand-written `data/synopsis/` entries for their names; every fact
+   verified per CLAUDE.md (`unverified:` in the commit otherwise).
+10. `docs/EDITORS.md`: Vim/Neovim `keywordprg` (`K`), Emacs, a VS Code
+    task; `--completions` scripts gain the new options.
+
+*Done when:* every page golden passes at 60/80/100; every seed
+`[program]` runs and matches its output on GCC, Clang and MSVC in CI; the
+linter rejects a callable card without `returns`/`throws`; a page
+renders in ≤ 10 ms like a card; and the owner has read `cxxman sort
+--page` and `cxxman vector::erase --page` and judged each at least as
+useful as `man 3 malloc` is for C.
+
 **M7 — Update, installers, release pipeline.** SHA-256, HTTP, discovery,
 SemVer, `update` and its aliases, all apply paths (§9), the Inno Setup
 port, `install.sh`/`uninstall.sh`, and `release.yml` per §11.3.
@@ -1031,22 +1275,38 @@ port, `install.sh`/`uninstall.sh`, and `release.yml` per §11.3.
 older version self-updates on Windows (installed + portable) and Linux;
 and a corrupted checksum gives exit 4 with nothing changed.
 
-**M8 — Upstream tracking.** Probe cppreference (§6.1), then the five
-scripts, `upstream.yml`, and a first `sync_index.py` run that fills
-`since` in `names.tsv`.
+**M8 — Upstream tracking.** Probe cppreference (§6.1), then the six
+scripts (§6.2, including `sync_synopsis.py`), `upstream.yml`, a first
+`sync_index.py` run that fills `since` in `names.tsv`, and a first
+`sync_synopsis.py` run that fills `data/synopsis/` for every header.
 *Done when:* `report.py` produces a correct report on the seeds; a
-manually edited lock row shows up as stale; and the workflow opens the
-issue on a test run.
+manually edited lock row shows up as stale; the workflow opens the
+issue on a test run; and at least 95 % of index names have declarations
+(`--coverage` decl column), so `cxxman malloc` and `cxxman std::erase`
+show their SYNOPSIS offline.
 
-**M9 — Tier A content (≈ 150 cards).** See §12.2. Every card ends with
+**M9 — Tier A content (≈ 150 cards, each a full card + page with
+`[program]`).** See §12.2. Every card ends with
 `verified` set and is accepted into `upstream.lock`; `sync_support.py`
 fills `[support]` for C++17+ entities.
-*Done when:* everything passes, and the owner has spot-checked at least
-1 in 5 cards with STYLE.md §6.
+*Done when:* everything passes, the owner has spot-checked at least
+1 in 5 cards with STYLE.md §6, and the lookup score (§12.3) is ≥ 80 %
+over a log of at least 100 lines.
 
 **M10 — v1.0.0.** README (screenshots of the card, finder and compare;
 install; usage; why not cppreference/cppman; contributing), CONTRIBUTING.md,
 the v0.3.1 upgrade test, and the `v1.0.0` tag.
+
+**M10.5 — Topic and language pages.** `kind = topic` for what is looked
+up like a name but is not one: `printf` format specifiers, the
+`std::format` spec mini-language, iterator categories, iterator
+invalidation per container, exception-safety guarantees, the rule of
+zero/three/five, value categories. `kind = language` for lambdas,
+structured bindings, `constexpr`, range-for, … (moved from §13). Same
+card + page layers; cards link to them with `see_also`; `-s` and the
+finder find them.
+*Done when:* 10 topics and 10 language pages pass like cards, and
+`cxxman -s "format specifier"` finds the printf/format topics.
 
 **M11 — Tier B: every header (≈ 600 cards, plus recipes/compares as
 gaps show up).** Work header by header in the §12.2 order, one header
@@ -1093,19 +1353,49 @@ of usefulness so every release is good, not half-done.
   `--coverage` shows covered/total per header, with the most uncovered
   first.
 
+### 12.3 Lookup log: measuring "useful like `man`"
+
+Usefulness is measured, not assumed. `docs/LOOKUPS.md` is the owner's
+log of real lookups made while writing C++ (one line each: date, name,
+question, the section that should answer it) and the agents' check
+results (`→ ok`, `→ partial`, `→ miss`, with the commit).
+
+- **Score:** `ok / lines` over the last 100 lines. Target ≥ 80 % for
+  M9 and for v1.0.0 (M10); report it in every content milestone's
+  "Mark … done" commit.
+- **Priority:** within a tier, write first the cards, sections, topics,
+  recipes and compares that log lines ask for; a name that appears in
+  the log jumps ahead of the §12.2 header order (Tier B/C names
+  included). A section that is often asked for but not required by
+  §5.8 is a reason to propose making it required (a §14 row).
+- **Agents:** read `docs/LOOKUPS.md` before planning content work; never
+  add, edit or delete the owner's lines; only append results. When asked
+  "what next?" during content milestones, rank by log misses first.
+- Until M6.5 lands, sections cannot be checked with `-S`; check by
+  reading the card and mark `partial: needs page` where the answer
+  needs a page section.
+
 ---
 
 ## 13. Later (not v1)
 
-- Running snippets with an expected `output` field in CI.
-- `CXXMAN_PATH`: user or team card directories loaded at runtime (opt-in).
+- Running every card snippet (not only `[program]`, §5.8) against an
+  expected output.
+- `--log-misses` (below) appends to a local file in the `docs/LOOKUPS.md`
+  format, so the log fills itself for misses.
+- `CXXMAN_PATH`, the `mandb` of cxxman: user, team and third-party (fmt,
+  Boost, your own project) TOML directories compiled by
+  `cxxman-gen --user` into one binary cache file mapped at startup, so
+  card parsing stays out of the runtime. Needs a CLAUDE.md change (a
+  second runtime file read): owner's call.
 - Custom themes in the config file.
 - Mouse support and bookmarks/history in the finder.
 - Editor integrations on `--json`: a Neovim plugin (`K` on a symbol) and
   a VS Code hover extension.
 - Scoop, winget and Homebrew manifests (alongside §11.4, not instead).
-- Language cards (`kind = language`: lambdas, structured bindings,
-  `constexpr`, …).
+- `std = auto`: take `-std=` / `/std:` from the nearest
+  `compile_commands.json` so `--std` follows the project. Needs a
+  CLAUDE.md change (a second runtime file read): owner's call.
 - An Indonesian content translation (`data/i18n/id/`) once English
   content is stable.
 - A hidden `--log-misses` flag (opt-in, local file) to prioritize new
@@ -1171,3 +1461,12 @@ of usefulness so every release is good, not half-done.
 | 2026-12-03 | `-r <words>`: the recipe whose id the words spell (`split string`, `Split-String`), else the best recipe in a task search over the words; a miss exits 1 and lists the recipe ids. `--copy [N]` copies variant N (`copied variant 2 (4 lines)`); other card modifiers are a usage error on `-r` ("does not apply to a recipe"). Layout: title with `recipe` on the right, variant titles bold with their standard right-aligned, code 4 columns in; `--std` marks newer variants, `--strict` hides them with the usual hidden line; `uses:` names are links only when they have a card | Smallest rules that make §4.5's mock and `-r split string` work; a variant is the recipe's example, so `--copy` means the same thing |
 | 2026-12-03 | `-c` finds a compare by: its id spelled by the words (`-c map-vs-unordered_map`, `-c smart pointers`); the compare whose subjects are exactly the names given, in any order (`std::` and case ignored); the smallest compare that has all of them; the best compare in a task search. A miss exits 1 and lists the compare ids; card modifiers are a usage error on `-c`. Table: label column as wide as the longest label, value columns at their natural width when they fit, else the widest shrink to one shared cap (left-over columns go to them from the left); no lines between rows. Stacked below 70 columns, and also when a column could not hold its longest word. Verdicts start with `→` (`->` in ASCII) | §4.5 shows one table; these rules keep every cell readable at 70-100 and never cut a word |
 | 2026-12-03 | The finder previews, pages (Enter) and prints (Ctrl-O) recipes and compares as `-r` and `-c` show them, at the preview's width (so a compare is often the stacked list in the side preview). Ctrl-Y on a recipe copies variant 1 (`copied variant 1 (4 lines)`); a compare has nothing to copy and no web page. Replaces the 2026-11-28 "title until M6" rule | Same text everywhere a recipe or compare shows; a variant is a recipe's example |
+| 2026-12-04 | Product direction: "`man` for C++, done better" replaces "`tldr`, not `man`". Two depths from one file: the card (default, unchanged) and the page (`--page`, man sections), plus `-S` for single sections | The owner wants man's depth (return value, errors, preconditions, notes) offline and in the workflow; the card stays the fast path, so nothing built in M1–M6 changes meaning |
+| 2026-12-04 | Page prose is ours, hand-written for carded names only; breadth comes from imported declarations (§5.9), not from a cppreference text pack | A CC BY-SA prose pack would clash with `data/` being CC BY 4.0, repeat v0.3's scraper, and contradict the owner's "not cppreference in the terminal"; declarations are what man's SYNOPSIS gives |
+| 2026-12-04 | Declarations are stored re-formatted to our style, credited to cppreference.com in `data/LICENSE`, in their own directory | They are interface facts (code), not prose. Not legal advice: kept separate so they can be regenerated from another source (the standard draft) if the owner decides otherwise |
+| 2026-12-04 | `returns` and `throws` required on callables, `invalidates` on modifying container members, `description` on classes | They answer man's RETURN VALUE and ERRORS, the questions a card could not; required makes "every card is a full page" true by construction |
+| 2026-12-04 | `[program]`: whole programs that CI compiles and runs on three compilers and checks against `output` | Beats man: the shown output is proven |
+| 2026-12-04 | man aliases `-k`, `-f`, `-w`; no numeric sections | Muscle memory for free; C++ names need no sections to disambiguate |
+| 2026-12-04 | New milestone M6.5 between M6 and M7; M8 also imports declarations; new M10.5 for topic and language pages; `std = auto` and `CXXMAN_PATH` stay in §13 because they need a second runtime file read (CLAUDE.md hard rule) | The schema must change before ~150 Tier A cards are written; declarations make the 99.8 % of names without a card useful offline |
+| 2026-12-04 | `docs/LOOKUPS.md`: the owner logs real lookups; the score (≥ 80 % over 100 lines) is a "Done when" for M9 and drives content priority (§12.3) | "Useful like `man`" must be measured against what a C++ developer actually looks up, not against the plan's guess of it |
+| 2026-12-04 | The finder's card/page toggle is Ctrl-G, not Ctrl-P | Ctrl-P/N already move the selection (§4.6, fzf/Emacs habit) |
