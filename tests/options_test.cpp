@@ -96,7 +96,12 @@ TEST_CASE("bad config values warn and keep the default") {
 TEST_CASE("usage errors") {
   CHECK(parse_with({"--sgi"}).error == "unknown option '--sgi' (did you mean --sig?)");
   CHECK(parse_with({"--colour", "never"}).error == "unknown option '--colour' (did you mean --color?)");
-  CHECK(parse_with({"--recipe"}).error == "'--recipe' is not available yet");
+  CHECK(parse_with({"--compare"}).error == "'--compare' is not available yet");
+  CHECK(parse_with({"--recipe"}).error == "--recipe needs a recipe id or words");
+  CHECK(parse_with({"-r", "split", "-s", "x"}).error == "'-r' and '-s' do not go together");
+  CHECK(parse_with({"-r", "split", "-e"}).error == "-e does not apply to a recipe");
+  CHECK(parse_with({"-r", "split", "string", "--copy", "2"}).copy == 2);
+  CHECK(parse_with({"-r", "split", "string"}).name == "split string");
   CHECK(parse_with({"--width"}).error == "--width needs a value");
   CHECK(parse_with({"--width", "wide"}).error == "--width: width must be a number of columns, not 'wide'");
   CHECK(parse_with({"--ascii=yes"}).error == "--ascii takes no value");
@@ -352,7 +357,8 @@ TEST_CASE("--completions and the hidden --complete") {
   CHECK(parse_with({"--completion"}).error == "unknown option '--completion' (did you mean --completions?)");
   const auto names = option_names();
   CHECK(std::ranges::find(names, "--complete") == names.end());
-  CHECK(std::ranges::find(names, "--recipe") == names.end());  // not available yet
+  CHECK(std::ranges::find(names, "--compare") == names.end());  // not available yet
+  CHECK(std::ranges::find(names, "-r") != names.end());
   CHECK(std::ranges::find(names, "-H") != names.end());
   CHECK(std::ranges::is_sorted(names));
 }

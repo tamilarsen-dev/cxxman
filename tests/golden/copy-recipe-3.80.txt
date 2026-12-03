@@ -1,0 +1,4 @@
+$ cxxman -r split string --copy 3 --width 80 --color never
+exit 2
+--- stderr
+cxxman: 'split-string' has 2 variants; --copy takes 1 to 2

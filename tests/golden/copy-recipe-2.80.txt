@@ -1,0 +1,7 @@
+$ cxxman -r split string --copy 2 --width 80 --color never
+exit 0
+--- clipboard: variant 2 (4 lines)
+for (auto part : std::views::split(sv, ',')) {
+    std::string_view piece(part.begin(), part.end());
+    use(piece);
+}

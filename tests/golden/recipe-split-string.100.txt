@@ -1,0 +1,22 @@
+$ cxxman -r split string --width 100 --color never
+exit 0
+Split a string by a delimiter                                                                 recipe
+Break "a,b,c" into parts. Pick by standard and ownership needs.
+
+  Owning parts, any standard                                                                   C++98
+    std::istringstream in(s);
+    std::vector<std::string> parts;
+    for (std::string part; std::getline(in, part, ','); )
+        parts.push_back(part);
+
+  Non-owning views, no allocation                                                              C++20
+    for (auto part : std::views::split(sv, ',')) {
+        std::string_view piece(part.begin(), part.end());
+        use(piece);
+    }
+
+  ! getline drops a trailing empty field: "a,b," gives 2 parts, not 3
+  ! views::split over a string literal keeps its '\0': use string_view
+  ✗ views keep pointing into the source: don't let the string die first
+
+uses: getline istringstream views::split string_view

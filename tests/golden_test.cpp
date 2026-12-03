@@ -173,6 +173,16 @@ const std::vector<Case> cases = {
     {"json-search-nothing", {"-s", "zzzz", "--json"}, {}},
     {"json-header-vector", {"-H", "vector", "--json"}, {}},
     {"json-header-typo", {"-H", "algoritm", "--json"}, {}},
+    // Recipes (PLAN §4.5): by id or words, --std marking and hiding, a miss,
+    // --copy of a variant, a modifier that does not apply.
+    {"recipe-split-string", {"-r", "split", "string"}, {60, 80, 100}},
+    {"recipe-split-string-std17", {"-r", "Split-String", "--std", "17"}, {80}},
+    {"recipe-split-string-strict", {"-r", "tokenize", "--std", "17", "--strict"}, {80}},
+    {"recipe-split-string-ascii", {"-r", "split-string", "--ascii", "--std", "17", "--width", "80"}, {}},
+    {"recipe-miss", {"-r", "zzzz"}, {80}},
+    {"copy-recipe-2", {"-r", "split", "string", "--copy", "2"}, {80}},
+    {"copy-recipe-3", {"-r", "split", "string", "--copy", "3"}, {80}},
+    {"recipe-sig", {"-r", "split", "string", "--sig"}, {80}},
     // --new, --list, --coverage.
     {"new-17", {"--new", "17"}, {60, 80, 100}},
     {"list-vector", {"--list", "--header", "vector"}, {80}},

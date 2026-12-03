@@ -6,6 +6,7 @@
 #include "render/card.hpp"
 #include "render/json.hpp"
 #include "render/lists.hpp"
+#include "render/recipe.hpp"
 #include "search/fuzzy.hpp"
 #include "search/search.hpp"
 
@@ -304,6 +305,49 @@ int show_search(const Invocation& inv, const Context& ctx, Output& io) {
   return 0;
 }
 
+// `-r <words>` (PLAN §3.1): the recipe whose id the words spell ("split
+// string" or "split-string", any case), else the best recipe in a task search.
+std::int32_t find_recipe(const Catalog& cat, std::string_view words) {
+  std::string id = fold(words);
+  std::ranges::replace(id, ' ', '-');
+  for (std::size_t i = 0; i < cat.recipes.size(); ++i)
+    if (fold(cat.recipes[i].id) == id) return static_cast<std::int32_t>(i);
+  for (const auto& h : search::search(cat, words, cat.recipes.size() + search::max_hits * 4))
+    if (h.target == Target::Recipe) return h.index;
+  return -1;
+}
+
+int show_recipe(const Invocation& inv, const Context& ctx, Output& io) {
+  const View v = view_for(inv.settings, ctx);
+  const std::int32_t i = find_recipe(ctx.catalog, inv.name);
+  if (i < 0) {
+    io.err += "cxxman: no recipe for '" + inv.name + "'\n";
+    if (!ctx.catalog.recipes.empty()) {
+      std::vector<render::Line> items;
+      for (const auto& r : ctx.catalog.recipes) items.emplace_back().add(r.id);
+      io.err += render::paint(render::flow(render::Line().add("  recipes: "), items, v.o.width, 11), v.plain);
+    }
+    return 1;
+  }
+  const Recipe& r = ctx.catalog.recipes[static_cast<std::size_t>(i)];
+  if (inv.show != Show::Copy) {
+    io.out += render::paint(render::recipe(ctx.catalog, r, v.o), v.style);
+    return 0;
+  }
+  const auto n = static_cast<std::size_t>(inv.copy);
+  if (n > r.variants.size()) {
+    io.err += "cxxman: '" + std::string(r.id) + "' has " + std::to_string(r.variants.size()) +
+              (r.variants.size() == 1 ? " variant" : " variants") + "; --copy takes 1 to " +
+              std::to_string(r.variants.size()) + "\n";
+    return 2;
+  }
+  const std::string_view code = r.variants[n - 1].code;
+  const auto lines = static_cast<std::size_t>(std::ranges::count(code, '\n')) + 1;
+  io.clipboard = std::string(code);
+  io.copied = "variant " + std::to_string(n) + " (" + std::to_string(lines) + (lines == 1 ? " line)" : " lines)");
+  return 0;
+}
+
 std::vector<NameInfo> names_in(std::span<const NameInfo> all, std::string_view header) {
   std::vector<NameInfo> out;
   for (const auto& n : all)
@@ -459,6 +503,7 @@ int run(std::span<const std::string> args, const Context& ctx, Output& io) {
     case Action::ConfigInit: return init_config(ctx, io);
     case Action::Card: return show_name(inv, ctx, io);
     case Action::Search: return show_search(inv, ctx, io);
+    case Action::Recipe: return show_recipe(inv, ctx, io);
     case Action::Header: return show_header(inv, ctx, io);
     case Action::List: return show_list(inv, ctx, io);
     case Action::New: return show_new(inv, ctx, io);

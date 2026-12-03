@@ -1,6 +1,6 @@
 #include "render/card.hpp"
 
-#include "render/highlight.hpp"
+#include "render/parts.hpp"
 #include "render/style.hpp"
 
 #include <algorithm>
@@ -12,46 +12,11 @@ namespace cxxman::render {
 
 namespace {
 
-constexpr std::size_t indent = 2;       // signatures, examples, gotchas
+using namespace parts;
+
 constexpr std::size_t note_indent = 6;  // a signature note on its own line
 constexpr std::size_t comment_gap = 3;  // code to aligned "// comment"
-constexpr std::size_t code_hang = 4;    // extra indent of a wrapped code line
 constexpr std::size_t max_index_rows = 8;
-
-std::string sep(const Options& o) { return " " + std::string(sym(Sym::Dot, o.ascii)) + " "; }
-
-void blank(Block& out) {
-  if (!out.empty() && !out.back().empty()) out.emplace_back();
-}
-
-void push(Block& out, Block lines) {
-  for (auto& l : lines) out.push_back(std::move(l));
-}
-
-bool newer(Std s, const Options& o) { return o.std != Std::Unknown && s != Std::Unknown && s > o.std; }
-
-// `text` in badge, or "⚑ text" in newer when `s` is newer than --std.
-Line std_badge(std::string_view text, Std s, const Options& o) {
-  Line l;
-  if (newer(s, o))
-    l.add(std::string(sym(Sym::Newer, o.ascii)) + " " + std::string(text), Role::Newer);
-  else
-    l.add(text, Role::Badge);
-  return l;
-}
-
-// What --strict hides: how many items, and the oldest standard they need.
-struct Hidden {
-  std::size_t count = 0;
-  Std need = Std::Unknown;
-
-  bool hides(Std s, const Options& o) {
-    if (!o.strict || !newer(s, o)) return false;
-    ++count;
-    need = std::min(need, s);  // Unknown sorts last
-    return true;
-  }
-};
 
 // The parts of a card that --std --strict leaves.
 struct Parts {
@@ -75,16 +40,6 @@ Parts parts_of(const Entry& e, const Options& o) {
   return p;
 }
 
-// "3 items need C++20+ (hidden by --std 17 --strict)".
-void hidden_line(Block& out, const Hidden& h, const Options& o) {
-  if (h.count == 0) return;
-  const std::string text = std::to_string(h.count) + (h.count == 1 ? " item needs " : " items need ") +
-                           std::string(to_string(h.need)) + "+ (hidden by --std " +
-                           std::string(to_string(o.std).substr(3)) + " --strict)";
-  blank(out);
-  push(out, flow(Line{}, words(text, Role::Badge), o.width, 0));
-}
-
 // "std::vector<T>" for a class whose first signature is "vector<T>".
 std::string title_text(const Entry& e) {
   if (e.kind == Kind::Class && !e.signatures.empty()) {
@@ -93,18 +48,6 @@ std::string title_text(const Entry& e) {
       return std::string(e.name) + std::string(s.substr(e.id.size()));
   }
   return std::string(e.name);
-}
-
-// Title on the left, badges right-aligned; on a second line if they do not fit.
-void title_block(Block& out, Line title, const Line& badges, std::size_t width) {
-  if (badges.empty() || put_right(title, badges, width)) {
-    out.push_back(std::move(title));
-    return;
-  }
-  out.push_back(std::move(title));
-  Line second;
-  put_right(second, badges, width, 0);
-  out.push_back(std::move(second));
 }
 
 // Title, header and badges.
@@ -191,43 +134,6 @@ void members(Block& out, const Catalog& cat, const Entry& e, std::span<const Gro
   }
 }
 
-// Code lines of one example, highlighted; with `wrap`, lines wider than the
-// card wrap at a space with a deeper indent.
-Block code_lines(std::string_view code, const Options& o, bool wrap) {
-  const auto roles = highlight(code);
-  Block out;
-  std::size_t start = 0;
-  while (start <= code.size()) {
-    auto end = code.find('\n', start);
-    if (end == std::string_view::npos) end = code.size();
-    std::size_t from = start;
-    std::size_t lead = indent;
-    while (true) {
-      std::string_view rest = code.substr(from, end - from);
-      std::size_t take = rest.size();
-      if (wrap && lead + display_width(rest) > o.width) {
-        const auto avail = o.width > lead ? o.width - lead : 1;
-        const auto space = rest.substr(0, avail + 1).rfind(' ');
-        take = space != std::string_view::npos && space > 0 ? space : std::min(avail, rest.size());
-      }
-      Line l = spaces(lead);
-      for (std::size_t i = from; i < from + take;) {
-        std::size_t j = i;
-        while (j < from + take && roles[j] == roles[i]) ++j;
-        l.add(code.substr(i, j - i), roles[i]);
-        i = j;
-      }
-      out.push_back(std::move(l));
-      from += take;
-      while (from < end && code[from] == ' ') ++from;
-      if (from >= end) break;
-      lead = indent + code_hang;
-    }
-    start = end + 1;
-  }
-  return out;
-}
-
 void examples(Block& out, std::span<const Snippet> xs, const Options& o, bool wrap) {
   struct Ex {
     Block code;
@@ -262,19 +168,6 @@ void examples(Block& out, std::span<const Snippet> xs, const Options& o, bool wr
       }
     }
     push(out, std::move(ex.code));
-  }
-}
-
-void gotchas(Block& out, std::span<const Gotcha> gs, const Options& o) {
-  for (const auto& g : gs) {
-    Line prefix = spaces(indent);
-    switch (g.level) {
-      case Level::Ub: prefix.add(sym(Sym::Ub, o.ascii), Role::Ub); break;
-      case Level::Warn: prefix.add(sym(Sym::Warn, o.ascii), Role::Warn); break;
-      case Level::Perf: prefix.add(sym(Sym::Perf, o.ascii), Role::Perf); break;
-    }
-    prefix.add(" ");
-    push(out, flow(prefix, words(g.text), o.width, indent + 2));
   }
 }
 

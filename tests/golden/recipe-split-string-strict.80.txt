@@ -1,0 +1,18 @@
+$ cxxman -r tokenize --std 17 --strict --width 80 --color never
+exit 0
+Split a string by a delimiter                                             recipe
+Break "a,b,c" into parts. Pick by standard and ownership needs.
+
+  Owning parts, any standard                                               C++98
+    std::istringstream in(s);
+    std::vector<std::string> parts;
+    for (std::string part; std::getline(in, part, ','); )
+        parts.push_back(part);
+
+  ! getline drops a trailing empty field: "a,b," gives 2 parts, not 3
+  ! views::split over a string literal keeps its '\0': use string_view
+  ✗ views keep pointing into the source: don't let the string die first
+
+1 item needs C++20+ (hidden by --std 17 --strict)
+
+uses: getline istringstream views::split string_view
