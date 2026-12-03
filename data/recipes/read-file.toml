@@ -1,0 +1,41 @@
+id       = "read-file"
+title    = "Read a whole file into a string"
+summary  = "Load a file's contents into one std::string."
+tags     = ["read file", "slurp", "file contents", "load", "ifstream", "file to string"]
+uses     = ["file_size"]
+
+[[variant]]
+title   = "Any standard, through the stream buffer"
+since   = "C++11"
+code    = """
+std::ifstream in(path, std::ios::binary);
+std::ostringstream buf;
+buf << in.rdbuf();
+std::string text = buf.str();"""
+
+[[variant]]
+title   = "Large files, size known up front"
+since   = "C++17"
+code    = """
+std::ifstream in(path, std::ios::binary);
+auto n = static_cast<std::size_t>(fs::file_size(path));
+std::string text(n, '\\0');
+in.read(text.data(), static_cast<std::streamsize>(n));"""
+
+[[gotcha]]
+level = "warn"
+text  = "Check `if (!in)`: a file that fails to open reads as empty"
+
+[[gotcha]]
+level = "warn"
+text  = "Without ios::binary, Windows turns \\r\\n into \\n: sizes differ"
+
+[[gotcha]]
+level = "warn"
+text  = "file_size throws filesystem_error when the file does not exist"
+
+[test]
+includes = ["filesystem", "fstream", "sstream", "string"]
+global   = "namespace fs = std::filesystem;"
+prelude  = """
+std::string path = "notes.txt";"""

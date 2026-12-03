@@ -83,14 +83,16 @@ TEST_CASE("finder prefixes: < headers, # recipes, = compares") {
   CHECK(m.find("<").size() > 50);  // every header
 
   const auto r = m.find("#");
-  REQUIRE(r.size() == 1);
-  CHECK(m.item(r[0].item).kind == K::Recipe);
+  REQUIRE(r.size() == 10);  // every recipe
+  for (const auto& x : r) CHECK(m.item(x.item).kind == K::Recipe);
   CHECK(names(m.find("#split"), 1) == std::vector<std::string_view>{"split-string"});
-  CHECK(m.find("#sort").empty());
+  CHECK(names(m.find("#sort"), 1) == std::vector<std::string_view>{"sort-by-key"});
+  CHECK(m.find("#zzz").empty());
 
   const auto c = m.find("=map");
-  REQUIRE(c.size() == 1);
+  REQUIRE(!c.empty());
   CHECK(m.item(c[0].item).name == "map-vs-unordered_map");
+  for (const auto& x : c) CHECK(m.item(x.item).kind == K::Compare);
 }
 
 TEST_CASE("finder uses task search when the query has a space") {

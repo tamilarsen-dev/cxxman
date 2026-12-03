@@ -13,6 +13,13 @@ exit 0
       "headers": 1
     },
     {
+      "target": "recipe",
+      "name": "remove-if",
+      "header": null,
+      "summary": "Erase every element a predicate picks, from vectors, lists or maps.",
+      "headers": 1
+    },
+    {
       "target": "card",
       "name": "vector::erase",
       "header": "vector",
@@ -64,13 +71,6 @@ exit 0
     {
       "target": "index",
       "name": "remove_cvref",
-      "header": "meta",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "remove_extent",
       "header": "meta",
       "summary": null,
       "headers": 1

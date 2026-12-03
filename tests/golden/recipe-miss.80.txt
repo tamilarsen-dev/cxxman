@@ -2,4 +2,5 @@ $ cxxman -r zzzz --width 80 --color never
 exit 1
 --- stderr
 cxxman: no recipe for 'zzzz'
-  recipes: split-string
+  recipes: iterate-map join-strings read-file read-lines remove-if sort-by-key
+           split-string string-to-number to-lower-upper trim

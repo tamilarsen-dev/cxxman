@@ -1,0 +1,47 @@
+id       = "iterate-map"
+title    = "Loop over a map's keys and values"
+summary  = "Visit every key-value pair of a map or unordered_map."
+tags     = ["iterate", "loop", "for each", "structured bindings", "key value", "dictionary"]
+uses     = ["map", "unordered_map"]
+
+[[variant]]
+title   = "C++17, structured bindings"
+since   = "C++17"
+code    = """
+for (const auto& [name, age] : ages)
+    std::cout << name << ": " << age << '\\n';"""
+
+[[variant]]
+title   = "Before C++17"
+since   = "C++11"
+code    = """
+for (const auto& kv : ages)
+    std::cout << kv.first << ": " << kv.second << '\\n';"""
+
+[[variant]]
+title   = "Change the values in place"
+since   = "C++17"
+code    = """
+for (auto& [name, age] : ages)
+    ++age;"""
+
+[[gotcha]]
+level = "perf"
+text  = "`for (auto [k, v] : m)` copies every pair: bind by const auto&"
+
+[[gotcha]]
+level = "warn"
+text  = "The key is const: you can change the value, never the key"
+
+[[gotcha]]
+level = "ub"
+text  = "Erasing inside the range-for breaks the loop: use erase_if (C++20)"
+
+[[gotcha]]
+level = "warn"
+text  = "unordered_map visits its pairs in no particular order"
+
+[test]
+includes = ["iostream", "map", "string"]
+prelude  = """
+std::map<std::string, int> ages = {{"ann", 31}, {"bob", 27}};"""

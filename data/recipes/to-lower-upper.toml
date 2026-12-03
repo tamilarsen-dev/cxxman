@@ -1,0 +1,41 @@
+id       = "to-lower-upper"
+title    = "Convert a string to lower or upper case"
+summary  = "Change the case of ASCII letters, in place or into a copy."
+tags     = ["lowercase", "uppercase", "tolower", "toupper", "case", "capitalize"]
+uses     = ["tolower", "toupper", "transform", "ranges::transform"]
+
+[[variant]]
+title   = "In place, any standard"
+since   = "C++11"
+code    = """
+auto lower = [](unsigned char c) {
+    return static_cast<char>(std::tolower(c));
+};
+std::transform(s.begin(), s.end(), s.begin(), lower);"""
+
+[[variant]]
+title   = "Into a new string, C++20 ranges"
+since   = "C++20"
+code    = """
+auto upper = [](unsigned char c) {
+    return static_cast<char>(std::toupper(c));
+};
+std::string out(s.size(), '\\0');
+std::ranges::transform(s, out.begin(), upper);"""
+
+[[gotcha]]
+level = "ub"
+text  = "tolower on a negative char is UB: take the char as unsigned char"
+
+[[gotcha]]
+level = "warn"
+text  = "Works byte by byte: UTF-8 letters such as 'É' are not converted"
+
+[[gotcha]]
+level = "warn"
+text  = "Follows the C locale set by setlocale, not std::locale"
+
+[test]
+includes = ["algorithm", "cctype", "string"]
+prelude  = """
+std::string s = "Hello";"""

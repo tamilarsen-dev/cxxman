@@ -1,6 +1,7 @@
 $ cxxman -s erase element --width 100 --color never
 exit 0
   vector::erase        <vector>     Remove elements at a position or in a range.
+# remove-if            recipe       Erase every element a predicate picks, from vectors, lists or m…
   erase                <deque>      no card yet · in 7 headers
   erase_if             <deque>      no card yet · in 13 headers
   max_element          <algorithm>  no card yet
@@ -9,4 +10,3 @@ exit 0
   tuple_element        <meta>       no card yet
   minmax_element       <algorithm>  no card yet
   ranges::max_element  <algorithm>  no card yet
-  ranges::min_element  <algorithm>  no card yet

@@ -1,0 +1,38 @@
+id       = "read-lines"
+title    = "Read a file line by line"
+summary  = "Loop over the lines of a text file without the newlines."
+tags     = ["lines", "getline", "line by line", "readline", "text file", "each line"]
+uses     = ["getline"]
+
+[[variant]]
+title   = "Any standard"
+since   = "C++98"
+code    = """
+std::ifstream in(path.c_str());
+for (std::string line; std::getline(in, line); ) {
+    use(line);
+}"""
+
+[[variant]]
+title   = "Files that may have Windows line ends"
+since   = "C++11"
+code    = """
+std::ifstream in(path);
+for (std::string line; std::getline(in, line); ) {
+    if (!line.empty() && line.back() == '\\r') line.pop_back();
+    use(line);
+}"""
+
+[[gotcha]]
+level = "warn"
+text  = "`while (!in.eof())` runs once too often: test getline itself"
+
+[[gotcha]]
+level = "warn"
+text  = "A Windows file read on Linux keeps '\\r' at the end of each line"
+
+[test]
+includes = ["fstream", "string"]
+global   = "void use(const std::string&) {}"
+prelude  = """
+std::string path = "notes.txt";"""

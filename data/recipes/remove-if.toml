@@ -1,0 +1,45 @@
+id       = "remove-if"
+title    = "Remove the elements that match a condition"
+summary  = "Erase every element a predicate picks, from vectors, lists or maps."
+tags     = ["remove", "erase", "filter", "delete", "erase-remove", "erase_if", "remove_if"]
+uses     = ["erase_if", "remove_if", "vector::erase"]
+
+[[variant]]
+title   = "C++20, any container"
+since   = "C++20"
+code    = """
+std::erase_if(v, [](int x) { return x % 2 == 0; });"""
+
+[[variant]]
+title   = "Before C++20: erase-remove"
+since   = "C++11"
+code    = """
+auto even = [](int x) { return x % 2 == 0; };
+v.erase(std::remove_if(v.begin(), v.end(), even), v.end());"""
+
+[[variant]]
+title   = "Maps and sets before C++20"
+since   = "C++11"
+code    = """
+for (auto it = m.begin(); it != m.end(); ) {
+    if (it->second == 0) it = m.erase(it);
+    else ++it;
+}"""
+
+[[gotcha]]
+level = "warn"
+text  = "remove_if alone erases nothing: it moves the keepers forward"
+
+[[gotcha]]
+level = "ub"
+text  = "Erasing inside a range-for over the same container is UB"
+
+[[gotcha]]
+level = "perf"
+text  = "On std::list, use the member remove_if: it relinks, no moves"
+
+[test]
+includes = ["algorithm", "map", "string", "vector"]
+prelude  = """
+std::vector<int> v = {1, 2, 3, 4};
+std::map<std::string, int> m = {{"a", 0}, {"b", 1}};"""

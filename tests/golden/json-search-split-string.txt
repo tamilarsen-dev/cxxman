@@ -13,6 +13,20 @@ exit 0
       "headers": 1
     },
     {
+      "target": "recipe",
+      "name": "string-to-number",
+      "header": null,
+      "summary": "Parse \"42\" into an int, and turn numbers back into text.",
+      "headers": 1
+    },
+    {
+      "target": "recipe",
+      "name": "read-file",
+      "header": null,
+      "summary": "Load a file's contents into one std::string.",
+      "headers": 1
+    },
+    {
       "target": "index",
       "name": "split",
       "header": "ranges",
@@ -58,20 +72,6 @@ exit 0
       "target": "index",
       "name": "basic_string",
       "header": "string",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "views::split",
-      "header": "ranges",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "format_string",
-      "header": "format",
       "summary": null,
       "headers": 1
     }

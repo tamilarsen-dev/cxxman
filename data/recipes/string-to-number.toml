@@ -1,0 +1,51 @@
+id       = "string-to-number"
+title    = "Convert between strings and numbers"
+summary  = "Parse \"42\" into an int, and turn numbers back into text."
+tags     = ["stoi", "atoi", "parse", "to_string", "itoa", "number to string", "convert", "int"]
+uses     = ["stod", "from_chars", "format"]
+
+[[variant]]
+title   = "Simple, throws on bad input"
+since   = "C++11"
+code    = """
+int n = std::stoi("42");
+double d = std::stod("3.14");
+std::string back = std::to_string(n);"""
+
+[[variant]]
+title   = "Fast, no exceptions, no locale"
+since   = "C++17"
+code    = """
+int n = 0;
+const char* end = s.data() + s.size();
+auto [p, ec] = std::from_chars(s.data(), end, n);
+if (ec == std::errc() && p == end)
+    use(n);"""
+
+[[variant]]
+title   = "Number to text with a set precision"
+since   = "C++20"
+code    = """
+std::string t = std::format("{:.2f}", 3.14159);  // "3.14\""""
+
+[[gotcha]]
+level = "warn"
+text  = "stoi(\"12abc\") returns 12: pass a pos argument to catch the rest"
+
+[[gotcha]]
+level = "warn"
+text  = "stoi throws invalid_argument or out_of_range: catch or use from_chars"
+
+[[gotcha]]
+level = "warn"
+text  = "Before C++26, to_string(0.1) gives \"0.100000\": use format instead"
+
+[[gotcha]]
+level = "warn"
+text  = "from_chars skips no whitespace and rejects a leading '+'"
+
+[test]
+includes = ["charconv", "format", "string", "system_error"]
+global   = "void use(int) {}"
+prelude  = """
+std::string s = "42";"""

@@ -1,0 +1,43 @@
+id       = "trim"
+title    = "Trim whitespace from both ends of a string"
+summary  = "Strip leading and trailing spaces, tabs and newlines."
+tags     = ["trim", "strip", "whitespace", "ltrim", "rtrim", "spaces", "blank"]
+uses     = ["string_view"]
+
+[[variant]]
+title   = "New string, any standard"
+since   = "C++98"
+code    = """
+const char* ws = " \\t\\n\\r\\f\\v";
+std::string trimmed;
+std::size_t first = s.find_first_not_of(ws);
+if (first != std::string::npos) {
+    std::size_t last = s.find_last_not_of(ws);
+    trimmed = s.substr(first, last - first + 1);
+}"""
+
+[[variant]]
+title   = "View into the source, no allocation"
+since   = "C++17"
+code    = """
+const char* ws = " \\t\\n\\r\\f\\v";
+std::string_view v = s;
+v.remove_prefix(std::min(v.find_first_not_of(ws), v.size()));
+v.remove_suffix(v.size() - (v.find_last_not_of(ws) + 1));"""
+
+[[gotcha]]
+level = "ub"
+text  = "isspace(c) on a negative char is UB: pass (unsigned char)c"
+
+[[gotcha]]
+level = "ub"
+text  = "The view dangles once the source string dies or reallocates"
+
+[[gotcha]]
+level = "warn"
+text  = "ASCII only: Unicode spaces such as U+00A0 are kept"
+
+[test]
+includes = ["algorithm", "string", "string_view"]
+prelude  = """
+std::string s = "  hello \\n";"""

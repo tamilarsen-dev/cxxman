@@ -1,0 +1,47 @@
+id       = "sort-by-key"
+title    = "Sort objects by one of their fields"
+summary  = "Order a vector of structs by a member, with or without ties."
+tags     = ["sort by", "sort struct", "comparator", "projection", "custom sort", "order by"]
+uses     = ["sort", "ranges::sort", "stable_sort"]
+
+[[variant]]
+title   = "Any standard, a comparison lambda"
+since   = "C++11"
+code    = """
+auto by_age = [](const Person& a, const Person& b) {
+    return a.age < b.age;
+};
+std::sort(people.begin(), people.end(), by_age);"""
+
+[[variant]]
+title   = "C++20, a projection"
+since   = "C++20"
+code    = """
+std::ranges::sort(people, {}, &Person::age);"""
+
+[[variant]]
+title   = "Ties broken by a second field"
+since   = "C++11"
+code    = """
+auto by_age_name = [](const Person& a, const Person& b) {
+    return std::tie(a.age, a.name) < std::tie(b.age, b.name);
+};
+std::sort(people.begin(), people.end(), by_age_name);"""
+
+[[gotcha]]
+level = "ub"
+text  = "Comparing with <= is not a strict weak ordering: UB, often a crash"
+
+[[gotcha]]
+level = "warn"
+text  = "sort is not stable: use stable_sort to keep equal keys in order"
+
+[[gotcha]]
+level = "perf"
+text  = "The key is computed on every comparison: cache costly keys first"
+
+[test]
+includes = ["algorithm", "string", "tuple", "vector"]
+global   = "struct Person { std::string name; int age; };"
+prelude  = """
+std::vector<Person> people = {{"ann", 31}, {"bob", 27}};"""

@@ -1,0 +1,43 @@
+id       = "join-strings"
+title    = "Join strings with a separator"
+summary  = "Turn {\"a\", \"b\", \"c\"} into \"a, b, c\"."
+tags     = ["join", "implode", "concatenate", "separator", "delimiter", "comma", "glue"]
+uses     = ["ostream_iterator"]
+
+[[variant]]
+title   = "Strings, any standard"
+since   = "C++11"
+code    = """
+std::string out;
+const char* sep = "";
+for (const std::string& p : parts) {
+    out += sep;
+    out += p;
+    sep = ", ";
+}"""
+
+[[variant]]
+title   = "Numbers or mixed types, via a stream"
+since   = "C++11"
+code    = """
+std::ostringstream out;
+const char* sep = "";
+for (int x : numbers) {
+    out << sep << x;
+    sep = ", ";
+}
+std::string joined = out.str();"""
+
+[[gotcha]]
+level = "warn"
+text  = "ostream_iterator writes the separator after the last part too"
+
+[[gotcha]]
+level = "perf"
+text  = "Many long parts: reserve() the total length before appending"
+
+[test]
+includes = ["sstream", "string", "vector"]
+prelude  = """
+std::vector<std::string> parts = {"a", "b", "c"};
+std::vector<int> numbers = {1, 2, 3};"""

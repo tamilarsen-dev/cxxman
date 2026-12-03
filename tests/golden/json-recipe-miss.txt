@@ -5,6 +5,15 @@ exit 1
   "type": "missing",
   "name": "zzzz",
   "suggestions": [
-    "split-string"
+    "iterate-map",
+    "join-strings",
+    "read-file",
+    "read-lines",
+    "remove-if",
+    "sort-by-key",
+    "split-string",
+    "string-to-number",
+    "to-lower-upper",
+    "trim"
   ]
 }
