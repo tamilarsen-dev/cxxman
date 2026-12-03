@@ -57,8 +57,9 @@ class Finder {
   // `cxxman <name>` prints (its examples after Ctrl-E). "" when nothing is
   // selected.
   std::string text(std::size_t width) const;
-  // Example 1 of the selected card (Ctrl-Y), with "example 1 (3 lines)" for
-  // the message; empty when it has none.
+  // Example 1 of the selected card or variant 1 of the selected recipe
+  // (Ctrl-Y), with "example 1 (3 lines)" for the message; empty when there is
+  // none.
   std::pair<std::string, std::string> example() const;
   // The cppreference page of the selection (Ctrl-W); "" when it has none.
   std::string url() const;

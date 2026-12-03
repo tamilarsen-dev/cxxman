@@ -1,0 +1,25 @@
+ cxxman ❯ =map                                                                            1 / 2,866
+╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
+│▌map-vs-unordered_map  compare     │ map vs unordered_map                                         │
+│                                   │                                                              │
+│                                   │ Order: map — sorted by key; unordered_map — unspecified      │
+│                                   │ Lookup / insert: map — O(log n); unordered_map — O(1)        │
+│                                   │   average, O(n) worst                                        │
+│                                   │ Key requires: map — operator< (or a comparator);             │
+│                                   │   unordered_map — std::hash<Key> and ==                      │
+│                                   │ Insert invalidates: map — nothing; unordered_map — iterators │
+│                                   │   on rehash (references survive)                             │
+│                                   │ Range queries: map — lower_bound, upper_bound, equal_range;  │
+│                                   │   unordered_map — none                                       │
+│                                   │                                                              │
+│                                   │ → Default to unordered_map for key lookups in hot paths.     │
+│                                   │ → Use map for ordered iteration, range queries, or keys      │
+│                                   │   without a hash.                                            │
+│                                   │                                                              │
+│                                   │                                                              │
+│                                   │                                                              │
+│                                   │                                                              │
+│                                   │                                                              │
+╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
+ ↑↓ move  ⏎ open  tab preview  ^E examples  ^Y copy  ^W web  ^S std  esc quit
+~

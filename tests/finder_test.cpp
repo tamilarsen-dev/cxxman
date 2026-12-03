@@ -99,6 +99,33 @@ TEST_CASE("finder frames: side, stacked, list, ascii, headers, no match") {
   e.handle(ctrl('s'), {20, 100});
   e.handle(ctrl('s'), {20, 100});
   check_golden("examples-std14", snapshot(e, {20, 100}));
+  // Recipes and compares preview as -r and -c show them (a compare is
+  // stacked in the 60-column side preview, a table below the list at 80).
+  auto r = finder();
+  type(r, "#split");
+  check_golden("side-recipe", snapshot(r, {24, 100}));
+  auto c = finder();
+  type(c, "=map");
+  check_golden("side-compare", snapshot(c, {24, 100}));
+  check_golden("stacked-compare", snapshot(c, {30, 80}));
+}
+
+TEST_CASE("finder: Ctrl-Y on a recipe copies variant 1, Enter pages it") {
+  std::vector<std::string> copied;
+  tui::Effects fx;
+  fx.copy = [&](const std::string& s) {
+    copied.push_back(s);
+    return tui::Effects::Copied::Clipboard;
+  };
+  fx.open = [](const std::string&) { return true; };
+  auto f = finder();
+  test::FakeTty tty({16, 100}, {chr('#'), chr('s'), chr('p'), ctrl('y'), ctrl('o')});
+  const std::string printed = tui::session(tty, f, fx);
+  REQUIRE(copied.size() == 1);
+  CHECK(copied[0].starts_with("std::istringstream in(s);"));
+  CHECK(tty.written.find("copied variant 1 (4 lines)") != std::string::npos);
+  CHECK(printed.starts_with("Split a string by a delimiter"));
+  CHECK(printed.find("uses: ") != std::string::npos);
 }
 
 TEST_CASE("finder frames fit every size") {
@@ -254,12 +281,12 @@ TEST_CASE("session: failures and things without examples or pages") {
   fx.open = [](const std::string&) { return false; };
   auto f = finder();
   test::FakeTty tty({16, 100}, {chr('s'), chr('o'), chr('r'), chr('t'), ctrl('y'), ctrl('w'), ctrl('u'), chr('#'),
-                                ctrl('y'), ctrl('w'), key(C::Esc)});
+                                ctrl('w'), ctrl('u'), chr('='), ctrl('y'), key(C::Esc)});
   CHECK(tui::session(tty, f, fx).empty());  // Esc prints nothing
   CHECK(tty.written.find("no clipboard tool found") != std::string::npos);
   CHECK(tty.written.find("could not open a browser; the page is https://") != std::string::npos);
-  CHECK(tty.written.find("no example to copy") != std::string::npos);    // a recipe
-  CHECK(tty.written.find("no web page for this one") != std::string::npos);
+  CHECK(tty.written.find("no web page for this one") != std::string::npos);  // a recipe
+  CHECK(tty.written.find("no example to copy") != std::string::npos);        // a compare
   // Eof ends it too.
   test::FakeTty gone({16, 100}, {});
   CHECK(tui::session(gone, f, fx).empty());

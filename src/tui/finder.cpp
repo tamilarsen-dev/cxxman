@@ -1,6 +1,8 @@
 #include "tui/finder.hpp"
 
+#include "render/compare.hpp"
 #include "render/lists.hpp"
+#include "render/recipe.hpp"
 #include "term/screen.hpp"
 #include "tui/pager.hpp"
 
@@ -281,17 +283,8 @@ render::Block Finder::block(const Item& it, std::size_t width) const {
       b = render::header_index(*cat_, it.name, hp, names, o);
       break;
     }
-    case K::Recipe: {
-      const Recipe& r = cat_->recipes[i];
-      b.push_back(Line().add(std::string(r.title), Role::Title));
-      for (const auto& line : render::wrap(r.summary, o.width)) b.push_back(Line().add(line));
-      break;
-    }
-    case K::Compare: {
-      const Compare& c = cat_->compares[i];
-      b.push_back(Line().add(std::string(c.title), Role::Title));
-      break;
-    }
+    case K::Recipe: b = render::recipe(*cat_, cat_->recipes[i], o); break;
+    case K::Compare: b = render::compare(*cat_, cat_->compares[i], o); break;
   }
   return b;
 }
@@ -362,12 +355,21 @@ std::string Finder::text(std::size_t width) const {
 
 std::pair<std::string, std::string> Finder::example() const {
   const Item* it = selected();
-  if (!it || it->kind != K::Card) return {};
-  const Entry& e = cat_->entries[static_cast<std::size_t>(it->index)];
-  if (e.examples.empty()) return {};
-  const std::string_view code = e.examples.front().code;
+  if (!it) return {};
+  // A card's example 1, or a recipe's variant 1 (what --copy takes there).
+  std::span<const Snippet> snippets;
+  std::string_view what;
+  if (it->kind == K::Card) {
+    snippets = cat_->entries[static_cast<std::size_t>(it->index)].examples;
+    what = "example 1 (";
+  } else if (it->kind == K::Recipe) {
+    snippets = cat_->recipes[static_cast<std::size_t>(it->index)].variants;
+    what = "variant 1 (";
+  }
+  if (snippets.empty()) return {};
+  const std::string_view code = snippets.front().code;
   const auto lines = static_cast<std::size_t>(std::ranges::count(code, '\n')) + 1;
-  return {std::string(code), "example 1 (" + std::to_string(lines) + (lines == 1 ? " line)" : " lines)")};
+  return {std::string(code), std::string(what) + std::to_string(lines) + (lines == 1 ? " line)" : " lines)")};
 }
 
 std::string Finder::url() const {
