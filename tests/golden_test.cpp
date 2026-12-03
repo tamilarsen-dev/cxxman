@@ -173,6 +173,10 @@ const std::vector<Case> cases = {
     {"json-search-nothing", {"-s", "zzzz", "--json"}, {}},
     {"json-header-vector", {"-H", "vector", "--json"}, {}},
     {"json-header-typo", {"-H", "algoritm", "--json"}, {}},
+    {"json-recipe-split-string", {"-r", "split", "string", "--json", "--std", "17"}, {}},
+    {"json-recipe-miss", {"-r", "zzzz", "--json"}, {}},
+    {"json-compare-map", {"--json", "-c", "map", "unordered_map"}, {}},
+    {"json-compare-miss", {"-c", "zzzz", "--json"}, {}},
     // Recipes (PLAN §4.5): by id or words, --std marking and hiding, a miss,
     // --copy of a variant, a modifier that does not apply.
     {"recipe-split-string", {"-r", "split", "string"}, {60, 80, 100}},

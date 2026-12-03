@@ -435,8 +435,9 @@ Invocation parse(std::span<const std::string> args, const render::Getenv& env,
                                 : inv.action == Action::Recipe  ? " does not apply to a recipe"
                                 : inv.action == Action::Compare ? " does not apply to a compare"
                                                                : " only applies to a card");
-  else if (inv.json && inv.action != Action::Card && inv.action != Action::Search && inv.action != Action::Header)
-    inv.error = "--json works with a name, -s or -H";
+  else if (inv.json && inv.action != Action::Card && inv.action != Action::Search && inv.action != Action::Header &&
+           inv.action != Action::Recipe && inv.action != Action::Compare)
+    inv.error = "--json works with a name, -s, -r, -c or -H";
   return inv;
 }
 

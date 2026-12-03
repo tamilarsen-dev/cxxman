@@ -6,7 +6,8 @@ contract. Schema version: **1**.
 
 ## Rules
 
-- Works with `cxxman <name>`, `-s <words>` and `-H <header>`. With any other
+- Works with `cxxman <name>`, `-s <words>`, `-r <words>`, `-c <names>` and
+  `-H <header>`. With any other
   action, or with another card modifier (`-e`, `--sig`, `-b`, `--include`,
   `--url`, `--copy`, `--web`), it is a usage error.
 - Output is UTF-8 and never colored. Whitespace and key order are not part
@@ -131,6 +132,56 @@ A name in several headers has one `places` item per header.
 - `summary`: the card or recipe summary, the compare title, or `null` for
   an index name.
 - No results: exit 1 with `"results": []`.
+
+## `cxxman -r <words> --json`
+
+```json
+{
+  "schema": 1,
+  "type": "recipe",
+  "id": "split-string",
+  "title": "Split a string by a delimiter",
+  "summary": "Break \"a,b,c\" into parts. Pick by standard and ownership needs.",
+  "tags": ["split", "tokenize", "delimiter"],
+  "variants": [
+    {"title": "Owning parts, any standard",
+     "code": "std::istringstream in(s);\n...", "since": "C++98"}
+  ],
+  "gotchas": [
+    {"level": "warn", "text": "getline drops a trailing empty field: ..."}
+  ],
+  "uses": ["getline", "istringstream", "views::split", "string_view"]
+}
+```
+
+- The recipe is found as without `--json` (PLAN §14): its id spelled by the
+  words, else the best recipe in a task search.
+- `variants` in the recipe's order, each with its `since`; `--std` and
+  `--strict` hide none of them.
+- `uses`: card ids or index names, for `cxxman <name>`.
+- No recipe: exit 1 with a `missing` document whose `name` is the words
+  and whose `suggestions` hold every recipe id.
+
+## `cxxman -c <names> --json`
+
+```json
+{
+  "schema": 1,
+  "type": "compare",
+  "id": "map-vs-unordered_map",
+  "title": "map vs unordered_map",
+  "subjects": ["map", "unordered_map"],
+  "tags": ["hash map", "dictionary"],
+  "rows": [
+    {"label": "Order", "values": ["sorted by key", "unspecified"]}
+  ],
+  "verdicts": ["Default to unordered_map for key lookups in hot paths."]
+}
+```
+
+- `rows[].values` has one value per subject, in the order of `subjects`.
+- No compare: exit 1 with a `missing` document whose `suggestions` hold
+  every compare id.
 
 ## `cxxman -H <header> --json`
 

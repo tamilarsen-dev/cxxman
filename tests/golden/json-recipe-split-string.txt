@@ -1,0 +1,50 @@
+$ cxxman -r split string --json --std 17
+exit 0
+{
+  "schema": 1,
+  "type": "recipe",
+  "id": "split-string",
+  "title": "Split a string by a delimiter",
+  "summary": "Break \"a,b,c\" into parts. Pick by standard and ownership needs.",
+  "tags": [
+    "split",
+    "tokenize",
+    "explode",
+    "delimiter",
+    "separate",
+    "csv",
+    "comma"
+  ],
+  "variants": [
+    {
+      "title": "Owning parts, any standard",
+      "code": "std::istringstream in(s);\nstd::vector<std::string> parts;\nfor (std::string part; std::getline(in, part, ','); )\n    parts.push_back(part);",
+      "since": "C++98"
+    },
+    {
+      "title": "Non-owning views, no allocation",
+      "code": "for (auto part : std::views::split(sv, ',')) {\n    std::string_view piece(part.begin(), part.end());\n    use(piece);\n}",
+      "since": "C++20"
+    }
+  ],
+  "gotchas": [
+    {
+      "level": "warn",
+      "text": "getline drops a trailing empty field: \"a,b,\" gives 2 parts, not 3"
+    },
+    {
+      "level": "warn",
+      "text": "views::split over a string literal keeps its '\\0': use string_view"
+    },
+    {
+      "level": "ub",
+      "text": "views keep pointing into the source: don't let the string die first"
+    }
+  ],
+  "uses": [
+    "getline",
+    "istringstream",
+    "views::split",
+    "string_view"
+  ]
+}

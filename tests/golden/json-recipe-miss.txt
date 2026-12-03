@@ -1,0 +1,10 @@
+$ cxxman -r zzzz --json
+exit 1
+{
+  "schema": 1,
+  "type": "missing",
+  "name": "zzzz",
+  "suggestions": [
+    "split-string"
+  ]
+}

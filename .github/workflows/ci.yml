@@ -77,3 +77,7 @@ jobs:
           check 1 -s zzzz
           check 0 -H algorithm
           check 1 -H algoritm
+          check 0 -r split string
+          check 1 -r zzzz
+          check 0 -c map unordered_map
+          check 1 -c zzzz yyyy

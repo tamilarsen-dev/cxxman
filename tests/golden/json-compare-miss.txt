@@ -1,0 +1,10 @@
+$ cxxman -c zzzz --json
+exit 1
+{
+  "schema": 1,
+  "type": "missing",
+  "name": "zzzz",
+  "suggestions": [
+    "map-vs-unordered_map"
+  ]
+}

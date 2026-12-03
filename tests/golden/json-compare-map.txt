@@ -1,0 +1,60 @@
+$ cxxman --json -c map unordered_map
+exit 0
+{
+  "schema": 1,
+  "type": "compare",
+  "id": "map-vs-unordered_map",
+  "title": "map vs unordered_map",
+  "subjects": [
+    "map",
+    "unordered_map"
+  ],
+  "tags": [
+    "hash map",
+    "dictionary",
+    "associative",
+    "which map",
+    "ordered map"
+  ],
+  "rows": [
+    {
+      "label": "Order",
+      "values": [
+        "sorted by key",
+        "unspecified"
+      ]
+    },
+    {
+      "label": "Lookup / insert",
+      "values": [
+        "O(log n)",
+        "O(1) average, O(n) worst"
+      ]
+    },
+    {
+      "label": "Key requires",
+      "values": [
+        "operator< (or a comparator)",
+        "std::hash<Key> and =="
+      ]
+    },
+    {
+      "label": "Insert invalidates",
+      "values": [
+        "nothing",
+        "iterators on rehash (references survive)"
+      ]
+    },
+    {
+      "label": "Range queries",
+      "values": [
+        "lower_bound, upper_bound, equal_range",
+        "none"
+      ]
+    }
+  ],
+  "verdicts": [
+    "Default to unordered_map for key lookups in hot paths.",
+    "Use map for ordered iteration, range queries, or keys without a hash."
+  ]
+}

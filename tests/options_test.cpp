@@ -98,7 +98,8 @@ TEST_CASE("usage errors") {
   CHECK(parse_with({"--colour", "never"}).error == "unknown option '--colour' (did you mean --color?)");
   CHECK(parse_with({"update"}).error == "'update' is not available yet");
   CHECK(parse_with({"--compare"}).error == "--compare needs two names or a compare id");
-  CHECK(parse_with({"-c", "map", "unordered_map", "--json"}).error == "--json works with a name, -s or -H");
+  CHECK(parse_with({"-c", "map", "unordered_map", "--json"}).json);
+  CHECK(parse_with({"-r", "split", "--json", "--copy"}).error == "'--json' and '--copy' do not go together");
   CHECK(parse_with({"-c", "map", "set", "--copy"}).error == "--copy does not apply to a compare");
   CHECK(parse_with({"-c", "map", "set"}).name == "map set");
   CHECK(parse_with({"--recipe"}).error == "--recipe needs a recipe id or words");
@@ -277,8 +278,8 @@ TEST_CASE("--json goes with a name, -s or -H, and no other card modifier") {
   CHECK(parse_with({"-s", "x", "--json"}).json);
   CHECK(parse_with({"--json", "-H", "vector"}).json);
   CHECK(parse_with({"sort", "--json", "--support"}).error.empty());
-  CHECK(parse_with({"--json"}).error == "--json works with a name, -s or -H");
-  CHECK(parse_with({"--list", "--json"}).error == "--json works with a name, -s or -H");
+  CHECK(parse_with({"--json"}).error == "--json works with a name, -s, -r, -c or -H");
+  CHECK(parse_with({"--list", "--json"}).error == "--json works with a name, -s, -r, -c or -H");
   CHECK(parse_with({"sort", "-e", "--json"}).error == "'-e' and '--json' do not go together");
   CHECK(parse_with({"sort", "--json", "--url"}).error == "'--json' and '--url' do not go together");
 }

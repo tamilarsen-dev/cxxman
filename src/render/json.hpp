@@ -23,6 +23,8 @@ std::string index_only(const Catalog& cat, std::span<const std::int32_t> rows,
                        std::span<const std::string_view> also);
 std::string ambiguous(std::string_view name, std::span<const std::string_view> candidates);
 std::string missing(std::string_view name, std::span<const std::string_view> suggestions);
+std::string recipe(const Recipe& r);
+std::string compare(const Compare& c);
 std::string search(const Catalog& cat, std::string_view query, std::span<const search::Hit> hits);
 // `names`: the known names of header `name`; `h`: its header file, or null.
 std::string header(std::string_view name, const Header* h, std::span<const NameInfo> names);

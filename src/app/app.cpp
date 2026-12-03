@@ -318,19 +318,33 @@ std::int32_t find_recipe(const Catalog& cat, std::string_view words) {
   return -1;
 }
 
+// "  recipes: split-string trim …" after a -r or -c miss.
+std::string id_list(std::string_view what, std::span<const std::string_view> ids, const View& v) {
+  std::vector<render::Line> items;
+  for (auto id : ids) items.emplace_back().add(id);
+  const std::string lead = "  " + std::string(what) + ": ";
+  return render::paint(render::flow(render::Line().add(lead), items, v.o.width, lead.size()), v.plain);
+}
+
 int show_recipe(const Invocation& inv, const Context& ctx, Output& io) {
   const View v = view_for(inv.settings, ctx);
   const std::int32_t i = find_recipe(ctx.catalog, inv.name);
   if (i < 0) {
-    io.err += "cxxman: no recipe for '" + inv.name + "'\n";
-    if (!ctx.catalog.recipes.empty()) {
-      std::vector<render::Line> items;
-      for (const auto& r : ctx.catalog.recipes) items.emplace_back().add(r.id);
-      io.err += render::paint(render::flow(render::Line().add("  recipes: "), items, v.o.width, 11), v.plain);
+    std::vector<std::string_view> ids;
+    for (const auto& r : ctx.catalog.recipes) ids.push_back(r.id);
+    if (inv.json) {
+      io.out += render::json::missing(inv.name, ids);
+      return 1;
     }
+    io.err += "cxxman: no recipe for '" + inv.name + "'\n";
+    if (!ids.empty()) io.err += id_list("recipes", ids, v);
     return 1;
   }
   const Recipe& r = ctx.catalog.recipes[static_cast<std::size_t>(i)];
+  if (inv.json) {
+    io.out += render::json::recipe(r);
+    return 0;
+  }
   if (inv.show != Show::Copy) {
     io.out += render::paint(render::recipe(ctx.catalog, r, v.o), v.style);
     return 0;
@@ -394,16 +408,18 @@ int show_compare(const Invocation& inv, const Context& ctx, Output& io) {
   const View v = view_for(inv.settings, ctx);
   const std::int32_t i = find_compare(ctx.catalog, inv.name);
   if (i < 0) {
-    io.err += "cxxman: no compare for '" + inv.name + "'\n";
-    if (!ctx.catalog.compares.empty()) {
-      std::vector<render::Line> items;
-      for (const auto& c : ctx.catalog.compares) items.emplace_back().add(c.id);
-      io.err += render::paint(render::flow(render::Line().add("  compares: "), items, v.o.width, 12), v.plain);
+    std::vector<std::string_view> ids;
+    for (const auto& c : ctx.catalog.compares) ids.push_back(c.id);
+    if (inv.json) {
+      io.out += render::json::missing(inv.name, ids);
+      return 1;
     }
+    io.err += "cxxman: no compare for '" + inv.name + "'\n";
+    if (!ids.empty()) io.err += id_list("compares", ids, v);
     return 1;
   }
-  io.out += render::paint(render::compare(ctx.catalog, ctx.catalog.compares[static_cast<std::size_t>(i)], v.o),
-                          v.style);
+  const Compare& c = ctx.catalog.compares[static_cast<std::size_t>(i)];
+  io.out += inv.json ? render::json::compare(c) : render::paint(render::compare(ctx.catalog, c, v.o), v.style);
   return 0;
 }
 

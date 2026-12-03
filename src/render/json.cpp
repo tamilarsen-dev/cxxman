@@ -150,7 +150,59 @@ void groups(Writer& w, std::span<const Group> gs) {
   w.close(']');
 }
 
+void gotchas(Writer& w, std::span<const Gotcha> gs) {
+  w.open('[');
+  for (const auto& g : gs) {
+    w.open('{');
+    w.key("level").str(to_string(g.level));
+    w.key("text").str(g.text);
+    w.close('}');
+  }
+  w.close(']');
+}
+
 }  // namespace
+
+std::string recipe(const Recipe& r) {
+  Writer w;
+  w.document("recipe");
+  w.key("id").str(r.id);
+  w.key("title").str(r.title);
+  w.key("summary").str(r.summary);
+  w.key("tags").strings(r.tags);
+  w.key("variants").open('[');
+  for (const auto& v : r.variants) {
+    w.open('{');
+    w.key("title").str(v.title);
+    w.key("code").str(v.code);
+    w.key("since").std_value(v.std);
+    w.close('}');
+  }
+  w.close(']');
+  w.key("gotchas");
+  gotchas(w, r.gotchas);
+  w.key("uses").strings(r.uses);
+  return w.done();
+}
+
+std::string compare(const Compare& c) {
+  Writer w;
+  w.document("compare");
+  w.key("id").str(c.id);
+  w.key("title").str(c.title);
+  w.key("subjects").strings(c.subjects);
+  w.key("tags").strings(c.tags);
+  w.key("rows").open('[');
+  for (const auto& r : c.rows) {
+    w.open('{');
+    w.key("label").str(r.label);
+    w.key("values").strings(r.values);
+    w.close('}');
+  }
+  w.close(']');
+  w.key("verdicts").strings(c.verdicts);
+  return w.done();
+}
 
 std::string quote(std::string_view s) {
   constexpr char hex[] = "0123456789abcdef";
@@ -216,14 +268,8 @@ std::string card(const Entry& e, std::span<const std::string_view> also) {
     w.close('}');
   }
   w.close(']');
-  w.key("gotchas").open('[');
-  for (const auto& g : e.gotchas) {
-    w.open('{');
-    w.key("level").str(to_string(g.level));
-    w.key("text").str(g.text);
-    w.close('}');
-  }
-  w.close(']');
+  w.key("gotchas");
+  gotchas(w, e.gotchas);
   w.key("complexity").opt(e.complexity);
   w.key("support");
   support(w, e.support);
