@@ -21,6 +21,6 @@ Remove elements at a position or in a range.
     element
   ~ erasing near the front shifts every later element
 
-O(elements after the erased ones)
+O(erased + elements after them)
 see: vector::clear vector::pop_back remove unique
                                   cxxman vector::erase --web

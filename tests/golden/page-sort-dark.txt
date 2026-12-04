@@ -25,14 +25,14 @@ Sort a range in ascending order. Not stable.
       sort(R&& r, Comp comp = {}, Proj proj = {});
 
 \e[1mDESCRIPTION\e[0m
-  Puts [first, last) in ascending order: by < (1) or comp (2); (3-4) add an
-  execution policy; (5-6) are the ranges versions, with a projection. Elements
-  that compare equal may end up in any order.
+  Puts the range in ascending order by < or comp; (3-4) take an execution
+  policy, (5-6) are ranges::sort. Equal elements may end up in any order.
 
 \e[1mPARAMETERS\e[0m
-  \e[38;2;152;195;121mfirst, last\e[0m  the range; random-access iterators
+  \e[38;2;152;195;121mfirst, last\e[0m  the range, random-access; (6) takes the whole range r
   \e[38;2;152;195;121mcomp\e[0m         comp(a, b) -> bool: true if a goes before b
   \e[38;2;152;195;121mproj\e[0m         applied to each element before comp (5-6)
+  \e[38;2;152;195;121mpolicy\e[0m       execution policy, e.g. std::execution::par (3-4)
 
 \e[1mRETURN VALUE\e[0m
   (1-4) nothing; (5-6) an iterator to the end of the range

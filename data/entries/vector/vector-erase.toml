@@ -7,7 +7,7 @@ since      = "C++98"
 badges     = ["constexpr C++20"]
 summary    = "Remove elements at a position or in a range."
 tags       = ["remove", "delete", "erase", "remove element", "remove if"]
-complexity = "O(elements after the erased ones)"
+complexity = "O(erased + elements after them)"
 url        = "container/vector/erase"
 see_also   = ["vector::clear", "vector::pop_back", "remove", "unique"]
 

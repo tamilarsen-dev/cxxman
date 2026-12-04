@@ -120,11 +120,11 @@ exit 0
     }
   ],
   "page": {
-    "description": "Puts [first, last) in ascending order: by < (1) or comp (2); (3-4) add\nan execution policy; (5-6) are the ranges versions, with a projection.\nElements that compare equal may end up in any order.",
+    "description": "Puts the range in ascending order by < or comp; (3-4) take an execution\npolicy, (5-6) are ranges::sort. Equal elements may end up in any order.",
     "params": [
       {
         "name": "first, last",
-        "text": "the range; random-access iterators"
+        "text": "the range, random-access; (6) takes the whole range r"
       },
       {
         "name": "comp",
@@ -133,6 +133,10 @@ exit 0
       {
         "name": "proj",
         "text": "applied to each element before comp (5-6)"
+      },
+      {
+        "name": "policy",
+        "text": "execution policy, e.g. std::execution::par (3-4)"
       }
     ],
     "returns": [

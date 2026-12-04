@@ -58,9 +58,8 @@ std::vector<Person> people{{"Ana", 30}, {"Budi", 25}};
 
 [page]
 description = """
-Puts [first, last) in ascending order: by < (1) or comp (2); (3-4) add
-an execution policy; (5-6) are the ranges versions, with a projection.
-Elements that compare equal may end up in any order."""
+Puts the range in ascending order by < or comp; (3-4) take an execution
+policy, (5-6) are ranges::sort. Equal elements may end up in any order."""
 returns     = ["(1-4) nothing; (5-6) an iterator to the end of the range"]
 throws      = [
   "(1-2, 5-6) none of its own; what comp, proj or a move throws escapes",
@@ -73,7 +72,7 @@ requires    = [
 
 [[page.param]]
 name = "first, last"
-text = "the range; random-access iterators"
+text = "the range, random-access; (6) takes the whole range r"
 
 [[page.param]]
 name = "comp"
@@ -83,6 +82,9 @@ text = "comp(a, b) -> bool: true if a goes before b"
 name = "proj"
 text = "applied to each element before comp (5-6)"
 
+[[page.param]]
+name = "policy"
+text = "execution policy, e.g. std::execution::par (3-4)"
 [[page.history]]
 std  = "C++17"
 text = "execution-policy overloads (3-4)"

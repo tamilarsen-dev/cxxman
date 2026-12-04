@@ -38,7 +38,7 @@ INVALIDATION
   element, end() included; those before it stay valid
 
 COMPLEXITY
-  O(elements after the erased ones)
+  O(erased + elements after them)
 
 EXAMPLES
   // remove index 1
