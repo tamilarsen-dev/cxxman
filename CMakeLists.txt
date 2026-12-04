@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 project(cxxman VERSION 0.9.0 LANGUAGES CXX)
 
 # Appended to PROJECT_VERSION in the displayed version; empty for releases.
-set(CXXMAN_VERSION_SUFFIX "-dev")
+set(CXXMAN_VERSION_SUFFIX "")
 set(CXXMAN_VERSION "${PROJECT_VERSION}${CXXMAN_VERSION_SUFFIX}")
 # Only for trying `update` by hand: report an older version (PLAN 12.1 M7).
 set(CXXMAN_VERSION_OVERRIDE "" CACHE STRING "Report this version instead (to test the updater)")
