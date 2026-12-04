@@ -76,5 +76,17 @@ exit 0
     "is_sorted"
   ],
   "url": "https://en.cppreference.com/cpp/algorithm/sort",
-  "also": []
+  "also": [],
+  "synopsis": [],
+  "page": {
+    "description": null,
+    "params": [],
+    "returns": [],
+    "throws": [],
+    "requires": [],
+    "invalidates": null,
+    "notes": [],
+    "history": [],
+    "program": null
+  }
 }

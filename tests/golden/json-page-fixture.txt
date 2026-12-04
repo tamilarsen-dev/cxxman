@@ -1,0 +1,102 @@
+$ cxxman vector::size --json
+exit 0
+{
+  "schema": 1,
+  "type": "card",
+  "id": "vector::size",
+  "name": "std::vector::size",
+  "kind": "member",
+  "header": "vector",
+  "parent": "vector",
+  "since": "C++98",
+  "badges": [
+    "constexpr C++20"
+  ],
+  "summary": "Number of elements.",
+  "aliases": [],
+  "signatures": [
+    {
+      "text": "size() -> size_type",
+      "note": null,
+      "since": null
+    }
+  ],
+  "members": [],
+  "examples": [
+    {
+      "code": "std::size_t n = v.size();",
+      "comment": null,
+      "since": null
+    }
+  ],
+  "gotchas": [
+    {
+      "level": "warn",
+      "text": "size() is unsigned: v.size() - 1 wraps when v is empty"
+    }
+  ],
+  "complexity": "O(1)",
+  "support": null,
+  "see_also": [
+    "vector",
+    "string::size"
+  ],
+  "url": "https://en.cppreference.com/cpp/container/vector/size",
+  "also": [],
+  "synopsis": [
+    {
+      "text": "size_type size() const noexcept;",
+      "since": "C++98",
+      "removed": null,
+      "attrs": [
+        "constexpr C++20"
+      ]
+    },
+    {
+      "text": "template<class Self>\nauto size(this Self&& self) noexcept;",
+      "since": "C++23",
+      "removed": "C++26",
+      "attrs": [
+        "constexpr C++23",
+        "deprecated C++26"
+      ]
+    }
+  ],
+  "page": {
+    "description": "Counts the elements.\nThe count is stored, not computed.",
+    "params": [
+      {
+        "name": "(none)",
+        "text": "size() takes no arguments"
+      }
+    ],
+    "returns": [
+      "the number of elements"
+    ],
+    "throws": [
+      "none (noexcept)"
+    ],
+    "requires": [
+      "the vector is not being modified by another thread"
+    ],
+    "invalidates": "nothing",
+    "notes": [
+      "size() == std::distance(begin(), end()), but always O(1)"
+    ],
+    "history": [
+      {
+        "since": "C++11",
+        "text": "noexcept"
+      },
+      {
+        "since": "C++20",
+        "text": "constexpr"
+      }
+    ],
+    "program": {
+      "code": "#include <iostream>\n#include <vector>\nint main() {\n    std::vector v{1, 2, 3};\n    std::cout << v.size() << '\\n' << v.empty() << '\\n';\n}",
+      "output": "3\n0\n",
+      "since": "C++17"
+    }
+  }
+}

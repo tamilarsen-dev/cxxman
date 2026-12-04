@@ -75,3 +75,16 @@ TEST_CASE("json header: groups from the header file, every name once") {
         "}\n");
   CHECK(json::header("x", nullptr, {}).find("\"groups\": [],") != std::string::npos);
 }
+
+TEST_CASE("json index: each place carries its declarations") {
+  using namespace cxxman;
+  const std::string_view attrs[] = {"constexpr C++23"};
+  const Decl decls[] = {{"void* frob(std::size_t n);", Std::Cpp11, Std::Unknown, attrs}};
+  const IndexName index[] = {{"frob", "cstdlib", "memory/c/frob", Kind::Function, Std::Unknown, -1, decls}};
+  const Catalog cat{{}, index, {}};
+  const std::int32_t rows[] = {0};
+  const std::string out = render::json::index_only(cat, rows, {});
+  CHECK(out.find("\"synopsis\": [\n        {\n          \"text\": \"void* frob(std::size_t n);\",\n"
+                 "          \"since\": \"C++11\",\n          \"removed\": null,\n"
+                 "          \"attrs\": [\n            \"constexpr C++23\"\n          ]") != std::string::npos);
+}

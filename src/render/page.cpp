@@ -75,9 +75,9 @@ void columns(Block& out, const std::vector<std::pair<Line, std::string_view>>& r
   }
 }
 
-// The declarations of a card: those of its id, then of its aliases, from the
-// index rows of its header.
-std::vector<Decl> decls_of(const Catalog& cat, const Entry& e) {
+}  // namespace
+
+std::vector<Decl> declarations_of(const Catalog& cat, const Entry& e) {
   std::vector<std::string_view> names{e.id};
   for (auto a : e.aliases) names.push_back(a.starts_with("std::") ? a.substr(5) : a);
   std::vector<Decl> out;
@@ -92,6 +92,8 @@ std::vector<Decl> decls_of(const Catalog& cat, const Entry& e) {
   }
   return out;
 }
+
+namespace {
 
 // `l` without its first `n` columns, which are spaces.
 Line drop_lead(const Line& l, std::size_t n) {
@@ -132,7 +134,7 @@ std::size_t label_width(std::size_t count) {
 Part synopsis(const Catalog& cat, const Entry& e, const Options& o) {
   Part p{.section = Section::Synopsis, .heading = "SYNOPSIS"};
   push(p.body, code_lines("#include <" + std::string(e.header) + ">", o, false));
-  if (const auto decls = decls_of(cat, e); !decls.empty()) {
+  if (const auto decls = declarations_of(cat, e); !decls.empty()) {
     declarations(p.body, decls, e.badges, e.since, p.hidden, o);
     return p;
   }

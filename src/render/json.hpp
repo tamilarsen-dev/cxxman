@@ -18,7 +18,7 @@ inline constexpr int schema = 1;
 // are not valid UTF-8 become U+FFFD.
 std::string quote(std::string_view s);
 
-std::string card(const Entry& e, std::span<const std::string_view> also);
+std::string card(const Catalog& cat, const Entry& e, std::span<const std::string_view> also);
 std::string index_only(const Catalog& cat, std::span<const std::int32_t> rows,
                        std::span<const std::string_view> also);
 std::string ambiguous(std::string_view name, std::span<const std::string_view> candidates);

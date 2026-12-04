@@ -9,7 +9,8 @@ contract. Schema version: **1**.
 - Works with `cxxman <name>`, `-s <words>`, `-r <words>`, `-c <names>` and
   `-H <header>`. With any other
   action, or with another card modifier (`-e`, `--sig`, `-b`, `--include`,
-  `--url`, `--copy`, `--web`), it is a usage error.
+  `--url`, `--copy`, `--web`), it is a usage error. `--page` and `-S` are
+  ignored: a card always carries its page fields.
 - Output is UTF-8 and never colored. Whitespace and key order are not part
   of the contract.
 - Every document has `"schema": 1` and a `"type"`.
@@ -65,9 +66,26 @@ as without `--json`.
   "support": null,
   "see_also": ["stable_sort", "partial_sort", "nth_element", "is_sorted"],
   "url": "https://en.cppreference.com/cpp/algorithm/sort",
-  "also": []
+  "also": [],
+  "synopsis": [
+    {"text": "template<class RandomIt>\nvoid sort(RandomIt first, RandomIt last);",
+     "since": "C++98", "removed": null, "attrs": ["constexpr C++20"]}
+  ],
+  "page": {
+    "description": "Reorders [first, last) into ascending order ...",
+    "params": [{"name": "first, last", "text": "the range; random-access iterators"}],
+    "returns": ["(1-4) nothing"],
+    "throws": ["(1-2) whatever comp, a swap or a move throws"],
+    "requires": ["comp is a strict weak ordering (never <=)"],
+    "invalidates": null,
+    "notes": [],
+    "history": [{"since": "C++20", "text": "constexpr; ranges::sort"}],
+    "program": {"code": "#include <algorithm>\n...", "output": "1 2 3\n", "since": null}
+  }
 }
 ```
+
+(The `synopsis` and `page` values above are illustrative.)
 
 - `parent`: the class id of a member card (`"vector"`), else `null`.
 - `members`: for a class, `[{"title": "Access", "names": ["at", …], "since": null}]`.
@@ -76,6 +94,17 @@ as without `--json`.
 - `support`: `null`, or `{"gcc", "clang", "apple_clang", "msvc", "ftm",
   "ftm_value"}`, each a string or `null`.
 - `also`: members of classes with the same name (`"string::size"`).
+- `synopsis`: the declarations of the card's id, then of its aliases
+  (PLAN §5.9), in SYNOPSIS order, so item *n* is the page's `(n)`. `[]`
+  when there are none; the page then numbers `signatures` instead. `text`
+  may hold several lines; `removed` is the standard that removed it, or
+  `null`; `attrs` are badges of this declaration (`"constexpr C++20"`).
+- `page`: the man-style sections (PLAN §4.11, §5.8). Always an object;
+  every key is present. `description` and `invalidates` may hold several
+  lines (lines as written), or are `null`. `requires` holds the
+  preconditions (PRECONDITIONS on the page). `program` is `null` or a
+  whole program with its exact stdout (`output`, LF line ends) and the
+  standard it needs (`since`, `null` for the default).
 
 ### `index` (exit 0): a known name without a card
 
@@ -86,13 +115,16 @@ as without `--json`.
   "name": "istringstream",
   "places": [
     {"header": "sstream", "kind": "alias", "since": null,
-     "url": "https://en.cppreference.com/cpp/io/basic_istringstream"}
+     "url": "https://en.cppreference.com/cpp/io/basic_istringstream",
+     "synopsis": []}
   ],
   "also": []
 }
 ```
 
-A name in several headers has one `places` item per header.
+A name in several headers has one `places` item per header. Each item's
+`synopsis` has the same shape as a card's: the declarations of the name
+in that header, or `[]`.
 
 ### `ambiguous` (exit 2)
 

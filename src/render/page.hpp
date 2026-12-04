@@ -14,6 +14,10 @@
 
 namespace cxxman::render {
 
+// The declarations of a card (PLAN §5.9): those of its id, then of its
+// aliases, from the index rows of its header.
+std::vector<Decl> declarations_of(const Catalog& cat, const Entry& e);
+
 // The page of a card. `also` lists members of other classes with the same name.
 Block page(const Catalog& cat, const Entry& e, std::span<const std::string_view> also,
            const Options& o);

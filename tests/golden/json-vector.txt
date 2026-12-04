@@ -120,5 +120,17 @@ exit 0
     "list"
   ],
   "url": "https://en.cppreference.com/cpp/container/vector",
-  "also": []
+  "also": [],
+  "synopsis": [],
+  "page": {
+    "description": null,
+    "params": [],
+    "returns": [],
+    "throws": [],
+    "requires": [],
+    "invalidates": null,
+    "notes": [],
+    "history": [],
+    "program": null
+  }
 }

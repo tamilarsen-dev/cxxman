@@ -1,6 +1,7 @@
 #include "render/json.hpp"
 
 #include "render/card.hpp"
+#include "render/page.hpp"
 
 #include <cstddef>
 #include <string>
@@ -161,6 +162,56 @@ void gotchas(Writer& w, std::span<const Gotcha> gs) {
   w.close(']');
 }
 
+void decls(Writer& w, std::span<const Decl> ds) {
+  w.open('[');
+  for (const auto& d : ds) {
+    w.open('{');
+    w.key("text").str(d.text);
+    w.key("since").std_value(d.since);
+    w.key("removed").std_value(d.removed);
+    w.key("attrs").strings(d.attrs);
+    w.close('}');
+  }
+  w.close(']');
+}
+
+void page(Writer& w, const Page& p, const Program& prog) {
+  w.open('{');
+  w.key("description").opt(p.description);
+  w.key("params").open('[');
+  for (const auto& x : p.params) {
+    w.open('{');
+    w.key("name").str(x.name);
+    w.key("text").str(x.text);
+    w.close('}');
+  }
+  w.close(']');
+  w.key("returns").strings(p.returns);
+  w.key("throws").strings(p.throws);
+  w.key("requires").strings(p.preconditions);
+  w.key("invalidates").opt(p.invalidates);
+  w.key("notes").strings(p.notes);
+  w.key("history").open('[');
+  for (const auto& h : p.history) {
+    w.open('{');
+    w.key("since").std_value(h.std);
+    w.key("text").str(h.text);
+    w.close('}');
+  }
+  w.close(']');
+  w.key("program");
+  if (prog.code.empty()) {
+    w.null();
+  } else {
+    w.open('{');
+    w.key("code").str(prog.code);
+    w.key("output").str(prog.output);
+    w.key("since").std_value(prog.std);
+    w.close('}');
+  }
+  w.close('}');
+}
+
 }  // namespace
 
 std::string recipe(const Recipe& r) {
@@ -236,7 +287,7 @@ std::string quote(std::string_view s) {
   return out;
 }
 
-std::string card(const Entry& e, std::span<const std::string_view> also) {
+std::string card(const Catalog& cat, const Entry& e, std::span<const std::string_view> also) {
   Writer w;
   w.document("card");
   w.key("id").str(e.id);
@@ -276,6 +327,10 @@ std::string card(const Entry& e, std::span<const std::string_view> also) {
   w.key("see_also").strings(e.see_also);
   w.key("url").str(reference_url(e.url));
   w.key("also").strings(also);
+  w.key("synopsis");
+  decls(w, declarations_of(cat, e));
+  w.key("page");
+  page(w, e.page, e.program);
   return w.done();
 }
 
@@ -292,6 +347,8 @@ std::string index_only(const Catalog& cat, std::span<const std::int32_t> rows,
     w.key("kind").opt(to_string(n.kind));
     w.key("since").std_value(n.since);
     w.key("url").str(reference_url(n.url));
+    w.key("synopsis");
+    decls(w, n.decls);
     w.close('}');
   }
   w.close(']');

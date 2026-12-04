@@ -167,6 +167,7 @@ const std::vector<Case> cases = {
     {"json-erase", {"erase", "--json"}, {}},
     {"json-ambiguous-size", {"size", "--json"}, {}, {}, true},
     {"json-support-fixture", {"vector", "--json"}, {}, {}, true},
+    {"json-page-fixture", {"vector::size", "--json"}, {}, {}, true},
     {"json-miss-srot", {"srot", "--json"}, {}},
     {"json-search-remove-duplicates", {"-s", "remove", "duplicates", "--json"}, {}},
     {"json-search-split-string", {"--json", "-s", "split", "string"}, {}},

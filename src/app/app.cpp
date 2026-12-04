@@ -315,7 +315,7 @@ int show_name(const Invocation& inv, const Context& ctx, Output& io) {
   if (inv.json) {
     switch (r.what) {
       case Resolution::What::Card:
-        io.out += render::json::card(ctx.catalog.entries[static_cast<std::size_t>(r.entry)], r.also);
+        io.out += render::json::card(ctx.catalog, ctx.catalog.entries[static_cast<std::size_t>(r.entry)], r.also);
         return 0;
       case Resolution::What::Index: io.out += render::json::index_only(ctx.catalog, r.rows, r.also); return 0;
       case Resolution::What::Ambiguous: io.out += render::json::ambiguous(inv.name, r.also); return 2;
