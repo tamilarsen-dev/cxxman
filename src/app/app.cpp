@@ -7,6 +7,7 @@
 #include "render/compare.hpp"
 #include "render/json.hpp"
 #include "render/lists.hpp"
+#include "render/page.hpp"
 #include "render/recipe.hpp"
 #include "search/fuzzy.hpp"
 #include "search/search.hpp"
@@ -52,6 +53,7 @@ constexpr std::string_view help_text =
     "  -e, --examples            every example, code unwrapped\n"
     "  --sig                     signatures only\n"
     "  -b, --brief               one line: name, header, summary\n"
+    "  --page, --card            the man-style page; the card even with view = page\n"
     "  --include                 the #include line\n"
     "  --support                 compiler versions and feature-test macro\n"
     "  --url, --web              print or open the cppreference page\n"
@@ -62,6 +64,7 @@ constexpr std::string_view help_text =
     "  --std 11..26 [--strict]   mark (or hide) what is newer than your standard\n"
     "  --color auto|always|never, --theme dark|light|mono\n"
     "  --width N                 60 to 100 columns\n"
+    "  --view card|page          what cxxman <name> shows (config key: view)\n"
     "  --ascii, --no-hyperlinks, --pager auto|always|never\n"
     "\n"
     "other:\n"
@@ -204,7 +207,13 @@ int show_card(const Invocation& inv, const Catalog& cat, const Entry& e,
     return 1;
   };
   switch (inv.show) {
-    case Show::Card: io.out += render::paint(render::card(cat, e, also, v.o), v.style); return 0;
+    case Show::Card:
+      if (inv.settings.view != NameView::Page || inv.card) {
+        io.out += render::paint(render::card(cat, e, also, v.o), v.style);
+        return 0;
+      }
+      [[fallthrough]];
+    case Show::Page: io.out += render::paint(render::page(cat, e, also, v.o), v.style); return 0;
     case Show::Examples:
       if (e.examples.empty()) return none("examples");
       io.out += render::paint(render::examples_only(e, v.o), v.style);
@@ -240,6 +249,12 @@ int show_card(const Invocation& inv, const Catalog& cat, const Entry& e,
 // A known name without a card: only its header and URL are known.
 int show_index(const Invocation& inv, const Catalog& cat, const Resolution& r, const View& v,
                Output& io) {
+  const bool page = inv.show == Show::Page || (inv.show == Show::Card && !inv.card &&
+                                                inv.settings.view == NameView::Page);
+  if (page) {
+    io.out += render::paint(render::index_page(cat, r.rows, r.also, v.o), v.style);
+    return 0;
+  }
   if (inv.show == Show::Card) {
     io.out += render::paint(render::index_only(cat, r.rows, r.also, v.o), v.style);
     return 0;

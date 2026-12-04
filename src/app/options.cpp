@@ -30,6 +30,7 @@ constexpr Flag flags[] = {
     {"--ascii", "", "ascii", false, "true", true},
     {"--no-hyperlinks", "", "hyperlinks", false, "never", true},
     {"--pager", "", "pager", true, "", true},
+    {"--view", "", "view", true, "", true},
     {"--version", "", "", false, "", true},
     {"--help", "", "", false, "", true},
     {"--config", "", "", false, "", true},
@@ -55,6 +56,8 @@ constexpr Flag flags[] = {
     {"--complete", "", "", true, "", true, true},
     {"--recipe", "-r", "", false, "", true},
     {"--compare", "-c", "", false, "", true},
+    {"--page", "", "", false, "", true},
+    {"--card", "", "", false, "", true},
 };
 
 constexpr std::string_view shells[] = {"bash", "zsh", "fish", "powershell"};
@@ -63,7 +66,7 @@ constexpr std::string_view shells[] = {"bash", "zsh", "fish", "powershell"};
 constexpr std::pair<std::string_view, Show> show_flags[] = {
     {"--examples", Show::Examples}, {"--sig", Show::Signatures}, {"--brief", Show::Brief},
     {"--include", Show::Include},   {"--url", Show::Url},       {"--web", Show::Web},
-    {"--copy", Show::Copy},
+    {"--copy", Show::Copy},         {"--page", Show::Page},
 };
 
 constexpr std::string_view later_commands[] = {"update", "check-updates", "self-update"};
@@ -126,6 +129,10 @@ std::string apply(Settings& s, std::string_view key, std::string_view v, Source 
     if (ec != std::errc{} || end != v.data() + v.size() || w <= 0)
       return "width must be a number of columns, not '" + std::string(v) + "'";
     s.width = w;
+  } else if (key == "view") {
+    if (v == "card") s.view = NameView::Card;
+    else if (v == "page") s.view = NameView::Page;
+    else return "view must be card or page, not '" + std::string(v) + "'";
   } else if (key == "strict" || key == "ascii" || key == "interactive") {
     auto b = bool_of(v);
     if (!b) return std::string(key) + " must be true or false, not '" + std::string(v) + "'";
@@ -264,11 +271,17 @@ bool parse_args(Invocation& inv, std::span<const std::string> args, Source src, 
 
     const std::string_view flag = f->name;
     if (auto it = std::ranges::find(show_flags, flag, &std::pair<std::string_view, Show>::first);
-        it != std::end(show_flags) || flag == "--support") {
+        it != std::end(show_flags) || flag == "--support" || flag == "--card") {
       if (flag == "--support") {
         inv.support = true;
+      } else if (flag == "--card") {
+        if (inv.show == Show::Page) return fail("'--page' and '--card' do not go together");
+        inv.card = true;
       } else {
-        if (inv.json) return fail("'--json' and '" + name + "' do not go together");
+        if (it->second == Show::Page && inv.card) return fail("'--card' and '--page' do not go together");
+        // --json always carries the page fields, so it ignores --page (PLAN §3.6).
+        if (inv.json && it->second != Show::Page)
+          return fail("'--json' and '" + name + "' do not go together");
         if (inv.show != Show::Card && inv.show != it->second)
           return fail("'" + show_flag + "' and '" + name + "' do not go together");
         inv.show = it->second;
@@ -278,7 +291,7 @@ bool parse_args(Invocation& inv, std::span<const std::string> args, Source src, 
       continue;
     }
     if (flag == "--json") {
-      if (inv.show != Show::Card) return fail("'" + show_flag + "' and '--json' do not go together");
+      if (inv.show != Show::Card && inv.show != Show::Page) return fail("'" + show_flag + "' and '--json' do not go together");
       inv.json = true;
       continue;
     }
@@ -389,6 +402,7 @@ std::string Settings::value_of(std::string_view key) const {
   if (key == "width") return width > 0 ? std::to_string(width) : "auto";
   if (key == "ascii") return ascii ? (*ascii ? "true" : "false") : "auto";
   if (key == "interactive") return interactive ? "true" : "false";
+  if (key == "view") return view == NameView::Page ? "page" : "card";
   return {};
 }
 

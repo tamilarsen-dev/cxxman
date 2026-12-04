@@ -20,7 +20,6 @@ constexpr std::size_t max_index_rows = 8;
 
 // The parts of a card that --std --strict leaves.
 struct Parts {
-  std::vector<std::pair<std::string_view, Std>> badges;
   std::vector<Signature> signatures;
   std::vector<Group> members;
   std::vector<Snippet> examples;
@@ -29,8 +28,6 @@ struct Parts {
 
 Parts parts_of(const Entry& e, const Options& o) {
   Parts p;
-  for (auto b : e.badges)
-    if (const Std s = std_of_badge(b); !p.hidden.hides(s, o)) p.badges.emplace_back(b, s);
   for (const auto& s : e.signatures)
     if (!p.hidden.hides(s.since, o)) p.signatures.push_back(s);
   for (const auto& g : e.members)
@@ -48,20 +45,6 @@ std::string title_text(const Entry& e) {
       return std::string(e.name) + std::string(s.substr(e.id.size()));
   }
   return std::string(e.name);
-}
-
-// Title, header and badges.
-void head(Block& out, const Entry& e, const Parts& p, const Options& o) {
-  Line title;
-  title.add(title_text(e), Role::Title, reference_url(e.url)).add("  ");
-  title.add("<" + std::string(e.header) + ">", Role::Header, header_url(e.header));
-  Line badges;
-  if (e.since != Std::Unknown) badges.append(std_badge(to_string(e.since), e.since, o));
-  for (auto [b, s] : p.badges) {
-    if (!badges.empty()) badges.add(sep(o), Role::Badge);
-    badges.append(std_badge(b, s, o));
-  }
-  title_block(out, std::move(title), badges, o.width);
 }
 
 void signatures(Block& out, std::span<const Signature> sigs, const Options& o) {
@@ -134,6 +117,36 @@ void members(Block& out, const Catalog& cat, const Entry& e, std::span<const Gro
   }
 }
 
+
+}  // namespace
+
+namespace parts {
+
+void entry_head(Block& out, const Entry& e, Hidden& hidden, const Options& o, bool summary) {
+  Line title;
+  title.add(title_text(e), Role::Title, reference_url(e.url)).add("  ");
+  title.add("<" + std::string(e.header) + ">", Role::Header, header_url(e.header));
+  Line badges;
+  if (e.since != Std::Unknown) badges.append(std_badge(to_string(e.since), e.since, o));
+  for (auto b : e.badges) {
+    const Std s = std_of_badge(b);
+    if (hidden.hides(s, o)) continue;
+    if (!badges.empty()) badges.add(sep(o), Role::Badge);
+    badges.append(std_badge(b, s, o));
+  }
+  title_block(out, std::move(title), badges, o.width);
+  if (summary) push(out, flow(Line{}, words(e.summary), o.width, 0));
+}
+
+std::vector<Line> name_items(const Catalog& cat, std::span<const std::string_view> names) {
+  std::vector<Line> items;
+  for (auto name : names) {
+    const std::string url = card_url(cat, name);
+    items.emplace_back().add(name, url.empty() ? Role::Plain : Role::Link, url);
+  }
+  return items;
+}
+
 void examples(Block& out, std::span<const Snippet> xs, const Options& o, bool wrap) {
   struct Ex {
     Block code;
@@ -171,9 +184,7 @@ void examples(Block& out, std::span<const Snippet> xs, const Options& o, bool wr
   }
 }
 
-// "gcc 13 · clang 17 · msvc 19.29 · __cpp_lib_format" (PLAN §4.3): shown with
-// --support, or with --std C++20 or later when the card has support data.
-void support_line(Block& out, const Entry& e, const Options& o) {
+std::vector<Line> support_items(const Entry& e, const Options& o) {
   const Support& s = e.support;
   std::vector<Line> items;
   auto item = [&](std::string text) {
@@ -185,12 +196,15 @@ void support_line(Block& out, const Entry& e, const Options& o) {
        {P{"gcc", s.gcc}, P{"clang", s.clang}, P{"apple clang", s.apple_clang}, P{"msvc", s.msvc}})
     if (!version.empty()) item(std::string(label) + " " + std::string(version));
   if (!s.ftm.empty()) item(std::string(s.ftm));
+  return items;
+}
 
-  if (items.empty()) {
-    if (o.support) out.emplace_back().add("no support data yet", Role::Badge);
-    return;
-  }
-  if (o.support || (o.std != Std::Unknown && o.std >= Std::Cpp20)) push(out, flow(Line{}, items, o.width, 0));
+std::string display_name(const IndexName& n) {
+  const bool macro = n.kind == Kind::Macro ||
+                     std::ranges::all_of(n.name, [](char c) {
+                       return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+                     });
+  return macro ? std::string(n.name) : "std::" + std::string(n.name);
 }
 
 void also_line(Block& out, std::span<const std::string_view> also, const Options& o) {
@@ -204,15 +218,7 @@ void also_line(Block& out, std::span<const std::string_view> also, const Options
   push(out, flow(lead, items, o.width, 6, 2));
 }
 
-std::string display_name(const IndexName& n) {
-  const bool macro = n.kind == Kind::Macro ||
-                     std::ranges::all_of(n.name, [](char c) {
-                       return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
-                     });
-  return macro ? std::string(n.name) : "std::" + std::string(n.name);
-}
-
-}  // namespace
+}  // namespace parts
 
 Std std_of_badge(std::string_view badge) {
   const auto at = badge.rfind("C++");
@@ -234,9 +240,8 @@ std::string card_url(const Catalog& cat, std::string_view name) {
 Block card(const Catalog& cat, const Entry& e, std::span<const std::string_view> also,
            const Options& o) {
   Block out;
-  const Parts p = parts_of(e, o);
-  head(out, e, p, o);
-  push(out, flow(Line{}, words(e.summary), o.width, 0));
+  Parts p = parts_of(e, o);
+  entry_head(out, e, p.hidden, o, true);
 
   if (!p.signatures.empty()) {
     blank(out);
@@ -258,7 +263,13 @@ Block card(const Catalog& cat, const Entry& e, std::span<const std::string_view>
 
   blank(out);
   if (!e.complexity.empty()) out.emplace_back().add(e.complexity);
-  support_line(out, e, o);
+  // "gcc 13 · clang 17 · msvc 19.29 · __cpp_lib_format" (PLAN §4.3): shown with
+  // --support, or with --std C++20 or later when the card has support data.
+  if (auto items = support_items(e, o); items.empty()) {
+    if (o.support) out.emplace_back().add("no support data yet", Role::Badge);
+  } else if (o.support || (o.std != Std::Unknown && o.std >= Std::Cpp20)) {
+    push(out, flow(Line{}, items, o.width, 0));
+  }
   Line hint;
   const std::string page = reference_url(e.url);
   hint.add("cxxman " + std::string(e.id), Role::Badge, page);
@@ -266,14 +277,9 @@ Block card(const Catalog& cat, const Entry& e, std::span<const std::string_view>
   else hint.add(" --web", Role::Badge, page);
   Block footer;
   if (!e.see_also.empty()) {
-    std::vector<Line> items;
-    for (auto name : e.see_also) {
-      const std::string url = card_url(cat, name);
-      items.emplace_back().add(name, url.empty() ? Role::Plain : Role::Link, url);
-    }
     Line prefix;
     prefix.add("see: ");
-    footer = flow(prefix, items, o.width, 5);
+    footer = flow(prefix, name_items(cat, e.see_also), o.width, 5);
   }
   if (footer.empty() || !put_right(footer.back(), hint, o.width, 3)) {
     Line l;
@@ -287,8 +293,8 @@ Block card(const Catalog& cat, const Entry& e, std::span<const std::string_view>
 
 Block examples_only(const Entry& e, const Options& o) {
   Block out;
-  const Parts p = parts_of(e, o);
-  head(out, e, p, o);
+  Parts p = parts_of(e, o);
+  entry_head(out, e, p.hidden, o, false);
   if (!p.examples.empty()) {
     blank(out);
     examples(out, p.examples, o, false);
@@ -299,8 +305,8 @@ Block examples_only(const Entry& e, const Options& o) {
 
 Block signatures_only(const Entry& e, const Options& o) {
   Block out;
-  const Parts p = parts_of(e, o);
-  head(out, e, p, o);
+  Parts p = parts_of(e, o);
+  entry_head(out, e, p.hidden, o, false);
   if (!p.signatures.empty()) {
     blank(out);
     signatures(out, p.signatures, o);
@@ -331,6 +337,12 @@ Block index_only(const Catalog& cat, std::span<const std::int32_t> rows,
     Line badge;
     if (first.since != Std::Unknown) badge = std_badge(to_string(first.since), first.since, o);
     title_block(out, std::move(title), badge, o.width);
+    if (!first.decls.empty()) {  // PLAN §3.4: declarations from data/synopsis/
+      Hidden hidden;
+      declarations(out, first.decls, {}, first.since, hidden, o);
+      hidden_line(out, hidden, o);
+      blank(out);
+    }
     out.emplace_back().add("No card yet. Full reference:");
     out.emplace_back().add(reference_url(first.url));
   } else {

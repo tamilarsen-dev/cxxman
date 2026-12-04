@@ -1,0 +1,60 @@
+$ cxxman vector::size --page --width 80 --color never
+exit 0
+std::vector::size  <vector>                              C++98 · constexpr C++20
+Number of elements.
+
+SYNOPSIS
+  #include <vector>
+  (1) size_type size() const noexcept;
+  (2) template<class Self>
+      auto size(this Self&& self) noexcept;
+                      C++23 · constexpr C++23 · deprecated C++26 · removed C++26
+
+DESCRIPTION
+  Counts the elements.
+  The count is stored, not computed.
+
+PARAMETERS
+  (none)  size() takes no arguments
+
+RETURN VALUE
+  the number of elements
+
+EXCEPTIONS
+  none (noexcept)
+
+PRECONDITIONS                                                 broken = undefined
+  the vector is not being modified by another thread
+
+INVALIDATION
+  nothing
+
+COMPLEXITY
+  O(1)
+
+EXAMPLES
+  std::size_t n = v.size();
+
+EXAMPLE PROGRAM                                 C++17 · runs in CI · 3 compilers
+  #include <iostream>
+  #include <vector>
+  int main() {
+      std::vector v{1, 2, 3};
+      std::cout << v.size() << '\n' << v.empty() << '\n';
+  }
+  output:
+    3
+    0
+
+GOTCHAS
+  ! size() is unsigned: v.size() - 1 wraps when v is empty
+
+NOTES
+  size() == std::distance(begin(), end()), but always O(1)
+
+HISTORY
+  C++11  noexcept
+  C++20  constexpr
+
+SEE ALSO
+  vector string::size                                  cxxman vector::size --web

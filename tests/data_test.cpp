@@ -1,5 +1,7 @@
 // The generated tables in data.cpp, built from the real data/.
+#include "model/lookup.hpp"
 #include "model/model.hpp"
+#include "render/page.hpp"
 
 #include <doctest/doctest.h>
 
@@ -94,4 +96,24 @@ TEST_CASE("search postings (PLAN 7.3)") {
 
 TEST_CASE("the changelog section of this version is embedded") {
   CHECK(data::changelog().find("### ") != std::string_view::npos);
+}
+
+// PLAN §5.8: the page at 80 columns is at most 70 lines, not counting SYNOPSIS
+// lines past 12. Here, not in cxxman-gen, because it needs the real renderer.
+TEST_CASE("every page fits 70 lines at 80 columns") {
+  const Catalog cat = Catalog::builtin();
+  const render::Options o{.width = 80};
+  for (const auto& e : cat.entries) {
+    const render::Block page = render::page(cat, e, {}, o);
+    std::size_t synopsis = 0;
+    bool inside = false;
+    for (const auto& line : page) {
+      const bool heading = !line.empty() && line.spans().front().role == render::Role::Heading;
+      if (heading) inside = line.spans().front().text == "SYNOPSIS";
+      else if (inside && !line.empty()) ++synopsis;
+    }
+    const std::size_t counted = page.size() - (synopsis > 12 ? synopsis - 12 : 0);
+    INFO(e.id, " page has ", page.size(), " lines, SYNOPSIS ", synopsis);
+    CHECK(counted <= 70);
+  }
 }

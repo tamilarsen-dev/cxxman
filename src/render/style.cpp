@@ -17,7 +17,7 @@ struct Attr {
   bool bold = false, dim = false, italic = false, underline = false, reverse = false;
 };
 
-constexpr std::size_t role_count = static_cast<std::size_t>(Role::Accent) + 1;
+constexpr std::size_t role_count = static_cast<std::size_t>(Role::Heading) + 1;
 using Palette = std::array<Attr, role_count>;
 
 // Order follows Role. The 16-color codes are the same for dark and light.
@@ -38,6 +38,7 @@ constexpr Palette dark{{
     /* Link   */ {.bold = true, .underline = true},
     /* Newer  */ {.fg = 0x7f848e, .ansi = 90},
     /* Accent */ {.fg = 0x61afef, .ansi = 34},
+    /* Heading */ {.bold = true},
 }};
 
 constexpr Palette light{{
@@ -57,6 +58,7 @@ constexpr Palette light{{
     /* Link   */ {.bold = true, .underline = true},
     /* Newer  */ {.fg = 0x6b7280, .ansi = 90},
     /* Accent */ {.fg = 0x1d4ed8, .ansi = 34},
+    /* Heading */ {.bold = true},
 }};
 
 // Bold, dim and underline only.
@@ -77,6 +79,7 @@ constexpr Palette mono{{
     /* Link   */ {.bold = true, .underline = true},
     /* Newer  */ {.dim = true},
     /* Accent */ {.reverse = true},
+    /* Heading */ {},  // plain caps
 }};
 
 const Palette& palette(Theme t) {

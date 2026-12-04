@@ -8,6 +8,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace cxxman::render::parts {
 
@@ -48,5 +49,32 @@ Block code_lines(std::string_view code, const Options& o, bool wrap, std::size_t
 
 // One "✗ / ! / ⚡ text" item per gotcha, wrapped under its text.
 void gotchas(Block& out, std::span<const Gotcha> gs, const Options& o);
+
+// Defined in card.cpp; shared with the page (page.cpp).
+
+// Title, header and badges (those --strict leaves), then the summary if asked.
+void entry_head(Block& out, const Entry& e, Hidden& hidden, const Options& o, bool summary);
+
+// Names as items for flow(); a name with a card is a link.
+std::vector<Line> name_items(const Catalog& cat, std::span<const std::string_view> names);
+
+// Examples with their comments aligned in one column when they fit; `wrap`
+// wraps code wider than o.width.
+void examples(Block& out, std::span<const Snippet> xs, const Options& o, bool wrap);
+
+// "gcc 13", "clang 17", ..., "__cpp_lib_format" as items; empty without data.
+std::vector<Line> support_items(const Entry& e, const Options& o);
+
+// "std::malloc", or "EOF" for a macro.
+std::string display_name(const IndexName& n);
+
+// "also: list::size string::size" for members of other classes with the name.
+void also_line(Block& out, std::span<const std::string_view> also, const Options& o);
+
+// Defined in page.cpp: declarations as SYNOPSIS items, numbered (1), (2) when
+// there are several. The right side shows a standard newer than `base`, attrs
+// not in `badges`, and "removed C++NN".
+void declarations(Block& out, std::span<const Decl> decls, std::span<const std::string_view> badges,
+                  Std base, Hidden& hidden, const Options& o);
 
 }  // namespace cxxman::render::parts

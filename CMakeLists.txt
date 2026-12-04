@@ -76,6 +76,7 @@ add_library(cxxman-core STATIC
   src/render/highlight.cpp
   src/render/json.cpp
   src/render/lists.cpp
+  src/render/page.cpp
   src/render/parts.cpp
   src/render/recipe.cpp
   src/render/layout.cpp

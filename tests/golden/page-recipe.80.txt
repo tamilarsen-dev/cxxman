@@ -1,0 +1,4 @@
+$ cxxman -r split string --page --width 80 --color never
+exit 2
+--- stderr
+cxxman: --page does not apply to a recipe

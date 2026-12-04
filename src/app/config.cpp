@@ -90,6 +90,7 @@ std::string_view default_config() {
 # hyperlinks = "auto"   # auto, always or never
 # pager = "auto"        # auto, always or never
 # interactive = true    # a bare `cxxman` in a terminal opens the finder
+# view = "card"         # card or page: what `cxxman <name>` shows
 )";
 }
 

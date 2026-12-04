@@ -20,8 +20,12 @@ enum class Mode : std::uint8_t { Auto, Always, Never };
 enum class Source : std::uint8_t { Default, Config, Env, Flag };
 
 // The settings a config file can hold, in display order.
-inline constexpr std::array<std::string_view, 9> setting_keys{
-    "theme", "color", "std", "strict", "width", "ascii", "hyperlinks", "pager", "interactive"};
+inline constexpr std::array<std::string_view, 10> setting_keys{
+    "theme", "color", "std", "strict", "width", "ascii", "hyperlinks", "pager", "interactive",
+    "view"};
+
+// What `cxxman <name>` shows (PLAN §3.6).
+enum class NameView : std::uint8_t { Card, Page };
 
 struct Settings {
   render::Theme theme = render::Theme::Dark;
@@ -33,6 +37,7 @@ struct Settings {
   Mode hyperlinks = Mode::Auto;
   Mode pager = Mode::Auto;
   bool interactive = true;
+  NameView view = NameView::Card;
   std::array<Source, setting_keys.size()> source{};  // per setting_keys entry
 
   Source source_of(std::string_view key) const;
@@ -45,7 +50,7 @@ enum class Action : std::uint8_t {
 };
 
 // What a card prints (PLAN §3.2): the whole card or one part of it. One at a time.
-enum class Show : std::uint8_t { Card, Examples, Signatures, Brief, Include, Url, Web, Copy };
+enum class Show : std::uint8_t { Card, Examples, Signatures, Brief, Include, Url, Web, Copy, Page };
 
 struct Invocation {
   Action action = Action::Usage;
@@ -57,6 +62,7 @@ struct Invocation {
   Std since = Std::Unknown;    // List filter: since this standard or later
   Show show = Show::Card;      // Card
   bool support = false;        // Card: add the support line (--support)
+  bool card = false;           // Card: --card, the card even when view = page
   bool json = false;           // Card, Search, Header: JSON (docs/JSON.md)
   int copy = 1;                // Show::Copy: the example number, from 1
   std::string shell;           // Completions: bash, zsh, fish or powershell

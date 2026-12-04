@@ -1,0 +1,9 @@
+$ cxxman malloc --page --width 60 --color never
+exit 0
+std::malloc  <cstdlib>
+
+SYNOPSIS
+  #include <cstdlib>
+
+No page yet. Full reference:
+https://en.cppreference.com/cpp/memory/c/malloc

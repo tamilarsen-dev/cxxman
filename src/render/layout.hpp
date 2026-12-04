@@ -15,6 +15,7 @@ enum class Role : std::uint8_t {
   Plain, Title, Header, Badge, Sig, Note,
   Kw, Str, Num, Type,
   Ub, Warn, Perf, Link, Newer, Accent,
+  Heading,  // page section names (PLAN §4.11)
 };
 
 // Columns a UTF-8 string takes: East Asian wide = 2, combining marks = 0,

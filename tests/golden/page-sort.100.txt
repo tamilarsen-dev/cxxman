@@ -1,0 +1,26 @@
+$ cxxman sort --page --width 100 --color never
+exit 0
+std::sort  <algorithm>                                      C++98 · constexpr C++20 · parallel C++17
+Sort a range in ascending order. Not stable.
+
+SYNOPSIS
+  #include <algorithm>
+  (1) sort(first, last)
+  (2) sort(first, last, comp)
+  (3) ranges::sort(r, comp = {}, proj = {})                                                    C++20
+
+COMPLEXITY
+  O(n log n) comparisons
+
+EXAMPLES
+  std::sort(v.begin(), v.end());                     // ascending
+  std::sort(v.begin(), v.end(), std::greater<>{});   // descending
+  std::ranges::sort(people, {}, &Person::age);       // by member  C++20
+
+GOTCHAS
+  ! needs random-access iterators: for std::list use l.sort()
+  ✗ comp must be a strict weak ordering: use <, never <=
+  ! equal elements may change order: use stable_sort to keep it
+
+SEE ALSO
+  stable_sort partial_sort nth_element is_sorted                                   cxxman sort --web

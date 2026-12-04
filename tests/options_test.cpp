@@ -273,6 +273,30 @@ TEST_CASE("card modifiers (PLAN 3.2)") {
         "CXXMAN_OPTS: '--sig' is not an option you can set here");
 }
 
+TEST_CASE("--page, --card and view (PLAN 3.6)") {
+  CHECK(parse_with({"sort", "--page"}).show == Show::Page);
+  CHECK(parse_with({"sort", "--page", "--std", "17", "--strict", "--support"}).error.empty());
+  CHECK(parse_with({"sort", "--page", "--json"}).error.empty());  // JSON ignores --page
+  CHECK(parse_with({"sort", "--json", "--page"}).json);
+  CHECK(parse_with({"sort", "--page", "-e"}).error == "'--page' and '-e' do not go together");
+  CHECK(parse_with({"sort", "--sig", "--page"}).error == "'--sig' and '--page' do not go together");
+  CHECK(parse_with({"sort", "--page", "--copy"}).error == "'--page' and '--copy' do not go together");
+  CHECK(parse_with({"sort", "--page", "--card"}).error == "'--page' and '--card' do not go together");
+  CHECK(parse_with({"sort", "--card", "--page"}).error == "'--card' and '--page' do not go together");
+  CHECK(parse_with({"-r", "split", "--page"}).error == "--page does not apply to a recipe");
+  CHECK(parse_with({"--page"}).error == "--page needs a name");
+
+  auto card = parse_with({"sort", "--card", "-e"});
+  CHECK(card.card);
+  CHECK(card.show == Show::Examples);
+  CHECK(parse_with({"sort"}).settings.view == NameView::Card);
+  auto v = parse_with({"sort", "--view", "page"});
+  CHECK(v.settings.view == NameView::Page);
+  CHECK(v.settings.value_of("view") == "page");
+  CHECK(parse_with({"sort"}, Env{{{"CXXMAN_OPTS", "--view page"}}}).settings.view == NameView::Page);
+  CHECK(parse_with({"sort", "--view", "man"}).error == "--view: view must be card or page, not 'man'");
+}
+
 TEST_CASE("--json goes with a name, -s or -H, and no other card modifier") {
   CHECK(parse_with({"sort", "--json"}).json);
   CHECK(parse_with({"-s", "x", "--json"}).json);

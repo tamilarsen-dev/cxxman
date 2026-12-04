@@ -18,6 +18,7 @@ card:
   -e, --examples            every example, code unwrapped
   --sig                     signatures only
   -b, --brief               one line: name, header, summary
+  --page, --card            the man-style page; the card even with view = page
   --include                 the #include line
   --support                 compiler versions and feature-test macro
   --url, --web              print or open the cppreference page
@@ -28,6 +29,7 @@ display:
   --std 11..26 [--strict]   mark (or hide) what is newer than your standard
   --color auto|always|never, --theme dark|light|mono
   --width N                 60 to 100 columns
+  --view card|page          what cxxman <name> shows (config key: view)
   --ascii, --no-hyperlinks, --pager auto|always|never
 
 other:
