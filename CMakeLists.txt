@@ -93,7 +93,9 @@ add_library(cxxman-core STATIC
   src/term/tty.cpp
   src/tui/finder.cpp
   src/tui/finder_model.cpp
-  src/tui/pager.cpp)
+  src/tui/pager.cpp
+  src/update/semver.cpp
+  src/update/sha256.cpp)
 target_link_libraries(cxxman-core PUBLIC cxxman-data)
 if(WIN32)
   # ShellExecuteW (--web), the clipboard API (--copy).
