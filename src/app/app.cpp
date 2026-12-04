@@ -639,7 +639,8 @@ int run(std::span<const std::string> args, const Context& ctx, Output& io) {
       // stdin and stdout are terminals, unless the config says interactive = false.
       if (ctx.term.out_tty && ctx.term.in_tty && inv.settings.interactive) {
         const View v = view_for(inv.settings, ctx);
-        io.finder = FinderRequest{v.style, v.o.ascii, inv.settings.std, inv.settings.strict};
+        io.finder = FinderRequest{v.style, v.o.ascii, inv.settings.std, inv.settings.strict,
+                                   inv.settings.view == NameView::Page};
         io.page = Paging::Off;
         return 0;
       }

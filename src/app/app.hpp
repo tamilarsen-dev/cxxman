@@ -40,6 +40,7 @@ struct FinderRequest {
   bool ascii = false;
   Std std = Std::Unknown;
   bool strict = false;
+  bool page = false;  // view = page
 };
 
 // What run() printed, and what main() should do for it afterwards; run()

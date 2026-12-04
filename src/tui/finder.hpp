@@ -26,6 +26,7 @@ struct FinderSettings {
   bool ascii = false;        // no Unicode symbols or box drawing
   Std std = Std::Unknown;    // --std for the preview
   bool strict = false;       // --strict for the preview
+  bool page = false;         // view = page: the preview starts as the page
 };
 
 class Finder {
@@ -51,6 +52,8 @@ class Finder {
   const Item* selected() const;
   // Whether the preview shows only the examples (Ctrl-E).
   bool examples() const { return examples_; }
+  // Whether the preview shows the page instead of the card (Ctrl-G).
+  bool page() const { return page_; }
   Std standard() const { return settings_.std; }
 
   // The selected item in full, painted, for the pager and Ctrl-O: what
@@ -94,6 +97,7 @@ class Finder {
   std::size_t sel_ = 0, top_ = 0;
   std::optional<bool> preview_on_;  // unset: on when the screen is 60+ wide
   bool examples_ = false;
+  bool page_ = false;
   std::string notice_;
 
   // The preview of one item at one width, kept until either changes.
@@ -102,6 +106,7 @@ class Finder {
     std::size_t width = 0;
     Std std = Std::Unknown;
     bool examples = false;
+    bool page = false;
     bool valid = false;
   } cached_;
   std::vector<render::Line> preview_lines_;

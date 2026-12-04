@@ -99,6 +99,10 @@ TEST_CASE("finder frames: side, stacked, list, ascii, headers, no match") {
   e.handle(ctrl('s'), {20, 100});
   e.handle(ctrl('s'), {20, 100});
   check_golden("examples-std14", snapshot(e, {20, 100}));
+  auto g = finder();
+  type(g, "sort");
+  g.handle(ctrl('g'), {20, 100});
+  check_golden("side-page-sort", snapshot(g, {20, 100}));
   // Recipes and compares preview as -r and -c show them (a compare is
   // stacked in the 60-column side preview, a table below the list at 80).
   auto r = finder();
@@ -307,4 +311,33 @@ TEST_CASE("finder text and url follow the selection and Ctrl-E") {
   f.handle(ctrl('u'), {24, 100});
   type(f, "<algorithm");
   CHECK(f.url() == "https://en.cppreference.com/cpp/header/algorithm");
+}
+
+TEST_CASE("Ctrl-G switches the preview and Enter/Ctrl-O text to the page (PLAN 3.6)") {
+  auto f = finder();
+  type(f, "sort");
+  const std::string card = f.text(80);
+  CHECK(f.handle(ctrl('g'), {24, 100}) == A::None);
+  CHECK(f.page());
+  const std::string page = f.text(80);
+  CHECK(page.find("SYNOPSIS") != std::string::npos);
+  CHECK(card.find("SYNOPSIS") == std::string::npos);
+  f.handle(ctrl('e'), {24, 100});  // examples replace the page
+  CHECK_FALSE(f.page());
+  CHECK(f.examples());
+  f.handle(ctrl('g'), {24, 100});  // and the page replaces the examples
+  CHECK(f.page());
+  CHECK_FALSE(f.examples());
+  CHECK(f.text(80) == page);
+  f.handle(ctrl('u'), {24, 100});
+  type(f, "istringstream");
+  CHECK(f.text(80).find("No page yet.") != std::string::npos);  // an index name's page
+  f.handle(ctrl('g'), {24, 100});
+  CHECK(f.text(80).find("No card yet.") != std::string::npos);
+
+  // view = page: the finder starts with the page.
+  tui::FinderSettings settings;
+  settings.page = true;
+  tui::Finder g(catalog(), model(), settings);
+  CHECK(g.page());
 }

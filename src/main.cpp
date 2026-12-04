@@ -36,7 +36,7 @@ bool finder(const app::FinderRequest& r, const Catalog& cat, app::Output& io) {
   auto tty = term::open_fullscreen();  // restores the terminal when it goes
   if (!tty) return false;
   const tui::FinderModel model(cat);
-  tui::Finder f(cat, model, {r.style, r.ascii, r.std, r.strict});
+  tui::Finder f(cat, model, {r.style, r.ascii, r.std, r.strict, r.page});
   tui::Effects fx;
   fx.copy = [&](const std::string& text) {
     if (sys::copy(text)) return tui::Effects::Copied::Clipboard;

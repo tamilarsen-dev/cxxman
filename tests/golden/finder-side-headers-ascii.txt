@@ -11,5 +11,5 @@
 |                                   |   Modify     copy  copy_if  transform  fill  replace  remove |
 |                                   |              remove_if  unique  reverse  rotate  shuffle     |
 +-----------------------------------+--------------------------------------------------------------+
- up/down move  enter open  tab preview  ^E examples  ^Y copy  ^W web  ^S std  esc quit
+ up/down move  enter open  tab preview  ^E examples  ^Y copy  ^W web  ^S std  esc quit  ^G page
 ~

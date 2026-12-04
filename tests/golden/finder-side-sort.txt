@@ -13,5 +13,5 @@
 │ sqrt                  <cmath>     │   // ascending                                               │
 │ qsort                 <cstdlib>   │   std::sort(v.begin(), v.end());                             │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
- ↑↓ move  ⏎ open  tab preview  ^E examples  ^Y copy  ^W web  ^S std  esc quit
+ ↑↓ move  ⏎ open  tab preview  ^E examples  ^Y copy  ^W web  ^S std  esc quit  ^G page
 ~

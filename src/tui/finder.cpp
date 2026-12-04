@@ -2,6 +2,7 @@
 
 #include "render/compare.hpp"
 #include "render/lists.hpp"
+#include "render/page.hpp"
 #include "render/recipe.hpp"
 #include "term/screen.hpp"
 #include "tui/pager.hpp"
@@ -65,7 +66,7 @@ Std next_std(Std s) {
 }  // namespace
 
 Finder::Finder(const Catalog& cat, const FinderModel& model, FinderSettings s)
-    : cat_(&cat), model_(&model), settings_(s), known_(known_names(cat)) {
+    : cat_(&cat), model_(&model), settings_(s), known_(known_names(cat)), page_(s.page) {
   for (const auto& n : known_) ++per_header_[n.header];
   header_count_ = model.find("<").size();
   requery();
@@ -148,7 +149,14 @@ Finder::Action Finder::handle(const term::Key& k, term::Size s) {
       query_.clear();
       requery();
       break;
-    case 'e': examples_ = !examples_; break;
+    case 'e':
+      examples_ = !examples_;
+      page_ = false;
+      break;
+    case 'g':  // card <-> page (PLAN §3.6)
+      page_ = !page_;
+      examples_ = false;
+      break;
     case 's': settings_.std = next_std(settings_.std); break;
     case 'o': return selected() ? Action::Print : Action::None;
     case 'y': return selected() ? Action::Copy : Action::None;
@@ -190,7 +198,7 @@ Line Finder::help(std::size_t cols) const {
   if (!notice_.empty()) return Line().add(" " + render::truncate(notice_, cols > 1 ? cols - 1 : 0, ""), Role::Accent);
   const std::string_view items[] = {settings_.ascii ? "up/down move" : "↑↓ move",
                                     settings_.ascii ? "enter open" : "⏎ open",
-                                    "tab preview", "^E examples", "^Y copy", "^W web", "^S std", "esc quit"};
+                                    "tab preview", "^E examples", "^Y copy", "^W web", "^S std", "esc quit", "^G page"};
   std::string text;
   for (auto item : items) {
     if (render::display_width(text) + 2 + render::display_width(item) > cols) break;
@@ -264,14 +272,19 @@ render::Block Finder::block(const Item& it, std::size_t width) const {
   switch (it.kind) {
     case K::Card: {
       const Entry& e = cat_->entries[i];
-      b = examples_ && !e.examples.empty() ? render::examples_only(e, o) : render::card(*cat_, e, resolve(*cat_, e.id).also, o);
+      if (page_)
+        b = render::page(*cat_, e, resolve(*cat_, e.id).also, o);
+      else if (examples_ && !e.examples.empty())
+        b = render::examples_only(e, o);
+      else
+        b = render::card(*cat_, e, resolve(*cat_, e.id).also, o);
       break;
     }
     case K::Name: {
       std::vector<std::int32_t> rows;
       for (std::size_t r = 0; r < cat_->index.size(); ++r)
         if (cat_->index[r].name == it.name) rows.push_back(static_cast<std::int32_t>(r));
-      b = render::index_only(*cat_, rows, {}, o);
+      b = page_ ? render::index_page(*cat_, rows, {}, o) : render::index_only(*cat_, rows, {}, o);
       break;
     }
     case K::Header: {
@@ -298,9 +311,9 @@ const std::vector<Line>& Finder::preview(std::size_t width) {
   }
   const std::uint32_t item = matches_[sel_].item;
   if (cached_.valid && cached_.item == item && cached_.width == width && cached_.std == settings_.std &&
-      cached_.examples == examples_)
+      cached_.examples == examples_ && cached_.page == page_)
     return preview_lines_;
-  cached_ = {item, width, settings_.std, examples_, true};
+  cached_ = {item, width, settings_.std, examples_, page_, true};
 
   const render::Block b = block(*it, width);
   preview_lines_.clear();
