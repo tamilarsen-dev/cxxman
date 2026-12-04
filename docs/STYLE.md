@@ -170,3 +170,83 @@ wrong.
 - `verified` is the date you actually checked every fact on the item
   against upstream. Set it only via `tools/upstream/accept.py`, which
   also records the upstream revision. Do not hand-edit the date.
+
+## 12. Pages
+
+The page (`--page`, PLAN §4.11) is the man-style depth of the same entry,
+in the same TOML file (PLAN §5.8). The card answers "how do I call it?";
+the page answers what a man page answers: exactly what it does, what it
+returns, what can go wrong, and what it costs. Same reader (§1), same
+accuracy rules (§6), same voice: short, plain, our own words. The seed
+pages (`sort`, `unique`, `optional`, `vector`, `vector::erase`, written
+in M6.5 step 9) are the reference once they exist; match them.
+
+General rules:
+
+- Don't repeat the card. EXAMPLES and GOTCHAS come from the card as they
+  are; page fields add what the card has no room for.
+- Refer to overloads by number, `(1)`, `(2)`, `(1-2)`, in the order the
+  page's SYNOPSIS shows them: the `data/synopsis/` declarations when
+  there are any, else the card's signatures.
+- Facts, not standardese. Write "comp is a strict weak ordering", not
+  the standard's wording. No "shall"; no "the behavior is undefined if"
+  on every line: PRECONDITIONS already means "broken = undefined".
+- Lines are shown as written (≤ 72 characters); each one stands alone.
+
+Section by section:
+
+- **`description`** (1–6 lines): what it does, more precisely than the
+  summary: which range, which order, what happens to the elements that
+  are not kept. Then how the overloads differ. No complexity and no
+  history here; they have their own sections.
+- **`[[page.param]]`**: one row per parameter, or per group (`first,
+  last`). Say what it is and what it must be for the call to compile
+  ("random-access iterators"). List a template parameter only when the
+  caller chooses it (`policy`), never `RandomIt`.
+- **`returns`**: one line per overload group: `(1-2) nothing`,
+  `(3) iterator past the last kept element`. Write `nothing` for
+  `void`. Name an iterator by what it points at.
+- **`throws`**: what can throw, and the state of things afterwards.
+  `none (noexcept)` when it is declared `noexcept`; `none` when it cannot
+  throw but is not marked. Name the type when the library itself throws
+  (`std::out_of_range if pos >= size()`). Claim a guarantee ("no effect
+  if it throws") only when you verified it.
+- **`requires`**: one condition per line, written as what must hold:
+  "comp is a strict weak ordering (never <=)", "pos points into this
+  vector and is not end()". Only conditions whose violation is undefined
+  or makes the call ill-formed; skip what the compiler already rejects
+  with a clear message.
+- **`invalidates`** (1–2 lines): which iterators, references and
+  pointers stop being valid, and which stay valid. Required on members
+  that insert, erase or reallocate (the linter knows which).
+- **`notes`**: true and useful, but not a trap: thread safety,
+  allocation, implementation-defined behavior, ABI. If it bites people,
+  it is a gotcha (§5), not a note.
+- **`[[page.history]]`**: one row per standard that changed something a
+  caller can see: new overloads, `constexpr`, `noexcept`, deprecation,
+  removal, defect fixes that change behavior. Not the entity's own
+  `since`. It must agree with the badges (the linter checks
+  `constexpr`).
+- **`[program]`**: a whole program the reader could paste and run:
+  includes, `int main()`, and output that shows the effect (before and
+  after, or the value that answers the question), not only a call. At
+  most 20 lines of 72 characters. The output must be the same on every
+  compiler and every run: no addresses, no `unordered_*` iteration order,
+  no time, no random numbers without a fixed seed and a specified engine,
+  no locale. CI compiles and runs it on GCC, Clang and MSVC and compares
+  stdout byte for byte with `output`.
+
+Declarations (`data/synopsis/`, PLAN §5.9) are code: interface facts, not
+sentences. §6's "never paste or lightly edit" is about prose; a
+declaration is stored in our canonical format (`template<…>` on its own
+line, one space after commas, upstream order so `(1)`, `(2)` match
+`--web`) and never with the prose around it.
+
+### Review checklist (owner, per page)
+
+1. Does RETURN VALUE answer "what do I get back?" for every overload?
+2. Does EXCEPTIONS say what happens when something throws?
+3. Is every PRECONDITIONS line a real undefined or ill-formed case?
+4. Does the program show the effect, and is its output right?
+5. Is the page at least as useful as `man 3 malloc` is for C?
+6. Is there no sentence copied from cppreference?
