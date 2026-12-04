@@ -286,6 +286,51 @@ Group read_group(const toml::table& t, std::string_view src, const std::string& 
   return g;
 }
 
+Page read_page(Reader& r, std::string_view src, const std::string& file, Diags& d) {
+  Page out;
+  out.loc = r.loc();
+  auto* t = r.table("page", false);
+  if (!t) return out;
+  Reader pr(*t, src, file, d, "[page]",
+            {"description", "returns", "throws", "requires", "invalidates", "notes", "param",
+             "history"});
+  out.present = true;
+  out.loc = pr.loc();
+  out.description = pr.text("description", false);
+  out.returns = pr.strs("returns", false);
+  out.throws = pr.strs("throws", false);
+  out.preconditions = pr.strs("requires", false);
+  out.invalidates = pr.text("invalidates", false);
+  out.notes = pr.strs("notes", false);
+  pr.tables("param", [&](const toml::table& p) {
+    Reader x(p, src, file, d, "[[page.param]]", {"name", "text"});
+    out.params.push_back({x.str("name", true), x.str("text", true), x.loc()});
+  });
+  pr.tables("history", [&](const toml::table& h) {
+    Reader x(h, src, file, d, "[[page.history]]", {"std", "text"});
+    HistoryRow row;
+    row.loc = x.loc();
+    row.std = x.std_value("std", true);
+    row.text = x.str("text", true);
+    out.history.push_back(std::move(row));
+  });
+  return out;
+}
+
+Program read_program(Reader& r, std::string_view src, const std::string& file, Diags& d) {
+  Program out;
+  out.loc = r.loc();
+  auto* t = r.table("program", false);
+  if (!t) return out;
+  Reader pr(*t, src, file, d, "[program]", {"code", "output", "std"});
+  out.present = true;
+  out.loc = pr.loc();
+  out.code = pr.text("code", true);
+  out.output = pr.text("output", true);
+  out.std = pr.std_value("std", false);
+  return out;
+}
+
 std::string read_file(const std::filesystem::path& p) {
   std::ifstream in(p, std::ios::binary);
   std::string s{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
@@ -302,7 +347,7 @@ void parse_entry(std::string_view src, const std::string& file, Data& out, Diags
   Reader r(*tbl, src, file, d, "card",
            {"id", "name", "kind", "header", "since", "summary", "url", "parent", "badges",
             "aliases", "tags", "complexity", "see_also", "verified", "support", "signature",
-            "member_group", "example", "gotcha", "test"});
+            "member_group", "example", "gotcha", "test", "page", "program"});
   Entry e;
   e.loc = {file, 1};
   e.id = r.str("id", true);
@@ -357,6 +402,8 @@ void parse_entry(std::string_view src, const std::string& file, Data& out, Diags
   });
   e.gotchas = read_gotchas(r, src, file, d);
   e.test = read_test(r, src, file, d);
+  e.page = read_page(r, src, file, d);
+  e.program = read_program(r, src, file, d);
   out.entries.push_back(std::move(e));
 }
 
@@ -469,6 +516,31 @@ void parse_index(std::string_view tsv, const std::string& file, Data& out, Diags
   if (line_no == 0) d.error({file, 1}, "empty index; the first line must be the column names");
 }
 
+void parse_synopsis(std::string_view src, const std::string& file, std::string_view header,
+                    Data& out, Diags& d) {
+  auto tbl = parse_toml(src, file, d);
+  if (!tbl) return;
+  Reader r(*tbl, src, file, d, "synopsis file", {"name"});
+  r.tables("name", [&](const toml::table& t) {
+    Reader nr(t, src, file, d, "[[name]]", {"name", "decl"});
+    Synopsis s;
+    s.header = header;
+    s.loc = nr.loc();
+    s.name = nr.str("name", true);
+    nr.tables("decl", [&](const toml::table& dt) {
+      Reader x(dt, src, file, d, "[[name.decl]]", {"text", "since", "removed", "attrs"});
+      Decl decl;
+      decl.loc = x.loc();
+      decl.text = x.text("text", true);
+      decl.since = x.std_value("since", false);
+      decl.removed = x.std_value("removed", false);
+      decl.attrs = x.strs("attrs", false);
+      s.decls.push_back(std::move(decl));
+    });
+    out.synopses.push_back(std::move(s));
+  });
+}
+
 void sort_tables(Data& data) {
   auto by = [](auto member) {
     return [member](const auto& a, const auto& b) { return a.*member < b.*member; };
@@ -479,6 +551,9 @@ void sort_tables(Data& data) {
   std::ranges::sort(data.headers, by(&Header::header));
   std::ranges::sort(data.index, [](const IndexName& a, const IndexName& b) {
     return std::tie(a.name, a.header, a.url) < std::tie(b.name, b.header, b.url);
+  });
+  std::ranges::stable_sort(data.synopses, [](const Synopsis& a, const Synopsis& b) {
+    return std::tie(a.header, a.name) < std::tie(b.header, b.name);
   });
 }
 
@@ -512,8 +587,11 @@ Data load(const std::filesystem::path& data_dir, Diags& d) {
         parse_compare(src, shown, data, d);
       else if (top == "headers")
         parse_header(src, shown, data, d);
+      else if (top == "synopsis")
+        parse_synopsis(src, shown, p.stem().generic_string(), data, d);
       else
-        d.error({shown, 1}, "TOML files belong in entries/, recipes/, compare/ or headers/");
+        d.error({shown, 1},
+                "TOML files belong in entries/, recipes/, compare/, headers/ or synopsis/");
     } else if (rel.generic_string() == "index/names.tsv") {
       parse_index(read_file(p), shown, data, d);
       have_index = true;

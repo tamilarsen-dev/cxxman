@@ -875,7 +875,7 @@ counts (`v1.3.0: 24 new cards, 9 updated`).
 CMakeLists.txt  CMakePresets.json  CLAUDE.md  README.md  CHANGELOG.md
 LICENSE                         MIT (code)
 data/LICENSE                    CC BY 4.0 (content)
-data/entries/ recipes/ compare/ headers/ index/
+data/entries/ recipes/ compare/ headers/ index/ synopsis/
 gen/                            cxxman-gen: TOML -> data.cpp, lint, snippet TUs
   main.cpp schema.hpp parse.cpp lint.cpp emit.cpp
 src/
@@ -1472,3 +1472,9 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-04 | The finder's card/page toggle is Ctrl-G, not Ctrl-P | Ctrl-P/N already move the selection (§4.6, fzf/Emacs habit) |
 | 2026-12-04 | Recipe `uses` lists only names that resolve today; `stoi`, `to_string`, `ifstream`, `ostringstream` and `tie` are left out because the legacy `names.tsv` lacks them | `uses` must resolve (linter); the index gap is fixed by `sync_index.py` in M8, then the names can be added back |
 | 2026-12-04 | The smart-pointer compare (`-c smart-pointers`) is unique_ptr vs shared_ptr vs weak_ptr; the raw pointer from §12.1 M6 is a verdict ("observe with a raw pointer or reference; never own through one") | `subjects` must resolve to cards or index names, and a raw pointer is neither; weak_ptr is the standard non-owning choice next to shared_ptr |
+| 2026-12-04 | M6.5 step 1: until the seed pages exist (step 9), a missing required page field (`description`, `returns`, `throws`, `invalidates`) is a linter warning; step 9 flips `gen::pages_required` to make it an error | The five seed cards have no `[page]` yet, and the build lints `data/`; failing the build before step 9 would block steps 2–8 |
+| 2026-12-04 | The "page ≤ 70 lines at 80 columns" rule is a unit test over every card (added with the page renderer, step 3), not a `cxxman-gen` check | `cxxman-gen` does not link the renderer; the test renders the real page, so it cannot drift from it |
+| 2026-12-04 | "Modifying container member" (needs `invalidates`) = a member card whose parent's header is a sequence or associative container and whose name is in a fixed list (`insert`, `erase`, `push_back`, `reserve`, `clear`, `swap`, …) | No schema field says "modifies"; a list in `gen/lint.cpp` is explicit and easy to extend |
+| 2026-12-04 | The history/badge agreement rule covers `constexpr` badges only, and only on cards that have `[[page.history]]` | §5.8 names only constexpr; a missing history contradicts nothing. `parallel C++17` reads as "execution-policy overloads" in prose, so a word match would be wrong |
+| 2026-12-04 | `[page].description` and `invalidates` are lines as written (each ≤ 72), like code; the renderer wraps a line only when the terminal is narrower | Same rule as card prose; no reflow logic in the generator |
+| 2026-12-04 | Synopsis `name` matches index rows of its header after removing a leading `std::`; every row with that (header, name) gets the declarations. TOML `requires` is `Page::preconditions` in C++ (`requires` is a keyword) | Index names have no `std::`; duplicate rows (different URLs) share one table |

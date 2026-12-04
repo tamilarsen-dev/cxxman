@@ -149,6 +149,34 @@ class Tables {
     return array("Group", items);
   }
 
+  std::string page(const Page& p) {
+    std::vector<std::string> params, history;
+    for (const auto& x : p.params)
+      params.push_back("{.name = " + lit(x.name) + ", .text = " + lit(x.text) + "}");
+    for (const auto& h : p.history)
+      history.push_back("{.std = Std::" + std::string(std_enum(h.std)) + ", .text = " +
+                        lit(h.text) + "}");
+    return "{.description = " + lit(p.description.value) +
+           ", .invalidates = " + lit(p.invalidates.value) + ", .returns = " + strs(p.returns) +
+           ", .throws = " + strs(p.throws) + ", .preconditions = " + strs(p.preconditions) +
+           ", .notes = " + strs(p.notes) + ", .params = " + array("Param", params) +
+           ", .history = " + array("HistoryRow", history) + "}";
+  }
+
+  std::string program(const Program& p) {
+    return "{.code = " + lit(p.code.value) + ", .output = " + lit(p.output.value) +
+           ", .std = Std::" + std::string(std_enum(p.std)) + "}";
+  }
+
+  std::string decls(const std::vector<Decl>& v) {
+    std::vector<std::string> items;
+    for (const auto& d : v)
+      items.push_back("{.text = " + lit(d.text.value) + ", .since = Std::" +
+                      std::string(std_enum(d.since)) + ", .removed = Std::" +
+                      std::string(std_enum(d.removed)) + ", .attrs = " + strs(d.attrs) + "}");
+    return array("Decl", items);
+  }
+
   const std::string& text() const { return out_; }
 
  private:
@@ -218,6 +246,13 @@ std::string accessor(std::string_view type, std::string_view fn, std::string_vie
 
 }  // namespace
 
+std::size_t synopsis_bytes(const Data& data) {
+  std::size_t n = 0;
+  for (const auto& s : data.synopses)
+    for (const auto& d : s.decls) n += d.text.value.size();
+  return n;
+}
+
 std::string emit_data_cpp(const Data& data, std::string_view changelog) {
   Tables t;
 
@@ -241,7 +276,8 @@ std::string emit_data_cpp(const Data& data, std::string_view changelog) {
         ", .tags = " + t.strs(e.tags) + ", .see_also = " + t.strs(e.see_also) +
         ",\n     .signatures = " + t.signatures(e.signatures) +
         ", .members = " + t.groups(e.members) + ", .examples = " + t.snippets(e.examples) +
-        ", .gotchas = " + t.gotchas(e.gotchas) + "}");
+        ", .gotchas = " + t.gotchas(e.gotchas) + ",\n     .page = " + t.page(e.page) +
+        ",\n     .program = " + t.program(e.program) + "}");
   }
   const std::string entries_table = t.array("Entry", entries);
 
@@ -271,12 +307,21 @@ std::string emit_data_cpp(const Data& data, std::string_view changelog) {
                       ", .groups = " + t.groups(h.groups) + "}");
   const std::string headers_table = t.array("Header", headers);
 
+  // (header, normalized name) -> declarations; one table even when several
+  // index rows share the name (different urls).
+  std::map<std::pair<std::string, std::string>, std::string> decls_of;
+  for (const auto& s : data.synopses)
+    decls_of.emplace(std::pair{s.header, normalize_key(s.name)}, t.decls(s.decls));
+
   std::vector<std::string> index;
   for (const auto& n : data.index) {
     auto it = card_of.find(normalize_key(n.name));
+    auto decls = decls_of.find({n.header, normalize_key(n.name)});
     index.push_back("{" + lit(n.name) + ", " + lit(n.header) + ", " + lit(n.url) + ", Kind::" +
                     std::string(kind_enum(n.kind)) + ", Std::" + std::string(std_enum(n.since)) +
-                    ", " + std::to_string(it == card_of.end() ? -1 : it->second) + "}");
+                    ", " + std::to_string(it == card_of.end() ? -1 : it->second) +
+                    (decls == decls_of.end() || decls->second == "{}" ? "" : ", " + decls->second) +
+                    "}");
   }
   const std::string index_table = t.array("IndexName", index);
 

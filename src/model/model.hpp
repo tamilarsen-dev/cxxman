@@ -84,6 +84,36 @@ struct Support {
   std::string_view gcc{}, clang{}, msvc{}, apple_clang{}, ftm{}, ftm_value{};
 };
 
+// The page layer (PLAN §5.8): man-style sections next to the card.
+struct Param {
+  std::string_view name{}, text{};  // name may join several: "first, last"
+};
+
+struct HistoryRow {
+  Std std = Std::Unknown;
+  std::string_view text{};
+};
+
+struct Page {
+  std::string_view description{}, invalidates{};  // lines as written, each <= 72
+  std::span<const std::string_view> returns{}, throws{}, preconditions{}, notes{};
+  std::span<const Param> params{};
+  std::span<const HistoryRow> history{};
+};
+
+// A whole program with main(), compiled and run in CI; `output` is its stdout.
+struct Program {
+  std::string_view code{}, output{};
+  Std std = Std::Unknown;
+};
+
+// One declaration of an index name (PLAN §5.9), as the page's SYNOPSIS shows it.
+struct Decl {
+  std::string_view text{};
+  Std since = Std::Unknown, removed = Std::Unknown;
+  std::span<const std::string_view> attrs{};  // e.g. "constexpr C++20"
+};
+
 struct Entry {
   std::string_view id{}, name{}, header{}, summary{}, complexity{}, url{}, parent{}, verified{};
   Kind kind = Kind::Unknown;
@@ -94,6 +124,8 @@ struct Entry {
   std::span<const Group> members{};
   std::span<const Snippet> examples{};
   std::span<const Gotcha> gotchas{};
+  Page page{};
+  Program program{};
 };
 
 struct Recipe {
@@ -119,6 +151,7 @@ struct IndexName {
   Kind kind = Kind::Unknown;
   Std since = Std::Unknown;
   std::int32_t entry = -1;  // the card that covers this name, or -1
+  std::span<const Decl> decls{};  // from data/synopsis/<header>.toml
 };
 
 struct Header {

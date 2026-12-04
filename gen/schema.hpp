@@ -40,7 +40,29 @@ inline constexpr std::size_t variants = 3;
 inline constexpr std::size_t subjects_min = 2, subjects_max = 4;
 inline constexpr std::size_t rows_min = 3, rows_max = 8;
 inline constexpr std::size_t verdicts = 3;
+// The page layer (PLAN §5.8) and synopsis data (§5.9).
+inline constexpr std::size_t page_line = 72;  // description, returns, throws, ...
+inline constexpr std::size_t description_lines = 6;
+inline constexpr std::size_t invalidates_lines = 2;
+inline constexpr std::size_t page_items = 4;  // returns, throws, requires
+inline constexpr std::size_t notes = 6;
+inline constexpr std::size_t params = 8;
+inline constexpr std::size_t param_name = 20;
+inline constexpr std::size_t param_text = 60;
+inline constexpr std::size_t history = 6;
+inline constexpr std::size_t history_text = 60;
+inline constexpr std::size_t program_lines = 20;
+inline constexpr std::size_t program_width = 72;
+inline constexpr std::size_t output_lines = 10;
+inline constexpr std::size_t decls = 16;
+inline constexpr std::size_t decl_lines = 6;
+inline constexpr std::size_t decl_width = 76;
+inline constexpr std::size_t synopsis_bytes = 4u << 20;  // all declaration text
 }  // namespace budget
+
+// Until the seed pages exist (M6.5 step 9), a missing required page field is a
+// warning; then it becomes an error (PLAN §5.8).
+inline constexpr bool pages_required = false;
 
 // Snippets compile at least at this standard (PLAN §5.5).
 inline constexpr Std snippet_floor = Std::Cpp17;
@@ -119,6 +141,33 @@ struct Test {
   Loc loc;
 };
 
+struct Param {
+  std::string name, text;
+  Loc loc;
+};
+
+struct HistoryRow {
+  Std std = Std::Unknown;
+  std::string text;
+  Loc loc;
+};
+
+struct Page {
+  Text description, invalidates;
+  std::vector<std::string> returns, throws, preconditions, notes;  // TOML: requires
+  std::vector<Param> params;
+  std::vector<HistoryRow> history;
+  bool present = false;  // the card has a [page] table
+  Loc loc;
+};
+
+struct Program {
+  Text code, output;
+  Std std = Std::Unknown;
+  bool present = false;
+  Loc loc;
+};
+
 struct Entry {
   std::string id, name, header, summary, complexity, url, parent, verified;
   Kind kind = Kind::Unknown;
@@ -130,6 +179,8 @@ struct Entry {
   std::vector<Snippet> examples;
   std::vector<Gotcha> gotchas;
   Test test;
+  Page page;
+  Program program;
   Loc loc;
 };
 
@@ -169,6 +220,20 @@ struct IndexName {
   Loc loc;
 };
 
+struct Decl {
+  Text text;
+  Std since = Std::Unknown, removed = Std::Unknown;
+  std::vector<std::string> attrs;
+  Loc loc;
+};
+
+// One [[name]] of data/synopsis/<header>.toml.
+struct Synopsis {
+  std::string header, name;
+  std::vector<Decl> decls;
+  Loc loc;
+};
+
 struct Data {
   // Prefix that turns a Loc::file into a path the compiler can open; used for
   // #line in snippets. Empty when the data came from strings (tests).
@@ -178,6 +243,7 @@ struct Data {
   std::vector<Compare> compares;
   std::vector<Header> headers;
   std::vector<IndexName> index;
+  std::vector<Synopsis> synopses;  // sorted by (header, name)
 };
 
 // parse.cpp: one function per file type. `file` is the display path.
@@ -186,6 +252,9 @@ void parse_recipe(std::string_view toml, const std::string& file, Data& out, Dia
 void parse_compare(std::string_view toml, const std::string& file, Data& out, Diags& d);
 void parse_header(std::string_view toml, const std::string& file, Data& out, Diags& d);
 void parse_index(std::string_view tsv, const std::string& file, Data& out, Diags& d);
+// `header` is the file stem: data/synopsis/algorithm.toml holds <algorithm>.
+void parse_synopsis(std::string_view toml, const std::string& file, std::string_view header,
+                    Data& out, Diags& d);
 // Reads every file below data_dir (PLAN §5) and sorts the tables by id.
 Data load(const std::filesystem::path& data_dir, Diags& d);
 void sort_tables(Data& data);
@@ -196,6 +265,7 @@ void lint(const Data& data, std::string_view today, Diags& d);
 // emit.cpp
 std::string normalize_key(std::string_view name);  // trim, drop a leading std::
 std::string emit_data_cpp(const Data& data, std::string_view changelog);
+std::size_t synopsis_bytes(const Data& data);  // all declaration text
 
 struct SnippetFile {
   std::string name;  // file stem, unique

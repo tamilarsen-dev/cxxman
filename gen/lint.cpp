@@ -36,6 +36,15 @@ class Linter {
         d_.error(h.loc, "a second header file for <" + h.header + ">");
       header(h);
     }
+    for (const auto& s : data_.synopses) {
+      if (!seen.insert("synopsis " + s.header + " " + normalize_key(s.name)).second)
+        d_.error(s.loc, "a second [[name]] for " + q(s.name) + " in <" + s.header + ">");
+      synopsis(s);
+    }
+    if (auto n = synopsis_bytes(data_); n > budget::synopsis_bytes)
+      d_.error({"data/synopsis", 0}, "declarations take " + std::to_string(n) +
+                                         " bytes; the budget is " +
+                                         std::to_string(budget::synopsis_bytes));
   }
 
  private:
@@ -46,7 +55,10 @@ class Linter {
         d_.error(n.loc, "duplicate index row for " + q(n.name));
       headers_.insert(n.header);
       names_.insert(normalize_key(n.name));
+      header_names_.emplace(n.header, normalize_key(n.name));
     }
+    for (const auto& s : data_.synopses)
+      if (!s.decls.empty()) declared_.emplace(s.header, normalize_key(s.name));
   }
 
   void card_keys() {
@@ -104,7 +116,8 @@ class Linter {
   }
 
   // Code shown on a card: no tabs or trailing whitespace, width and line budgets.
-  void code(const Text& t, std::string_view what, std::size_t max_lines, bool shown) {
+  void code(const Text& t, std::string_view what, std::size_t max_lines, bool shown,
+            std::size_t width = budget::code_width) {
     std::size_t lines = 0;
     std::size_t pos = 0;
     while (pos <= t.value.size()) {
@@ -118,7 +131,7 @@ class Linter {
         d_.error(at, std::string(what) + " contains a tab; indent with spaces");
       if (!line.empty() && (line.back() == ' '))
         d_.error(at, std::string(what) + " has trailing whitespace");
-      if (shown) len(at, std::string(what) + " line", line, budget::code_width);
+      if (shown) len(at, std::string(what) + " line", line, width);
       pos = end + 1;
     }
     if (shown && lines > max_lines)
@@ -238,6 +251,138 @@ class Linter {
     }
     gotchas(e.gotchas, at, true);
     test(e.test);
+    page(e);
+    program(e);
+  }
+
+  // A required page field: an error once pages_required is on.
+  void need(const Loc& at, const std::string& message) {
+    if (pages_required)
+      d_.error(at, message);
+    else
+      d_.warn(at, message);
+  }
+
+  void items(const Loc& at, std::string_view what, const std::vector<std::string>& v,
+             std::size_t max) {
+    if (v.size() > max) count(at, what, v.size(), 0, max);
+    for (const auto& s : v) {
+      required(at, std::string(what) + " item", s);
+      len(at, std::string(what) + " item", s, budget::page_line);
+    }
+  }
+
+  // Members that insert, erase or reallocate: they must say what they invalidate.
+  bool modifies_container(const Entry& e) const {
+    static const std::set<std::string_view> containers{
+        "vector", "deque", "list", "forward_list", "string", "map", "set", "unordered_map",
+        "unordered_set", "flat_map", "flat_set", "inplace_vector", "hive"};
+    static const std::set<std::string_view> modifiers{
+        "insert", "insert_range", "insert_or_assign", "emplace", "emplace_hint", "try_emplace",
+        "emplace_back", "emplace_front", "push_back", "push_front", "pop_back", "pop_front",
+        "append", "append_range", "prepend_range", "assign", "assign_range", "erase", "clear",
+        "resize", "reserve", "shrink_to_fit", "swap", "merge", "extract", "rehash", "operator="};
+    if (e.kind != Kind::Member || !e.id.starts_with(e.parent + "::")) return false;
+    auto parent = std::ranges::find(data_.entries, e.parent, &Entry::id);
+    return parent != data_.entries.end() && containers.contains(parent->header) &&
+           modifiers.contains(std::string_view(e.id).substr(e.parent.size() + 2));
+  }
+
+  bool declared(const Entry& e) const {
+    if (declared_.contains({e.header, normalize_key(e.id)})) return true;
+    return std::ranges::any_of(e.aliases, [&](const std::string& a) {
+      return declared_.contains({e.header, normalize_key(a)});
+    });
+  }
+
+  void page(const Entry& e) {
+    const Page& p = e.page;
+    const Loc& at = p.present ? p.loc : e.loc;
+    code(p.description, "page description", budget::description_lines, true, budget::page_line);
+    items(at, "page returns", p.returns, budget::page_items);
+    items(at, "page throws", p.throws, budget::page_items);
+    items(at, "page requires", p.preconditions, budget::page_items);
+    code(p.invalidates, "page invalidates", budget::invalidates_lines, true, budget::page_line);
+    items(at, "page notes", p.notes, budget::notes);
+    if (p.params.size() > budget::params)
+      count(at, "[[page.param]] tables", p.params.size(), 0, budget::params);
+    for (const auto& x : p.params) {
+      len(x.loc, "param name", x.name, budget::param_name);
+      len(x.loc, "param text", x.text, budget::param_text);
+    }
+    if (p.history.size() > budget::history)
+      count(at, "[[page.history]] tables", p.history.size(), 0, budget::history);
+    for (const auto& h : p.history) len(h.loc, "history text", h.text, budget::history_text);
+
+    const bool callable =
+        e.kind == Kind::Function || e.kind == Kind::Algorithm || e.kind == Kind::Member;
+    if ((callable || e.kind == Kind::Class) && p.description.value.empty())
+      need(at, "[page] needs 'description'");
+    if (callable && p.returns.empty()) need(at, "[page] needs 'returns'");
+    if (callable && p.throws.empty()) need(at, "[page] needs 'throws'");
+    if (modifies_container(e) && p.invalidates.value.empty())
+      need(at, "[page] needs 'invalidates': this member changes the container");
+    history_agrees(e);
+
+    if (callable && p.params.empty()) d_.warn(at, "a callable card without [[page.param]]");
+    if (!e.program.present) d_.warn(e.loc, "no [program]");
+    if (e.signatures.size() <= 1 && !declared(e))
+      d_.warn(e.loc, "one [[signature]] and no declarations in data/synopsis/<" + e.header +
+                         ">.toml: SYNOPSIS will be thin");
+  }
+
+  // `constexpr C++20` on the card means a C++20 history row that mentions
+  // constexpr, and the reverse. Checked only on cards that have a history.
+  void history_agrees(const Entry& e) {
+    const auto& rows = e.page.history;
+    if (rows.empty()) return;
+    constexpr std::string_view word = "constexpr";
+    for (const auto& b : e.badges) {
+      if (!b.starts_with(std::string(word) + " ")) continue;
+      const std::string_view std_name = std::string_view(b).substr(word.size() + 1);
+      if (std::ranges::none_of(rows, [&](const HistoryRow& h) {
+            return to_string(h.std) == std_name && h.text.find(word) != std::string::npos;
+          }))
+        d_.error(e.page.loc, "badge " + q(b) + " needs a " + std::string(std_name) +
+                                 " [[page.history]] row that mentions constexpr");
+    }
+    for (const auto& h : rows) {
+      if (h.text.find(word) == std::string::npos) continue;
+      const std::string badge = std::string(word) + " " + std::string(to_string(h.std));
+      if (std::ranges::find(e.badges, badge) == e.badges.end())
+        d_.error(h.loc, "history row mentions constexpr in " + std::string(to_string(h.std)) +
+                            ", but the card has no badge " + q(badge));
+    }
+  }
+
+  void program(const Entry& e) {
+    const Program& p = e.program;
+    if (!p.present) return;
+    code(p.code, "program code", budget::program_lines, true, budget::program_width);
+    if (p.code.value.find("int main(") == std::string::npos)
+      d_.error(p.code.loc, "program code needs 'int main('");
+    std::string_view out = p.output.value;
+    if (out.ends_with('\n')) out.remove_suffix(1);
+    const auto lines = static_cast<std::size_t>(std::ranges::count(out, '\n')) + 1;
+    if (p.output.value.empty())
+      d_.error(p.loc, "program output must not be empty");
+    else if (lines > budget::output_lines)
+      d_.error(p.output.loc, "program output has " + std::to_string(lines) +
+                                 " lines; the budget is " + std::to_string(budget::output_lines));
+  }
+
+  void synopsis(const Synopsis& s) {
+    if (!header_names_.contains({s.header, normalize_key(s.name)}))
+      d_.error(s.loc, q(s.name) + " is not an index name of <" + s.header + ">");
+    count(s.loc, "[[name.decl]] tables", s.decls.size(), 1, budget::decls);
+    for (const auto& x : s.decls) {
+      required(x.loc, "declaration text", x.text.value);
+      code(x.text, "declaration", budget::decl_lines, true, budget::decl_width);
+      for (const auto& a : x.attrs) required(x.loc, "declaration attr", a);
+      if (x.removed != Std::Unknown && x.since != Std::Unknown && x.removed <= x.since)
+        d_.error(x.loc, "declaration is removed in " + std::string(to_string(x.removed)) +
+                            ", not after its since " + std::string(to_string(x.since)));
+    }
   }
 
   void recipe(const Recipe& r) {
@@ -298,6 +443,8 @@ class Linter {
   Diags& d_;
   std::set<std::string> headers_;
   std::set<std::string> names_;                  // normalized index names
+  std::set<std::pair<std::string, std::string>> header_names_;  // (header, normalized name)
+  std::set<std::pair<std::string, std::string>> declared_;      // same, with declarations
   std::map<std::string, const Entry*> cards_;    // normalized id/alias -> card
 };
 

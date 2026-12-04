@@ -14,7 +14,9 @@ namespace {
 constexpr std::string_view index_tsv =
     "name\theader\tkind\tsince\turl\n"
     "frob\tutility\tfunction\t\tutility/frob\n"
-    "twiddle\tutility\tfunction\tC++17\tutility/twiddle\n";
+    "twiddle\tutility\tfunction\tC++17\tutility/twiddle\n"
+    "vector\tvector\tclass\t\tcontainer/vector\n"
+    "vector::erase\tvector\tfunction\t\tcontainer/vector/erase\n";
 
 // Lines:            1
 const std::string card = R"toml(id      = "frob"
@@ -52,11 +54,14 @@ struct Result {
   }
 };
 
-Result run(const std::vector<std::string>& cards, std::string_view today = "2026-11-26") {
+Result run(const std::vector<std::string>& cards, std::string_view today = "2026-11-26",
+           std::string_view synopsis = {}) {
   Result r;
   parse_index(index_tsv, "data/index/names.tsv", r.data, r.diags);
   for (std::size_t i = 0; i < cards.size(); ++i)
     parse_entry(cards[i], "card" + std::to_string(i) + ".toml", r.data, r.diags);
+  if (!synopsis.empty())
+    parse_synopsis(synopsis, "data/synopsis/utility.toml", "utility", r.data, r.diags);
   sort_tables(r.data);
   if (r.diags.errors() == 0) lint(r.data, today, r.diags);
   return r;
@@ -68,10 +73,33 @@ std::string replace(std::string s, std::string_view from, std::string_view to) {
   return s.replace(pos, from.size(), to);
 }
 
+// The page layer for a callable card: a second signature, [page] and [program].
+const std::string page_tables = R"toml([page]
+description = "Frobs x."
+returns     = ["nothing"]
+throws      = ["none"]
+
+[[page.param]]
+name = "x"
+text = "the value to frob"
+
+[program]
+code   = """
+void frob(int) {}
+int main() { frob(1); }"""
+output = "done\n"
+
+)toml";
+
+std::string paged(std::string c) {
+  c = replace(c, "text = \"frob(x)\"\n", "text = \"frob(x)\"\n\n[[signature]]\ntext = \"frob(x, y)\"\n");
+  return replace(c, "[test]\n", page_tables + "[test]\n");
+}
+
 }  // namespace
 
 TEST_CASE("a valid card lints without errors or warnings except 'not verified'") {
-  auto r = run({card});
+  auto r = run({paged(card)});
   CHECK(r.diags.errors() == 0);
   REQUIRE(r.data.entries.size() == 1);
   CHECK(r.data.entries[0].since == Std::Cpp11);
@@ -141,7 +169,7 @@ TEST_CASE("member cards need a class parent") {
 }
 
 TEST_CASE("verified dates, support data and skips") {
-  auto dated = replace(card, "tags ", "verified = 2026-11-27\ntags ");
+  auto dated = paged(replace(card, "tags ", "verified = 2026-11-27\ntags "));
   CHECK(run({dated}, "2026-11-26").has("is in the future"));
   CHECK(run({dated}, "2026-11-27").diags.all().empty());
   CHECK(run({replace(card, "tags ", "verified = \"2026-11-01\"\ntags ")}).has("must be a date"));
@@ -225,4 +253,107 @@ TEST_CASE("data.cpp marks index names covered by a card") {
   CHECK(cpp.find("{\"frob\"sv, \"utility\"sv, \"utility/frob\"sv, Kind::Function, Std::Unknown, 0}") != std::string::npos);
   CHECK(cpp.find("{\"twiddle\"sv, \"utility\"sv, \"utility/twiddle\"sv, Kind::Function, Std::Cpp17, 0}") != std::string::npos);
   CHECK(cpp.find("changelog_text = \"notes\"sv") != std::string::npos);
+}
+
+TEST_CASE("page: budgets, types and unknown fields") {
+  const auto p = paged(card);
+  CHECK(run({replace(p, "description = \"Frobs x.\"", "description = \"1\\n2\\n3\\n4\\n5\\n6\\n7\"")})
+            .has("page description has 7 lines; the budget is 6"));
+  CHECK(run({replace(p, "description = \"Frobs x.\"", "description = \"" + std::string(73, 'x') + "\"")})
+            .has("page description line is 73 characters; the budget is 72"));
+  CHECK(run({replace(p, "[\"nothing\"]", "[\"a\", \"b\", \"c\", \"d\", \"e\"]")})
+            .has("needs 0-4 page returns, found 5"));
+  CHECK(run({replace(p, "[\"none\"]", "[\"\"]")}).has("page throws item must not be empty"));
+  CHECK(run({replace(p, "name = \"x\"", "name = \"" + std::string(21, 'x') + "\"")})
+            .has("param name is 21 characters; the budget is 20"));
+  CHECK(run({replace(p, "throws      =", "warnings = [\"x\"]\nthrows =")}).has("unknown field 'warnings' in [page]"));
+  CHECK(run({replace(p, "[program]\n", "[[page.history]]\nstd = \"C++12\"\ntext = \"x\"\n\n[program]\n")})
+            .has("unknown standard 'C++12'"));
+  CHECK(run({replace(p, "text = \"the value to frob\"", "")}).has("missing required field 'text' in [[page.param]]"));
+}
+
+TEST_CASE("page: required fields") {
+  const bool warn = !pages_required;
+  auto bare = run({card});
+  CHECK(bare.diags.errors() == (pages_required ? 3 : 0));
+  CHECK(bare.has("[page] needs 'description'", 0, !warn));
+  CHECK(bare.has("[page] needs 'returns'", 0, !warn));
+  CHECK(bare.has("[page] needs 'throws'", 0, !warn));
+  CHECK(bare.has("a callable card without [[page.param]]", 0, false));
+  CHECK(bare.has("no [program]", 0, false));
+  CHECK(bare.has("SYNOPSIS will be thin", 0, false));
+
+  // A class needs a description only; a modifying container member needs invalidates.
+  auto cls = replace(replace(replace(card, "id      = \"frob\"", "id = \"vector\""), "\"function\"", "\"class\""),
+                     "header  = \"utility\"", "header = \"vector\"");
+  auto member = replace(replace(replace(paged(card), "id      = \"frob\"", "id = \"vector::erase\"\nparent = \"vector\""),
+                                "\"function\"", "\"member\""),
+                        "header  = \"utility\"", "header = \"vector\"");
+  auto r = run({cls, member});
+  CHECK(std::ranges::count_if(r.diags.all(), [](const Diag& d) {
+          return d.loc.file == "card0.toml" && d.message.starts_with("[page] needs");
+        }) == 1);
+  CHECK(r.has("[page] needs 'invalidates': this member changes the container", 0, !warn));
+  CHECK_FALSE(run({cls, replace(member, "throws      =", "invalidates = \"all at or after the erased ones\"\nthrows =")})
+                  .has("needs 'invalidates'", 0, !warn));
+}
+
+TEST_CASE("page: history must agree with constexpr badges") {
+  auto badged = replace(paged(card), "tags ", "badges = [\"constexpr C++20\"]\ntags ");
+  auto row = [](std::string_view std, std::string_view text) {
+    return "[[page.history]]\nstd = \"" + std::string(std) + "\"\ntext = \"" + std::string(text) +
+           "\"\n\n[program]\n";
+  };
+  CHECK_FALSE(run({badged}).has("[[page.history]]"));  // no history: nothing to contradict
+  CHECK(run({replace(badged, "[program]\n", row("C++17", "constexpr"))})
+            .has("badge 'constexpr C++20' needs a C++20 [[page.history]] row"));
+  CHECK(run({replace(badged, "[program]\n", row("C++20", "constexpr"))}).diags.errors() == 0);
+  CHECK(run({replace(paged(card), "[program]\n", row("C++20", "made constexpr"))})
+            .has("but the card has no badge 'constexpr C++20'"));
+}
+
+TEST_CASE("program: main, output budget") {
+  const auto p = paged(card);
+  CHECK(run({replace(p, "int main() { frob(1); }", "void g() {}")}).has("program code needs 'int main('"));
+  CHECK(run({replace(p, "output = \"done\\n\"", "output = \"1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n\"")})
+            .has("program output has 11 lines; the budget is 10"));
+  CHECK_FALSE(run({replace(p, "output = \"done\\n\"", "output = \"1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n\"")})
+                  .has("program output has"));
+  CHECK(run({replace(p, "output = \"done\\n\"", "output = \"\"")}).has("program output must not be empty"));
+  CHECK(run({replace(p, "output = \"done\\n\"\n", "")}).has("missing required field 'output' in [program]"));
+}
+
+TEST_CASE("synopsis: names, budgets, and declarations in data.cpp") {
+  constexpr std::string_view syn = R"toml([[name]]
+name = "frob"
+
+[[name.decl]]
+text  = """
+template<class T>
+void frob(T x);"""
+since = "C++11"
+attrs = ["constexpr C++20"]
+)toml";
+  // A card with one signature but declarations has no "thin SYNOPSIS" warning.
+  auto r = run({card}, "2026-11-26", syn);
+  REQUIRE(r.diags.errors() == 0);
+  CHECK_FALSE(r.has("SYNOPSIS will be thin", 0, false));
+  REQUIRE(r.data.synopses.size() == 1);
+  CHECK(r.data.synopses[0].header == "utility");
+  CHECK(r.data.synopses[0].decls.at(0).text.value == "template<class T>\nvoid frob(T x);");
+  CHECK(synopsis_bytes(r.data) == 33);
+  auto cpp = emit_data_cpp(r.data, "");
+  CHECK(cpp.find("{.text = \"template<class T>\\nvoid frob(T x);\"sv, .since = Std::Cpp11, "
+                 ".removed = Std::Unknown, .attrs = t") != std::string::npos);
+  CHECK(cpp.find("Std::Unknown, 0, t") != std::string::npos);  // frob's index row points at them
+
+  CHECK(run({card}, "2026-11-26", replace(std::string(syn), "\"frob\"", "\"vector\""))
+            .has("'vector' is not an index name of <utility>"));
+  CHECK(run({card}, "2026-11-26", std::string(syn) + std::string(syn)).has("a second [[name]] for 'frob' in <utility>"));
+  CHECK(run({card}, "2026-11-26", replace(std::string(syn), "void frob(T x);", std::string(77, 'x')))
+            .has("declaration line is 77 characters; the budget is 76"));
+  CHECK(run({card}, "2026-11-26", replace(std::string(syn), "attrs", "removed = \"C++11\"\nattrs"))
+            .has("declaration is removed in C++11, not after its since C++11"));
+  CHECK(run({card}, "2026-11-26", "[[name]]\nname = \"frob\"\n").has("needs 1-16 [[name.decl]] tables, found 0"));
+  CHECK(run({card}, "2026-11-26", replace(std::string(syn), "attrs", "atrs")).has("unknown field 'atrs' in [[name.decl]]"));
 }

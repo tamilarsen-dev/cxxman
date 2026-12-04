@@ -153,6 +153,12 @@ int main(int argc, char** argv) {
   std::cout << "cxxman-gen: " << data.entries.size() << " cards, " << data.recipes.size()
             << " recipes, " << data.compares.size() << " compares, " << data.headers.size()
             << " header files, " << data.index.size() << " index names";
+  if (!data.synopses.empty()) {
+    std::size_t decls = 0;
+    for (const auto& s : data.synopses) decls += s.decls.size();
+    std::cout << ", " << decls << " declarations (" << (synopsis_bytes(data) + 1023) / 1024
+              << " KiB)";
+  }
   if (!snippets_dir.empty()) std::cout << ", " << snippet_count << " snippets";
   if (warnings > 0) std::cout << ", " << warnings << " warning(s)";
   std::cout << '\n';
