@@ -82,6 +82,10 @@ text = "monadic and_then, transform and or_else"
 std  = "C++26"
 text = "begin() and end(): a range of zero or one element"
 
+[[page.history]]
+std  = "C++26"
+text = "optional<T&>: an optional reference (P2988)"
+
 [program]
 code   = """
 #include <iostream>
