@@ -96,7 +96,6 @@ TEST_CASE("bad config values warn and keep the default") {
 TEST_CASE("usage errors") {
   CHECK(parse_with({"--sgi"}).error == "unknown option '--sgi' (did you mean --sig?)");
   CHECK(parse_with({"--colour", "never"}).error == "unknown option '--colour' (did you mean --color?)");
-  CHECK(parse_with({"update"}).error == "'update' is not available yet");
   CHECK(parse_with({"--compare"}).error == "--compare needs two names or a compare id");
   CHECK(parse_with({"-c", "map", "unordered_map", "--json"}).json);
   CHECK(parse_with({"-r", "split", "--json", "--copy"}).error == "'--json' and '--copy' do not go together");
@@ -110,7 +109,13 @@ TEST_CASE("usage errors") {
   CHECK(parse_with({"--width"}).error == "--width needs a value");
   CHECK(parse_with({"--width", "wide"}).error == "--width: width must be a number of columns, not 'wide'");
   CHECK(parse_with({"--ascii=yes"}).error == "--ascii takes no value");
-  CHECK(parse_with({"update"}).error == "'update' is not available yet");
+  CHECK(parse_with({"update"}).action == Action::Update);
+  CHECK(parse_with({"check-updates"}).check);
+  CHECK(parse_with({"self-update", "--quiet"}).quiet);
+  CHECK(parse_with({"update", "--pre", "--check"}).pre);
+  CHECK(parse_with({"update", "sort"}).error == "unexpected 'sort'");
+  CHECK(parse_with({"sort", "--pre"}).error == "--pre goes with update: cxxman update --check");
+  CHECK(parse_with({"sort", "update"}).action == Action::Card);  // only the first word is a command
   CHECK(parse_with({"x"}, Env{{{"CXXMAN_OPTS", "sort"}}}).error == "CXXMAN_OPTS: 'sort' is not an option");
   CHECK(parse_with({"x"}, Env{{{"CXXMAN_STD", "18"}}}).error ==
         "CXXMAN_STD: std must be 11, 14, 17, 20, 23 or 26, not '18'");

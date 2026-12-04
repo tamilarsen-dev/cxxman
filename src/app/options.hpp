@@ -47,7 +47,7 @@ struct Settings {
 
 enum class Action : std::uint8_t {
   Usage, Card, Search, Recipe, Compare, Header, List, New, Coverage, Version, Help, Changelog,
-  ConfigShow, ConfigPath, ConfigInit, Completions, Complete,
+  ConfigShow, ConfigPath, ConfigInit, Completions, Complete, Update,
 };
 
 // What a card prints (PLAN §3.2): the whole card or one part of it. One at a time.
@@ -67,6 +67,9 @@ struct Invocation {
   std::vector<render::Section> sections;  // Show::Section: -S, sorted, each once
   bool json = false;           // Card, Search, Header: JSON (docs/JSON.md)
   int copy = 1;                // Show::Copy: the example number, from 1
+  bool check = false;          // Update: --check (or check-updates) only reports
+  bool pre = false;            // Update: --pre, pre-releases count
+  bool quiet = false;          // Update: --quiet, no progress, silent installer
   std::string shell;           // Completions: bash, zsh, fish or powershell
   std::string prefix;          // Complete: what the shell has typed so far
   std::string modifier;        // the first card modifier given, for messages

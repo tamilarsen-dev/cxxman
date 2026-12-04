@@ -8,6 +8,7 @@
 #include "render/json.hpp"
 #include "render/lists.hpp"
 #include "render/page.hpp"
+#include "update/update.hpp"
 #include "render/parts.hpp"
 #include "render/recipe.hpp"
 #include "search/fuzzy.hpp"
@@ -70,7 +71,7 @@ constexpr std::string_view help_text =
     "  --ascii, --no-hyperlinks, --pager auto|always|never\n"
     "\n"
     "other:\n"
-    "  update [--check]          update cxxman from GitHub Releases\n"
+    "  update [--check] [--pre]  update cxxman from GitHub Releases\n"
     "  --config [init|path]      show, create or locate the config file\n"
     "  --completions <shell>     bash, zsh, fish or powershell\n"
     "  --changelog, --version, --help\n"
@@ -189,6 +190,30 @@ View view_for(const Settings& s, const Context& ctx) {
     v.style.hyperlinks = links_on(s, ctx);
   }
   return v;
+}
+
+// `update` (PLAN §9). Exit 4 when the check or the update fails.
+int run_update(const Invocation& inv, const Context& ctx, Output& io) {
+  auto fail = [&](const std::string& why) {
+    io.err += "cxxman: update failed: " + why + "\n";
+    return 4;
+  };
+  if (!ctx.http) return fail("this build has no network access");
+  const std::string_view key = update::platform_key();
+  if (key.empty()) return fail("no releases are published for this platform");
+  const update::Get get = [&](const std::string& url) { return ctx.http(url, !inv.quiet); };
+  const update::Latest latest = update::latest(get, inv.pre);
+  if (!latest.error.empty()) return fail(latest.error);
+  const auto current = update::parse_version(CXXMAN_VERSION);
+  if (current && !std::is_gt(update::compare(latest.version, *current))) {
+    if (!inv.quiet) io.out += "up to date (cxxman " CXXMAN_VERSION ")\n";
+    return 0;
+  }
+  io.out += "cxxman " + latest.version.str() + " is available (you have " CXXMAN_VERSION ")\n";
+  if (inv.check) return 0;
+  io.err += "cxxman: installing updates is not available yet; download " +
+            update::asset_url(latest.tag, update::archive_name(key)) + "\n";
+  return 2;
 }
 
 // Asks main() to open `url` (--web).
@@ -575,6 +600,8 @@ int show_coverage(const Invocation& inv, const Context& ctx, Output& io) {
 
 }  // namespace
 
+std::string_view version() { return CXXMAN_VERSION; }
+
 bool allowed_url(std::string_view url) {
   constexpr std::string_view prefix = "https://en.cppreference.com/";
   if (!url.starts_with(prefix) || url.size() == prefix.size()) return false;
@@ -634,6 +661,7 @@ int run(std::span<const std::string> args, const Context& ctx, Output& io) {
     case Action::Coverage: return show_coverage(inv, ctx, io);
     case Action::Completions: io.out += completion_script(inv.shell); return 0;
     case Action::Complete: io.out += complete(ctx.catalog, inv.prefix); return 0;
+    case Action::Update: return run_update(inv, ctx, io);
     case Action::Usage:
       // `cxxman` without a name (display options allowed) opens the finder when
       // stdin and stdout are terminals, unless the config says interactive = false.

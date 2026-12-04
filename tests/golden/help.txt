@@ -34,7 +34,7 @@ display:
   --ascii, --no-hyperlinks, --pager auto|always|never
 
 other:
-  update [--check]          update cxxman from GitHub Releases
+  update [--check] [--pre]  update cxxman from GitHub Releases
   --config [init|path]      show, create or locate the config file
   --completions <shell>     bash, zsh, fish or powershell
   --changelog, --version, --help

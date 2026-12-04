@@ -2,6 +2,7 @@ $ cxxman --complete --c
 exit 0
 --card
 --changelog
+--check
 --color
 --compare
 --completions

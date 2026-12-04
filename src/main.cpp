@@ -1,5 +1,6 @@
 // Entry point: wires the real environment and terminal into app::run.
 #include "app/app.hpp"
+#include "net/http.hpp"
 #include "sys/browser.hpp"
 #include "sys/clipboard.hpp"
 #include "sys/paths.hpp"
@@ -10,6 +11,7 @@
 #include "tui/pager.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <exception>
 #include <string>
 #include <vector>
@@ -59,6 +61,21 @@ int main(int argc, char** argv) {
   ctx.term = {t.out_tty, t.columns, t.vt, t.utf8, t.in_tty};
   ctx.catalog = Catalog::builtin();
   ctx.config_file = sys::config_file(ctx.env);
+  // PLAN §9: one progress line on stderr, only on a terminal, for real downloads.
+  ctx.http = [err_tty = t.err_tty, utf8 = t.utf8](const std::string& url, bool progress) {
+    bool shown = false;
+    net::Progress line;
+    if (progress && err_tty)
+      line = [&](std::size_t done, std::size_t total) {
+        if (total < 64 * 1024) return;
+        std::fprintf(stderr, "\rdownloading %.1f MB%s %3d%%", static_cast<double>(total) / 1e6,
+                     utf8 ? "\xE2\x80\xA6" : "...", static_cast<int>(done * 100 / total));
+        shown = true;
+      };
+    net::Response r = net::get(url, "cxxman/" + std::string(app::version()), line);
+    if (shown) std::fprintf(stderr, "\r%40s\r", "");
+    return r;
+  };
 
   const std::vector<std::string> args(argv + 1, argv + argc);
   app::Output io;

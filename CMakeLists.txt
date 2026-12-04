@@ -71,6 +71,7 @@ add_library(cxxman-core STATIC
   src/app/config.cpp
   src/app/options.cpp
   src/model/lookup.cpp
+  src/net/http.cpp
   src/render/card.cpp
   src/render/compare.cpp
   src/render/highlight.cpp
@@ -95,11 +96,12 @@ add_library(cxxman-core STATIC
   src/tui/finder_model.cpp
   src/tui/pager.cpp
   src/update/semver.cpp
-  src/update/sha256.cpp)
+  src/update/sha256.cpp
+  src/update/update.cpp)
 target_link_libraries(cxxman-core PUBLIC cxxman-data)
 if(WIN32)
   # ShellExecuteW (--web), the clipboard API (--copy).
-  target_link_libraries(cxxman-core PUBLIC shell32 ole32 user32)
+  target_link_libraries(cxxman-core PUBLIC shell32 ole32 user32 winhttp)
 endif()
 target_compile_definitions(cxxman-core PRIVATE CXXMAN_VERSION="${CXXMAN_VERSION}")
 cxxman_warnings(cxxman-core)

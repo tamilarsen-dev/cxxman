@@ -11,7 +11,7 @@ namespace cxxman::update {
 
 struct Version {
   std::uint32_t major = 0, minor = 0, patch = 0;
-  std::string pre;  // pre-release identifiers ("rc.1"); empty for a release
+  std::string pre{};  // pre-release identifiers ("rc.1"); empty for a release
 
   bool prerelease() const noexcept { return !pre.empty(); }
   std::string str() const;  // "1.2.0-rc.1"

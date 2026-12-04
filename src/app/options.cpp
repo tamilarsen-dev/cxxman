@@ -63,6 +63,9 @@ constexpr Flag flags[] = {
     {"-k", "", "", false, "", true},
     {"-f", "", "", false, "", true},
     {"-w", "", "", false, "", true},
+    {"--check", "", "", false, "", true},
+    {"--pre", "", "", false, "", true},
+    {"--quiet", "", "", false, "", true},
 };
 
 constexpr std::string_view shells[] = {"bash", "zsh", "fish", "powershell"};
@@ -75,7 +78,8 @@ constexpr std::pair<std::string_view, Show> show_flags[] = {
     {"--section", Show::Section},  {"-f", Show::Brief},        {"-w", Show::Url},
 };
 
-constexpr std::string_view later_commands[] = {"update", "check-updates", "self-update"};
+// `update` and v0.3's names for it (PLAN §9): check-updates = update --check.
+constexpr std::string_view update_commands[] = {"update", "check-updates", "self-update"};
 
 std::optional<Mode> mode_of(std::string_view v) {
   if (v == "auto") return Mode::Auto;
@@ -255,8 +259,13 @@ bool parse_args(Invocation& inv, std::span<const std::string> args, Source src, 
     const std::string& arg = args[i];
     if (only_names || arg.size() < 2 || arg[0] != '-') {
       if (options_only) return fail("'" + arg + "' is not an option");
-      if (names.empty() && std::ranges::find(later_commands, arg) != std::end(later_commands))
-        return fail("'" + arg + "' is not available yet");
+      if (names.empty() && inv.action == Action::Usage &&
+          std::ranges::find(update_commands, arg) != std::end(update_commands)) {
+        inv.action = Action::Update;
+        action_flag = arg;
+        if (arg == "check-updates") inv.check = true;
+        continue;
+      }
       names.push_back(arg);
       continue;
     }
@@ -340,6 +349,10 @@ bool parse_args(Invocation& inv, std::span<const std::string> args, Source src, 
       if (inv.modifier.empty()) inv.modifier = name;
       continue;
     }
+    if (flag == "--check" || flag == "--pre" || flag == "--quiet") {
+      (flag == "--check" ? inv.check : flag == "--pre" ? inv.pre : inv.quiet) = true;
+      continue;
+    }
     if (flag == "--json") {
       if (inv.show != Show::Card && inv.show != Show::Page && inv.show != Show::Section) return fail("'" + show_flag + "' and '--json' do not go together");
       inv.json = true;
@@ -419,7 +432,8 @@ std::string check_action(Invocation& inv, std::span<const std::string> names) {
   if (inv.action == Action::Search && names.empty()) return "--search needs words to search for";
   if (inv.action == Action::Recipe && names.empty()) return "--recipe needs a recipe id or words";
   if (inv.action == Action::Compare && names.empty()) return "--compare needs two names or a compare id";
-  const bool shell = inv.action == Action::Completions || inv.action == Action::Complete;
+  const bool shell = inv.action == Action::Completions || inv.action == Action::Complete ||
+                     inv.action == Action::Update;
   const bool words =
       inv.action == Action::Search || inv.action == Action::Recipe || inv.action == Action::Compare;
   if ((shell || discovery(inv.action)) && !words && !names.empty())
@@ -498,6 +512,11 @@ Invocation parse(std::span<const std::string> args, const render::Getenv& env,
     inv.name += n;
   }
   if (inv.action == Action::Usage && !inv.name.empty()) inv.action = Action::Card;
+  if ((inv.check || inv.pre || inv.quiet) && inv.action != Action::Update) {
+    inv.error = std::string(inv.check ? "--check" : inv.pre ? "--pre" : "--quiet") +
+                " goes with update: cxxman update --check";
+    return inv;
+  }
   // --web also opens a header's page: cxxman -H algorithm --web.
   const bool header_web = inv.action == Action::Header && inv.show == Show::Web && !inv.support;
   // --copy [N] copies variant N of a recipe.

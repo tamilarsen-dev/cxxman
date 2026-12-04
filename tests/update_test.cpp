@@ -1,10 +1,14 @@
 // SHA-256 against the NIST vectors (PLAN §10) and SemVer precedence.
+#include "app/app.hpp"
+#include "net/http.hpp"
 #include "update/semver.hpp"
 #include "update/sha256.hpp"
+#include "update/update.hpp"
 
 #include <doctest/doctest.h>
 
 #include <compare>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -69,4 +73,150 @@ TEST_CASE("semver: precedence (the semver.org example)") {
   }
   CHECK(std::is_eq(compare(*parse_version("1.0.0+a"), *parse_version("1.0.0+b"))));  // build metadata ignored
   CHECK(std::is_lt(compare(*parse_version("0.3.1"), *parse_version("0.9.0-dev"))));
+}
+
+TEST_CASE("http: parse_head reads status, Location and Content-Length") {
+  int status = 0;
+  std::string location;
+  std::size_t length = 0;
+  CHECK(cxxman::net::parse_head("HTTP/2 302\r\nlocation: https://github.com/x/releases/tag/v1.0.0\r\n"
+                                "content-length: 0",
+                                status, location, length));
+  CHECK(status == 302);
+  CHECK(location == "https://github.com/x/releases/tag/v1.0.0");
+  CHECK(cxxman::net::parse_head("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nCONTENT-LENGTH: 1234",
+                                status, location, length));
+  CHECK(status == 200);
+  CHECK(location.empty());
+  CHECK(length == 1234);
+  CHECK_FALSE(cxxman::net::parse_head("<html>", status, location, length));
+  CHECK_FALSE(cxxman::net::parse_head("HTTP/1.1 abc", status, location, length));
+}
+
+namespace {
+
+// A fake GitHub: URL -> response. Unknown URLs are 404s.
+struct FakeHub {
+  std::map<std::string, cxxman::net::Response> pages;
+  std::vector<std::string> asked;
+  cxxman::update::Get get() {
+    return [this](const std::string& url) {
+      asked.push_back(url);
+      auto it = pages.find(url);
+      return it == pages.end() ? cxxman::net::Response{.status = 404} : it->second;
+    };
+  }
+};
+
+const std::string repo = "https://github.com/tamilarsen-dev/cxxman";
+
+}  // namespace
+
+TEST_CASE("update: allowlist and asset names") {
+  CHECK(allowed_url(repo + "/releases/latest"));
+  CHECK(allowed_url("https://objects.githubusercontent.com/x"));
+  CHECK(allowed_url("https://release-assets.githubusercontent.com/x"));
+  CHECK_FALSE(allowed_url("https://github.com/someone-else/cxxman/releases/latest"));
+  CHECK_FALSE(allowed_url(repo + "evil/releases"));
+  CHECK_FALSE(allowed_url("http://github.com/tamilarsen-dev/cxxman/x"));
+  CHECK_FALSE(allowed_url("https://objects.githubusercontent.com.evil.test/x"));
+  CHECK(setup_name("windows-x64") == "cxxman-windows-x64-setup.exe");
+  CHECK(archive_name("windows-x86") == "cxxman-windows-x86.zip");
+  CHECK(archive_name("macos-arm64") == "cxxman-macos-arm64.tar.gz");
+  CHECK(asset_url("v1.0.0", "a.zip") == repo + "/releases/download/v1.0.0/a.zip");
+  CHECK_FALSE(platform_key().empty());  // every CI platform has releases
+}
+
+TEST_CASE("update: latest stable from the Location of /releases/latest") {
+  FakeHub hub;
+  hub.pages[repo + "/releases/latest"] = {.status = 302, .location = repo + "/releases/tag/v1.2.0"};
+  auto l = latest(hub.get(), false);
+  CHECK(l.error.empty());
+  CHECK(l.tag == "v1.2.0");
+  CHECK(l.version.str() == "1.2.0");
+
+  hub.pages[repo + "/releases/latest"] = {.status = 302, .location = "https://evil.test/releases/tag/v9.0.0"};
+  CHECK(latest(hub.get(), false).error.starts_with("unexpected answer from GitHub"));
+  hub.pages[repo + "/releases/latest"] = {.status = 302, .location = repo + "/releases/tag/nightly"};
+  CHECK(latest(hub.get(), false).error == "GitHub's latest release has an unexpected tag 'nightly'");
+  hub.pages.clear();
+  CHECK(latest(hub.get(), false).error == "no release published yet");
+  hub.pages[repo + "/releases/latest"] = {.error = "cannot connect"};
+  CHECK(latest(hub.get(), false).error == "cannot connect");
+}
+
+TEST_CASE("update: --pre picks the highest tag in releases.atom") {
+  FakeHub hub;
+  hub.pages[repo + "/releases.atom"] = {
+      .status = 200,
+      .body = "<feed><entry><link href=\"" + repo + "/releases/tag/v1.3.0-rc.2\"/></entry>"
+              "<entry><link href=\"" + repo + "/releases/tag/v1.2.0\"/></entry>"
+              "<entry><link href=\"" + repo + "/releases/tag/v1.3.0-rc.10\"/></entry></feed>"};
+  auto l = latest(hub.get(), true);
+  CHECK(l.error.empty());
+  CHECK(l.tag == "v1.3.0-rc.10");
+}
+
+TEST_CASE("update: downloads follow only allowed redirects and check the SHA-256") {
+  FakeHub hub;
+  const std::string asset = "cxxman-linux-x64.tar.gz";
+  const std::string body = "the release bytes";
+  hub.pages[asset_url("v1.2.0", asset)] = {.status = 302, .location = "https://release-assets.githubusercontent.com/a1"};
+  hub.pages["https://release-assets.githubusercontent.com/a1"] = {.status = 200, .body = body};
+  hub.pages[asset_url("v1.2.0", asset + ".sha256")] = {.status = 200, .body = sha256_hex(body) + "  " + asset + "\n"};
+  auto ok = verified_asset(hub.get(), "v1.2.0", asset);
+  CHECK(ok.error.empty());
+  CHECK(ok.body == body);
+
+  // A corrupted download is refused (PLAN §12.1 M7: exit 4, nothing changed).
+  hub.pages["https://release-assets.githubusercontent.com/a1"].body = "tampered";
+  CHECK(verified_asset(hub.get(), "v1.2.0", asset).error ==
+        "checksum mismatch for cxxman-linux-x64.tar.gz: the download is not the release");
+  hub.pages[asset_url("v1.2.0", asset + ".sha256")].body = "not a digest";
+  CHECK(verified_asset(hub.get(), "v1.2.0", asset).error == "cxxman-linux-x64.tar.gz.sha256 holds no SHA-256 digest");
+
+  // A redirect off the allowlist is never fetched.
+  hub.pages[asset_url("v1.2.0", "x")] = {.status = 302, .location = "https://evil.test/x"};
+  hub.asked.clear();
+  CHECK(download(hub.get(), asset_url("v1.2.0", "x")).error == "refusing to download from https://evil.test/x");
+  CHECK(hub.asked.size() == 1);
+  // Redirect loops stop.
+  hub.pages[asset_url("v1.2.0", "loop")] = {.status = 302, .location = asset_url("v1.2.0", "loop")};
+  CHECK(download(hub.get(), asset_url("v1.2.0", "loop")).error.starts_with("too many redirects"));
+
+  CHECK(digest_of(std::string(64, 'A')) == std::string(64, 'a'));
+  CHECK_FALSE(digest_of(std::string(63, 'a')));
+  CHECK_FALSE(digest_of(""));
+}
+
+TEST_CASE("update --check through app::run (fake network)") {
+  using namespace cxxman;
+  FakeHub hub;
+  app::Context ctx;
+  ctx.env = [](const char*) -> const char* { return nullptr; };
+  ctx.catalog = Catalog::builtin();
+  ctx.http = [&](const std::string& url, bool) { return hub.get()(url); };
+  auto run = [&](std::vector<std::string> args, app::Output& io) { return app::run(args, ctx, io); };
+
+  hub.pages[repo + "/releases/latest"] = {.status = 302, .location = repo + "/releases/tag/v99.0.0"};
+  app::Output newer;
+  CHECK(run({"update", "--check"}, newer) == 0);
+  CHECK(newer.out == "cxxman 99.0.0 is available (you have " + std::string(app::version()) + ")\n");
+
+  hub.pages[repo + "/releases/latest"] = {.status = 302, .location = repo + "/releases/tag/v0.3.1"};
+  app::Output same;
+  CHECK(run({"check-updates"}, same) == 0);
+  CHECK(same.out == "up to date (cxxman " + std::string(app::version()) + ")\n");
+  app::Output quiet;
+  CHECK(run({"update", "--check", "--quiet"}, quiet) == 0);
+  CHECK(quiet.out.empty());
+
+  hub.pages[repo + "/releases/latest"] = {.error = "cannot connect"};
+  app::Output down;
+  CHECK(run({"update", "--check"}, down) == 4);
+  CHECK(down.err == "cxxman: update failed: cannot connect\n");
+
+  ctx.http = nullptr;
+  app::Output none;
+  CHECK(run({"update", "--check"}, none) == 4);
 }

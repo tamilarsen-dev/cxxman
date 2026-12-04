@@ -2,12 +2,14 @@
 // main() supplies the environment and writes the output, tests capture it.
 #pragma once
 
+#include "net/http.hpp"
 #include "model/lookup.hpp"
 #include "render/style.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <span>
 #include <string>
@@ -28,7 +30,13 @@ struct Context {
   Terminal term;
   Catalog catalog;
   std::filesystem::path config_file;  // empty: none
+  // One HTTPS GET for `update` (net::get), with a progress line on stderr
+  // when `progress` is set; tests pass a fake. Unset: no network.
+  std::function<net::Response(const std::string& url, bool progress)> http{};
 };
+
+// "0.9.0-dev": the version this binary reports.
+std::string_view version();
 
 // When main() shows `out` in the built-in pager (PLAN §4.8): Auto when it is
 // taller than the terminal.
