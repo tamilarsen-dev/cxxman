@@ -1224,7 +1224,7 @@ hidden `--complete <prefix>`), `--help` (≤ 40 lines, grouped), and
 browser have been manually checked on Windows and one POSIX system
 (noted in the commit).
 
-**M5 — Interactive finder.** The finder per §4.6 on top of the terminal
+**M5 — Interactive finder.** ✅ 2026-12-04. The finder per §4.6 on top of the terminal
 layer, the screen diff, and the fake-terminal tests.
 *Done when:* the scripted-key tests pass; resize, Ctrl-C and crash
 paths restore the terminal (manual check in Windows Terminal, conhost
