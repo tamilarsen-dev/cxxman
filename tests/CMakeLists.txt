@@ -28,8 +28,10 @@ cxxman_warnings(cxxman-tests)
 add_test(NAME unit COMMAND cxxman-tests)
 
 add_test(NAME version COMMAND cxxman --version)
+# No v0.3 cache, so the one-time note (PLAN 9) cannot come first.
 set_tests_properties(version PROPERTIES
-  PASS_REGULAR_EXPRESSION "^cxxman ${CXXMAN_VERSION}\n$")
+  PASS_REGULAR_EXPRESSION "^cxxman ${CXXMAN_VERSION}\n$"
+  ENVIRONMENT "CXXMAN_DB_PATH=${CMAKE_CURRENT_BINARY_DIR}/no-v0.3-cache")
 
 # PLAN 12.1 M1: an unknown field fails the lint, naming file and line.
 add_test(NAME lint-unknown-field

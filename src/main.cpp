@@ -4,6 +4,7 @@
 #include "sys/browser.hpp"
 #include "sys/clipboard.hpp"
 #include "sys/paths.hpp"
+#include "update/apply.hpp"
 #include "term/terminal.hpp"
 #include "term/tty.hpp"
 #include "tui/finder.hpp"
@@ -13,6 +14,8 @@
 #include <algorithm>
 #include <cstdio>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -50,6 +53,23 @@ bool finder(const app::FinderRequest& r, const Catalog& cat, app::Output& io) {
   return true;
 }
 
+// PLAN §9: once, if v0.3's SQLite page cache is still there, say where it
+// is; never delete it. A marker in the config directory records the note.
+void legacy_cache_note(const app::Context& ctx) {
+  namespace fs = std::filesystem;
+  if (ctx.config_file.empty()) return;
+  std::error_code ec;
+  const fs::path marker = ctx.config_file.parent_path() / "v0.3-cache-note";
+  if (fs::exists(marker, ec)) return;
+  const fs::path cache = sys::legacy_cache(ctx.env);
+  if (cache.empty() || !fs::exists(cache, ec)) return;
+  const auto shown = cache.u8string();
+  std::fprintf(stderr, "cxxman: v0.3 left its page cache at %s; v1 does not use it, so you can delete it\n",
+               reinterpret_cast<const char*>(shown.c_str()));
+  fs::create_directories(marker.parent_path(), ec);
+  std::ofstream(marker) << "shown\n";
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -61,6 +81,9 @@ int main(int argc, char** argv) {
   ctx.term = {t.out_tty, t.columns, t.vt, t.utf8, t.in_tty};
   ctx.catalog = Catalog::builtin();
   ctx.config_file = sys::config_file(ctx.env);
+  ctx.exe = sys::self_path();
+  if (!ctx.exe.empty()) update::remove_leftover(ctx.exe);  // a portable update's cxxman.old.exe
+  legacy_cache_note(ctx);
   // PLAN §9: one progress line on stderr, only on a terminal, for real downloads.
   ctx.http = [err_tty = t.err_tty, utf8 = t.utf8](const std::string& url, bool progress) {
     bool shown = false;
@@ -87,6 +110,16 @@ int main(int argc, char** argv) {
     code = 3;
   }
   // What run() asked for but does not do itself (PLAN §4.9, --web).
+  if (io.install) {
+    const auto& r = *io.install;
+    const update::Applied done = update::apply(r.kind, r.bytes, ctx.exe, r.version, r.quiet);
+    if (done.error.empty()) {
+      io.out += done.message;
+    } else {
+      io.err += "cxxman: update failed: " + done.error + "\n";
+      code = 4;
+    }
+  }
   if (!io.open_url.empty() && !sys::open_url(io.open_url)) {
     io.err += "cxxman: could not open a browser; the page is " + io.open_url + "\n";
     code = 1;

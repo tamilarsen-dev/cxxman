@@ -5,6 +5,11 @@ project(cxxman VERSION 0.9.0 LANGUAGES CXX)
 # Appended to PROJECT_VERSION in the displayed version; empty for releases.
 set(CXXMAN_VERSION_SUFFIX "-dev")
 set(CXXMAN_VERSION "${PROJECT_VERSION}${CXXMAN_VERSION_SUFFIX}")
+# Only for trying `update` by hand: report an older version (PLAN 12.1 M7).
+set(CXXMAN_VERSION_OVERRIDE "" CACHE STRING "Report this version instead (to test the updater)")
+if(CXXMAN_VERSION_OVERRIDE)
+  set(CXXMAN_VERSION "${CXXMAN_VERSION_OVERRIDE}")
+endif()
 
 option(CXXMAN_CHECK_SNIPPETS "Compile every card example and recipe variant (PLAN 5.5)" OFF)
 option(CXXMAN_BUILD_TESTS "Build the tests" ON)
@@ -95,6 +100,7 @@ add_library(cxxman-core STATIC
   src/tui/finder.cpp
   src/tui/finder_model.cpp
   src/tui/pager.cpp
+  src/update/apply.cpp
   src/update/semver.cpp
   src/update/sha256.cpp
   src/update/update.cpp)

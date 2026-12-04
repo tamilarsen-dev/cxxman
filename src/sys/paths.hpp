@@ -14,4 +14,12 @@ const char* getenv(const char* name);
 // base directory is unknown.
 std::filesystem::path config_file(const std::function<const char*(const char*)>& env);
 
+// The running executable, or empty when the OS does not say.
+std::filesystem::path self_path();
+
+// Where v0.3 kept its SQLite page cache (PLAN §9): $CXXMAN_DB_PATH, else
+// %LOCALAPPDATA%\cxxman\cxxman.sqlite3 on Windows and
+// $XDG_DATA_HOME/cxxman/cxxman.sqlite3 (default ~/.local/share) elsewhere.
+std::filesystem::path legacy_cache(const std::function<const char*(const char*)>& env);
+
 }  // namespace cxxman::sys

@@ -211,9 +211,13 @@ int run_update(const Invocation& inv, const Context& ctx, Output& io) {
   }
   io.out += "cxxman " + latest.version.str() + " is available (you have " CXXMAN_VERSION ")\n";
   if (inv.check) return 0;
-  io.err += "cxxman: installing updates is not available yet; download " +
-            update::asset_url(latest.tag, update::archive_name(key)) + "\n";
-  return 2;
+  if (ctx.exe.empty()) return fail("cannot find the running cxxman executable");
+  const update::Install kind = update::install_kind(ctx.exe);
+  const std::string name = update::asset_for(kind, key);
+  update::Download asset = update::verified_asset(get, latest.tag, name);
+  if (!asset.error.empty()) return fail(asset.error + "; nothing was changed");
+  io.install = InstallRequest{kind, std::move(asset.body), latest.version.str(), inv.quiet};
+  return 0;
 }
 
 // Asks main() to open `url` (--web).

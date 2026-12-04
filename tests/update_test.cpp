@@ -1,6 +1,7 @@
 // SHA-256 against the NIST vectors (PLAN §10) and SemVer precedence.
 #include "app/app.hpp"
 #include "net/http.hpp"
+#include "update/apply.hpp"
 #include "update/semver.hpp"
 #include "update/sha256.hpp"
 #include "update/update.hpp"
@@ -8,7 +9,11 @@
 #include <doctest/doctest.h>
 
 #include <compare>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <map>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -219,4 +224,106 @@ TEST_CASE("update --check through app::run (fake network)") {
   ctx.http = nullptr;
   app::Output none;
   CHECK(run({"update", "--check"}, none) == 4);
+}
+
+namespace {
+
+namespace fs = std::filesystem;
+
+// A fresh directory under the temp directory, removed at the end of the test.
+struct TempDir {
+  fs::path path;
+  TempDir() {
+    path = fs::temp_directory_path() / ("cxxman-test-" + std::to_string(std::random_device{}()));
+    fs::create_directories(path);
+  }
+  ~TempDir() {
+    std::error_code ec;
+    fs::remove_all(path, ec);
+  }
+};
+
+void write(const fs::path& p, const std::string& text) { std::ofstream(p, std::ios::binary) << text; }
+
+std::string read(const fs::path& p) {
+  std::ifstream in(p, std::ios::binary);
+  return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+
+}  // namespace
+
+TEST_CASE("apply: install kind, asset names and leftovers") {
+  TempDir dir;
+  const fs::path exe = dir.path / "cxxman.exe";
+  write(exe, "old");
+#ifdef _WIN32
+  CHECK(install_kind(exe) == Install::Portable);
+  write(dir.path / "unins000.exe", "");
+  CHECK(install_kind(exe) == Install::Setup);
+#else
+  CHECK(install_kind(exe) == Install::Archive);
+#endif
+  CHECK(asset_for(Install::Setup, "windows-x64") == "cxxman-windows-x64-setup.exe");
+  CHECK(asset_for(Install::Portable, "windows-x86") == "cxxman-windows-x86.zip");
+  CHECK(asset_for(Install::Archive, "linux-x64") == "cxxman-linux-x64.tar.gz");
+  write(dir.path / "cxxman.old.exe", "older");
+  remove_leftover(exe);
+  CHECK_FALSE(fs::exists(dir.path / "cxxman.old.exe"));
+  remove_leftover(exe);  // nothing to remove: no error
+}
+
+TEST_CASE("apply: replacing the executable") {
+  TempDir dir;
+  const fs::path target = dir.path / "cxxman";
+  const fs::path fresh = dir.path / "fresh";
+  write(target, "old");
+  write(fresh, "new");
+
+  CHECK(replace_portable(target, fresh).empty());
+  CHECK(read(target) == "new");
+  CHECK(read(dir.path / "cxxman.old.exe") == "old");
+
+  write(target, "old");
+  fs::remove(dir.path / "cxxman.old.exe");
+  CHECK(replace_posix(target, fresh).empty());
+  CHECK(read(target) == "new");
+  CHECK_FALSE(fs::exists(dir.path / ".cxxman.update"));
+
+  // A fresh file that is not there changes nothing.
+  write(target, "old");
+  CHECK_FALSE(replace_portable(target, dir.path / "missing").empty());
+  CHECK(read(target) == "old");
+  CHECK_FALSE(replace_posix(target, dir.path / "missing").empty());
+  CHECK(read(target) == "old");
+}
+
+TEST_CASE("update through app::run asks main() to install only a verified asset") {
+  using namespace cxxman;
+  FakeHub hub;
+  app::Context ctx;
+  ctx.env = [](const char*) -> const char* { return nullptr; };
+  ctx.catalog = Catalog::builtin();
+  ctx.http = [&](const std::string& url, bool) { return hub.get()(url); };
+  ctx.exe = fs::temp_directory_path() / "no-such-dir" / "cxxman.exe";
+  const std::string name = asset_for(install_kind(ctx.exe), platform_key());
+  const std::string body = "release bytes";
+  hub.pages[repo + "/releases/latest"] = {.status = 302, .location = repo + "/releases/tag/v99.1.0"};
+  hub.pages[asset_url("v99.1.0", name)] = {.status = 200, .body = body};
+  hub.pages[asset_url("v99.1.0", name + ".sha256")] = {.status = 200, .body = sha256_hex(body) + "  " + name};
+
+  std::vector<std::string> args{"update", "--quiet"};
+  app::Output io;
+  CHECK(app::run(args, ctx, io) == 0);
+  REQUIRE(io.install);
+  CHECK(io.install->bytes == body);
+  CHECK(io.install->version == "99.1.0");
+  CHECK(io.install->quiet);
+
+  // PLAN 12.1 M7: a corrupted download exits 4 and changes nothing.
+  hub.pages[asset_url("v99.1.0", name)].body = "tampered";
+  app::Output bad;
+  CHECK(app::run(args, ctx, bad) == 4);
+  CHECK_FALSE(bad.install);
+  CHECK(bad.err == "cxxman: update failed: checksum mismatch for " + name +
+                       ": the download is not the release; nothing was changed\n");
 }
