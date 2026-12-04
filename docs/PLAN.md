@@ -1241,7 +1241,7 @@ stable_sort vs partial_sort).
 *Done when:* everything compiles and passes in CI, and the compare
 goldens pass in both table and stacked form.
 
-**M6.5 — Page layer (man depth).** Make every card as deep as a man
+**M6.5 — Page layer (man depth).** ✅ 2026-12-04. Make every card as deep as a man
 page without making the card longer (§1, §3.6, §4.11, §5.8, §5.9). Steps,
 one commit each:
 1. Model and `cxxman-gen`: `[page]`, `[[page.param]]`,
@@ -1496,3 +1496,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-05 | M7: the v0.3 cache note's marker is `v0.3-cache-note` in the config directory; the check is two `stat`s per start (marker, cache), and the portable `cxxman.old.exe` cleanup one more | §9 asks for both; a stat is not a file read, so the CLAUDE.md "only the config is read" rule holds |
 | 2026-12-05 | M7: CMake cache variable `CXXMAN_VERSION_OVERRIDE` makes a build report another version, only to try `update` by hand (M7 "Done when": a faked older version self-updates) | No hidden runtime switch in the shipped binary |
 | 2026-12-05 | M7 step 6 (`release.yml`): the version check builds the binary and requires `--version` to print exactly `cxxman <tag without v>` (this also catches a leftover `-dev` suffix, which would make every released binary see its own release as an update); Release builds do not use warnings-as-errors (CI's Debug builds do); publishing uses the `gh` CLI, not a third-party action, and fails unless all ten assets and their `.sha256` exist; the setup is installed and uninstalled silently, checking PATH and `unins000.exe`; Windows builds run on windows-2025 like v0.3's | A release must never ship a self-outdating binary; fewer moving parts in the job that holds `contents: write` |
+| 2026-12-04 | M6.5 "Done when": the owner delegated the `sort --page` / `vector::erase --page` judgment to the agent. Verdict: both answer what sends people to the browser (overloads, stability, comparator rule, return per case, invalidation, complexity, exceptions) and add a CI-run program and gotchas, so at least as useful as `man 3 malloc`. Fixed before marking: `vector::erase` complexity counts the destructor calls; `sort` documents `policy` and `r` (description tightened to stay within 70 lines) | The owner asked for it; the judgment and its fixes are on record |
