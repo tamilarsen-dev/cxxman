@@ -141,13 +141,22 @@ int main(int argc, char** argv) {
         std::cerr << "cxxman-gen: cannot write " << p.string() << '\n';
         return 1;
       }
+      if (s.program) {  // the expected stdout, next to the program
+        auto out = snippets_dir / (s.name + ".out");
+        keep.insert(out);
+        if (!write_if_changed(out, s.output)) {
+          std::cerr << "cxxman-gen: cannot write " << out.string() << '\n';
+          return 1;
+        }
+      }
     }
     if (!write_if_changed(snippets_dir / "manifest.cmake", emit_manifest(snippets))) {
       std::cerr << "cxxman-gen: cannot write the snippet manifest\n";
       return 1;
     }
     for (const auto& f : fs::directory_iterator(snippets_dir))
-      if (f.path().extension() == ".cpp" && !keep.contains(f.path())) fs::remove(f.path());
+      if ((f.path().extension() == ".cpp" || f.path().extension() == ".out") && !keep.contains(f.path()))
+        fs::remove(f.path());
   }
 
   std::cout << "cxxman-gen: " << data.entries.size() << " cards, " << data.recipes.size()

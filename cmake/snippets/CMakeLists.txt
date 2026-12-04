@@ -28,6 +28,30 @@ function(cxxman_snippet name std skip)
   set_property(GLOBAL APPEND PROPERTY cxxman_standards ${std})
 endfunction()
 
+if(MSVC)
+  set(warnings /W4 /WX /wd4189 /permissive- /utf-8)
+else()
+  set(warnings -Wall -Wextra -Werror -Wno-unused-variable -Wno-unused-but-set-variable)
+endif()
+
+# A [program] (PLAN 5.8): an executable, run after it is built; the build
+# fails when its stdout differs from the expected output.
+function(cxxman_program name std skip toml)
+  if(compiler IN_LIST skip)
+    message(STATUS "program skipped on ${compiler}: ${name}")
+    return()
+  endif()
+  add_executable(${name} ${CXXMAN_SNIPPET_DIR}/${name}.cpp)
+  set_target_properties(${name} PROPERTIES
+    CXX_STANDARD ${std} CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+  target_compile_options(${name} PRIVATE ${warnings})
+  add_custom_command(TARGET ${name} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:${name}>
+            -DEXPECTED=${CXXMAN_SNIPPET_DIR}/${name}.out -DTOML=${toml}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/../run_program.cmake
+    VERBATIM)
+endfunction()
+
 include(${CXXMAN_SNIPPET_DIR}/manifest.cmake)
 
 get_property(standards GLOBAL PROPERTY cxxman_standards)
@@ -39,13 +63,10 @@ foreach(std IN LISTS standards)
   add_library(snippets_cxx${std} OBJECT ${files})
   set_target_properties(snippets_cxx${std} PROPERTIES
     CXX_STANDARD ${std} CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+  target_compile_options(snippets_cxx${std} PRIVATE ${warnings})
   if(MSVC)
-    target_compile_options(snippets_cxx${std} PRIVATE /W4 /WX /wd4189 /permissive- /utf-8)
     # The VS generator archives object libraries, and every snippet defines
     # main: silence "already defined; second definition ignored".
     set_target_properties(snippets_cxx${std} PROPERTIES STATIC_LIBRARY_OPTIONS /IGNORE:4006)
-  else()
-    target_compile_options(snippets_cxx${std} PRIVATE
-      -Wall -Wextra -Werror -Wno-unused-variable -Wno-unused-but-set-variable)
   endif()
 endforeach()

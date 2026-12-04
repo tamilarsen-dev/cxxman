@@ -272,6 +272,10 @@ struct SnippetFile {
   Std std = Std::Cpp17;
   std::vector<std::string> skip;  // compilers: gcc, clang, msvc
   std::string source;
+  // A [program] (PLAN §5.8): built as an executable and run; its stdout must
+  // equal `output`. `toml` names the file for the failure message.
+  bool program = false;
+  std::string output, toml;
 };
 std::vector<SnippetFile> make_snippets(const Data& data);
 std::string emit_manifest(const std::vector<SnippetFile>& snippets);

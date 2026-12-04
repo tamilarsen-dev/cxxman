@@ -357,3 +357,24 @@ attrs = ["constexpr C++20"]
   CHECK(run({card}, "2026-11-26", "[[name]]\nname = \"frob\"\n").has("needs 1-16 [[name.decl]] tables, found 0"));
   CHECK(run({card}, "2026-11-26", replace(std::string(syn), "attrs", "atrs")).has("unknown field 'atrs' in [[name.decl]]"));
 }
+
+TEST_CASE("programs: own file with #line, expected output, manifest line") {
+  auto r = run({replace(paged(card), "output = \"done\\n\"", "output = \"done\\n\"\nstd = \"C++20\"")});
+  REQUIRE(r.diags.errors() == 0);
+  auto snippets = make_snippets(r.data);
+  const auto p = std::ranges::find(snippets, "program-frob", &SnippetFile::name);
+  REQUIRE(p != snippets.end());
+  CHECK(p->program);
+  CHECK(p->std == Std::Cpp20);
+  CHECK(p->output == "done\n");
+  // The code's first line is the line after `code = """`, like snippet blocks.
+  const auto code_line = std::to_string(r.data.entries[0].program.code.loc.line);
+  CHECK(p->source.find("#line " + code_line + " \"card0.toml\"\nvoid frob(int) {}\nint main() { frob(1); }\n") !=
+        std::string::npos);
+  CHECK(p->source.find("int main() {\n") == std::string::npos);  // not wrapped like snippets
+  CHECK(emit_manifest(snippets).find("cxxman_program(program-frob 20 \"\" \"card0.toml\")\n") != std::string::npos);
+
+  // No std: the snippet floor.
+  auto plain = make_snippets(run({paged(card)}).data);
+  CHECK(std::ranges::find(plain, "program-frob", &SnippetFile::name)->std == Std::Cpp17);
+}

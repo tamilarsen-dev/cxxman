@@ -49,4 +49,18 @@ if(CXXMAN_CHECK_SNIPPETS)
             -P ${PROJECT_SOURCE_DIR}/cmake/check_snippets.cmake)
   set_tests_properties(snippet-error-names-toml-line PROPERTIES
     PASS_REGULAR_EXPRESSION "frob\\.toml(:15:|\\(15[,)])")
+
+  # PLAN 5.8: a [program] is built and run; its stdout must equal `output`.
+  foreach(kind ok wrong)
+    add_test(NAME program-output-${kind}
+      COMMAND ${CMAKE_COMMAND} ${CXXMAN_SNIPPET_TOOLCHAIN}
+              -DCXXMAN_GEN=$<TARGET_FILE:cxxman-gen>
+              -DCXXMAN_DATA=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/program-${kind}/data
+              -DCXXMAN_SNIPPET_DIR=${CMAKE_CURRENT_BINARY_DIR}/program-${kind}/snippets
+              -DCXXMAN_SNIPPET_BUILD=${CMAKE_CURRENT_BINARY_DIR}/program-${kind}/build
+              -DCXXMAN_CONFIG=$<CONFIG>
+              -P ${PROJECT_SOURCE_DIR}/cmake/check_snippets.cmake)
+  endforeach()
+  set_tests_properties(program-output-wrong PROPERTIES
+    PASS_REGULAR_EXPRESSION "frob\\.toml: \\[program\\] output differs")
 endif()
