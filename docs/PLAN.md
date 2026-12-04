@@ -172,7 +172,7 @@ config file > built-in default. `CXXMAN_STD` is a shortcut for `--std`.
 4. A known index name without a card prints its header, `since` (if
    known), its declarations from the synopsis data (§5.9) when there are
    any, and the cppreference URL, and exits 0. `--web` works, and
-   `--page` shows the title, SYNOPSIS and SEE ALSO only.
+   `--page` shows the title, SYNOPSIS and the "No page yet" line (§4.11).
 5. Otherwise print up to 5 fuzzy suggestions and exit 1.
 
 Recipes and compares are never resolved by bare name; they need `-r` or
@@ -235,6 +235,7 @@ The renderer uses named roles, and themes map roles to colors:
 | Role | Used for | dark (truecolor) | light | 16-color fallback |
 |---|---|---|---|---|
 | `title` | entity name | bold default fg | bold default fg | bold |
+| `heading` | page section names (§4.11) | bold default fg | bold default fg | bold (plain caps in `mono`/ASCII) |
 | `header` | `<algorithm>` | `#56b6c2` | `#0e7490` | cyan |
 | `badge` | `C++20`, `constexpr C++20` | `#7f848e` | `#6b7280` | bright black |
 | `sig` | signature text | `#98c379` | `#15803d` | green |
@@ -1478,3 +1479,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-04 | The history/badge agreement rule covers `constexpr` badges only, and only on cards that have `[[page.history]]` | §5.8 names only constexpr; a missing history contradicts nothing. `parallel C++17` reads as "execution-policy overloads" in prose, so a word match would be wrong |
 | 2026-12-04 | `[page].description` and `invalidates` are lines as written (each ≤ 72), like code; the renderer wraps a line only when the terminal is narrower | Same rule as card prose; no reflow logic in the generator |
 | 2026-12-04 | Synopsis `name` matches index rows of its header after removing a leading `std::`; every row with that (header, name) gets the declarations. TOML `requires` is `Page::preconditions` in C++ (`requires` is a keyword) | Index names have no `std::`; duplicate rows (different URLs) share one table |
+| 2026-12-04 | `--page` on an index-only name: title, SYNOPSIS and "No page yet. Full reference: <url>" (§4.11); §3.4 said SEE ALSO. Role `heading` added to §4.2: bold like `title`, no color | Owner: the newer text wins; both came in the same commit, so the detailed §4.11 design was kept (index names have no see-also data). Owner chose bold-only headings |
