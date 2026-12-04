@@ -31,14 +31,14 @@ exit 0
       "name": "remove",
       "header": "algorithm",
       "summary": null,
-      "headers": 1
+      "headers": 2
     },
     {
       "target": "index",
       "name": "remove_cv",
       "header": "meta",
       "summary": null,
-      "headers": 1
+      "headers": 2
     },
     {
       "target": "index",
@@ -66,14 +66,14 @@ exit 0
       "name": "remove_const",
       "header": "meta",
       "summary": null,
-      "headers": 1
+      "headers": 2
     },
     {
       "target": "index",
       "name": "remove_cvref",
       "header": "meta",
       "summary": null,
-      "headers": 1
+      "headers": 2
     }
   ]
 }

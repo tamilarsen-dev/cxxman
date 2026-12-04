@@ -1,6 +1,6 @@
 $ cxxman malloc -S synopsis,returns --width 80 --color never
 exit 1
-std::malloc  <cstdlib>
+std::malloc  <cstdlib>                                                     C++98
 
 SYNOPSIS
   #include <cstdlib>

@@ -11,55 +11,67 @@ exit 0
       "name": "erase",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++20"
     },
     {
       "name": "erase_if",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++20"
+    },
+    {
+      "name": "hash<std::vector<bool>>",
+      "card": false,
+      "kind": "class",
+      "since": "C++11"
     },
     {
       "name": "operator!=",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++98"
     },
     {
       "name": "operator<",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++98"
     },
     {
       "name": "operator<=",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++98"
     },
     {
       "name": "operator<=>",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++20"
+    },
+    {
+      "name": "operator==",
+      "card": false,
+      "kind": "function",
+      "since": "C++98"
     },
     {
       "name": "operator>",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++98"
     },
     {
       "name": "operator>=",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++98"
     },
     {
       "name": "swap",
       "card": false,
       "kind": "function",
-      "since": null
+      "since": "C++98"
     },
     {
       "name": "vector",
@@ -80,12 +92,6 @@ exit 0
       "since": "C++98"
     },
     {
-      "name": "vector::operator==",
-      "card": false,
-      "kind": "function",
-      "since": null
-    },
-    {
       "name": "vector::pop_back",
       "card": false,
       "kind": "member",
@@ -101,13 +107,7 @@ exit 0
       "name": "vector<bool>",
       "card": false,
       "kind": "class",
-      "since": null
-    },
-    {
-      "name": "vector<bool>::hash<std::vector<bool>>",
-      "card": false,
-      "kind": "class",
-      "since": null
+      "since": "C++98"
     }
   ]
 }

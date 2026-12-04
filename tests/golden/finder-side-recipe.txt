@@ -1,4 +1,4 @@
- cxxman ❯ #split                                                                          1 / 2,880
+ cxxman ❯ #split                                                                          1 / 2,694
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌split-string  recipe              │ Split a string by a delimiter                         recipe │
 │                                   │ Break "a,b,c" into parts. Pick by standard and ownership     │

@@ -1,1 +1,6 @@
 url	rev_or_hash	checked	verified_by
+algorithm/sort	rev:189154	2026-12-04	agent
+algorithm/unique	rev:189043	2026-12-04	agent
+container/vector	rev:188710	2026-12-04	agent
+container/vector/erase	rev:119433	2026-12-04	agent
+utility/optional	rev:188895	2026-12-04	agent

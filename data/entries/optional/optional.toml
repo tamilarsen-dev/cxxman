@@ -6,6 +6,7 @@ since      = "C++17"
 summary    = "A value that may or may not be present."
 tags       = ["maybe", "nullable", "optional value", "no value", "nothing"]
 url        = "utility/optional"
+verified   = 2026-12-04
 see_also   = ["variant", "expected", "any"]
 
 [[signature]]

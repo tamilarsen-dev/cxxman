@@ -8,6 +8,7 @@ complexity = "O(1) index, amortized O(1) at the end, O(n) in the middle"
 summary    = "Dynamic array with contiguous storage. The default container."
 tags       = ["array", "dynamic array", "list", "resizable", "contiguous", "container"]
 url        = "container/vector"
+verified   = 2026-12-04
 see_also   = ["array", "deque", "span", "list"]
 
 [[signature]]

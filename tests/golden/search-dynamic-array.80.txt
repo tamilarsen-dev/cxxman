@@ -4,9 +4,9 @@ exit 0
 ≠ vector-vs-deque-vs-list  compare        vector vs deque vs list
   array                    <array>        no card yet
   is_array                 <type_traits>  no card yet
+  to_array                 <array>        no card yet
+  mask_array               <valarray>     no card yet
+  slice_array              <valarray>     no card yet
+  gslice_array             <valarray>     no card yet
   is_array_type            <meta>         no card yet
-  dynamic_format           <format>       no card yet
-  array::to_array          <array>        no card yet
-  is_bounded_array         <type_traits>  no card yet
-  array::operator==        <array>        no card yet
-  is_unbounded_array       <type_traits>  no card yet
+  dynamic_extent           <span>         no card yet

@@ -1,6 +1,6 @@
 $ cxxman malloc --page --width 80 --color never
 exit 0
-std::malloc  <cstdlib>
+std::malloc  <cstdlib>                                                     C++98
 
 SYNOPSIS
   #include <cstdlib>

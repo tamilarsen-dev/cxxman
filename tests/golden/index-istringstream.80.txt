@@ -1,5 +1,5 @@
 $ cxxman istringstream --width 80 --color never
 exit 0
-std::istringstream  <sstream>
+std::istringstream  <sstream>                                              C++98
 No card yet. Full reference:
 https://en.cppreference.com/cpp/io/basic_istringstream

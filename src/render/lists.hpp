@@ -25,8 +25,8 @@ Block name_list(const Catalog& cat, std::span<const NameInfo> names, const Optio
 // `--new`: the names added in `s`, grouped by header.
 Block whats_new(const Catalog& cat, std::span<const NameInfo> names, Std s, const Options& o);
 
-// `--coverage`: names with cards per header, most uncovered first. `names` is
-// every known name.
+// `--coverage`: names with cards and with declarations per header, most
+// uncovered first. `names` is every known name.
 Block coverage(std::span<const NameInfo> names, const Options& o);
 
 // `--coverage --missing`: the names of one header without a card.

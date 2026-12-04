@@ -9,6 +9,7 @@ aliases    = ["ranges::unique", "std::ranges::unique"]
 tags       = ["duplicate", "duplicates", "dedupe", "deduplicate", "distinct", "remove duplicates", "unique elements"]
 complexity = "O(n): exactly n-1 comparisons for a non-empty range"
 url        = "algorithm/unique"
+verified   = 2026-12-04
 see_also   = ["sort", "unique_copy", "remove", "vector::erase", "set"]
 
 [[signature]]

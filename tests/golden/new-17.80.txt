@@ -1,5 +1,103 @@
 $ cxxman --new 17 --width 80 --color never
 exit 0
-C++17: 1 name across 1 header (1 with a card)
+C++17: 246 names across 25 headers (1 with a card)
 
-  <optional>  optional
+  <algorithm>        clamp  for_each_n  sample
+  <any>              any  any_cast  bad_any_cast  make_any  swap
+  <charconv>         chars_format  from_chars  from_chars_result  to_chars
+                     to_chars_result
+  <chrono>           chrono::abs  chrono::ceil  chrono::floor  chrono::round
+  <cmath>            assoc_laguerre  assoc_laguerref  assoc_laguerrel
+                     assoc_legendre  assoc_legendref  assoc_legendrel  beta
+                     betaf  betal  comp_ellint_1  comp_ellint_1f  comp_ellint_1l
+                     comp_ellint_2  comp_ellint_2f  comp_ellint_2l
+                     comp_ellint_3  comp_ellint_3f  comp_ellint_3l  cyl_bessel_i
+                     cyl_bessel_if  cyl_bessel_il  cyl_bessel_j  cyl_bessel_jf
+                     cyl_bessel_jl  cyl_bessel_k  cyl_bessel_kf  cyl_bessel_kl
+                     cyl_neumann  cyl_neumannf  cyl_neumannl  ellint_1
+                     ellint_1f  ellint_1l  ellint_2  ellint_2f  ellint_2l
+                     ellint_3  ellint_3f  ellint_3l  expint  expintf  expintl
+                     hermite  hermitef  hermitel  laguerre  laguerref  laguerrel
+                     legendre  legendref  legendrel  riemann_zeta  riemann_zetaf
+                     riemann_zetal  sph_bessel  sph_besself  sph_bessell
+                     sph_legendre  sph_legendref  sph_legendrel  sph_neumann
+                     sph_neumannf  sph_neumannl
+  <cstddef>          byte  to_integer
+  <cstdlib>          aligned_alloc
+  <ctime>            timespec  timespec_get
+  <exception>        uncaught_exceptions
+  <execution>        execution::par  execution::par_unseq
+                     execution::parallel_policy
+                     execution::parallel_unsequenced_policy  execution::seq
+                     execution::sequenced_policy  is_execution_policy
+  <filesystem>       filesystem::absolute  filesystem::canonical
+                     filesystem::copy  filesystem::copy_file
+                     filesystem::copy_options  filesystem::copy_symlink
+                     filesystem::create_directories
+                     filesystem::create_directory
+                     filesystem::create_directory_symlink
+                     filesystem::create_hard_link  filesystem::create_symlink
+                     filesystem::current_path  filesystem::directory_entry
+                     filesystem::directory_iterator
+                     filesystem::directory_options  filesystem::equivalent
+                     filesystem::exists  filesystem::file_size
+                     filesystem::file_status  filesystem::file_time_type
+                     filesystem::file_type  filesystem::filesystem_error
+                     filesystem::hard_link_count  filesystem::last_write_time
+                     filesystem::path  filesystem::perm_options
+                     filesystem::permissions  filesystem::perms
+                     filesystem::proximate  filesystem::read_symlink
+                     filesystem::recursive_directory_iterator
+                     filesystem::relative  filesystem::remove
+                     filesystem::remove_all  filesystem::rename
+                     filesystem::resize_file  filesystem::space
+                     filesystem::space_info  filesystem::status
+                     filesystem::symlink_status  filesystem::temp_directory_path
+                     filesystem::u8path  filesystem::weakly_canonical
+                     hash<std::filesystem::path>  is_block_file
+                     is_character_file  is_directory  is_empty  is_fifo
+                     is_other  is_regular_file  is_socket  is_symlink
+                     status_known
+  <functional>       boyer_moore_horspool_searcher  boyer_moore_searcher
+                     default_searcher  invoke  not_fn
+  <iterator>         data  empty  size
+  <memory>           destroy  destroy_at  destroy_n  reinterpret_pointer_cast
+                     uninitialized_default_construct
+                     uninitialized_default_construct_n  uninitialized_move
+                     uninitialized_move_n  uninitialized_value_construct
+                     uninitialized_value_construct_n
+  <memory_resource>  pmr::get_default_resource  pmr::memory_resource
+                     pmr::monotonic_buffer_resource  pmr::new_delete_resource
+                     pmr::null_memory_resource  pmr::polymorphic_allocator
+                     pmr::pool_options  pmr::set_default_resource
+                     pmr::synchronized_pool_resource
+                     pmr::unsynchronized_pool_resource
+  <mutex>            scoped_lock
+  <new>              align_val_t  hardware_constructive_interference_size
+                     hardware_destructive_interference_size  launder
+  <numeric>          exclusive_scan  gcd  inclusive_scan  lcm  reduce
+                     transform_exclusive_scan  transform_inclusive_scan
+                     transform_reduce
+  <optional>         bad_optional_access  hash<std::optional>  make_optional
+                     nullopt  nullopt_t  operator!=  operator<  operator<=
+                     operator==  operator>  operator>=  optional  swap
+  <shared_mutex>     shared_mutex
+  <string_view>      basic_string_view  hash<std::string_view>
+                     hash<std::u16string_view>  hash<std::u32string_view>
+                     hash<std::wstring_view>  operator!=  operator""sv
+                     operator<  operator<<  operator<=  operator==  operator>
+                     operator>=  swap
+  <tuple>            apply  make_from_tuple
+  <type_traits>      bool_constant  conjunction  disjunction
+                     has_unique_object_representations  invoke_result
+                     is_aggregate  is_invocable  is_invocable_r
+                     is_nothrow_invocable  is_nothrow_invocable_r
+                     is_nothrow_swappable  is_nothrow_swappable_with
+                     is_swappable  is_swappable_with  negation  void_t
+  <utility>          as_const  in_place  in_place_index  in_place_index_t
+                     in_place_t  in_place_type  in_place_type_t
+  <variant>          bad_variant_access  get  get_if  hash<std::variant>
+                     holds_alternative  monostate  operator!=  operator<
+                     operator<=  operator==  operator>  operator>=  swap
+                     variant  variant_alternative  variant_alternative_t
+                     variant_npos  variant_size  variant_size_v  visit

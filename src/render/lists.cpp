@@ -300,14 +300,16 @@ Block whats_new(const Catalog& cat, std::span<const NameInfo> names, Std s, cons
 Block coverage(std::span<const NameInfo> names, const Options& o) {
   struct Row {
     std::string_view header{};
-    std::size_t covered = 0, total = 0;
+    std::size_t covered = 0, total = 0, declared = 0;
   };
   std::map<std::string_view, Row> by_header;
+  std::size_t declared = 0;
   for (const auto& n : names) {
     Row& r = by_header[n.header];
     r.header = n.header;
     ++r.total;
     if (n.entry >= 0) ++r.covered;
+    if (n.declared) ++r.declared, ++declared;
   }
   std::vector<Row> rows;
   for (const auto& [_, r] : by_header) rows.push_back(r);
@@ -316,24 +318,41 @@ Block coverage(std::span<const NameInfo> names, const Options& o) {
   });
 
   const auto [total, covered] = count_names(names);
-  const std::size_t permille = total == 0 ? 0 : covered * 1000 / total;
+  auto percent = [total](std::size_t n) {
+    const std::size_t permille = total == 0 ? 0 : n * 1000 / total;
+    return std::to_string(permille / 10) + "." + std::to_string(permille % 10) + "%";
+  };
   Block out;
-  out.emplace_back().add(covered_text(covered, total) + " (" + std::to_string(permille / 10) + "." +
-                         std::to_string(permille % 10) + "%)");
+  push(out, flow(Line{}, words(covered_text(covered, total) + " (" + percent(covered) + "); " +
+                               group_digits(declared) + " have declarations (" + percent(declared) + ")"),
+                 o.width, 0));
   blank(out);
 
   std::size_t label_w = 0, covered_w = 0, total_w = 0;
+  std::size_t decl_w = std::string_view("decl").size();
   for (const auto& r : rows) {
     label_w = std::max(label_w, r.header.size() + 2);
     covered_w = std::max(covered_w, group_digits(r.covered).size());
     total_w = std::max(total_w, group_digits(r.total).size());
+    decl_w = std::max(decl_w, group_digits(r.declared).size());
   }
+  // columns: header, "cards" as covered / total, "decl" as a count
+  const std::size_t cards_end = indent + label_w + 2 + covered_w + 3 + total_w;
+  const std::size_t decl_end = cards_end + 3 + decl_w;
+  Line titles;
+  titles.pad_to(cards_end - std::string_view("cards").size());
+  titles.add("cards", Role::Badge);
+  titles.pad_to(decl_end - std::string_view("decl").size());
+  titles.add("decl", Role::Badge);
+  out.push_back(std::move(titles));
   for (const auto& r : rows) {
     Line l = spaces(indent);
     l.append(header_item(r.header));
-    const std::string c = group_digits(r.covered), t = group_digits(r.total);
+    const std::string c = group_digits(r.covered), t = group_digits(r.total), d = group_digits(r.declared);
     l.pad_to(indent + label_w + 2 + covered_w - c.size());
     l.add(c).add(" / ").add(std::string(total_w - t.size(), ' ') + t);
+    l.pad_to(decl_end - d.size());
+    l.add(d);
     out.push_back(std::move(l));
   }
   blank(out);

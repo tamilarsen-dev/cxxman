@@ -1,4 +1,4 @@
- cxxman ❯ sort                                                                          234 / 2,880
+ cxxman ❯ sort                                                                          181 / 2,694
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌sort                  <algorithm> │ std::sort  <algorithm>                                       │
 │ sortable              <iterator>  │                     C++98 · constexpr C++20 · parallel C++17 │

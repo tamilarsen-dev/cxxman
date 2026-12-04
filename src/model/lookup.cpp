@@ -60,7 +60,7 @@ std::vector<NameInfo> known_names(const Catalog& cat) {
   std::vector<NameInfo> out;
   out.reserve(cat.index.size() + cat.entries.size());
   for (const IndexName& n : cat.index) {
-    NameInfo info{n.name, n.header, n.kind, n.since, n.entry};
+    NameInfo info{n.name, n.header, n.kind, n.since, n.entry, !n.decls.empty()};
     if (n.entry >= 0) {
       const Entry& e = cat.entries[static_cast<std::size_t>(n.entry)];
       if (e.header == n.header) {
@@ -79,6 +79,8 @@ std::vector<NameInfo> known_names(const Catalog& cat) {
   std::ranges::sort(out, [](const NameInfo& a, const NameInfo& b) {
     return std::tie(a.name, a.header) < std::tie(b.name, b.header);
   });
+  // rows of one (name, header) share their declarations (PLAN §14), so the
+  // first row speaks for all
   const auto dup = std::ranges::unique(out, [](const NameInfo& a, const NameInfo& b) {
     return a.name == b.name && a.header == b.header;
   });

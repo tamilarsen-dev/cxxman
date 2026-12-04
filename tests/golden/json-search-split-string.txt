@@ -35,13 +35,6 @@ exit 0
     },
     {
       "target": "index",
-      "name": "split",
-      "header": "ranges",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
       "name": "string",
       "header": "string",
       "summary": null,
@@ -49,29 +42,36 @@ exit 0
     },
     {
       "target": "index",
-      "name": "lazy_split",
-      "header": "ranges",
+      "name": "to_string",
+      "header": "stacktrace",
+      "summary": null,
+      "headers": 2
+    },
+    {
+      "target": "index",
+      "name": "string_view",
+      "header": "string_view",
       "summary": null,
       "headers": 1
     },
     {
       "target": "index",
-      "name": "split_view",
-      "header": "ranges",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "pmr::string",
+      "name": "basic_string",
       "header": "string",
       "summary": null,
       "headers": 1
     },
     {
       "target": "index",
-      "name": "string_view",
-      "header": "string_view",
+      "name": "views::split",
+      "header": "ranges",
+      "summary": null,
+      "headers": 1
+    },
+    {
+      "target": "index",
+      "name": "format_string",
+      "header": "format",
       "summary": null,
       "headers": 1
     }

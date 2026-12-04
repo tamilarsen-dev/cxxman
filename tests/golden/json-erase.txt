@@ -8,49 +8,49 @@ exit 0
     {
       "header": "deque",
       "kind": "function",
-      "since": null,
+      "since": "C++20",
       "url": "https://en.cppreference.com/cpp/container/deque/erase2",
       "synopsis": []
     },
     {
       "header": "forward_list",
       "kind": "function",
-      "since": null,
+      "since": "C++20",
       "url": "https://en.cppreference.com/cpp/container/forward_list/erase2",
       "synopsis": []
     },
     {
       "header": "hive",
       "kind": "function",
-      "since": null,
+      "since": "C++26",
       "url": "https://en.cppreference.com/cpp/container/hive/erase2",
       "synopsis": []
     },
     {
       "header": "inplace_vector",
       "kind": "function",
-      "since": null,
+      "since": "C++26",
       "url": "https://en.cppreference.com/cpp/container/inplace_vector/erase2",
       "synopsis": []
     },
     {
       "header": "list",
       "kind": "function",
-      "since": null,
+      "since": "C++20",
       "url": "https://en.cppreference.com/cpp/container/list/erase2",
       "synopsis": []
     },
     {
       "header": "string",
       "kind": "function",
-      "since": null,
+      "since": "C++20",
       "url": "https://en.cppreference.com/cpp/string/basic_string/erase2",
       "synopsis": []
     },
     {
       "header": "vector",
       "kind": "function",
-      "since": null,
+      "since": "C++20",
       "url": "https://en.cppreference.com/cpp/container/vector/erase2",
       "synopsis": []
     }

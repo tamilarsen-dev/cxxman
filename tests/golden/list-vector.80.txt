@@ -1,21 +1,21 @@
 $ cxxman --list --header vector --width 80 --color never
 exit 0
-erase               <vector>  function
-erase_if            <vector>  function
-operator!=          <vector>  function
-operator<           <vector>  function
-operator<=          <vector>  function
-operator<=>         <vector>  function
-operator>           <vector>  function
-operator>=          <vector>  function
-swap                <vector>  function
-vector              <vector>  class     C++98
-vector::clear       <vector>  member
-vector::erase       <vector>  member    C++98
-vector::operator==  <vector>  function
-vector::pop_back    <vector>  member
-vector::push_back   <vector>  member
-vector<bool>        <vector>  class
-vector<bool>::hash<std::vector<bool>>  <vector>  class
+erase                    <vector>  function  C++20
+erase_if                 <vector>  function  C++20
+hash<std::vector<bool>>  <vector>  class     C++11
+operator!=               <vector>  function  C++98
+operator<                <vector>  function  C++98
+operator<=               <vector>  function  C++98
+operator<=>              <vector>  function  C++20
+operator==               <vector>  function  C++98
+operator>                <vector>  function  C++98
+operator>=               <vector>  function  C++98
+swap                     <vector>  function  C++98
+vector                   <vector>  class     C++98
+vector::clear            <vector>  member
+vector::erase            <vector>  member    C++98
+vector::pop_back         <vector>  member
+vector::push_back        <vector>  member
+vector<bool>             <vector>  class     C++98
 
 17 names

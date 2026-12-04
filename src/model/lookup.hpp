@@ -33,6 +33,7 @@ struct NameInfo {
   Kind kind = Kind::Unknown;
   Std since = Std::Unknown;
   std::int32_t entry = -1;  // the covering card, or -1
+  bool declared = false;    // has declarations in data/synopsis/
 };
 
 // Every (name, header) pair once, sorted by name, then header.

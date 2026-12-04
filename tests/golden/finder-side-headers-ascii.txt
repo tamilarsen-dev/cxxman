@@ -1,6 +1,6 @@
- cxxman > <alg                                                                              1 / 110
+ cxxman > <alg                                                                              1 / 112
 +-----------------------------------+--------------------------------------------------------------+
-|><algorithm>  219 names            | <algorithm>  Generic algorithms over ranges: search, sort,   |
+|><algorithm>  202 names            | <algorithm>  Generic algorithms over ranges: search, sort,   |
 |                                   | modify, partition.                                           |
 |                                   |                                                              |
 |                                   |   Search     find  find_if  count  count_if  search          |

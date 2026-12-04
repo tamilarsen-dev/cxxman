@@ -7,6 +7,6 @@ exit 0
   max_element          <algorithm>  no card yet
   min_element          <algorithm>  no card yet
   nth_element          <algorithm>  no card yet
-  tuple_element        <meta>       no card yet
+  tuple_element        <array>      no card yet · in 4 headers
   minmax_element       <algorithm>  no card yet
   ranges::max_element  <algorithm>  no card yet

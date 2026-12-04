@@ -2,7 +2,7 @@ id       = "read-file"
 title    = "Read a whole file into a string"
 summary  = "Load a file's contents into one std::string."
 tags     = ["read file", "slurp", "file contents", "load", "ifstream", "file to string"]
-uses     = ["file_size"]
+uses     = ["filesystem::file_size"]
 
 [[variant]]
 title   = "Any standard, through the stream buffer"

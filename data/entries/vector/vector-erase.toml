@@ -9,6 +9,7 @@ summary    = "Remove elements at a position or in a range."
 tags       = ["remove", "delete", "erase", "remove element", "remove if"]
 complexity = "O(erased + elements after them)"
 url        = "container/vector/erase"
+verified   = 2026-12-04
 see_also   = ["vector::clear", "vector::pop_back", "remove", "unique"]
 
 [[signature]]

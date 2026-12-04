@@ -8,7 +8,7 @@ exit 0
     {
       "header": "sstream",
       "kind": "alias",
-      "since": null,
+      "since": "C++98",
       "url": "https://en.cppreference.com/cpp/io/basic_istringstream",
       "synopsis": []
     }

@@ -4,9 +4,9 @@ exit 0
 # iterate-map           recipe           Visit every key-value pair of a map or…
 ≠ set-vs-unordered_set  compare          set vs unordered_set
   map                   <map>            no card yet
-  hash                  <stacktrace>     no card yet
+  hash                  <functional>     no card yet · in 2 headers
   flat_map              <flat_map>       no card yet
   hash<T*>              <functional>     no card yet
   owner_hash            <memory>         no card yet
   unordered_map         <unordered_map>  no card yet
-  map::operator==       <map>            no card yet
+  hash<Arithmetic>      <functional>     no card yet

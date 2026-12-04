@@ -1,4 +1,4 @@
- cxxman ❯ sort                                                      234 / 2,880
+ cxxman ❯ sort                                                      181 / 2,694
 ▌sort               <algorithm>
  sortable           <iterator>
  sort_heap          <algorithm>

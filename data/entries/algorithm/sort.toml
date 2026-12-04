@@ -9,6 +9,7 @@ aliases    = ["ranges::sort", "std::ranges::sort"]
 tags       = ["sort", "order", "ascending", "descending", "arrange", "by key", "by member"]
 complexity = "O(n log n) comparisons"
 url        = "algorithm/sort"
+verified   = 2026-12-04
 see_also   = ["stable_sort", "partial_sort", "nth_element", "is_sorted"]
 
 [[signature]]

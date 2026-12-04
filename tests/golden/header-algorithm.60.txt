@@ -13,37 +13,40 @@ modify, partition.
   Min / max  min  max  minmax  min_element  max_element
              clamp
   Other      adjacent_find  binary_transform_result
-             contains  copy_backward  copy_n  ends_with
-             equal  equal_range  fill_n  find_end
-             find_first_of  find_if_not  find_last
-             fold_left  fold_left_first
-             fold_left_first_with_iter  fold_left_with_iter
-             fold_right  fold_right_last  for_each
-             for_each_n  generate  generate_n
-             in_found_result  in_fun_result
-             in_in_out_result  in_in_result
-             in_out_out_result  in_out_result
-             in_value_result  includes  inplace_merge
-             is_heap  is_heap_until  is_partitioned
-             is_permutation  is_sorted_until  iter_swap
-             lexicographical_compare
+             copy_backward  copy_n  equal  equal_range
+             fill_n  find_end  find_first_of  find_if_not
+             for_each  for_each_n  generate  generate_n
+             includes  inplace_merge  is_heap  is_heap_until
+             is_partitioned  is_permutation  is_sorted_until
+             iter_swap  lexicographical_compare
              lexicographical_compare_three_way  make_heap
-             merge  min_max_result  minmax_element  mismatch
+             merge  minmax_element  mismatch  move
              move_backward  next_permutation
-             out_value_result  partial_sort_copy  partition
-             partition_copy  partition_point  pop_heap
-             prev_permutation  push_heap  random_shuffle
-             ranges::contains_subrange  ranges::find_last_if
-             ranges::find_last_if_not  ranges::move
+             partial_sort_copy  partition  partition_copy
+             partition_point  pop_heap  prev_permutation
+             push_heap  random_shuffle  ranges::contains
+             ranges::contains_subrange  ranges::ends_with
+             ranges::find_last  ranges::find_last_if
+             ranges::find_last_if_not  ranges::fold_left
+             ranges::fold_left_first
+             ranges::fold_left_first_with_iter
+             ranges::fold_left_with_iter  ranges::fold_right
+             ranges::fold_right_last
+             ranges::in_found_result  ranges::in_fun_result
+             ranges::in_in_out_result  ranges::in_in_result
+             ranges::in_out_out_result
+             ranges::in_out_result  ranges::in_value_result
+             ranges::min_max_result
+             ranges::out_value_result  ranges::starts_with
              remove_all  remove_copy  remove_copy_if
              replace_copy  replace_copy_if  replace_if
              reverse_copy  rotate_copy  sample  search_n
              set_difference  set_intersection
              set_symmetric_difference  set_union  shift_left
-             shift_right  sort_heap  stable_partition
-             starts_with  swap_ranges  unique_copy
+             shift_right  sort_heap  stable_partition  swap
+             swap_ranges  unique_copy
 
-+ 105 ranges:: versions of the names above
++ 87 ranges:: versions of the names above
   (cxxman --list --header algorithm)
 
-4 of 219 names have cards          cxxman -H algorithm --web
+4 of 202 names have cards          cxxman -H algorithm --web
