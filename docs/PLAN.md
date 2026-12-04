@@ -1230,7 +1230,7 @@ layer, the screen diff, and the fake-terminal tests.
 paths restore the terminal (manual check in Windows Terminal, conhost
 and one POSIX terminal); and the scoring benchmark is ≤ 2 ms.
 
-**M6 — Recipes and compares.** Render both, plus their search and
+**M6 — Recipes and compares.** ✅ 2026-12-04. Render both, plus their search and
 finder integration. Content: 10 recipes (split string, trim, join,
 to lower/upper, read whole file, read lines, string ↔ number, iterate
 map with structured bindings, remove if, sort by key) and 6 compares
