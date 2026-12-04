@@ -6,7 +6,7 @@ usage: cxxman [options] <name>     a card: sort, vector::erase, std::optional
        cxxman                      the interactive finder (in a terminal)
 
 find:
-  -s, --search <words...>   search by task: cxxman -s remove duplicates
+  -s, -k, --search <words>  search by task: cxxman -s remove duplicates
   -r, --recipe <words...>   a recipe: cxxman -r split string
   -c, --compare <a> <b>     which one to use: cxxman -c map unordered_map
   -H, --header <header>     what a header has: cxxman -H algorithm
@@ -17,12 +17,12 @@ find:
 card:
   -e, --examples            every example, code unwrapped
   --sig                     signatures only
-  -b, --brief               one line: name, header, summary
+  -b, -f, --brief           one line: name, header, summary
   --page, --card            the man-style page; the card even with view = page
   -S, --section <list>      page sections only: cxxman sort -S returns,throws
   --include                 the #include line
   --support                 compiler versions and feature-test macro
-  --url, --web              print or open the cppreference page
+  --url, -w, --web          print or open the cppreference page
   --copy [N]                copy example N (default 1)
   --json                    JSON for editors and scripts
 

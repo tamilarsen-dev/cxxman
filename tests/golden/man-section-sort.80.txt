@@ -1,0 +1,4 @@
+$ cxxman 3 sort --width 80 --color never
+exit 2
+--- stderr
+cxxman: C++ names need no man section; try 'cxxman sort'

@@ -42,7 +42,7 @@ constexpr std::string_view help_text =
     "       cxxman                      the interactive finder (in a terminal)\n"
     "\n"
     "find:\n"
-    "  -s, --search <words...>   search by task: cxxman -s remove duplicates\n"
+    "  -s, -k, --search <words>  search by task: cxxman -s remove duplicates\n"
     "  -r, --recipe <words...>   a recipe: cxxman -r split string\n"
     "  -c, --compare <a> <b>     which one to use: cxxman -c map unordered_map\n"
     "  -H, --header <header>     what a header has: cxxman -H algorithm\n"
@@ -53,12 +53,12 @@ constexpr std::string_view help_text =
     "card:\n"
     "  -e, --examples            every example, code unwrapped\n"
     "  --sig                     signatures only\n"
-    "  -b, --brief               one line: name, header, summary\n"
+    "  -b, -f, --brief           one line: name, header, summary\n"
     "  --page, --card            the man-style page; the card even with view = page\n"
     "  -S, --section <list>      page sections only: cxxman sort -S returns,throws\n"
     "  --include                 the #include line\n"
     "  --support                 compiler versions and feature-test macro\n"
-    "  --url, --web              print or open the cppreference page\n"
+    "  --url, -w, --web          print or open the cppreference page\n"
     "  --copy [N]                copy example N (default 1)\n"
     "  --json                    JSON for editors and scripts\n"
     "\n"
@@ -286,6 +286,11 @@ int show_index(const Invocation& inv, const Catalog& cat, const Resolution& r, c
     std::vector<render::Section> missing;
     const auto block = render::index_sections(n, inv.sections, missing, v.o);
     return show_sections(block, render::parts::display_name(n), missing, v, io);
+  }
+  if (inv.show == Show::Brief) {  // -b / -f (whatis): one line per header
+    for (auto i : r.rows)
+      io.out += render::paint(render::index_brief(cat.index[static_cast<std::size_t>(i)], v.o), v.style);
+    return 0;
   }
   if (inv.show != Show::Include && inv.show != Show::Url && inv.show != Show::Web) {
     io.err += "cxxman: '" + inv.name + "' has no card yet; cxxman " + inv.name + " --url gives its page\n";

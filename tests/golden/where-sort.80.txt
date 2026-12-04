@@ -1,0 +1,3 @@
+$ cxxman sort -w --width 80 --color never
+exit 0
+https://en.cppreference.com/cpp/algorithm/sort

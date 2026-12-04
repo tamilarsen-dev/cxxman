@@ -59,6 +59,10 @@ constexpr Flag flags[] = {
     {"--page", "", "", false, "", true},
     {"--card", "", "", false, "", true},
     {"--section", "-S", "", true, "", true},
+    // man aliases (PLAN §3.6): -k = -s (apropos), -f = -b (whatis), -w = --url.
+    {"-k", "", "", false, "", true},
+    {"-f", "", "", false, "", true},
+    {"-w", "", "", false, "", true},
 };
 
 constexpr std::string_view shells[] = {"bash", "zsh", "fish", "powershell"};
@@ -68,7 +72,7 @@ constexpr std::pair<std::string_view, Show> show_flags[] = {
     {"--examples", Show::Examples}, {"--sig", Show::Signatures}, {"--brief", Show::Brief},
     {"--include", Show::Include},   {"--url", Show::Url},       {"--web", Show::Web},
     {"--copy", Show::Copy},         {"--page", Show::Page},
-    {"--section", Show::Section},
+    {"--section", Show::Section},  {"-f", Show::Brief},        {"-w", Show::Url},
 };
 
 constexpr std::string_view later_commands[] = {"update", "check-updates", "self-update"};
@@ -352,7 +356,7 @@ bool parse_args(Invocation& inv, std::span<const std::string> args, Source src, 
       a = Action::ConfigShow;
       if (i + 1 < args.size() && (args[i + 1] == "init" || args[i + 1] == "path"))
         a = args[++i] == "init" ? Action::ConfigInit : Action::ConfigPath;
-    } else if (flag == "--search") {
+    } else if (flag == "--search" || flag == "-k") {
       a = Action::Search;
     } else if (flag == "--recipe") {
       a = Action::Recipe;
@@ -480,6 +484,14 @@ Invocation parse(std::span<const std::string> args, const render::Getenv& env,
   }
   if (!parse_args(inv, args, Source::Flag, false, "", names)) return inv;
   if (inv.error = check_action(inv, names); !inv.error.empty()) return inv;
+  // `cxxman 3 sort`: man's section numbers mean nothing here (PLAN §3.6).
+  if (inv.action == Action::Usage && names.size() >= 2 && names.front().size() == 1 &&
+      names.front()[0] >= '1' && names.front()[0] <= '9') {
+    std::string rest;
+    for (std::size_t i = 1; i < names.size(); ++i) rest += (i > 1 ? " " : "") + names[i];
+    inv.error = "C++ names need no man section; try 'cxxman " + rest + "'";
+    return inv;
+  }
 
   for (const auto& n : names) {
     if (!inv.name.empty()) inv.name += ' ';

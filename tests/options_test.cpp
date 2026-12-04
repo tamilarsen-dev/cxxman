@@ -316,6 +316,20 @@ TEST_CASE("-S/--section (PLAN 3.6)") {
   CHECK(parse_with({"-c", "map", "set", "-S", "see"}).error == "-S does not apply to a compare");
 }
 
+TEST_CASE("man aliases -k, -f, -w and the man-section hint (PLAN 3.6)") {
+  auto k = parse_with({"-k", "remove", "duplicates"});
+  CHECK(k.action == Action::Search);
+  CHECK(k.name == "remove duplicates");
+  CHECK(parse_with({"sort", "-f"}).show == Show::Brief);
+  CHECK(parse_with({"sort", "-w"}).show == Show::Url);
+  CHECK(parse_with({"sort", "-f", "-b"}).error.empty());
+  CHECK(parse_with({"sort", "-w", "-e"}).error == "'-w' and '-e' do not go together");
+  CHECK(parse_with({"-k", "x", "-H", "vector"}).error == "--header shows a header, or filters --list");
+  CHECK(parse_with({"3", "sort"}).error == "C++ names need no man section; try 'cxxman sort'");
+  CHECK(parse_with({"3"}).error.empty());  // a lone number is a name to look up
+  CHECK(parse_with({"10", "sort"}).action == Action::Card);
+}
+
 TEST_CASE("--json goes with a name, -s or -H, and no other card modifier") {
   CHECK(parse_with({"sort", "--json"}).json);
   CHECK(parse_with({"-s", "x", "--json"}).json);

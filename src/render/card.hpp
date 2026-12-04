@@ -39,6 +39,9 @@ Block card(const Catalog& cat, const Entry& e, std::span<const std::string_view>
 Block examples_only(const Entry& e, const Options& o);
 Block signatures_only(const Entry& e, const Options& o);
 Block brief(const Entry& e, const Options& o);
+// -b / -f on a name without a card: "std::malloc <cstdlib>" and its first
+// declaration, on one line (PLAN §3.6).
+Block index_brief(const IndexName& n, const Options& o);
 
 // A known name without a card: header(s) and the cppreference URL(s).
 Block index_only(const Catalog& cat, std::span<const std::int32_t> rows,

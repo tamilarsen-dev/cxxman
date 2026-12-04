@@ -228,6 +228,14 @@ const std::vector<Case> cases = {
     {"section-malloc", {"malloc", "-S", "synopsis,returns"}, {80}},
     {"section-erase", {"erase", "-S", "synopsis"}, {80}},
     {"page-json-sort", {"sort", "--page", "--json"}, {}},
+    // man aliases (PLAN §3.6): apropos, whatis on a card and on index names,
+    // -w, and the man-section hint.
+    {"apropos-remove-duplicates", {"-k", "remove", "duplicates"}, {80}},
+    {"whatis-sort", {"sort", "-f"}, {80}},
+    {"whatis-malloc", {"malloc", "-f"}, {80}},
+    {"whatis-erase", {"erase", "-f"}, {80}},
+    {"where-sort", {"sort", "-w"}, {80}},
+    {"man-section-sort", {"3", "sort"}, {80}},
     // --new, --list, --coverage.
     {"new-17", {"--new", "17"}, {60, 80, 100}},
     {"list-vector", {"--list", "--header", "vector"}, {80}},

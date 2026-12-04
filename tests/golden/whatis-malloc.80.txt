@@ -1,0 +1,3 @@
+$ cxxman malloc -f --width 80 --color never
+exit 0
+std::malloc <cstdlib>

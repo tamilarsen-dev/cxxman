@@ -168,3 +168,16 @@ TEST_CASE("base64 and the OSC 52 clipboard sequence (PLAN 4.9)") {
   CHECK(base64("\xff\xfe") == "//4=");
   CHECK(cxxman::sys::osc52("hi") == "\x1b]52;c;aGk=\x07");
 }
+
+TEST_CASE("index_brief: -f on a name without a card (PLAN 3.6)") {
+  using namespace cxxman;
+  const Decl decls[] = {{"template<class T>\nT* frob(T x);", Std::Cpp11, Std::Unknown, {}}};
+  IndexName n{"frob", "utility", "utility/frob", Kind::Function, Std::Cpp11, -1};
+  CHECK(paint(index_brief(n, {.width = 80}), {}) == "std::frob <utility>\n");
+  n.decls = decls;
+  CHECK(paint(index_brief(n, {.width = 80}), {}) ==
+        "std::frob <utility> \xE2\x80\x94 template<class T> T* frob(T x);\n");
+  CHECK(paint(index_brief(n, {.width = 60, .ascii = true}), {.ascii = true}) ==
+        "std::frob <utility> - template<class T> T* frob(T x);\n");
+  CHECK(paint(index_brief(n, {.width = 40}), {}) == "std::frob <utility> \xE2\x80\x94 template<class T>\xE2\x80\xA6\n");
+}

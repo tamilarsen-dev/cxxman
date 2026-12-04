@@ -1,0 +1,9 @@
+$ cxxman erase -f --width 80 --color never
+exit 0
+std::erase <deque>
+std::erase <forward_list>
+std::erase <hive>
+std::erase <inplace_vector>
+std::erase <list>
+std::erase <string>
+std::erase <vector>

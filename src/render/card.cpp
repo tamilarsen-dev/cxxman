@@ -325,6 +325,23 @@ Block brief(const Entry& e, const Options& o) {
   return {l};
 }
 
+Block index_brief(const IndexName& n, const Options& o) {
+  Line l;
+  l.add(display_name(n), Role::Title, reference_url(n.url)).add(" ");
+  l.add("<" + std::string(n.header) + ">", Role::Header, header_url(n.header));
+  if (!n.decls.empty()) {
+    std::string decl;
+    for (char c : n.decls.front().text) {
+      if (c != '\n') decl += c;
+      else if (!decl.empty() && decl.back() != ' ') decl += ' ';
+    }
+    l.add(" " + std::string(sym(Sym::Dash, o.ascii)) + " ");
+    const std::size_t room = o.width > l.width() ? o.width - l.width() : 1;
+    l.add(truncate(decl, room, sym(Sym::Ellipsis, o.ascii)), Role::Sig);
+  }
+  return {l};
+}
+
 Block index_only(const Catalog& cat, std::span<const std::int32_t> rows,
                  std::span<const std::string_view> also, const Options& o) {
   Block out;
