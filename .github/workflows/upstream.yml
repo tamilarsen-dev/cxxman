@@ -1,0 +1,58 @@
+name: Upstream
+
+# PLAN 6.4. Every Monday, check cppreference for changes that concern our
+# data and keep one open issue titled "Upstream changes" with the report.
+# It never commits or pushes: a human or an agent acts on the issue.
+# The page cache is kept between runs, so a run requests only the pages
+# edited since the last one (and continues where a budget-limited run stopped).
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore the page cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .upstream-cache
+          key: upstream-cache-${{ github.run_id }}
+          restore-keys: upstream-cache-
+
+      - name: Report
+        run: python3 tools/upstream/report.py > upstream-report.md
+
+      - name: Save the page cache
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: .upstream-cache
+          key: upstream-cache-${{ github.run_id }}
+
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upstream changes"
+          number=$(gh issue list --state open --search "in:title \"$title\"" \
+                     --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file upstream-report.md
+            echo "updated #$number"
+          else
+            gh issue create --title "$title" --body-file upstream-report.md
+          fi
