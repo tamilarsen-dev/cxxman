@@ -1,0 +1,6 @@
+$ cxxman vector::size -S history --std 17 --strict --width 80 --color never
+exit 0
+std::vector::size — history
+  C++11  noexcept
+
+1 item needs C++20+ (hidden by --std 17 --strict)

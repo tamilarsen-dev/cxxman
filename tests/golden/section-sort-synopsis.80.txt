@@ -1,0 +1,7 @@
+$ cxxman sort -S synopsis --width 80 --color never
+exit 0
+std::sort — synopsis
+  #include <algorithm>
+  (1) sort(first, last)
+  (2) sort(first, last, comp)
+  (3) ranges::sort(r, comp = {}, proj = {})                                C++20

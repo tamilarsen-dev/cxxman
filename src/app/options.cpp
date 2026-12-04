@@ -58,6 +58,7 @@ constexpr Flag flags[] = {
     {"--compare", "-c", "", false, "", true},
     {"--page", "", "", false, "", true},
     {"--card", "", "", false, "", true},
+    {"--section", "-S", "", true, "", true},
 };
 
 constexpr std::string_view shells[] = {"bash", "zsh", "fish", "powershell"};
@@ -67,6 +68,7 @@ constexpr std::pair<std::string_view, Show> show_flags[] = {
     {"--examples", Show::Examples}, {"--sig", Show::Signatures}, {"--brief", Show::Brief},
     {"--include", Show::Include},   {"--url", Show::Url},       {"--web", Show::Web},
     {"--copy", Show::Copy},         {"--page", Show::Page},
+    {"--section", Show::Section},
 };
 
 constexpr std::string_view later_commands[] = {"update", "check-updates", "self-update"};
@@ -179,6 +181,39 @@ std::string closest_flag(std::string_view name) {
   return std::string(best);
 }
 
+// -S returns,throws: the sections, sorted and each once; "" on success, else why.
+std::string parse_sections(std::string_view list, std::vector<render::Section>& out) {
+  std::size_t start = 0;
+  while (start <= list.size()) {
+    auto end = list.find(',', start);
+    if (end == std::string_view::npos) end = list.size();
+    std::string_view name = list.substr(start, end - start);
+    while (!name.empty() && name.front() == ' ') name.remove_prefix(1);
+    while (!name.empty() && name.back() == ' ') name.remove_suffix(1);
+    start = end + 1;
+    if (name.empty()) continue;
+    if (auto s = render::section_from(name)) {
+      out.push_back(*s);
+      continue;
+    }
+    std::string_view best;
+    int best_d = 3;
+    for (auto n : render::section_names)
+      if (const int d = search::edit_distance(name, n, 2); d < best_d) {
+        best_d = d;
+        best = n;
+      }
+    return "unknown section '" + std::string(name) + "'" +
+           (best.empty() ? " (sections: synopsis description params returns throws requires "
+                           "invalidates complexity examples program gotchas notes support history see)"
+                         : " (did you mean " + std::string(best) + "?)");
+  }
+  if (out.empty()) return "-S needs section names, e.g. -S returns,throws";
+  std::ranges::sort(out);
+  out.erase(std::unique(out.begin(), out.end()), out.end());
+  return {};
+}
+
 // Splits CXXMAN_OPTS at spaces; "double quotes" group.
 std::vector<std::string> tokens(std::string_view s) {
   std::vector<std::string> out;
@@ -275,23 +310,34 @@ bool parse_args(Invocation& inv, std::span<const std::string> args, Source src, 
       if (flag == "--support") {
         inv.support = true;
       } else if (flag == "--card") {
-        if (inv.show == Show::Page) return fail("'--page' and '--card' do not go together");
+        if (inv.show == Show::Page || inv.show == Show::Section)
+          return fail("'" + show_flag + "' and '--card' do not go together");
         inv.card = true;
       } else {
-        if (it->second == Show::Page && inv.card) return fail("'--card' and '--page' do not go together");
-        // --json always carries the page fields, so it ignores --page (PLAN §3.6).
-        if (inv.json && it->second != Show::Page)
-          return fail("'--json' and '" + name + "' do not go together");
-        if (inv.show != Show::Card && inv.show != it->second)
+        const Show show = it->second;
+        const bool page = show == Show::Page || show == Show::Section;
+        if (page && inv.card) return fail("'--card' and '" + name + "' do not go together");
+        // --json always carries the page fields, so it ignores --page and -S (PLAN §3.6).
+        if (inv.json && !page) return fail("'--json' and '" + name + "' do not go together");
+        if (show == Show::Section) {
+          if (auto problem = parse_sections(value, inv.sections); !problem.empty())
+            return fail(problem);
+        }
+        // -S picks sections of the page, so --page next to it changes nothing.
+        const bool both = (show == Show::Page && inv.show == Show::Section) ||
+                          (show == Show::Section && inv.show == Show::Page);
+        if (inv.show != Show::Card && inv.show != show && !both)
           return fail("'" + show_flag + "' and '" + name + "' do not go together");
-        inv.show = it->second;
-        show_flag = name;
+        if (inv.show != Show::Section) {
+          inv.show = show;
+          show_flag = name;
+        }
       }
       if (inv.modifier.empty()) inv.modifier = name;
       continue;
     }
     if (flag == "--json") {
-      if (inv.show != Show::Card && inv.show != Show::Page) return fail("'" + show_flag + "' and '--json' do not go together");
+      if (inv.show != Show::Card && inv.show != Show::Page && inv.show != Show::Section) return fail("'" + show_flag + "' and '--json' do not go together");
       inv.json = true;
       continue;
     }

@@ -215,6 +215,18 @@ const std::vector<Case> cases = {
     {"view-page-env-card", {"sort", "--card", "--width", "80"}, {}, {{"CXXMAN_OPTS", "--view page"}}},
     {"view-page-env-index", {"malloc", "--width", "80"}, {}, {{"CXXMAN_OPTS", "--view page"}}},
     {"page-recipe", {"-r", "split", "string", "--page"}, {80}},
+    // -S (PLAN §3.6): one section, several, a missing one, an unknown one,
+    // --strict, an index name, a name in several headers.
+    {"section-sort-synopsis", {"sort", "-S", "synopsis"}, {60, 80}},
+    {"section-sort-returns", {"sort", "-S", "returns"}, {80}},
+    {"section-sort-mixed", {"sort", "-S", "gotchas,returns,examples"}, {80}},
+    {"section-sort-typo", {"sort", "-S", "retruns"}, {80}},
+    {"section-fixture-returns", {"vector::size", "-S", "returns"}, {80}, {}, true},
+    {"section-fixture-many", {"vector::size", "-S", "history,throws,program,see"}, {80}, {}, true},
+    {"section-fixture-strict", {"vector::size", "-S", "history,synopsis", "--std", "17", "--strict"}, {80}, {}, true},
+    {"section-fixture-one-strict", {"vector::size", "-S", "history", "--std", "17", "--strict"}, {80}, {}, true},
+    {"section-malloc", {"malloc", "-S", "synopsis,returns"}, {80}},
+    {"section-erase", {"erase", "-S", "synopsis"}, {80}},
     {"page-json-sort", {"sort", "--page", "--json"}, {}},
     // --new, --list, --coverage.
     {"new-17", {"--new", "17"}, {60, 80, 100}},

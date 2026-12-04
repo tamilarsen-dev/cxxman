@@ -1,0 +1,4 @@
+$ cxxman sort -S returns --width 80 --color never
+exit 1
+--- stderr
+cxxman: std::sort has no returns yet

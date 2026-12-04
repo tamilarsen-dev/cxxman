@@ -1,0 +1,4 @@
+$ cxxman vector::size -S returns --width 80 --color never
+exit 0
+std::vector::size — returns
+  the number of elements

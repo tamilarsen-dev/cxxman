@@ -4,6 +4,7 @@
 #include "render/style.hpp"
 
 #include <algorithm>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -16,6 +17,22 @@ using namespace parts;
 
 constexpr std::size_t gap = 2;  // name column to text (PARAMETERS, HISTORY)
 
+// One section of a page: its heading and body. An empty body means the item
+// does not have the section (or --strict hid all of it; `hidden` says so).
+struct Part {
+  Section section = Section::Synopsis;
+  std::string_view heading{};  // empty: no heading line (SEE ALSO with only the hint)
+  Line right{};                // at the right of the heading
+  Block body{};
+  Hidden hidden{};
+  bool real = true;  // false: shown on the page, but not a section -S can ask for
+};
+
+void merge(Hidden& to, const Hidden& from) {
+  to.count += from.count;
+  to.need = std::min(to.need, from.need);
+}
+
 void heading(Block& out, std::string_view name, const Line& right, const Options& o) {
   blank(out);
   Line l;
@@ -24,8 +41,6 @@ void heading(Block& out, std::string_view name, const Line& right, const Options
   out.push_back(std::move(l));
 }
 
-void heading(Block& out, std::string_view name, const Options& o) { heading(out, name, Line{}, o); }
-
 // A line of prose, indented and wrapped.
 void prose(Block& out, std::string_view text, const Options& o, std::size_t hang = indent) {
   push(out, flow(spaces(indent), words(text), o.width, hang));
@@ -33,6 +48,7 @@ void prose(Block& out, std::string_view text, const Options& o, std::size_t hang
 
 // Lines of a multi-line string, each wrapped on its own.
 void prose_lines(Block& out, std::string_view text, const Options& o) {
+  if (text.empty()) return;
   std::size_t start = 0;
   while (start <= text.size()) {
     auto end = text.find('\n', start);
@@ -42,10 +58,7 @@ void prose_lines(Block& out, std::string_view text, const Options& o) {
   }
 }
 
-void items(Block& out, std::string_view name, std::span<const std::string_view> list,
-           const Options& o, const Line& right = {}) {
-  if (list.empty()) return;
-  heading(out, name, right, o);
+void items(Block& out, std::span<const std::string_view> list, const Options& o) {
   for (auto s : list) prose(out, s, o, indent + 2);
 }
 
@@ -116,75 +129,183 @@ std::size_t label_width(std::size_t count) {
   return count < 2 ? 0 : label_of(count - 1, count).size() + 1;
 }
 
-// The SYNOPSIS body of a card: declarations when there are any, else the
-// card's signatures. Numbers stay the same when --strict hides an item.
-void synopsis(Block& out, const Catalog& cat, const Entry& e, Hidden& hidden, const Options& o) {
-  push(out, code_lines("#include <" + std::string(e.header) + ">", o, false));
+Part synopsis(const Catalog& cat, const Entry& e, const Options& o) {
+  Part p{.section = Section::Synopsis, .heading = "SYNOPSIS"};
+  push(p.body, code_lines("#include <" + std::string(e.header) + ">", o, false));
   if (const auto decls = decls_of(cat, e); !decls.empty()) {
-    declarations(out, decls, e.badges, e.since, hidden, o);
-    return;
+    declarations(p.body, decls, e.badges, e.since, p.hidden, o);
+    return p;
   }
+  // The card's signatures. Numbers stay the same when --strict hides one.
   const std::size_t w = label_width(e.signatures.size());
   for (std::size_t i = 0; i < e.signatures.size(); ++i) {
     const Signature& s = e.signatures[i];
-    if (hidden.hides(s.since, o)) continue;
+    if (p.hidden.hides(s.since, o)) continue;
     Line badge;
     if (s.since != Std::Unknown) badge = std_badge(to_string(s.since), s.since, o);
-    synopsis_item(out, label_of(i, e.signatures.size()), w, s.text, badge, o);
+    synopsis_item(p.body, label_of(i, e.signatures.size()), w, s.text, badge, o);
   }
+  return p;
 }
 
-void history(Block& out, std::span<const HistoryRow> rows, Hidden& hidden, const Options& o) {
-  std::vector<std::pair<Line, std::string_view>> shown;
-  for (const auto& h : rows)
-    if (!hidden.hides(h.std, o)) shown.emplace_back(std_badge(to_string(h.std), h.std, o), h.text);
-  if (shown.empty()) return;
-  heading(out, "HISTORY", o);
-  columns(out, shown, o);
-}
-
-void program(Block& out, const Program& p, Hidden& hidden, const Options& o) {
-  if (p.code.empty() || hidden.hides(p.std, o)) return;
-  Line right;
-  if (p.std != Std::Unknown) right.append(std_badge(to_string(p.std), p.std, o)).add(sep(o), Role::Badge);
-  right.add("runs in CI" + sep(o) + "3 compilers", Role::Badge);
-  heading(out, "EXAMPLE PROGRAM", right, o);
-  push(out, code_lines(p.code, o, true, indent));
-  std::string_view output = p.output;
+Part program(const Program& prog, const Options& o) {
+  Part p{.section = Section::Program, .heading = "EXAMPLE PROGRAM"};
+  if (prog.code.empty() || p.hidden.hides(prog.std, o)) return p;
+  if (prog.std != Std::Unknown)
+    p.right.append(std_badge(to_string(prog.std), prog.std, o)).add(sep(o), Role::Badge);
+  p.right.add("runs in CI" + sep(o) + "3 compilers", Role::Badge);
+  push(p.body, code_lines(prog.code, o, true, indent));
+  std::string_view output = prog.output;
   if (output.ends_with('\n')) output.remove_suffix(1);
   Line label = spaces(indent);
   label.add("output:", Role::Note);
   if (output.find('\n') == std::string_view::npos) {
-    out.push_back(label.add("  ").add(output));
-    return;
+    p.body.push_back(label.add("  ").add(output));
+    return p;
   }
-  out.push_back(std::move(label));
+  p.body.push_back(std::move(label));
   std::size_t start = 0;
   while (start <= output.size()) {
     auto end = output.find('\n', start);
     if (end == std::string_view::npos) end = output.size();
-    out.push_back(spaces(indent + 2).add(output.substr(start, end - start)));
+    p.body.push_back(spaces(indent + 2).add(output.substr(start, end - start)));
     start = end + 1;
   }
+  return p;
 }
 
-// SEE ALSO with the --web hint at the right of its last line.
-void see_also(Block& out, const Catalog& cat, const Entry& e, const Options& o) {
+// SEE ALSO with the --web hint at the right of its last line; without
+// see-also names, only the hint (and no heading).
+Part see_also(const Catalog& cat, const Entry& e, const Options& o) {
+  Part p{.section = Section::See, .heading = "SEE ALSO"};
   Line hint;
   hint.add("cxxman " + std::string(e.id) + " --web", Role::Badge, reference_url(e.url));
-  Block lines;
   if (!e.see_also.empty()) {
-    heading(out, "SEE ALSO", o);
-    lines = flow(spaces(indent), name_items(cat, e.see_also), o.width, indent);
+    p.body = flow(spaces(indent), name_items(cat, e.see_also), o.width, indent);
   } else {
-    blank(out);
+    p.heading = {};
+    p.real = false;
   }
-  if (lines.empty() || !put_right(lines.back(), hint, o.width, 3)) {
+  if (p.body.empty() || !put_right(p.body.back(), hint, o.width, 3)) {
     Line l;
     put_right(l, hint, o.width, 0);
-    lines.push_back(std::move(l));
+    p.body.push_back(std::move(l));
   }
-  push(out, std::move(lines));
+  return p;
+}
+
+// Every section of a card's page, in page order.
+std::vector<Part> card_parts(const Catalog& cat, const Entry& e, const Options& o) {
+  const Page& pg = e.page;
+  std::vector<Part> out;
+  auto part = [&](Section s, std::string_view heading) -> Part& {
+    return out.emplace_back(Part{.section = s, .heading = heading});
+  };
+  auto list = [&](Section s, std::string_view heading, std::span<const std::string_view> v) -> Part& {
+    Part& p = part(s, heading);
+    items(p.body, v, o);
+    return p;
+  };
+
+  out.push_back(synopsis(cat, e, o));
+  prose_lines(part(Section::Description, "DESCRIPTION").body, pg.description, o);
+  {
+    std::vector<std::pair<Line, std::string_view>> rows;
+    for (const auto& x : pg.params) rows.emplace_back(Line().add(x.name, Role::Sig), x.text);
+    columns(part(Section::Params, "PARAMETERS").body, rows, o);
+  }
+  list(Section::Returns, "RETURN VALUE", pg.returns);
+  list(Section::Throws, "EXCEPTIONS", pg.throws);
+  list(Section::Requires, "PRECONDITIONS", pg.preconditions).right.add("broken = undefined", Role::Badge);
+  prose_lines(part(Section::Invalidates, "INVALIDATION").body, pg.invalidates, o);
+  if (!e.complexity.empty()) prose(part(Section::Complexity, "COMPLEXITY").body, e.complexity, o);
+  {
+    Part& p = part(Section::Examples, "EXAMPLES");
+    std::vector<Snippet> xs;
+    for (const auto& x : e.examples)
+      if (!p.hidden.hides(x.std, o)) xs.push_back(x);
+    if (!xs.empty()) examples(p.body, xs, o, true);
+  }
+  out.push_back(program(e.program, o));
+  gotchas(part(Section::Gotchas, "GOTCHAS").body, e.gotchas, o);
+  list(Section::Notes, "NOTES", pg.notes);
+  if (auto support = support_items(e, o); !support.empty())
+    push(part(Section::Support, "SUPPORT").body, flow(spaces(indent), support, o.width, indent));
+  {
+    Part& p = part(Section::History, "HISTORY");
+    std::vector<std::pair<Line, std::string_view>> rows;
+    for (const auto& h : pg.history)
+      if (!p.hidden.hides(h.std, o)) rows.emplace_back(std_badge(to_string(h.std), h.std, o), h.text);
+    columns(p.body, rows, o);
+  }
+  out.push_back(see_also(cat, e, o));
+  return out;
+}
+
+// A name without a card has only SYNOPSIS: the #include and its declarations.
+std::vector<Part> index_parts(const IndexName& n, const Options& o) {
+  Part p{.section = Section::Synopsis, .heading = "SYNOPSIS"};
+  push(p.body, code_lines("#include <" + std::string(n.header) + ">", o, false));
+  declarations(p.body, n.decls, {}, n.since, p.hidden, o);
+  std::vector<Part> out;
+  out.push_back(std::move(p));
+  return out;
+}
+
+// Headings and bodies of the parts that have one; the --strict line goes
+// before SEE ALSO (or at the end).
+void sections_body(Block& out, std::vector<Part>& parts, Hidden& hidden, const Options& o) {
+  bool hidden_shown = false;
+  for (auto& p : parts) {
+    merge(hidden, p.hidden);
+    if (p.body.empty()) continue;
+    if (p.section == Section::See) {
+      hidden_line(out, hidden, o);
+      hidden_shown = true;
+    }
+    if (p.heading.empty())
+      blank(out);
+    else
+      heading(out, p.heading, p.right, o);
+    push(out, std::move(p.body));
+  }
+  if (!hidden_shown) hidden_line(out, hidden, o);
+}
+
+// -S: the asked-for sections that are there, in page order. One section gets
+// a one-line title ("std::sort — returns"); several get the page's head.
+Block select(std::vector<Part> all, std::span<const Section> want, std::string_view name,
+             const std::function<void(Block&, Hidden&)>& head, std::vector<Section>& missing,
+             const Options& o) {
+  std::vector<Part> chosen;
+  for (auto& p : all) {
+    if (std::ranges::find(want, p.section) == want.end()) continue;
+    if (p.body.empty() || !p.real)
+      missing.push_back(p.section);
+    else
+      chosen.push_back(std::move(p));
+  }
+  for (Section s : want)  // sections a page never has for this item
+    if (std::ranges::none_of(all, [&](const Part& p) { return p.section == s; })) missing.push_back(s);
+  std::ranges::sort(missing);
+  missing.erase(std::unique(missing.begin(), missing.end()), missing.end());
+
+  Block out;
+  if (chosen.empty()) return out;
+  Hidden hidden;
+  if (want.size() == 1) {
+    Part& p = chosen.front();
+    out.push_back(Line()
+                      .add(name, Role::Title)
+                      .add(" " + std::string(sym(Sym::Dash, o.ascii)) + " ")
+                      .add(to_string(p.section), Role::Heading));
+    push(out, std::move(p.body));
+    hidden_line(out, p.hidden, o);
+    return out;
+  }
+  head(out, hidden);
+  sections_body(out, chosen, hidden, o);
+  return out;
 }
 
 }  // namespace
@@ -220,76 +341,59 @@ Block page(const Catalog& cat, const Entry& e, std::span<const std::string_view>
   Block out;
   Hidden hidden;
   entry_head(out, e, hidden, o, true);
-  const Page& p = e.page;
-
-  heading(out, "SYNOPSIS", o);
-  synopsis(out, cat, e, hidden, o);
-  if (!p.description.empty()) {
-    heading(out, "DESCRIPTION", o);
-    prose_lines(out, p.description, o);
-  }
-  if (!p.params.empty()) {
-    heading(out, "PARAMETERS", o);
-    std::vector<std::pair<Line, std::string_view>> rows;
-    for (const auto& x : p.params) rows.emplace_back(Line().add(x.name, Role::Sig), x.text);
-    columns(out, rows, o);
-  }
-  items(out, "RETURN VALUE", p.returns, o);
-  items(out, "EXCEPTIONS", p.throws, o);
-  items(out, "PRECONDITIONS", p.preconditions, o, Line().add("broken = undefined", Role::Badge));
-  if (!p.invalidates.empty()) {
-    heading(out, "INVALIDATION", o);
-    prose_lines(out, p.invalidates, o);
-  }
-  if (!e.complexity.empty()) {
-    heading(out, "COMPLEXITY", o);
-    prose(out, e.complexity, o);
-  }
-  std::vector<Snippet> xs;
-  for (const auto& x : e.examples)
-    if (!hidden.hides(x.std, o)) xs.push_back(x);
-  if (!xs.empty()) {
-    heading(out, "EXAMPLES", o);
-    examples(out, xs, o, true);
-  }
-  program(out, e.program, hidden, o);
-  if (!e.gotchas.empty()) {
-    heading(out, "GOTCHAS", o);
-    gotchas(out, e.gotchas, o);
-  }
-  items(out, "NOTES", p.notes, o);
-  if (auto support = support_items(e, o); !support.empty()) {
-    heading(out, "SUPPORT", o);
-    push(out, flow(spaces(indent), support, o.width, indent));
-  }
-  history(out, p.history, hidden, o);
-  hidden_line(out, hidden, o);
-  see_also(out, cat, e, o);
+  auto parts = card_parts(cat, e, o);
+  sections_body(out, parts, hidden, o);
   also_line(out, also, o);
   return out;
 }
+
+namespace {
+
+Line index_title(const IndexName& n, const Options& o, Line& badge) {
+  Line title;
+  title.add(display_name(n), Role::Title).add("  ");
+  title.add("<" + std::string(n.header) + ">", Role::Header, header_url(n.header));
+  if (n.since != Std::Unknown) badge = std_badge(to_string(n.since), n.since, o);
+  return title;
+}
+
+}  // namespace
 
 Block index_page(const Catalog& cat, std::span<const std::int32_t> rows,
                  std::span<const std::string_view> also, const Options& o) {
   if (rows.size() != 1) return index_only(cat, rows, also, o);
   const IndexName& n = cat.index[static_cast<std::size_t>(rows.front())];
   Block out;
-  Line title;
-  title.add(display_name(n), Role::Title).add("  ");
-  title.add("<" + std::string(n.header) + ">", Role::Header, header_url(n.header));
   Line badge;
-  if (n.since != Std::Unknown) badge = std_badge(to_string(n.since), n.since, o);
+  Line title = index_title(n, o, badge);
   title_block(out, std::move(title), badge, o.width);
-
   Hidden hidden;
-  heading(out, "SYNOPSIS", o);
-  push(out, code_lines("#include <" + std::string(n.header) + ">", o, false));
-  declarations(out, n.decls, {}, n.since, hidden, o);
-  hidden_line(out, hidden, o);
+  auto parts = index_parts(n, o);
+  sections_body(out, parts, hidden, o);
   blank(out);
   push(out, flow(Line{}, words("No page yet. Full reference: " + reference_url(n.url)), o.width, 0));
   also_line(out, also, o);
   return out;
+}
+
+Block sections(const Catalog& cat, const Entry& e, std::span<const Section> want,
+               std::vector<Section>& missing, const Options& o) {
+  return select(
+      card_parts(cat, e, o), want, e.name,
+      [&](Block& out, Hidden& hidden) { entry_head(out, e, hidden, o, true); }, missing, o);
+}
+
+Block index_sections(const IndexName& n, std::span<const Section> want,
+                     std::vector<Section>& missing, const Options& o) {
+  const std::string name = display_name(n);
+  return select(
+      index_parts(n, o), want, name,
+      [&](Block& out, Hidden&) {
+        Line badge;
+        Line title = index_title(n, o, badge);
+        title_block(out, std::move(title), badge, o.width);
+      },
+      missing, o);
 }
 
 }  // namespace cxxman::render

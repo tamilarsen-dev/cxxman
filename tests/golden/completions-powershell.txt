@@ -13,6 +13,8 @@ Register-ArgumentCompleter -Native -CommandName cxxman, cxxman.exe -ScriptBlock 
     '--theme' { 'dark', 'light', 'mono' }
     { $_ -in '--std', '--new', '--since' } { '11', '14', '17', '20', '23', '26' }
     '--completions' { 'bash', 'zsh', 'fish', 'powershell' }
+    '--view' { 'card', 'page' }
+    { $_ -in '-S', '--section' } { 'synopsis', 'description', 'params', 'returns', 'throws', 'requires', 'invalidates', 'complexity', 'examples', 'program', 'gotchas', 'notes', 'support', 'history', 'see' }
     { $_ -in '--width', '--header', '-H', '--missing', '--kind', '--copy' } { return }
   }
   if ($words) {

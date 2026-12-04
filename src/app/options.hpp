@@ -4,6 +4,7 @@
 
 #include "app/config.hpp"
 #include "model/model.hpp"
+#include "render/section.hpp"
 #include "render/style.hpp"
 
 #include <array>
@@ -50,7 +51,7 @@ enum class Action : std::uint8_t {
 };
 
 // What a card prints (PLAN §3.2): the whole card or one part of it. One at a time.
-enum class Show : std::uint8_t { Card, Examples, Signatures, Brief, Include, Url, Web, Copy, Page };
+enum class Show : std::uint8_t { Card, Examples, Signatures, Brief, Include, Url, Web, Copy, Page, Section };
 
 struct Invocation {
   Action action = Action::Usage;
@@ -63,6 +64,7 @@ struct Invocation {
   Show show = Show::Card;      // Card
   bool support = false;        // Card: add the support line (--support)
   bool card = false;           // Card: --card, the card even when view = page
+  std::vector<render::Section> sections;  // Show::Section: -S, sorted, each once
   bool json = false;           // Card, Search, Header: JSON (docs/JSON.md)
   int copy = 1;                // Show::Copy: the example number, from 1
   std::string shell;           // Completions: bash, zsh, fish or powershell

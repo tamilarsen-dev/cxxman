@@ -8,6 +8,7 @@
 #include "render/json.hpp"
 #include "render/lists.hpp"
 #include "render/page.hpp"
+#include "render/parts.hpp"
 #include "render/recipe.hpp"
 #include "search/fuzzy.hpp"
 #include "search/search.hpp"
@@ -54,6 +55,7 @@ constexpr std::string_view help_text =
     "  --sig                     signatures only\n"
     "  -b, --brief               one line: name, header, summary\n"
     "  --page, --card            the man-style page; the card even with view = page\n"
+    "  -S, --section <list>      page sections only: cxxman sort -S returns,throws\n"
     "  --include                 the #include line\n"
     "  --support                 compiler versions and feature-test macro\n"
     "  --url, --web              print or open the cppreference page\n"
@@ -199,6 +201,16 @@ int open_page(const std::string& url, Output& io) {
   return 0;
 }
 
+// -S: the sections the item has go to stdout, one line per missing one to
+// stderr; exit 1 when any is missing (PLAN §3.6).
+int show_sections(const render::Block& block, std::string_view name,
+                  const std::vector<render::Section>& missing, const View& v, Output& io) {
+  io.out += render::paint(block, v.style);
+  for (auto s : missing)
+    io.err += "cxxman: " + std::string(name) + " has no " + std::string(render::to_string(s)) + " yet\n";
+  return missing.empty() ? 0 : 1;
+}
+
 // `cxxman <name>` with its modifier (PLAN §3.2) on a card.
 int show_card(const Invocation& inv, const Catalog& cat, const Entry& e,
               std::span<const std::string_view> also, const View& v, Output& io) {
@@ -214,6 +226,11 @@ int show_card(const Invocation& inv, const Catalog& cat, const Entry& e,
       }
       [[fallthrough]];
     case Show::Page: io.out += render::paint(render::page(cat, e, also, v.o), v.style); return 0;
+    case Show::Section: {
+      std::vector<render::Section> missing;
+      const auto block = render::sections(cat, e, inv.sections, missing, v.o);
+      return show_sections(block, e.name, missing, v, io);
+    }
     case Show::Examples:
       if (e.examples.empty()) return none("examples");
       io.out += render::paint(render::examples_only(e, v.o), v.style);
@@ -258,6 +275,17 @@ int show_index(const Invocation& inv, const Catalog& cat, const Resolution& r, c
   if (inv.show == Show::Card) {
     io.out += render::paint(render::index_only(cat, r.rows, r.also, v.o), v.style);
     return 0;
+  }
+  if (inv.show == Show::Section) {
+    if (r.rows.size() > 1) {
+      io.err += "cxxman: '" + inv.name + "' is in " + std::to_string(r.rows.size()) +
+                " headers; cxxman " + inv.name + " lists them\n";
+      return 2;
+    }
+    const IndexName& n = cat.index[static_cast<std::size_t>(r.rows.front())];
+    std::vector<render::Section> missing;
+    const auto block = render::index_sections(n, inv.sections, missing, v.o);
+    return show_sections(block, render::parts::display_name(n), missing, v, io);
   }
   if (inv.show != Show::Include && inv.show != Show::Url && inv.show != Show::Web) {
     io.err += "cxxman: '" + inv.name + "' has no card yet; cxxman " + inv.name + " --url gives its page\n";

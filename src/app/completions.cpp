@@ -21,6 +21,8 @@ _cxxman() {
     --theme) words='dark light mono' ;;
     --std|--new|--since) words='11 14 17 20 23 26' ;;
     --completions) words='bash zsh fish powershell' ;;
+    --view) words='card page' ;;
+    -S|--section) words='synopsis description params returns throws requires invalidates complexity examples program gotchas notes support history see' ;;
     --width|--header|-H|--missing|--kind|--copy|--complete) return ;;
   esac
   if [[ -n $words ]]; then
@@ -50,6 +52,8 @@ _cxxman() {
     --theme) compadd -- dark light mono; return ;;
     --std|--new|--since) compadd -- 11 14 17 20 23 26; return ;;
     --completions) compadd -- bash zsh fish powershell; return ;;
+    --view) compadd -- card page; return ;;
+    -S|--section) compadd -- synopsis description params returns throws requires invalidates complexity examples program gotchas notes support history see; return ;;
     --width|--header|-H|--missing|--kind|--copy|--complete) return ;;
   esac
   local -a names
@@ -69,6 +73,8 @@ complete -c cxxman -l std -x -a '11 14 17 20 23 26'
 complete -c cxxman -l new -x -a '11 14 17 20 23 26'
 complete -c cxxman -l since -x -a '11 14 17 20 23 26'
 complete -c cxxman -l completions -x -a 'bash zsh fish powershell'
+complete -c cxxman -l view -x -a 'card page'
+complete -c cxxman -s S -l section -x -a 'synopsis description params returns throws requires invalidates complexity examples program gotchas notes support history see'
 )sh";
 
 constexpr std::string_view powershell = R"sh(# cxxman completion for PowerShell. Load it with:
@@ -84,6 +90,8 @@ Register-ArgumentCompleter -Native -CommandName cxxman, cxxman.exe -ScriptBlock 
     '--theme' { 'dark', 'light', 'mono' }
     { $_ -in '--std', '--new', '--since' } { '11', '14', '17', '20', '23', '26' }
     '--completions' { 'bash', 'zsh', 'fish', 'powershell' }
+    '--view' { 'card', 'page' }
+    { $_ -in '-S', '--section' } { 'synopsis', 'description', 'params', 'returns', 'throws', 'requires', 'invalidates', 'complexity', 'examples', 'program', 'gotchas', 'notes', 'support', 'history', 'see' }
     { $_ -in '--width', '--header', '-H', '--missing', '--kind', '--copy' } { return }
   }
   if ($words) {

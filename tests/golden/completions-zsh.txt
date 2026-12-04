@@ -9,6 +9,8 @@ _cxxman() {
     --theme) compadd -- dark light mono; return ;;
     --std|--new|--since) compadd -- 11 14 17 20 23 26; return ;;
     --completions) compadd -- bash zsh fish powershell; return ;;
+    --view) compadd -- card page; return ;;
+    -S|--section) compadd -- synopsis description params returns throws requires invalidates complexity examples program gotchas notes support history see; return ;;
     --width|--header|-H|--missing|--kind|--copy|--complete) return ;;
   esac
   local -a names

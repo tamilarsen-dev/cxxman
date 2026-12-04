@@ -1,0 +1,25 @@
+$ cxxman vector::size -S history,throws,program,see --width 80 --color never
+exit 0
+std::vector::size  <vector>                              C++98 · constexpr C++20
+Number of elements.
+
+EXCEPTIONS
+  none (noexcept)
+
+EXAMPLE PROGRAM                                 C++17 · runs in CI · 3 compilers
+  #include <iostream>
+  #include <vector>
+  int main() {
+      std::vector v{1, 2, 3};
+      std::cout << v.size() << '\n' << v.empty() << '\n';
+  }
+  output:
+    3
+    0
+
+HISTORY
+  C++11  noexcept
+  C++20  constexpr
+
+SEE ALSO
+  vector string::size                                  cxxman vector::size --web

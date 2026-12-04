@@ -297,6 +297,25 @@ TEST_CASE("--page, --card and view (PLAN 3.6)") {
   CHECK(parse_with({"sort", "--view", "man"}).error == "--view: view must be card or page, not 'man'");
 }
 
+TEST_CASE("-S/--section (PLAN 3.6)") {
+  using render::Section;
+  auto s = parse_with({"sort", "-S", "throws, returns,returns"});
+  CHECK(s.show == Show::Section);
+  CHECK(s.sections == std::vector<Section>{Section::Returns, Section::Throws});  // page order, once
+  CHECK(parse_with({"sort", "--section=see"}).sections == std::vector<Section>{Section::See});
+  CHECK(parse_with({"sort", "--page", "-S", "see"}).show == Show::Section);  // --page adds nothing
+  CHECK(parse_with({"sort", "-S", "see", "--page"}).show == Show::Section);
+  CHECK(parse_with({"sort", "-S", "see", "--json"}).error.empty());
+  CHECK(parse_with({"sort", "-S", "retruns"}).error == "unknown section 'retruns' (did you mean returns?)");
+  CHECK(parse_with({"sort", "-S", "zzzzzz"}).error.starts_with("unknown section 'zzzzzz' (sections: synopsis"));
+  CHECK(parse_with({"sort", "-S", ","}).error == "-S needs section names, e.g. -S returns,throws");
+  CHECK(parse_with({"sort", "-S"}).error == "-S needs a value");
+  CHECK(parse_with({"sort", "-S", "see", "-e"}).error == "'-S' and '-e' do not go together");
+  CHECK(parse_with({"sort", "--card", "-S", "see"}).error == "'--card' and '-S' do not go together");
+  CHECK(parse_with({"sort", "-S", "see", "--card"}).error == "'-S' and '--card' do not go together");
+  CHECK(parse_with({"-c", "map", "set", "-S", "see"}).error == "-S does not apply to a compare");
+}
+
 TEST_CASE("--json goes with a name, -s or -H, and no other card modifier") {
   CHECK(parse_with({"sort", "--json"}).json);
   CHECK(parse_with({"-s", "x", "--json"}).json);

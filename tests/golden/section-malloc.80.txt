@@ -1,0 +1,8 @@
+$ cxxman malloc -S synopsis,returns --width 80 --color never
+exit 1
+std::malloc  <cstdlib>
+
+SYNOPSIS
+  #include <cstdlib>
+--- stderr
+cxxman: std::malloc has no returns yet

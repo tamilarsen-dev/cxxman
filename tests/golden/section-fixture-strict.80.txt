@@ -1,0 +1,13 @@
+$ cxxman vector::size -S history,synopsis --std 17 --strict --width 80 --color never
+exit 0
+std::vector::size  <vector>                                                C++98
+Number of elements.
+
+SYNOPSIS
+  #include <vector>
+  (1) size_type size() const noexcept;
+
+HISTORY
+  C++11  noexcept
+
+3 items need C++20+ (hidden by --std 17 --strict)

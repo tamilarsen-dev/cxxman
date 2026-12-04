@@ -19,6 +19,7 @@ card:
   --sig                     signatures only
   -b, --brief               one line: name, header, summary
   --page, --card            the man-style page; the card even with view = page
+  -S, --section <list>      page sections only: cxxman sort -S returns,throws
   --include                 the #include line
   --support                 compiler versions and feature-test macro
   --url, --web              print or open the cppreference page

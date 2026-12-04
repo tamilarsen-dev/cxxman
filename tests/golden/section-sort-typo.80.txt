@@ -1,0 +1,4 @@
+$ cxxman sort -S retruns --width 80 --color never
+exit 2
+--- stderr
+cxxman: unknown section 'retruns' (did you mean returns?)
