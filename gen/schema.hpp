@@ -60,9 +60,9 @@ inline constexpr std::size_t decl_width = 76;
 inline constexpr std::size_t synopsis_bytes = 4u << 20;  // all declaration text
 }  // namespace budget
 
-// Until the seed pages exist (M6.5 step 9), a missing required page field is a
-// warning; then it becomes an error (PLAN §5.8).
-inline constexpr bool pages_required = false;
+// A missing required page field is an error (PLAN §5.8). It was a warning
+// until the seed pages existed (M6.5 step 9).
+inline constexpr bool pages_required = true;
 
 // Snippets compile at least at this standard (PLAN §5.5).
 inline constexpr Std snippet_floor = Std::Cpp17;

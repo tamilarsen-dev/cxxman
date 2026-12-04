@@ -5,9 +5,45 @@ Sort a range in ascending order. Not stable.
 
 SYNOPSIS
   #include <algorithm>
-  (1) sort(first, last)
-  (2) sort(first, last, comp)
-  (3) ranges::sort(r, comp = {}, proj = {})                                C++20
+  (1) template<class RandomIt>
+      void sort(RandomIt first, RandomIt last);
+  (2) template<class RandomIt, class Compare>
+      void sort(RandomIt first, RandomIt last, Compare comp);
+  (3) template<class ExecutionPolicy, class RandomIt>                      C++17
+      void sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last);
+  (4) template<class ExecutionPolicy, class RandomIt, class Compare>       C++17
+      void sort(ExecutionPolicy&& policy,
+                RandomIt first, RandomIt last, Compare comp);
+  (5) template<std::random_access_iterator I, std::sentinel_for<I> S,      C++20
+               class Comp = ranges::less, class Proj = std::identity>
+        requires std::sortable<I, Comp, Proj>
+      constexpr I sort(I first, S last, Comp comp = {}, Proj proj = {});
+  (6) template<ranges::random_access_range R, class Comp = ranges::less,   C++20
+               class Proj = std::identity>
+        requires std::sortable<ranges::iterator_t<R>, Comp, Proj>
+      constexpr ranges::borrowed_iterator_t<R>
+      sort(R&& r, Comp comp = {}, Proj proj = {});
+
+DESCRIPTION
+  Puts [first, last) in ascending order: by < (1) or comp (2); (3-4) add an
+  execution policy; (5-6) are the ranges versions, with a projection. Elements
+  that compare equal may end up in any order.
+
+PARAMETERS
+  first, last  the range; random-access iterators
+  comp         comp(a, b) -> bool: true if a goes before b
+  proj         applied to each element before comp (5-6)
+
+RETURN VALUE
+  (1-4) nothing; (5-6) an iterator to the end of the range
+
+EXCEPTIONS
+  (1-2, 5-6) none of its own; what comp, proj or a move throws escapes
+  (3-4) std::bad_alloc without scratch memory; other throws: terminate
+
+PRECONDITIONS                                                 broken = undefined
+  comp (or <) is a strict weak ordering: never <=
+  (1-4) elements can be swapped, move-constructed and move-assigned
 
 COMPLEXITY
   O(n log n) comparisons
@@ -17,10 +53,27 @@ EXAMPLES
   std::sort(v.begin(), v.end(), std::greater<>{});   // descending
   std::ranges::sort(people, {}, &Person::age);       // by member  C++20
 
+EXAMPLE PROGRAM                                         runs in CI | 3 compilers
+  #include <algorithm>
+  #include <iostream>
+  #include <vector>
+
+  int main() {
+      std::vector<int> v{5, 2, 9, 1, 5};
+      std::sort(v.begin(), v.end());
+      for (int x : v) std::cout << x << ',';
+      std::cout << '\n';
+  }
+  output:  1,2,5,5,9,
+
 GOTCHAS
   ! needs random-access iterators: for std::list use l.sort()
   x comp must be a strict weak ordering: use <, never <=
   ! equal elements may change order: use stable_sort to keep it
+
+HISTORY
+  C++17  execution-policy overloads (3-4)
+  C++20  constexpr (1-2); ranges::sort (5-6)
 
 SEE ALSO
   stable_sort partial_sort nth_element is_sorted               cxxman sort --web

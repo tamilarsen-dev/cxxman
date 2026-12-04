@@ -6,16 +6,16 @@
 │ ranges::sort_heap     <algorithm> │                                                              │
 │#sort-by-key           recipe      │ SYNOPSIS                                                     │
 │ sorted_unique         <flat_map>  │   #include <algorithm>                                       │
-│ sorted_unique_t       <flat_map>  │   (1) sort(first, last)                                      │
-│ sorted_equivalent     <flat_map>  │   (2) sort(first, last, comp)                                │
-│ sorted_equivalent_t   <flat_map>  │   (3) ranges::sort(r, comp = {}, proj = {})            C++20 │
-│=sort-vs-stable_sort…  compare     │                                                              │
-│ sqrt                  <cmath>     │ COMPLEXITY                                                   │
-│ qsort                 <cstdlib>   │   O(n log n) comparisons                                     │
-│ partial_sort          <algorithm> │                                                              │
-│ partial_sort_copy     <algorithm> │ EXAMPLES                                                     │
-│ ranges::partial_sort  <algorithm> │   // ascending                                               │
-│ ranges::partial_sor…  <algorithm> │   std::sort(v.begin(), v.end());                             │
+│ sorted_unique_t       <flat_map>  │   (1) template<class RandomIt>                               │
+│ sorted_equivalent     <flat_map>  │       void sort(RandomIt first, RandomIt last);              │
+│ sorted_equivalent_t   <flat_map>  │   (2) template<class RandomIt, class Compare>                │
+│=sort-vs-stable_sort…  compare     │       void sort(RandomIt first, RandomIt last, Compare       │
+│ sqrt                  <cmath>     │           comp);                                             │
+│ qsort                 <cstdlib>   │   (3) template<class ExecutionPolicy, class RandomIt>  C++17 │
+│ partial_sort          <algorithm> │       void sort(ExecutionPolicy&& policy, RandomIt first,    │
+│ partial_sort_copy     <algorithm> │           RandomIt last);                                    │
+│ ranges::partial_sort  <algorithm> │   (4) template<class ExecutionPolicy, class RandomIt, class  │
+│ ranges::partial_sor…  <algorithm> │           Compare>                                           │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
  ↑↓ move  ⏎ open  tab preview  ^E examples  ^Y copy  ^W web  ^S std  esc quit  ^G page
 ~

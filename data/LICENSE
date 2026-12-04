@@ -3,6 +3,10 @@ the name index) is licensed under the Creative Commons Attribution 4.0
 International License (CC BY 4.0). The code of cxxman is MIT-licensed; see
 ../LICENSE.
 
+The declarations in synopsis/ are interface facts taken from
+cppreference.com (https://en.cppreference.com) and re-formatted; the
+prose next to them in entries/ is our own.
+
 Copyright (c) 2026 tamilarsen-dev
 
 Attribution 4.0 International

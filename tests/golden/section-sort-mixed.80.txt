@@ -1,7 +1,10 @@
 $ cxxman sort -S gotchas,returns,examples --width 80 --color never
-exit 1
+exit 0
 std::sort  <algorithm>                  C++98 · constexpr C++20 · parallel C++17
 Sort a range in ascending order. Not stable.
+
+RETURN VALUE
+  (1-4) nothing; (5-6) an iterator to the end of the range
 
 EXAMPLES
   std::sort(v.begin(), v.end());                     // ascending
@@ -12,5 +15,3 @@ GOTCHAS
   ! needs random-access iterators: for std::list use l.sort()
   ✗ comp must be a strict weak ordering: use <, never <=
   ! equal elements may change order: use stable_sort to keep it
---- stderr
-cxxman: std::sort has no returns yet

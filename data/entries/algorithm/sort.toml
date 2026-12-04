@@ -55,3 +55,54 @@ prelude  = """
 std::vector<int> v{3, 1, 2};
 std::vector<Person> people{{"Ana", 30}, {"Budi", 25}};
 """
+
+[page]
+description = """
+Puts [first, last) in ascending order: by < (1) or comp (2); (3-4) add
+an execution policy; (5-6) are the ranges versions, with a projection.
+Elements that compare equal may end up in any order."""
+returns     = ["(1-4) nothing; (5-6) an iterator to the end of the range"]
+throws      = [
+  "(1-2, 5-6) none of its own; what comp, proj or a move throws escapes",
+  "(3-4) std::bad_alloc without scratch memory; other throws: terminate",
+]
+requires    = [
+  "comp (or <) is a strict weak ordering: never <=",
+  "(1-4) elements can be swapped, move-constructed and move-assigned",
+]
+
+[[page.param]]
+name = "first, last"
+text = "the range; random-access iterators"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.param]]
+name = "proj"
+text = "applied to each element before comp (5-6)"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (3-4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr (1-2); ranges::sort (5-6)"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{5, 2, 9, 1, 5};
+    std::sort(v.begin(), v.end());
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,2,5,5,9,
+"""

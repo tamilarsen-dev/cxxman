@@ -91,6 +91,11 @@ output = "done\n"
 
 )toml";
 
+// Just the required page fields, appended after [test] so earlier TOML lines
+// keep their numbers.
+const std::string page_only =
+    "\n[page]\ndescription = \"Frobs x.\"\nreturns = [\"nothing\"]\nthrows = [\"none\"]\n";
+
 std::string paged(std::string c) {
   c = replace(c, "text = \"frob(x)\"\n", "text = \"frob(x)\"\n\n[[signature]]\ntext = \"frob(x, y)\"\n");
   return replace(c, "[test]\n", page_tables + "[test]\n");
@@ -146,7 +151,7 @@ TEST_CASE("code with a tab or trailing space") {
 }
 
 TEST_CASE("cross references") {
-  CHECK(run({card + "\n"}).diags.errors() == 0);
+  CHECK(run({card + page_only}).diags.errors() == 0);
   auto see = replace(card, "tags    = [\"frob\"]", "tags = [\"frob\"]\nsee_also = [\"twiddle\", \"std::frob\", \"nope\"]");
   auto r = run({see});
   CHECK(r.has("see_also names 'nope'"));
@@ -191,7 +196,7 @@ TEST_CASE("verified dates, support data and skips") {
 TEST_CASE("snippets: #line points at the TOML, standard is the highest that applies") {
   auto multi = replace(card, "code = \"frob(1);\"", "code = \"\"\"\nfrob(1);\nfrob(2);\"\"\"\nstd = \"C++20\"");
   multi += "prelude = \"\"\"\nint a = 0;\nint b = 1;\"\"\"\n";
-  auto r = run({multi});
+  auto r = run({multi + page_only});
   REQUIRE(r.diags.errors() == 0);
   auto snippets = make_snippets(r.data);
   REQUIRE(snippets.size() == 1);
@@ -214,7 +219,7 @@ TEST_CASE("snippets: chain includes earlier examples and their standard") {
   auto two = replace(card, "[[gotcha]]",
                      "std = \"C++23\"\n\n[[example]]\ncode = \"frob(2);\"\n\n[[gotcha]]");
   two = replace(two, "[test]\n", "[test]\nchain = true\n");
-  auto r = run({two});
+  auto r = run({two + page_only});
   REQUIRE(r.diags.errors() == 0);
   auto s = make_snippets(r.data);
   REQUIRE(s.size() == 2);
@@ -247,7 +252,7 @@ TEST_CASE("normalize_key and changelog_section") {
 }
 
 TEST_CASE("data.cpp marks index names covered by a card") {
-  auto r = run({replace(card, "tags ", "aliases = [\"twiddle\"]\ntags ")});
+  auto r = run({replace(card, "tags ", "aliases = [\"twiddle\"]\ntags ") + page_only});
   REQUIRE(r.diags.errors() == 0);
   auto cpp = emit_data_cpp(r.data, "notes");
   CHECK(cpp.find("{\"frob\"sv, \"utility\"sv, \"utility/frob\"sv, Kind::Function, Std::Unknown, 0}") != std::string::npos);
@@ -335,7 +340,7 @@ since = "C++11"
 attrs = ["constexpr C++20"]
 )toml";
   // A card with one signature but declarations has no "thin SYNOPSIS" warning.
-  auto r = run({card}, "2026-11-26", syn);
+  auto r = run({card + page_only}, "2026-11-26", syn);
   REQUIRE(r.diags.errors() == 0);
   CHECK_FALSE(r.has("SYNOPSIS will be thin", 0, false));
   REQUIRE(r.data.synopses.size() == 1);

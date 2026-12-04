@@ -61,3 +61,50 @@ text  = "no optional<T&> before C++26: use T* or std::reference_wrapper"
 chain    = true   # example i also compiles examples 0..i-1
 includes = ["optional"]
 global   = "void use(int) {}"
+
+[page]
+description = """
+Holds either one T or nothing. The T lives inside the optional object
+itself, so it behaves like a value, not a pointer, even though it has *
+and ->. In a condition it is true when a value is present. It is empty
+after default construction, after std::nullopt, and after reset()."""
+notes       = [
+  "T cannot be an array, a function, void, nullopt_t or in_place_t",
+  "value() checks and throws std::bad_optional_access; * and -> do not",
+  "C++26: * on an empty optional is a contract violation when hardened",
+]
+
+[[page.history]]
+std  = "C++23"
+text = "monadic and_then, transform and or_else"
+
+[[page.history]]
+std  = "C++26"
+text = "begin() and end(): a range of zero or one element"
+
+[program]
+code   = """
+#include <iostream>
+#include <optional>
+
+std::optional<int> digit(char c) {
+    if (c < '0' || c > '9') return std::nullopt;
+    return c - '0';
+}
+
+int main() {
+    std::optional<int> seven = digit('7');
+    std::optional<int> none = digit('x');
+    std::cout << *seven << ' ' << none.has_value() << '\\n';
+    std::cout << none.value_or(-1) << '\\n';
+    try {
+        std::cout << none.value();
+    } catch (const std::bad_optional_access&) {
+        std::cout << "value() threw std::bad_optional_access\\n";
+    }
+}"""
+output = """
+7 0
+-1
+value() threw std::bad_optional_access
+"""

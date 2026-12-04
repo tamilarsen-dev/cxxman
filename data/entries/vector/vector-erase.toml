@@ -48,3 +48,54 @@ text  = "erasing near the front shifts every later element"
 [test]
 includes = ["vector"]
 prelude  = "std::vector<int> v{1, 2, 3, 4, 5};"
+
+[page]
+description = """
+(1) removes the element at pos; (2) removes [first, last). Later
+elements are move-assigned down to close the gap."""
+returns     = [
+  "an iterator to the element after the last one removed",
+  "(1) end() if pos was the last element",
+  "(2) the new end() if last was end(); last if first == last",
+]
+throws      = ["nothing, unless the assignment operator of T throws"]
+requires    = [
+  "(1) pos points to an element of this vector, so never end()",
+  "(2) [first, last) is a range of this vector; it may be empty",
+  "T is move-assignable",
+]
+invalidates = """
+iterators and references at or after the first removed element,
+end() included; those before it stay valid"""
+
+[[page.param]]
+name = "pos"
+text = "iterator to the element to remove"
+
+[[page.param]]
+name = "first, last"
+text = "the range to remove"
+
+[[page.history]]
+std  = "C++11"
+text = "takes const_iterator instead of iterator"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{0, 1, 2, 3, 4, 5, 6};
+    v.erase(v.begin());                     // drops 0
+    v.erase(v.begin() + 1, v.begin() + 3);  // drops 2 and 3
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,4,5,6,
+"""

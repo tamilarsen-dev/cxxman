@@ -28,3 +28,8 @@ output = """
 2
 two lines
 """
+
+[page]
+description = "Frobs x."
+returns     = ["x + 1"]
+throws      = ["none"]

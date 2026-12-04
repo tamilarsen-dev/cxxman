@@ -1,0 +1,108 @@
+# Declarations of <algorithm> (PLAN §5.9), in cppreference's order.
+# Source: cppreference.com, re-formatted; see data/LICENSE.
+# The C++26 execution-policy overloads of ranges:: algorithms are left out
+# for now (PLAN §14).
+
+[[name]]
+name = "ranges::sort"
+
+[[name.decl]]
+text  = """
+template<std::random_access_iterator I, std::sentinel_for<I> S,
+         class Comp = ranges::less, class Proj = std::identity>
+  requires std::sortable<I, Comp, Proj>
+constexpr I sort(I first, S last, Comp comp = {}, Proj proj = {});"""
+since = "C++20"
+
+[[name.decl]]
+text  = """
+template<ranges::random_access_range R, class Comp = ranges::less,
+         class Proj = std::identity>
+  requires std::sortable<ranges::iterator_t<R>, Comp, Proj>
+constexpr ranges::borrowed_iterator_t<R>
+sort(R&& r, Comp comp = {}, Proj proj = {});"""
+since = "C++20"
+
+[[name]]
+name = "ranges::unique"
+
+[[name.decl]]
+text  = """
+template<std::permutable I, std::sentinel_for<I> S,
+         class Proj = std::identity,
+         std::indirect_equivalence_relation<std::projected<I, Proj>>
+             C = ranges::equal_to>
+constexpr ranges::subrange<I>
+unique(I first, S last, C comp = {}, Proj proj = {});"""
+since = "C++20"
+
+[[name.decl]]
+text  = """
+template<ranges::forward_range R, class Proj = std::identity,
+         std::indirect_equivalence_relation<std::projected<
+             ranges::iterator_t<R>, Proj>> C = ranges::equal_to>
+  requires std::permutable<ranges::iterator_t<R>>
+constexpr ranges::borrowed_subrange_t<R>
+unique(R&& r, C comp = {}, Proj proj = {});"""
+since = "C++20"
+
+[[name]]
+name = "sort"
+
+[[name.decl]]
+text  = """
+template<class RandomIt>
+void sort(RandomIt first, RandomIt last);"""
+since = "C++98"
+attrs = ["constexpr C++20"]
+
+[[name.decl]]
+text  = """
+template<class RandomIt, class Compare>
+void sort(RandomIt first, RandomIt last, Compare comp);"""
+since = "C++98"
+attrs = ["constexpr C++20"]
+
+[[name.decl]]
+text  = """
+template<class ExecutionPolicy, class RandomIt>
+void sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last);"""
+since = "C++17"
+
+[[name.decl]]
+text  = """
+template<class ExecutionPolicy, class RandomIt, class Compare>
+void sort(ExecutionPolicy&& policy,
+          RandomIt first, RandomIt last, Compare comp);"""
+since = "C++17"
+
+[[name]]
+name = "unique"
+
+[[name.decl]]
+text  = """
+template<class ForwardIt>
+ForwardIt unique(ForwardIt first, ForwardIt last);"""
+since = "C++98"
+attrs = ["constexpr C++20"]
+
+[[name.decl]]
+text  = """
+template<class ForwardIt, class BinaryPred>
+ForwardIt unique(ForwardIt first, ForwardIt last, BinaryPred p);"""
+since = "C++98"
+attrs = ["constexpr C++20"]
+
+[[name.decl]]
+text  = """
+template<class ExecutionPolicy, class ForwardIt>
+ForwardIt unique(ExecutionPolicy&& policy,
+                 ForwardIt first, ForwardIt last);"""
+since = "C++17"
+
+[[name.decl]]
+text  = """
+template<class ExecutionPolicy, class ForwardIt, class BinaryPred>
+ForwardIt unique(ExecutionPolicy&& policy,
+                 ForwardIt first, ForwardIt last, BinaryPred p);"""
+since = "C++17"

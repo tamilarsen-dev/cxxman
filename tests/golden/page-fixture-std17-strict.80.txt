@@ -8,8 +8,7 @@ SYNOPSIS
   (1) size_type size() const noexcept;
 
 DESCRIPTION
-  Counts the elements.
-  The count is stored, not computed.
+  Counts the elements. The count is stored, not computed.
 
 PARAMETERS
   (none)  size() takes no arguments

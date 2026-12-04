@@ -1,4 +1,4 @@
 $ cxxman sort -S returns --width 80 --color never
-exit 1
---- stderr
-cxxman: std::sort has no returns yet
+exit 0
+std::sort — returns
+  (1-4) nothing; (5-6) an iterator to the end of the range

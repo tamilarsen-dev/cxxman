@@ -10,8 +10,7 @@ SYNOPSIS
       auto size(this Self&& self) noexcept;
 
 DESCRIPTION
-  Counts the elements.
-  The count is stored, not computed.
+  Counts the elements. The count is stored, not computed.
 
 PARAMETERS
   (none)  size() takes no arguments

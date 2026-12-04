@@ -1,0 +1,11 @@
+# Declarations of <optional> (PLAN §5.9), in cppreference's order.
+# Source: cppreference.com, re-formatted; see data/LICENSE.
+
+[[name]]
+name = "optional"
+
+[[name.decl]]
+text  = """
+template<class T>
+class optional;"""
+since = "C++17"

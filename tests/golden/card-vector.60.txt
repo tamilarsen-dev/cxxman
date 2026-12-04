@@ -1,6 +1,6 @@
 $ cxxman vector --width 60 --color never
 exit 0
-std::vector<T>  <vector>                               C++98
+std::vector<T>  <vector>             C++98 · constexpr C++20
 Dynamic array with contiguous storage. The default
 container.
 
@@ -26,4 +26,5 @@ container.
   ~ reserve(n) changes capacity only; resize(n) creates n
     elements
 
+O(1) index, amortized O(1) at the end, O(n) in the middle
 see: array deque span list   cxxman vector::<member> · --web

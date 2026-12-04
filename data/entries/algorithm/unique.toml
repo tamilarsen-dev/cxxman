@@ -54,3 +54,49 @@ text  = "elements after the new end hold valid but unspecified values"
 [test]
 includes = ["algorithm", "vector"]
 prelude  = "std::vector<int> v{1, 1, 2, 3, 3, 1};"
+
+[page]
+description = """
+Keeps the first of each run of equal neighbours, moved to the front in
+order: (1) uses ==, (2) p, (3-4) add an execution policy, (5-6) are the
+ranges versions. Nothing is erased: the tail holds leftovers."""
+returns     = [
+  "(1-4) the new logical end; (5-6) the leftover tail as a subrange",
+]
+throws      = [
+  "(1-2, 5-6) none of its own; what ==, p, proj or a move throws escapes",
+  "(3-4) std::bad_alloc without scratch memory; other throws: terminate",
+]
+requires    = ["== (or p) is an equivalence relation; elements are move-assignable"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "p, comp"
+text = "p(a, b) -> bool: true if a and b count as equal"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (3-4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr (1-2); ranges::unique (5-6)"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 1, 2, 2, 2, 3, 1, 1};
+    v.erase(std::unique(v.begin(), v.end()), v.end());
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,2,3,1,
+"""

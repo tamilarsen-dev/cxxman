@@ -46,16 +46,13 @@ void prose(Block& out, std::string_view text, const Options& o, std::size_t hang
   push(out, flow(spaces(indent), words(text), o.width, hang));
 }
 
-// Lines of a multi-line string, each wrapped on its own.
+// A multi-line string as one paragraph: its lines are joined and re-wrapped
+// to the width (they are written <= 72 wide only for the budget).
 void prose_lines(Block& out, std::string_view text, const Options& o) {
   if (text.empty()) return;
-  std::size_t start = 0;
-  while (start <= text.size()) {
-    auto end = text.find('\n', start);
-    if (end == std::string_view::npos) end = text.size();
-    prose(out, text.substr(start, end - start), o);
-    start = end + 1;
-  }
+  std::string joined(text);
+  std::ranges::replace(joined, '\n', ' ');
+  prose(out, joined, o);
 }
 
 void items(Block& out, std::span<const std::string_view> list, const Options& o) {

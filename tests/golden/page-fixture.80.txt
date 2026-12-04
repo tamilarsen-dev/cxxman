@@ -11,8 +11,7 @@ SYNOPSIS
                       C++23 · constexpr C++23 · deprecated C++26 · removed C++26
 
 DESCRIPTION
-  Counts the elements.
-  The count is stored, not computed.
+  Counts the elements. The count is stored, not computed.
 
 PARAMETERS
   (none)  size() takes no arguments

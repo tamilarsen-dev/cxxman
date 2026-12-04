@@ -3013,6 +3013,7 @@ variant_size	meta	function		meta/variant_size
 variant_size_v	variant	class		utility/variant/variant_size
 vector	vector	class		container/vector
 vector::clear	vector	member		container/vector/clear
+vector::erase	vector	member		container/vector/erase
 vector::operator==	vector	function		container/vector/operator_cmp
 vector::pop_back	vector	member		container/vector/pop_back
 vector::push_back	vector	member		container/vector/push_back

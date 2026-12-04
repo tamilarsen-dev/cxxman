@@ -77,16 +77,91 @@ exit 0
   ],
   "url": "https://en.cppreference.com/cpp/algorithm/sort",
   "also": [],
-  "synopsis": [],
+  "synopsis": [
+    {
+      "text": "template<class RandomIt>\nvoid sort(RandomIt first, RandomIt last);",
+      "since": "C++98",
+      "removed": null,
+      "attrs": [
+        "constexpr C++20"
+      ]
+    },
+    {
+      "text": "template<class RandomIt, class Compare>\nvoid sort(RandomIt first, RandomIt last, Compare comp);",
+      "since": "C++98",
+      "removed": null,
+      "attrs": [
+        "constexpr C++20"
+      ]
+    },
+    {
+      "text": "template<class ExecutionPolicy, class RandomIt>\nvoid sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last);",
+      "since": "C++17",
+      "removed": null,
+      "attrs": []
+    },
+    {
+      "text": "template<class ExecutionPolicy, class RandomIt, class Compare>\nvoid sort(ExecutionPolicy&& policy,\n          RandomIt first, RandomIt last, Compare comp);",
+      "since": "C++17",
+      "removed": null,
+      "attrs": []
+    },
+    {
+      "text": "template<std::random_access_iterator I, std::sentinel_for<I> S,\n         class Comp = ranges::less, class Proj = std::identity>\n  requires std::sortable<I, Comp, Proj>\nconstexpr I sort(I first, S last, Comp comp = {}, Proj proj = {});",
+      "since": "C++20",
+      "removed": null,
+      "attrs": []
+    },
+    {
+      "text": "template<ranges::random_access_range R, class Comp = ranges::less,\n         class Proj = std::identity>\n  requires std::sortable<ranges::iterator_t<R>, Comp, Proj>\nconstexpr ranges::borrowed_iterator_t<R>\nsort(R&& r, Comp comp = {}, Proj proj = {});",
+      "since": "C++20",
+      "removed": null,
+      "attrs": []
+    }
+  ],
   "page": {
-    "description": null,
-    "params": [],
-    "returns": [],
-    "throws": [],
-    "requires": [],
+    "description": "Puts [first, last) in ascending order: by < (1) or comp (2); (3-4) add\nan execution policy; (5-6) are the ranges versions, with a projection.\nElements that compare equal may end up in any order.",
+    "params": [
+      {
+        "name": "first, last",
+        "text": "the range; random-access iterators"
+      },
+      {
+        "name": "comp",
+        "text": "comp(a, b) -> bool: true if a goes before b"
+      },
+      {
+        "name": "proj",
+        "text": "applied to each element before comp (5-6)"
+      }
+    ],
+    "returns": [
+      "(1-4) nothing; (5-6) an iterator to the end of the range"
+    ],
+    "throws": [
+      "(1-2, 5-6) none of its own; what comp, proj or a move throws escapes",
+      "(3-4) std::bad_alloc without scratch memory; other throws: terminate"
+    ],
+    "requires": [
+      "comp (or <) is a strict weak ordering: never <=",
+      "(1-4) elements can be swapped, move-constructed and move-assigned"
+    ],
     "invalidates": null,
     "notes": [],
-    "history": [],
-    "program": null
+    "history": [
+      {
+        "since": "C++17",
+        "text": "execution-policy overloads (3-4)"
+      },
+      {
+        "since": "C++20",
+        "text": "constexpr (1-2); ranges::sort (5-6)"
+      }
+    ],
+    "program": {
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v{5, 2, 9, 1, 5};\n    std::sort(v.begin(), v.end());\n    for (int x : v) std::cout << x << ',';\n    std::cout << '\\n';\n}",
+      "output": "1,2,5,5,9,\n",
+      "since": null
+    }
   }
 }

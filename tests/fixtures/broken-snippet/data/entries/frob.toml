@@ -16,3 +16,8 @@ undeclared_name(x);"""
 
 [test]
 includes = ["utility"]
+
+[page]
+description = "Frobs x."
+returns     = ["x + 1"]
+throws      = ["none"]

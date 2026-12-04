@@ -5,9 +5,45 @@ Sort a range in ascending order. Not stable.
 
 \e[1mSYNOPSIS\e[0m
   \e[38;2;198;120;221m#include <algorithm>\e[0m
-  \e[38;2;127;132;142m(1)\e[0m sort(first, last)
-  \e[38;2;127;132;142m(2)\e[0m sort(first, last, comp)
-  \e[38;2;127;132;142m(3)\e[0m ranges::sort(r, comp = {}, proj = {})                                \e[38;2;127;132;142mC++20\e[0m
+  \e[38;2;127;132;142m(1)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[38;2;198;120;221mclass\e[0m RandomIt>
+      \e[38;2;198;120;221mvoid\e[0m sort(RandomIt first, RandomIt last);
+  \e[38;2;127;132;142m(2)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[38;2;198;120;221mclass\e[0m RandomIt, \e[38;2;198;120;221mclass\e[0m Compare>
+      \e[38;2;198;120;221mvoid\e[0m sort(RandomIt first, RandomIt last, Compare comp);
+  \e[38;2;127;132;142m(3)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[38;2;198;120;221mclass\e[0m ExecutionPolicy, \e[38;2;198;120;221mclass\e[0m RandomIt>                      \e[38;2;127;132;142mC++17\e[0m
+      \e[38;2;198;120;221mvoid\e[0m sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last);
+  \e[38;2;127;132;142m(4)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[38;2;198;120;221mclass\e[0m ExecutionPolicy, \e[38;2;198;120;221mclass\e[0m RandomIt, \e[38;2;198;120;221mclass\e[0m Compare>       \e[38;2;127;132;142mC++17\e[0m
+      \e[38;2;198;120;221mvoid\e[0m sort(ExecutionPolicy&& policy,
+                RandomIt first, RandomIt last, Compare comp);
+  \e[38;2;127;132;142m(5)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[38;2;86;182;194mstd::random_access_iterator\e[0m I, \e[38;2;86;182;194mstd::sentinel_for\e[0m<I> S,      \e[38;2;127;132;142mC++20\e[0m
+               \e[38;2;198;120;221mclass\e[0m Comp = ranges::less, \e[38;2;198;120;221mclass\e[0m Proj = \e[38;2;86;182;194mstd::identity\e[0m>
+        \e[38;2;198;120;221mrequires\e[0m \e[38;2;86;182;194mstd::sortable\e[0m<I, Comp, Proj>
+      \e[38;2;198;120;221mconstexpr\e[0m I sort(I first, S last, Comp comp = {}, Proj proj = {});
+  \e[38;2;127;132;142m(6)\e[0m \e[38;2;198;120;221mtemplate\e[0m<ranges::random_access_range R, \e[38;2;198;120;221mclass\e[0m Comp = ranges::less,   \e[38;2;127;132;142mC++20\e[0m
+               \e[38;2;198;120;221mclass\e[0m Proj = \e[38;2;86;182;194mstd::identity\e[0m>
+        \e[38;2;198;120;221mrequires\e[0m \e[38;2;86;182;194mstd::sortable\e[0m<ranges::iterator_t<R>, Comp, Proj>
+      \e[38;2;198;120;221mconstexpr\e[0m ranges::borrowed_iterator_t<R>
+      sort(R&& r, Comp comp = {}, Proj proj = {});
+
+\e[1mDESCRIPTION\e[0m
+  Puts [first, last) in ascending order: by < (1) or comp (2); (3-4) add an
+  execution policy; (5-6) are the ranges versions, with a projection. Elements
+  that compare equal may end up in any order.
+
+\e[1mPARAMETERS\e[0m
+  \e[38;2;152;195;121mfirst, last\e[0m  the range; random-access iterators
+  \e[38;2;152;195;121mcomp\e[0m         comp(a, b) -> bool: true if a goes before b
+  \e[38;2;152;195;121mproj\e[0m         applied to each element before comp (5-6)
+
+\e[1mRETURN VALUE\e[0m
+  (1-4) nothing; (5-6) an iterator to the end of the range
+
+\e[1mEXCEPTIONS\e[0m
+  (1-2, 5-6) none of its own; what comp, proj or a move throws escapes
+  (3-4) std::bad_alloc without scratch memory; other throws: terminate
+
+\e[1mPRECONDITIONS\e[0m                                                 \e[38;2;127;132;142mbroken = undefined\e[0m
+  comp (or <) is a strict weak ordering: never <=
+  (1-4) elements can be swapped, move-constructed and move-assigned
 
 \e[1mCOMPLEXITY\e[0m
   O(n log n) comparisons
@@ -17,10 +53,27 @@ Sort a range in ascending order. Not stable.
   \e[38;2;86;182;194mstd::sort\e[0m(v.begin(), v.end(), \e[38;2;86;182;194mstd::greater\e[0m<>{});   \e[3;38;2;127;132;142m// descending\e[0m
   \e[38;2;86;182;194mstd::ranges::sort\e[0m(people, {}, &Person::age);       \e[3;38;2;127;132;142m// by member\e[0m  \e[38;2;127;132;142mC++20\e[0m
 
+\e[1mEXAMPLE PROGRAM\e[0m                                         \e[38;2;127;132;142mruns in CI · 3 compilers\e[0m
+  \e[38;2;198;120;221m#include <algorithm>\e[0m
+  \e[38;2;198;120;221m#include <iostream>\e[0m
+  \e[38;2;198;120;221m#include <vector>\e[0m
+
+  \e[38;2;198;120;221mint\e[0m main() {
+      \e[38;2;86;182;194mstd::vector\e[0m<\e[38;2;198;120;221mint\e[0m> v{\e[38;2;209;154;102m5\e[0m, \e[38;2;209;154;102m2\e[0m, \e[38;2;209;154;102m9\e[0m, \e[38;2;209;154;102m1\e[0m, \e[38;2;209;154;102m5\e[0m};
+      \e[38;2;86;182;194mstd::sort\e[0m(v.begin(), v.end());
+      \e[38;2;198;120;221mfor\e[0m (\e[38;2;198;120;221mint\e[0m x : v) \e[38;2;86;182;194mstd::cout\e[0m << x << \e[38;2;152;195;121m','\e[0m;
+      \e[38;2;86;182;194mstd::cout\e[0m << \e[38;2;152;195;121m'\n'\e[0m;
+  }
+  \e[3;38;2;127;132;142moutput:\e[0m  1,2,5,5,9,
+
 \e[1mGOTCHAS\e[0m
   \e[38;2;229;192;123m!\e[0m needs random-access iterators: for std::list use l.sort()
   \e[38;2;224;108;117m✗\e[0m comp must be a strict weak ordering: use <, never <=
   \e[38;2;229;192;123m!\e[0m equal elements may change order: use stable_sort to keep it
+
+\e[1mHISTORY\e[0m
+  \e[38;2;127;132;142mC++17\e[0m  execution-policy overloads (3-4)
+  \e[38;2;127;132;142mC++20\e[0m  constexpr (1-2); ranges::sort (5-6)
 
 \e[1mSEE ALSO\e[0m
   stable_sort partial_sort nth_element is_sorted               \e[38;2;127;132;142mcxxman sort --web\e[0m

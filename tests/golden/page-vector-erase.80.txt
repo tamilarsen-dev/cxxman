@@ -5,8 +5,33 @@ Remove elements at a position or in a range.
 
 SYNOPSIS
   #include <vector>
-  (1) erase(pos) -> iterator
-  (2) erase(first, last) -> iterator
+  (1) iterator erase(const_iterator pos);                                  C++11
+  (2) iterator erase(const_iterator first, const_iterator last);           C++11
+
+DESCRIPTION
+  (1) removes the element at pos; (2) removes [first, last). Later elements are
+  move-assigned down to close the gap.
+
+PARAMETERS
+  pos          iterator to the element to remove
+  first, last  the range to remove
+
+RETURN VALUE
+  an iterator to the element after the last one removed
+  (1) end() if pos was the last element
+  (2) the new end() if last was end(); last if first == last
+
+EXCEPTIONS
+  nothing, unless the assignment operator of T throws
+
+PRECONDITIONS                                                 broken = undefined
+  (1) pos points to an element of this vector, so never end()
+  (2) [first, last) is a range of this vector; it may be empty
+  T is move-assignable
+
+INVALIDATION
+  iterators and references at or after the first removed element, end()
+  included; those before it stay valid
 
 COMPLEXITY
   O(elements after the erased ones)
@@ -20,10 +45,27 @@ EXAMPLES
   // remove all matching  C++20
   std::erase_if(v, [](int x) { return x % 2 == 0; });
 
+EXAMPLE PROGRAM                                         runs in CI · 3 compilers
+  #include <iostream>
+  #include <vector>
+
+  int main() {
+      std::vector<int> v{0, 1, 2, 3, 4, 5, 6};
+      v.erase(v.begin());                     // drops 0
+      v.erase(v.begin() + 1, v.begin() + 3);  // drops 2 and 3
+      for (int x : v) std::cout << x << ',';
+      std::cout << '\n';
+  }
+  output:  1,4,5,6,
+
 GOTCHAS
   ✗ invalidates iterators and references at or after pos, including end()
   ✗ erase(v.end()) is undefined: pos must point to an element
   ~ erasing near the front shifts every later element
+
+HISTORY
+  C++11  takes const_iterator instead of iterator
+  C++20  constexpr
 
 SEE ALSO
   vector::clear vector::pop_back remove unique        cxxman vector::erase --web

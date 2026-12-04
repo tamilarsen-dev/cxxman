@@ -3,6 +3,8 @@ name       = "std::vector"
 kind       = "class"
 header     = "vector"
 since      = "C++98"
+badges     = ["constexpr C++20"]
+complexity = "O(1) index, amortized O(1) at the end, O(n) in the middle"
 summary    = "Dynamic array with contiguous storage. The default container."
 tags       = ["array", "dynamic array", "list", "resizable", "contiguous", "container"]
 url        = "container/vector"
@@ -68,3 +70,51 @@ text  = "reserve(n) changes capacity only; resize(n) creates n elements"
 [test]
 chain    = true   # example i also compiles examples 0..i-1
 includes = ["vector"]
+
+[page]
+description = """
+A sequence of T in one contiguous block: a pointer to an element works
+like a pointer into an array, so a vector can feed any API that takes
+a T* and a size. The storage grows by itself; reserve() avoids
+repeated regrowth and shrink_to_fit() asks to return spare capacity.
+(2) is the same vector with a std::pmr::polymorphic_allocator."""
+notes       = [
+  "What T must support depends on the members you call",
+  "T may be incomplete where the vector is declared (C++17)",
+  "Usable in constant evaluation (C++20) if freed in the same evaluation",
+  "Allocator::value_type must be T: ill-formed since C++20",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "emplace, emplace_back, shrink_to_fit; allocator-aware"
+
+[[page.history]]
+std  = "C++17"
+text = "pmr::vector (2); incomplete element types allowed"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; std::erase and std::erase_if; <=> replaces <"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range, append_range, assign_range"
+
+[program]
+code   = """
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{10, 20, 30};
+    v.push_back(40);
+    v.reserve(100);
+    const int* p = v.data();
+    v.push_back(50);  // fits in the reserved capacity: no move
+    std::cout << v.size() << ' ' << v[2] << ' ' << (p == v.data());
+    std::cout << '\\n';
+}"""
+output = """
+5 30 1
+"""
