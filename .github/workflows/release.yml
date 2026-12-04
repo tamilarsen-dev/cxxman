@@ -1,0 +1,224 @@
+name: Release
+
+# PLAN 11.2 / 11.3. A tag v* builds, smoke-tests and publishes the five
+# platforms. Run it by hand (workflow_dispatch) to build and package without
+# publishing. The asset names and archive layout are a contract with
+# installed v0.3.1 clients: never change them.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            os: windows-2025
+            arch: x64
+          - platform: windows-x86
+            os: windows-2025
+            arch: Win32
+          - platform: linux-x64
+            os: ubuntu-22.04  # an older glibc, so the binary runs on more systems
+          - platform: macos-x64
+            os: macos-15-intel
+          - platform: macos-arm64
+            os: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      # The released binary must print exactly "cxxman <tag without v>": this
+      # catches a tag that differs from project(VERSION) and a leftover
+      # CXXMAN_VERSION_SUFFIX ("-dev").
+      - name: Expected version
+        shell: bash
+        run: |
+          cmake_lists=$(tr -d '\r' < CMakeLists.txt)  # a Windows checkout has CRLF
+          version=$(printf '%s\n' "$cmake_lists" | sed -n 's/^project(cxxman VERSION \([0-9.]*\).*/\1/p')
+          suffix=$(printf '%s\n' "$cmake_lists" | sed -n 's/^set(CXXMAN_VERSION_SUFFIX "\(.*\)")$/\1/p')
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            [ "${GITHUB_REF_NAME}" = "v${version}${suffix}" ] ||
+              { echo "tag ${GITHUB_REF_NAME} does not match CMake version ${version}${suffix}"; exit 1; }
+          fi
+          echo "VERSION=${version}${suffix}" >> "$GITHUB_ENV"
+
+      - name: Install GCC 13
+        if: matrix.platform == 'linux-x64'
+        run: |
+          sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+          sudo apt-get update
+          sudo apt-get install -y g++-13
+          echo "CC=gcc-13" >> "$GITHUB_ENV"
+          echo "CXX=g++-13" >> "$GITHUB_ENV"
+
+      # Warnings fail CI's Debug builds; here an optimizer-only warning must not
+      # block a release.
+      - name: Configure
+        shell: bash
+        run: >
+          cmake -S . -B build/release
+          -DCMAKE_BUILD_TYPE=Release
+          ${{ matrix.arch && format('-A {0}', matrix.arch) || '' }}
+          ${{ matrix.platform == 'linux-x64' && '-DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"' || '' }}
+
+      - name: Build
+        run: cmake --build build/release --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build/release --build-config Release --output-on-failure
+
+      - name: Smoke test
+        shell: bash
+        run: |
+          exe=build/release/Release/cxxman.exe
+          [ -f "$exe" ] || exe=build/release/cxxman
+          export CXXMAN_DB_PATH="$RUNNER_TEMP/no-v0.3-cache"
+          got=$("$exe" --version)
+          [ "$got" = "cxxman ${VERSION}" ] || { echo "--version printed '$got', want 'cxxman ${VERSION}'"; exit 1; }
+          "$exe" sort > /dev/null
+          "$exe" sort --page > /dev/null
+          "$exe" -s remove duplicates > /dev/null
+          "$exe" sort --json > /dev/null
+          echo "EXE=$exe" >> "$GITHUB_ENV"
+
+      - name: Package (tar.gz)
+        if: ${{ !startsWith(matrix.platform, 'windows-') }}
+        shell: bash
+        run: |
+          name="cxxman-${{ matrix.platform }}.tar.gz"
+          stage="$RUNNER_TEMP/stage"
+          mkdir -p "$stage" dist
+          cp "$EXE" "$stage/cxxman"
+          chmod 755 "$stage/cxxman"
+          cp scripts/install.sh scripts/uninstall.sh README.md LICENSE "$stage/"
+          chmod 755 "$stage/install.sh" "$stage/uninstall.sh"
+          cp data/LICENSE "$stage/data-LICENSE"
+          tar -czf "dist/$name" -C "$stage" cxxman install.sh uninstall.sh README.md LICENSE data-LICENSE
+          # The archive has cxxman at its root (PLAN 11.3), and it runs.
+          mkdir "$RUNNER_TEMP/check"
+          tar -xzf "dist/$name" -C "$RUNNER_TEMP/check" cxxman
+          "$RUNNER_TEMP/check/cxxman" --version
+          # install.sh and uninstall.sh work from the archive.
+          tar -xzf "dist/$name" -C "$RUNNER_TEMP/check"
+          PREFIX="$RUNNER_TEMP/prefix" sh "$RUNNER_TEMP/check/install.sh"
+          "$RUNNER_TEMP/prefix/bin/cxxman" --version
+          PREFIX="$RUNNER_TEMP/prefix" sh "$RUNNER_TEMP/prefix/share/cxxman/uninstall.sh"
+          [ ! -e "$RUNNER_TEMP/prefix/bin/cxxman" ]
+
+      - name: Package (zip and setup)
+        if: startsWith(matrix.platform, 'windows-')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $platform = '${{ matrix.platform }}'
+          $stage = Join-Path $env:RUNNER_TEMP 'stage'
+          New-Item -ItemType Directory -Force $stage, dist | Out-Null
+          Copy-Item $env:EXE (Join-Path $stage 'cxxman.exe')
+          Copy-Item LICENSE (Join-Path $stage 'LICENSE')
+          Copy-Item data/LICENSE (Join-Path $stage 'data-LICENSE')
+          # The .zip has cxxman.exe at its root (PLAN 11.3).
+          & "$env:SystemRoot\System32\tar.exe" -a -cf "dist/cxxman-$platform.zip" -C $stage cxxman.exe
+          if ($LASTEXITCODE -ne 0) { throw 'zip failed' }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+          }
+          $arch = if ($platform -eq 'windows-x86') { 'x86' } else { 'x64' }
+          & $iscc "/DAppVersion=$env:VERSION" "/DAppArchitecture=$arch" "/DSourceDir=$stage" "/DOutputDir=$PWD\dist" installer/cxxman.iss
+          if ($LASTEXITCODE -ne 0) { throw 'iscc failed' }
+
+      # PLAN 11.2: install and uninstall the setup silently on the runner.
+      - name: Install and uninstall the setup
+        if: startsWith(matrix.platform, 'windows-')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = "dist/cxxman-${{ matrix.platform }}-setup.exe"
+          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', '/NORESTART' -Wait
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\cxxman'
+          $exe = Join-Path $dir 'cxxman.exe'
+          $env:CXXMAN_DB_PATH = Join-Path $env:RUNNER_TEMP 'no-v0.3-cache'
+          $got = & $exe --version
+          if ($got -ne "cxxman $env:VERSION") { throw "installed --version printed '$got'" }
+          if (-not (Test-Path (Join-Path $dir 'unins000.exe'))) { throw 'no unins000.exe: update would treat it as portable' }
+          $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (($userPath -split ';') -notcontains $dir) { throw 'the install directory is not on the user PATH' }
+          Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          # The uninstaller hands over to a copy of itself; wait for it.
+          for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path $exe) { throw 'the uninstaller left cxxman.exe' }
+          $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (($userPath -split ';') -contains $dir) { throw 'the uninstaller left the PATH entry' }
+
+      # Each asset gets <name>.sha256 whose first token is the lowercase hex
+      # digest (PLAN 11.3; v0.3.1's updater reads it).
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist
+          for f in cxxman-*; do
+            case "$f" in *.sha256) continue ;; esac
+            if command -v sha256sum > /dev/null; then sum=$(sha256sum "$f" | cut -d' ' -f1)
+            else sum=$(shasum -a 256 "$f" | cut -d' ' -f1); fi
+            printf '%s  %s\n' "$sum" "$f" > "$f.sha256"
+          done
+          ls -l
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-${{ matrix.platform }}
+          path: dist/cxxman-${{ matrix.platform }}*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: release-*
+          path: assets
+          merge-multiple: true
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          cd assets
+          # Every asset of PLAN 11.3 with its checksum, or nothing is published.
+          for p in windows-x64 windows-x86; do
+            for f in "cxxman-$p-setup.exe" "cxxman-$p.zip"; do
+              [ -f "$f" ] && [ -f "$f.sha256" ] || { echo "missing $f or $f.sha256"; exit 1; }
+            done
+          done
+          for p in linux-x64 macos-x64 macos-arm64; do
+            [ -f "cxxman-$p.tar.gz" ] && [ -f "cxxman-$p.tar.gz.sha256" ] || { echo "missing cxxman-$p.tar.gz"; exit 1; }
+          done
+          cat *.sha256 > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          # Release notes: this version's CHANGELOG.md section.
+          awk -v v="$version" '
+            /^## / { if (inside) exit; inside = ($2 == v) ; next }
+            inside { print }
+          ' ../CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "cxxman $version" > notes.md
+          pre=""
+          case "$version" in *-*) pre="--prerelease" ;; esac
+          gh release create "$tag" --title "cxxman $version" --notes-file notes.md $pre \
+            cxxman-* SHA256SUMS
