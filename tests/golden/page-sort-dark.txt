@@ -12,8 +12,8 @@ Sort a range in ascending order. Not stable.
   \e[38;2;127;132;142m(3)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[38;2;198;120;221mclass\e[0m ExecutionPolicy, \e[38;2;198;120;221mclass\e[0m RandomIt>                      \e[38;2;127;132;142mC++17\e[0m
       \e[38;2;198;120;221mvoid\e[0m sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last);
   \e[38;2;127;132;142m(4)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[38;2;198;120;221mclass\e[0m ExecutionPolicy, \e[38;2;198;120;221mclass\e[0m RandomIt, \e[38;2;198;120;221mclass\e[0m Compare>       \e[38;2;127;132;142mC++17\e[0m
-      \e[38;2;198;120;221mvoid\e[0m sort(ExecutionPolicy&& policy,
-                RandomIt first, RandomIt last, Compare comp);
+      \e[38;2;198;120;221mvoid\e[0m sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last,
+                Compare comp);
   \e[38;2;127;132;142m(5)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[38;2;86;182;194mstd::random_access_iterator\e[0m I, \e[38;2;86;182;194mstd::sentinel_for\e[0m<I> S,      \e[38;2;127;132;142mC++20\e[0m
                \e[38;2;198;120;221mclass\e[0m Comp = ranges::less, \e[38;2;198;120;221mclass\e[0m Proj = \e[38;2;86;182;194mstd::identity\e[0m>
         \e[38;2;198;120;221mrequires\e[0m \e[38;2;86;182;194mstd::sortable\e[0m<I, Comp, Proj>
@@ -23,6 +23,16 @@ Sort a range in ascending order. Not stable.
         \e[38;2;198;120;221mrequires\e[0m \e[38;2;86;182;194mstd::sortable\e[0m<ranges::iterator_t<R>, Comp, Proj>
       \e[38;2;198;120;221mconstexpr\e[0m ranges::borrowed_iterator_t<R>
       sort(R&& r, Comp comp = {}, Proj proj = {});
+  \e[38;2;127;132;142m(7)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[3;38;2;127;132;142m/*execution-policy*/\e[0m Ep, \e[38;2;86;182;194mstd::random_access_iterator\e[0m I,     \e[38;2;127;132;142mC++26\e[0m
+               \e[38;2;86;182;194mstd::sized_sentinel_for\e[0m<I> S, \e[38;2;198;120;221mclass\e[0m Comp = ranges::less,
+               \e[38;2;198;120;221mclass\e[0m Proj = \e[38;2;86;182;194mstd::identity\e[0m>
+        \e[38;2;198;120;221mrequires\e[0m \e[38;2;86;182;194mstd::sortable\e[0m<I, Comp, Proj>
+      I sort(Ep&& policy, I first, S last, Comp comp = {}, Proj proj = {});
+  \e[38;2;127;132;142m(8)\e[0m \e[38;2;198;120;221mtemplate\e[0m<\e[3;38;2;127;132;142m/*execution-policy*/\e[0m Ep, \e[3;38;2;127;132;142m/*sized-random-access-range*/\e[0m R,   \e[38;2;127;132;142mC++26\e[0m
+               \e[38;2;198;120;221mclass\e[0m Comp = ranges::less, \e[38;2;198;120;221mclass\e[0m Proj = \e[38;2;86;182;194mstd::identity\e[0m>
+        \e[38;2;198;120;221mrequires\e[0m \e[38;2;86;182;194mstd::sortable\e[0m<ranges::iterator_t<R>, Comp, Proj>
+      ranges::borrowed_iterator_t<R>
+      sort(Ep&& policy, R&& r, Comp comp = {}, Proj proj = {});
 
 \e[1mDESCRIPTION\e[0m
   Puts the range in ascending order by < or comp; (3-4) take an execution

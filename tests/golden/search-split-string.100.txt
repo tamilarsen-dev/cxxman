@@ -6,7 +6,7 @@ exit 0
 # read-file              recipe         Load a file's contents into one std::string.
   string                 <string>       no card yet
   to_string              <stacktrace>   no card yet · in 2 headers
+  pmr::string            <string>       no card yet
   string_view            <string_view>  no card yet
   basic_string           <string>       no card yet
   views::split           <ranges>       no card yet
-  format_string          <format>       no card yet

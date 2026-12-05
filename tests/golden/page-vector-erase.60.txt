@@ -5,10 +5,9 @@ Remove elements at a position or in a range.
 
 SYNOPSIS
   #include <vector>
-  (1) iterator erase(const_iterator pos);              C++11
+  (1) iterator erase(const_iterator pos);
   (2) iterator erase(const_iterator first, const_iterator
           last);
-                                                       C++11
 
 DESCRIPTION
   (1) removes the element at pos; (2) removes [first, last).

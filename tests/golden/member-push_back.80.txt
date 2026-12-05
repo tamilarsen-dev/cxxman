@@ -1,5 +1,8 @@
 $ cxxman push_back --width 80 --color never
 exit 0
 std::vector::push_back  <vector>
+  (1) void push_back(const T& value);                    C++98 · constexpr C++20
+  (2) void push_back(T&& value);                         C++11 · constexpr C++20
+
 No card yet. Full reference:
 https://en.cppreference.com/cpp/container/vector/push_back

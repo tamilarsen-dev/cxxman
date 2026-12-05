@@ -101,7 +101,7 @@ exit 0
       "attrs": []
     },
     {
-      "text": "template<class ExecutionPolicy, class RandomIt, class Compare>\nvoid sort(ExecutionPolicy&& policy,\n          RandomIt first, RandomIt last, Compare comp);",
+      "text": "template<class ExecutionPolicy, class RandomIt, class Compare>\nvoid sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last,\n          Compare comp);",
       "since": "C++17",
       "removed": null,
       "attrs": []
@@ -115,6 +115,18 @@ exit 0
     {
       "text": "template<ranges::random_access_range R, class Comp = ranges::less,\n         class Proj = std::identity>\n  requires std::sortable<ranges::iterator_t<R>, Comp, Proj>\nconstexpr ranges::borrowed_iterator_t<R>\nsort(R&& r, Comp comp = {}, Proj proj = {});",
       "since": "C++20",
+      "removed": null,
+      "attrs": []
+    },
+    {
+      "text": "template</*execution-policy*/ Ep, std::random_access_iterator I,\n         std::sized_sentinel_for<I> S, class Comp = ranges::less,\n         class Proj = std::identity>\n  requires std::sortable<I, Comp, Proj>\nI sort(Ep&& policy, I first, S last, Comp comp = {}, Proj proj = {});",
+      "since": "C++26",
+      "removed": null,
+      "attrs": []
+    },
+    {
+      "text": "template</*execution-policy*/ Ep, /*sized-random-access-range*/ R,\n         class Comp = ranges::less, class Proj = std::identity>\n  requires std::sortable<ranges::iterator_t<R>, Comp, Proj>\nranges::borrowed_iterator_t<R>\nsort(Ep&& policy, R&& r, Comp comp = {}, Proj proj = {});",
+      "since": "C++26",
       "removed": null,
       "attrs": []
     }

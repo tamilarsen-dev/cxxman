@@ -49,6 +49,13 @@ exit 0
     },
     {
       "target": "index",
+      "name": "pmr::string",
+      "header": "string",
+      "summary": null,
+      "headers": 1
+    },
+    {
+      "target": "index",
       "name": "string_view",
       "header": "string_view",
       "summary": null,
@@ -65,13 +72,6 @@ exit 0
       "target": "index",
       "name": "views::split",
       "header": "ranges",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "format_string",
-      "header": "format",
       "summary": null,
       "headers": 1
     }

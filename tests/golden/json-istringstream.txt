@@ -10,7 +10,14 @@ exit 0
       "kind": "alias",
       "since": "C++98",
       "url": "https://en.cppreference.com/cpp/io/basic_istringstream",
-      "synopsis": []
+      "synopsis": [
+        {
+          "text": "template<class CharT, class Traits = std::char_traits<CharT>,\n         class Allocator = std::allocator<CharT>>\nclass basic_istringstream : public basic_istream<CharT, Traits>;",
+          "since": "C++98",
+          "removed": null,
+          "attrs": []
+        }
+      ]
     }
   ],
   "also": []

@@ -10,49 +10,98 @@ exit 0
       "kind": "function",
       "since": "C++20",
       "url": "https://en.cppreference.com/cpp/container/deque/erase2",
-      "synopsis": []
+      "synopsis": [
+        {
+          "text": "template<class T, class Alloc, class U = T>\nstd::deque<T, Alloc>::size_type\nerase(std::deque<T, Alloc>& c, const U& value);",
+          "since": "C++20",
+          "removed": null,
+          "attrs": []
+        }
+      ]
     },
     {
       "header": "forward_list",
       "kind": "function",
       "since": "C++20",
       "url": "https://en.cppreference.com/cpp/container/forward_list/erase2",
-      "synopsis": []
+      "synopsis": [
+        {
+          "text": "template<class T, class Alloc, class U = T>\nstd::forward_list<T, Alloc>::size_type\nerase(std::forward_list<T, Alloc>& c, const U& value);",
+          "since": "C++20",
+          "removed": null,
+          "attrs": []
+        }
+      ]
     },
     {
       "header": "hive",
       "kind": "function",
       "since": "C++26",
       "url": "https://en.cppreference.com/cpp/container/hive/erase2",
-      "synopsis": []
+      "synopsis": [
+        {
+          "text": "template<class T, class Allocator, class U = T>\ntypename hive<T, Allocator>::size_type\nerase(hive<T, Allocator>& c, const U& value);",
+          "since": "C++26",
+          "removed": null,
+          "attrs": []
+        }
+      ]
     },
     {
       "header": "inplace_vector",
       "kind": "function",
       "since": "C++26",
       "url": "https://en.cppreference.com/cpp/container/inplace_vector/erase2",
-      "synopsis": []
+      "synopsis": [
+        {
+          "text": "template<class T, std::size_t N, class U = T>\nconstexpr typename std::inplace_vector<T, N>::size_type\nerase(std::inplace_vector<T, N>& c, const U& value);",
+          "since": "C++26",
+          "removed": null,
+          "attrs": []
+        }
+      ]
     },
     {
       "header": "list",
       "kind": "function",
       "since": "C++20",
       "url": "https://en.cppreference.com/cpp/container/list/erase2",
-      "synopsis": []
+      "synopsis": [
+        {
+          "text": "template<class T, class Alloc, class U = T>\nstd::list<T, Alloc>::size_type\nerase(std::list<T, Alloc>& c, const U& value);",
+          "since": "C++20",
+          "removed": null,
+          "attrs": []
+        }
+      ]
     },
     {
       "header": "string",
       "kind": "function",
       "since": "C++20",
       "url": "https://en.cppreference.com/cpp/string/basic_string/erase2",
-      "synopsis": []
+      "synopsis": [
+        {
+          "text": "template<class CharT, class Traits, class Alloc, class U = CharT>\nconstexpr std::basic_string<CharT, Traits, Alloc>::size_type\nerase(std::basic_string<CharT, Traits, Alloc>& c, const U& value);",
+          "since": "C++20",
+          "removed": null,
+          "attrs": []
+        }
+      ]
     },
     {
       "header": "vector",
       "kind": "function",
       "since": "C++20",
       "url": "https://en.cppreference.com/cpp/container/vector/erase2",
-      "synopsis": []
+      "synopsis": [
+        {
+          "text": "template<class T, class Alloc, class U = T>\nconstexpr std::vector<T, Alloc>::size_type\nerase(std::vector<T, Alloc>& c, const U& value);",
+          "since": "C++20",
+          "removed": null,
+          "attrs": []
+        }
+      ]
     }
   ],
   "also": [

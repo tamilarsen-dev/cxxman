@@ -309,7 +309,15 @@ Block coverage(std::span<const NameInfo> names, const Options& o) {
     r.header = n.header;
     ++r.total;
     if (n.entry >= 0) ++r.covered;
-    if (n.declared) ++r.declared, ++declared;
+    if (n.declared) ++r.declared;
+  }
+  // distinct names with declarations, like count_names counts cards
+  for (std::size_t i = 0; i < names.size();) {
+    std::size_t j = i;
+    bool any = false;
+    for (; j < names.size() && names[j].name == names[i].name; ++j) any = any || names[j].declared;
+    if (any) ++declared;
+    i = j;
   }
   std::vector<Row> rows;
   for (const auto& [_, r] : by_header) rows.push_back(r);

@@ -12,9 +12,9 @@ std::sort — synopsis
           RandomIt last);
   (4) template<class ExecutionPolicy, class RandomIt, class
           Compare>
-      void sort(ExecutionPolicy&& policy,
-                RandomIt first, RandomIt last, Compare
-          comp);
+      void sort(ExecutionPolicy&& policy, RandomIt first,
+          RandomIt last,
+                Compare comp);
                                                        C++17
   (5) template<std::random_access_iterator I,          C++20
           std::sentinel_for<I> S,
@@ -31,3 +31,20 @@ std::sort — synopsis
       constexpr ranges::borrowed_iterator_t<R>
       sort(R&& r, Comp comp = {}, Proj proj = {});
                                                        C++20
+  (7) template</*execution-policy*/ Ep,                C++26
+          std::random_access_iterator I,
+               std::sized_sentinel_for<I> S, class Comp =
+          ranges::less,
+               class Proj = std::identity>
+        requires std::sortable<I, Comp, Proj>
+      I sort(Ep&& policy, I first, S last, Comp comp = {},
+          Proj proj = {});
+  (8) template</*execution-policy*/ Ep,                C++26
+          /*sized-random-access-range*/ R,
+               class Comp = ranges::less, class Proj =
+          std::identity>
+        requires std::sortable<ranges::iterator_t<R>, Comp,
+          Proj>
+      ranges::borrowed_iterator_t<R>
+      sort(Ep&& policy, R&& r, Comp comp = {}, Proj proj =
+          {});

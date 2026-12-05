@@ -4,5 +4,6 @@ std::malloc  <cstdlib>                                                     C++98
 
 SYNOPSIS
   #include <cstdlib>
+  void* malloc(std::size_t size);
 --- stderr
 cxxman: std::malloc has no returns yet

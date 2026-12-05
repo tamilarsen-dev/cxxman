@@ -12,8 +12,8 @@ SYNOPSIS
   (3) template<class ExecutionPolicy, class RandomIt>                      C++17
       void sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last);
   (4) template<class ExecutionPolicy, class RandomIt, class Compare>       C++17
-      void sort(ExecutionPolicy&& policy,
-                RandomIt first, RandomIt last, Compare comp);
+      void sort(ExecutionPolicy&& policy, RandomIt first, RandomIt last,
+                Compare comp);
   (5) template<std::random_access_iterator I, std::sentinel_for<I> S,      C++20
                class Comp = ranges::less, class Proj = std::identity>
         requires std::sortable<I, Comp, Proj>
@@ -23,6 +23,16 @@ SYNOPSIS
         requires std::sortable<ranges::iterator_t<R>, Comp, Proj>
       constexpr ranges::borrowed_iterator_t<R>
       sort(R&& r, Comp comp = {}, Proj proj = {});
+  (7) template</*execution-policy*/ Ep, std::random_access_iterator I,     C++26
+               std::sized_sentinel_for<I> S, class Comp = ranges::less,
+               class Proj = std::identity>
+        requires std::sortable<I, Comp, Proj>
+      I sort(Ep&& policy, I first, S last, Comp comp = {}, Proj proj = {});
+  (8) template</*execution-policy*/ Ep, /*sized-random-access-range*/ R,   C++26
+               class Comp = ranges::less, class Proj = std::identity>
+        requires std::sortable<ranges::iterator_t<R>, Comp, Proj>
+      ranges::borrowed_iterator_t<R>
+      sort(Ep&& policy, R&& r, Comp comp = {}, Proj proj = {});
 
 DESCRIPTION
   Puts the range in ascending order by < or comp; (3-4) take an execution

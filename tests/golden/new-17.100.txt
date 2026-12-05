@@ -1,6 +1,6 @@
 $ cxxman --new 17 --width 100 --color never
 exit 0
-C++17: 246 names across 25 headers (1 with a card)
+C++17: 251 names across 26 headers (1 with a card)
 
   <algorithm>        clamp  for_each_n  sample
   <any>              any  any_cast  bad_any_cast  make_any  swap
@@ -64,6 +64,7 @@ C++17: 246 names across 25 headers (1 with a card)
                      operator!=  operator<  operator<=  operator==  operator>  operator>=  optional
                      swap
   <shared_mutex>     shared_mutex
+  <string>           pmr::basic_string  pmr::string  pmr::u16string  pmr::u32string  pmr::wstring
   <string_view>      basic_string_view  hash<std::string_view>  hash<std::u16string_view>
                      hash<std::u32string_view>  hash<std::wstring_view>  operator!=  operator""sv
                      operator<  operator<<  operator<=  operator==  operator>  operator>=  swap
