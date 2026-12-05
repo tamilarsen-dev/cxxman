@@ -73,6 +73,11 @@ class BudgetExceeded(Exception):
     """The run used its request budget; start it again to continue."""
 
 
+class Unavailable(BudgetExceeded):
+    """Upstream refused or failed a request (e.g. HTTP 403 for a CI runner's
+    address). Callers stop like at the budget and report it."""
+
+
 class Fetcher:
     def __init__(self, budget: int = DEFAULT_BUDGET, offline: bool = False,
                  fresh_hours: float = FRESH_HOURS, log=sys.stderr):
@@ -131,6 +136,8 @@ class Fetcher:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read().decode("utf-8", "replace")
+        except (urllib.error.URLError, TimeoutError) as e:
+            raise Unavailable(f"{getattr(e, 'code', e)} for {url}") from e
         finally:
             self.last = time.monotonic()
 
@@ -193,12 +200,12 @@ class Fetcher:
                     if e.code in (429, 500, 502, 503, 504) and attempt < 2:
                         time.sleep(10 * (attempt + 1))
                         continue
-                    raise
-                except (urllib.error.URLError, TimeoutError):
+                    raise Unavailable(f"HTTP {e.code} for {url}") from e
+                except (urllib.error.URLError, TimeoutError) as e:
                     if attempt < 2:
                         time.sleep(10 * (attempt + 1))
                         continue
-                    raise
+                    raise Unavailable(f"{e} for {url}") from e
         finally:
             self.last = time.monotonic()
 

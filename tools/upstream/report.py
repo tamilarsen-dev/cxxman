@@ -46,10 +46,11 @@ def build(fetch: up.Fetcher) -> str:
     try:
         fetch.use_recent_changes()
     except up.BudgetExceeded as e:
+        # without the list every cached page is revalidated: slower, still right
         stopped.append(f"recent changes: {e}")
 
     md += ["## Stale cards", "", "Re-verify each (CLAUDE.md), then `accept.py <id>`.", ""]
-    lines, complete = check_drift.check(fetch)
+    lines, complete = check_drift.check(fetch)  # stops itself on BudgetExceeded
     if not complete:
         stopped.append("drift check")
     md += _list(lines) + [""]
@@ -99,8 +100,8 @@ def build(fetch: up.Fetcher) -> str:
 
     md += ["## Run", "", f"{fetch.requests} requests (budget {fetch.budget})."]
     if stopped:
-        md += ["", "**Incomplete**, the budget stopped: " + "; ".join(stopped)
-               + ". The next run continues from the cache."]
+        md += ["", "**Incomplete**, stopped early (request budget or an upstream error): " + "; ".join(stopped)
+               + ". The next run continues from the cache. HTTP 403 on every request means upstream refuses this runner: run report.py locally instead."]
     return "\n".join(md) + "\n"
 
 
