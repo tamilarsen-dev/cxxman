@@ -1308,10 +1308,16 @@ show their SYNOPSIS offline.
    query), A–Z (default without one), Z–A, by standard (`since`, newest
    first). The current order is shown in the status line. CLI:
    `--list` and `-H` take `--sort name|-name|since|-since`.
+5. *Miss log.* Config `log_misses = "<path>"` (off by default): every
+   lookup that ends in a miss or a did-you-mean appends one line to that
+   file in the `docs/LOOKUPS.md` format (date · name · `?` · `search`),
+   for the owner to edit and copy into the log. Append only; the file
+   is never read, so the config stays the only runtime file read.
 *Done when:* scripted-key tests cover `p`, Ctrl-T, Ctrl-R and the header
 drill-down; a golden covers `--list --sort`; quitting `cxxman vector
 --page` with `q` leaves the last screen in the scrollback in WT, conhost
-and one POSIX terminal; GUIDE.md and `--help` describe all of it.
+and one POSIX terminal; a unit test covers the miss-log line; GUIDE.md
+and `--help` describe all of it.
 
 **M9 — Tier A content (≈ 150 cards, each a full card + page with
 `[program]`).** See §12.2. Every card ends with
@@ -1410,15 +1416,14 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 
 - Running every card snippet (not only `[program]`, §5.8) against an
   expected output.
-- `--log-misses` (below) appends to a local file in the `docs/LOOKUPS.md`
-  format, so the log fills itself for misses.
 - `CXXMAN_PATH`, the `mandb` of cxxman: user, team and third-party (fmt,
   Boost, your own project) TOML directories compiled by
   `cxxman-gen --user` into one binary cache file mapped at startup, so
   card parsing stays out of the runtime. Needs a CLAUDE.md change (a
   second runtime file read): owner's call.
 - Custom themes in the config file.
-- Mouse support and bookmarks/history in the finder.
+- Mouse support and bookmarks/history ("recent" first) in the finder.
+  History needs a second runtime file read (CLAUDE.md change): owner's call.
 - Editor integrations on `--json`: a Neovim plugin (`K` on a symbol) and
   a VS Code hover extension.
 - Scoop, winget and Homebrew manifests (alongside §11.4, not instead).
@@ -1427,8 +1432,6 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
   CLAUDE.md change (a second runtime file read): owner's call.
 - An Indonesian content translation (`data/i18n/id/`) once English
   content is stable.
-- A hidden `--log-misses` flag (opt-in, local file) to prioritize new
-  cards.
 
 ## 14. Decisions log
 
@@ -1540,3 +1543,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-05 | New milestone M8.5 (browse and view) before M9, from the owner's requests: card ↔ page switch in the pager, the last screen kept in the scrollback on quit, finder scopes and sorting, `--sort` for `--list`/`-H` | The owner asked for them after using v0.9; M9 waits on the lookup log anyway, so features first keeps both moving |
 | 2026-12-05 | The card stays the default view; the page is one key (`p`) or one config line (`view = "page"`) away | The card answers the common lookup in one screen without a pager; making the page the default would page almost every lookup. Both views stay first-class |
 | 2026-12-05 | On quit, the pager prints the last shown screen to the normal buffer (`pager_keep = "screen"`), not the whole text and not nothing | Nothing loses what was read (the owner's complaint); the whole text floods the scrollback for `-e`, `--list` and big `-H`; leaving the alternate screen out breaks clean scrolling and search |
+| 2026-12-05 | `log_misses` (from §13) moves into M8.5 as a config key, not a hidden flag; finder history and editor plugins stay in §13 | The lookup log is M9's bottleneck and misses are its most useful lines; a config key logs every miss without remembering a flag. History needs a second runtime file read (owner's call); editor plugins sit on the existing `--json` and add more after v1 |
