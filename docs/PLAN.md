@@ -810,11 +810,12 @@ URL used by a card or compare. It is committed and changes only through
 
 ### 6.4 Weekly workflow
 
-`.github/workflows/upstream.yml` runs on `schedule` (Mondays 02:00 UTC)
-and `workflow_dispatch`. It runs `report.py` and creates or updates a
-single open issue titled **"Upstream changes"** with the report. It uses
-`gh` with `permissions: issues: write`. It never commits or pushes; a
-human or agent acts on the issue.
+Once a week (Monday), on a desk machine:
+`python tools/upstream/report.py --issue` writes the report and creates or
+updates the single open issue titled **"Upstream changes"** (with `gh`).
+`.github/workflows/upstream.yml` does the same but runs only by hand
+(`workflow_dispatch`): cppreference refuses GitHub's runners (§14). Neither
+commits or pushes; a human or agent acts on the issue.
 
 Agent procedure for a stale card (also in CLAUDE.md):
 1. Fetch the upstream page.
@@ -1276,7 +1277,7 @@ port, `install.sh`/`uninstall.sh`, and `release.yml` per §11.3.
 older version self-updates on Windows (installed + portable) and Linux;
 and a corrupted checksum gives exit 4 with nothing changed.
 
-**M8 — Upstream tracking.** Probe cppreference (§6.1), then the six
+**M8 — Upstream tracking.** ✅ 2026-12-05. Probe cppreference (§6.1), then the six
 scripts (§6.2, including `sync_synopsis.py`), `upstream.yml`, a first
 `sync_index.py` run that fills `since` in `names.tsv`, and a first
 `sync_synopsis.py` run that fills `data/synopsis/` for every header.
@@ -1506,3 +1507,5 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-05 | `check_drift.py` checks cards only: compares and recipes have no URL (their subjects and `uses` are cards or index names). `accept.py` takes `--by agent|owner` for the lock's `verified_by` and writes `verified` as a TOML date after `url`. The five seed cards were accepted on 2026-12-04: their pages had no edit since 2026-12-03 (recentchanges), so the M6.5 verification holds for the locked revisions | The lock records who checked what; accepting the seeds gives drift a baseline |
 | 2026-12-05 | `sync_support.py` reads the library table of `cpp/compiler_support/<card's since>` and takes the row whose feature link is the card's page: the first version without "(partial)" for GCC libstdc++, Clang libc++, MSVC STL and Apple Clang, and the macro in the row's FTM note (else the feature-test table's row for that page and standard). Filling `[support]` is M9's | One page per standard; the row link is the only reliable key between a card and a support row |
 | 2026-12-05 | `--coverage` prints one more column, `decl` (names with declarations per header), and the total line gains "N have declarations (P%)" | §5.9 asks for the column; a count is enough because its total is the cards column's |
+| 2026-12-05 | The weekly report runs on a desk machine (`report.py --issue`), not on a schedule in CI; `upstream.yml` stays, by hand only. Fetch and API errors stop a check like the request budget does and are named in the report | Test runs 47467848469 and 47468403452: cppreference answered every request from the GitHub runner with HTTP 403 (pages and `api.php`), while the same requests work from a desk machine; a scheduled run would post an empty "403" issue every week |
+| 2026-12-05 | M8 "Done when": `report.py --offline` on the seeds: no stale card, index and declarations in sync, a `[support]` proposal for `optional`; a hand-edited lock row (`algorithm/unique`) showed as stale; run 47468403452 opened issue #1; 2,599 of 2,687 names (96.7 %) have declarations, so `malloc`, `filesystem::path`, `make_shared` show SYNOPSIS offline. CI run 47467549406 green on five jobs | The milestone's checks, on record |

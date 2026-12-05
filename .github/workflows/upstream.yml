@@ -1,14 +1,14 @@
 name: Upstream
 
-# PLAN 6.4. Every Monday, check cppreference for changes that concern our
-# data and keep one open issue titled "Upstream changes" with the report.
-# It never commits or pushes: a human or an agent acts on the issue.
-# The page cache is kept between runs, so a run requests only the pages
-# edited since the last one (and continues where a budget-limited run stopped).
+# PLAN 6.4. Check cppreference for changes that concern our data and keep
+# one open issue titled "Upstream changes" with the report. It never
+# commits or pushes: a human or an agent acts on the issue.
+# By hand only: on 2026-12-05 cppreference answered every request from a
+# GitHub runner with HTTP 403, so the weekly report runs on a desk machine
+# (`python tools/upstream/report.py --issue`). Run this to see whether
+# that changed. The page cache is kept between runs.
 
 on:
-  schedule:
-    - cron: "0 2 * * 1"
   workflow_dispatch:
 
 permissions:

@@ -6,7 +6,10 @@ markdown report on stdout. Cached pages that no edit touched since they
 were fetched are not requested again (Fetcher.use_recent_changes), so a
 weekly run costs about one request per changed page.
 
-    python tools/upstream/report.py [--budget N] [--offline]
+    python tools/upstream/report.py [--budget N] [--offline] [--issue]
+
+Run it weekly on a desk machine with `--issue` (PLAN §6.4): cppreference
+answers GitHub's runners with HTTP 403.
 
 The report says when the budget stopped a check; the next run continues
 from the cache. Writes nothing in the repo.
@@ -109,11 +112,37 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--budget", type=int, default=up.DEFAULT_BUDGET)
     ap.add_argument("--offline", action="store_true", help="use only the cache")
+    ap.add_argument("--issue", action="store_true",
+                    help='also create or update the open "Upstream changes" issue (needs gh)')
     a = ap.parse_args()
     fetch = up.Fetcher(budget=a.budget, offline=a.offline)
+    report = build(fetch)
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.stdout.write(build(fetch))
+    sys.stdout.write(report)
+    if a.issue:
+        publish(report)
     return 0
+
+
+def publish(report: str) -> None:
+    """The one open issue titled "Upstream changes": edit it, or create it."""
+    import subprocess
+    import tempfile
+    title = "Upstream changes"
+    found = subprocess.run(
+        ["gh", "issue", "list", "--state", "open", "--search", f'in:title "{title}"',
+         "--json", "number,title", "--jq", f'.[] | select(.title == "{title}") | .number'],
+        cwd=up.ROOT, capture_output=True, text=True, check=True).stdout.split()
+    with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
+        f.write(report)
+    try:
+        if found:
+            cmd = ["gh", "issue", "edit", found[0], "--body-file", f.name]
+        else:
+            cmd = ["gh", "issue", "create", "--title", title, "--body-file", f.name]
+        subprocess.run(cmd, cwd=up.ROOT, check=True)
+    finally:
+        __import__("os").unlink(f.name)
 
 
 if __name__ == "__main__":
