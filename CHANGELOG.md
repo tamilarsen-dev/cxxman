@@ -4,6 +4,27 @@ One section per version, newest first, with the subsections New cards,
 Updated cards, New recipes/compares and App. `cxxman --changelog` prints
 the section of the running version.
 
+## 0.10.0 (not released yet)
+
+### Updated cards
+
+- `sort`: SYNOPSIS also lists the C++26 execution-policy overloads of
+  `ranges::sort`.
+- `vector::erase`: SYNOPSIS shows the overloads as available since C++98
+  (their current form dates from C++11).
+
+### App
+
+- Declarations for about 2,600 standard-library names (97 % of the
+  index), taken from cppreference and re-formatted: a name without a card
+  still shows its SYNOPSIS offline (`cxxman malloc`,
+  `cxxman filesystem::path`).
+- The name index now has the standard each name arrived in, about 250
+  more names (`ifstream`, `ostringstream`, the `std::views` adaptors, …),
+  and the real names of names it had wrong (`make_shared`, not
+  `shared_ptr::make_shared`; `filesystem::path`, not `path`).
+- `--coverage` has a `decl` column: names with declarations per header.
+
 ## 0.9.0 2026-12-04
 
 A preview of v1, published as a pre-release: it has five cards so far.

@@ -1,48 +1,60 @@
 # cxxman
 
-**C++ standard-library reference cards in your terminal.** `cxxman` shows
-compact, curated explanations, declarations, examples, and common pitfalls
-for C++ library names. Use the interactive finder or search by task when you
-do not know the exact name.
+**`man` for the C++ standard library, in your terminal.** `cxxman` shows a
+short card for a name (what it does, how to call it, examples, pitfalls)
+and, when you need more, a man-style page with the declarations, return
+value, exceptions, preconditions and a small program that is built and run
+in CI.
 
-The current C++ implementation is being developed as **v0.9.0-dev**. It is a
-C++20 rewrite of the earlier Python application.
+Everything works offline: the reference data is compiled into the
+executable. cppreference is only opened when you ask for it (`--web`).
 
-## Features
+## Status
 
-- Look up reference cards such as `sort`, `vector`, and `vector::erase`.
-- Browse names with the interactive finder or search by intent, for example
-  `remove duplicates`.
-- Find task recipes, compare related choices, and browse names by header.
-- Read curated examples and notes offline. The reference data is compiled
-  into the executable; the app does not scrape cppreference at runtime.
-- Open the corresponding cppreference page when you need the full reference.
-- Render C++ code with syntax highlighting and adapt output to terminal
-  width, color support, and paging options.
+The C++ rewrite is in progress. **v0.9.0** is published as a pre-release;
+the stable release is still the older Python v0.3.1 until v1.0.0.
 
-The C++ catalog is growing. It currently includes cards for algorithms,
-`std::vector`, and `std::optional`, along with a recipe, a comparison, and a
-header index. See `data/` for the source content.
+What is there today:
 
-## Quick start
+- full cards and pages for `sort`, `unique`, `optional`, `vector` and
+  `vector::erase`;
+- 10 recipes (split a string, trim, read a file, …) and 6 compares
+  (`map` vs `unordered_map`, smart pointers, …);
+- an index of about 3,300 standard-library names, about 2,600 of them
+  with their declarations, so `cxxman malloc` or
+  `cxxman filesystem::path` shows the SYNOPSIS even without a card.
+
+More cards come milestone by milestone (`docs/PLAN.md` §12).
+
+## Install
+
+Download the archive or the Windows setup for your platform from the
+[releases page](https://github.com/tamilarsen-dev/cxxman/releases)
+(v0.9.0 is under "Pre-release"). An installed cxxman updates itself with
+`cxxman update` (`cxxman update --pre` for pre-releases).
+
+## Usage
 
 ```sh
-cxxman                 # open the interactive finder in a terminal
-cxxman sort            # show a reference card
-cxxman -s remove duplicates
-cxxman -r split string
-cxxman -c map unordered_map
-cxxman -H algorithm
+cxxman                      # interactive finder
+cxxman sort                 # the card
+cxxman sort --page          # the man-style page
+cxxman vector::erase -S invalidates   # one section of the page
+cxxman -s remove duplicates # search by task
+cxxman -r split string      # a recipe
+cxxman -c map unordered_map # a compare
+cxxman -H algorithm         # the names of a header
+cxxman sort --web           # open cppreference
 ```
 
-Run `cxxman --help` for all available options. Some planned commands, including
-application self-update, are not available in this development version yet.
+`cxxman --help` lists every option. `docs/EDITORS.md` shows how to call it
+from Vim, Emacs and VS Code; `docs/JSON.md` describes `--json`.
 
 ## Build from source
 
 Requirements: a C++20 compiler and CMake 3.25 or newer. The first configure
-may need network access to fetch the pinned build-time dependency; the
-resulting `cxxman` executable has no third-party runtime dependency.
+fetches the pinned build-time dependencies (toml++, doctest); the
+executable itself uses only the standard library and the OS.
 
 ```sh
 cmake --preset dev
@@ -50,34 +62,27 @@ cmake --build --preset dev
 ctest --preset dev
 ```
 
-The executable is written under `build/dev/` (on Visual Studio generators,
-under `build/dev/Debug/`). To build and compile the examples embedded in the
-reference content, configure with `-DCXXMAN_CHECK_SNIPPETS=ON`.
+The executable is in `build/dev/` (`build/dev/Debug/` with Visual Studio).
+Configure with `-DCXXMAN_CHECK_SNIPPETS=ON` to also compile every example
+and run every page program.
 
-GitHub Actions currently builds and tests the C++ code on Linux, Windows,
-and macOS. **C++ release binaries are not available yet.** The current
-development version is `0.9.0-dev`.
+## How the content is made
 
-## Project history
+Cards, pages, recipes and compares are written by hand in `data/`
+(`docs/STYLE.md` has the rules) and checked by a linter at build time. The
+name index and the declarations are imported from cppreference by the
+maintainer tools in `tools/upstream/`, which also report when a page that
+a card is based on has changed (`docs/PLAN.md` §6).
 
-The earlier **Python implementation (v0.1.x–v0.3.1)** downloaded and parsed
-cppreference pages when requested, then stored them locally for offline
-reading and search. Its source is preserved on the `legacy-python` branch;
-the published Python releases are separate from the current C++ development
-version.
+## History
 
-The current rewrite changes the approach:
-
-- Replaced the Python scraper and local page cache with a C++20 terminal
-  application and structured, curated reference cards.
-- Compiles reference data into the executable, so card lookup and search work
-  offline without downloading documentation first.
-- Added a CMake-based build and CI checks that lint the content and can compile
-  its code examples.
-- Keeps the terminal workflow—search, discovery, examples, and links to the
-  full cppreference pages—while the new implementation is developed.
+The Python versions (v0.1–v0.3.1) downloaded and parsed cppreference pages
+on demand. They live on the `legacy-python` branch. The C++ rewrite keeps
+the terminal workflow but ships its own curated content instead of a
+scraper.
 
 ## Licenses
 
-The application code is licensed under the [MIT License](LICENSE). Reference
-content in `data/` is licensed separately under [CC BY 4.0](data/LICENSE).
+The application code is licensed under the [MIT License](LICENSE). The
+content in `data/` is licensed under [CC BY 4.0](data/LICENSE); the
+declarations in `data/synopsis/` come from cppreference.com.

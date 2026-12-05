@@ -1,6 +1,6 @@
 // Keys read from a terminal, and the decoder that turns the bytes a POSIX
 // terminal sends into them (PLAN §4.6, §4.8). Platform-free, so the tests can
-// feed it escape sequences; the finder (M5) uses the same keys.
+// feed it escape sequences; the finder uses the same keys.
 #pragma once
 
 #include <cstddef>
