@@ -36,6 +36,7 @@ Next:
 
 | Milestone | What |
 |---|---|
+| M8.5 | browse and view: switch card ↔ page in the pager, keep the last screen in the scrollback on quit, scopes and sorting in the finder, `--sort` for lists |
 | M9 | Tier A content: about 150 cards with full pages (containers, the top algorithms, `optional`/`variant`/`expected`, smart pointers, strings, chrono, filesystem, format, threads, ranges, I/O basics) |
 | M10 | v1.0.0: README screenshots, the upgrade test from v0.3.1, the first stable ("Latest") release |
 | M10.5 | topic and language pages (format specifiers, iterator invalidation, lambdas, …) |

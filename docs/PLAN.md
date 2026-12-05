@@ -1287,6 +1287,32 @@ issue on a test run; and at least 95 % of index names have declarations
 (`--coverage` decl column), so `cxxman malloc` and `cxxman std::erase`
 show their SYNOPSIS offline.
 
+**M8.5 — Browse and view.** The owner's UX requests after using v0.9:
+1. *Card ↔ page in the pager.* `p` in the pager switches between the
+   card and the page of the same name, keeping the reading position at
+   the nearest section. The card stays the default view (one screen,
+   the fast answer); `view = "page"` in the config (§7.5) already makes
+   the page the default for whoever prefers it. The pager's footer
+   shows `p page` / `p card`.
+2. *Keep what was read.* The pager stays on the alternate screen (clean
+   scrolling and search, like `man`), but on `q` from a direct command
+   (`cxxman vector --page`) it prints the screen that was last shown to
+   the normal buffer, so it stays in the scrollback. Not when returning
+   to the finder. Config `pager_keep = "screen"` (default) or `"none"`.
+3. *Scopes in the finder.* A scope bar under the prompt: `All · Names ·
+   Headers · Recipes · Compares`; Ctrl-T cycles it (the `<`, `#`, `=`
+   prefixes stay as shortcuts). In Headers, Enter opens the header's
+   names as a list (Backspace on an empty query goes back); All stays
+   the mixed list it is today.
+4. *Sorting.* Ctrl-R cycles the list order: relevance (default with a
+   query), A–Z (default without one), Z–A, by standard (`since`, newest
+   first). The current order is shown in the status line. CLI:
+   `--list` and `-H` take `--sort name|-name|since|-since`.
+*Done when:* scripted-key tests cover `p`, Ctrl-T, Ctrl-R and the header
+drill-down; a golden covers `--list --sort`; quitting `cxxman vector
+--page` with `q` leaves the last screen in the scrollback in WT, conhost
+and one POSIX terminal; GUIDE.md and `--help` describe all of it.
+
 **M9 — Tier A content (≈ 150 cards, each a full card + page with
 `[program]`).** See §12.2. Every card ends with
 `verified` set and is accepted into `upstream.lock`; `sync_support.py`
@@ -1511,3 +1537,6 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-05 | The weekly report runs on a desk machine (`report.py --issue`), not on a schedule in CI; `upstream.yml` stays, by hand only. Fetch and API errors stop a check like the request budget does and are named in the report | Test runs 47467848469 and 47468403452: cppreference answered every request from the GitHub runner with HTTP 403 (pages and `api.php`), while the same requests work from a desk machine; a scheduled run would post an empty "403" issue every week |
 | 2026-12-05 | M8 "Done when": `report.py --offline` on the seeds: no stale card, index and declarations in sync, a `[support]` proposal for `optional`; a hand-edited lock row (`algorithm/unique`) showed as stale; run 47468403452 opened issue #1; 2,599 of 2,687 names (96.7 %) have declarations, so `malloc`, `filesystem::path`, `make_shared` show SYNOPSIS offline. CI run 47467549406 green on five jobs | The milestone's checks, on record |
 | 2026-12-05 | `docs/GUIDE.md` (every feature, for users) and `CONTRIBUTING.md` (goals and direction, design in brief, developer workflow) written before M10, at the owner's request; README links both | The app's features are complete after M8; only content grows in M9, so the guides stay true. M10 updates them with the screenshots |
+| 2026-12-05 | New milestone M8.5 (browse and view) before M9, from the owner's requests: card ↔ page switch in the pager, the last screen kept in the scrollback on quit, finder scopes and sorting, `--sort` for `--list`/`-H` | The owner asked for them after using v0.9; M9 waits on the lookup log anyway, so features first keeps both moving |
+| 2026-12-05 | The card stays the default view; the page is one key (`p`) or one config line (`view = "page"`) away | The card answers the common lookup in one screen without a pager; making the page the default would page almost every lookup. Both views stay first-class |
+| 2026-12-05 | On quit, the pager prints the last shown screen to the normal buffer (`pager_keep = "screen"`), not the whole text and not nothing | Nothing loses what was read (the owner's complaint); the whole text floods the scrollback for `-e`, `--list` and big `-H`; leaving the alternate screen out breaks clean scrolling and search |
