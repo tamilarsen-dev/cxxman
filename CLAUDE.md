@@ -27,6 +27,27 @@ over them on conflict. If PLAN and STYLE conflict, ask the owner.
 - When a decision isn't covered by the plan, make the smallest
   reasonable choice, add a row to PLAN §14, and mention it in the commit.
 
+## Keep the docs true
+
+Docs describe the current state, never the past. In the same commit as
+the change, update what it makes wrong:
+
+| When this changes | Update |
+|---|---|
+| a user-visible option, key, config key, output or exit code | `docs/GUIDE.md`, `--help` if needed, `docs/JSON.md` for `--json` |
+| what is shipped or released (cards, recipes, compares, counts, versions) | `README.md` "Status", `CHANGELOG.md` (current `-dev` section) |
+| a milestone finishes or the direction changes | PLAN §12.1 (✅), `CONTRIBUTING.md` "Where it is going", README "Status" |
+| build, test, layout, release or upstream workflow | `CONTRIBUTING.md`, README "Build from source" |
+| a design or plan decision | PLAN (the section + a §14 row) |
+| editor integration | `docs/EDITORS.md` |
+
+- Before "Mark Mx done" and before a release, read README, GUIDE,
+  CONTRIBUTING and CHANGELOG against the current build and fix what is
+  stale; delete files and folders nothing uses.
+- Comments say what the code does now: no "until M5", no history.
+- At the end of a session, update the local handoff
+  (`context/session/handoff.md`, newest entry first; never committed).
+
 ## Hard rules
 
 - No runtime parsing of card data; it is compiled in. The only runtime
