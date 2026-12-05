@@ -661,10 +661,10 @@ int main() {
   `no compiler support as of <date>`. CI prints every skip in its
   summary so skips get revisited.
 - Snippets must not rely on undefined behavior. They are compiled, not
-  run, in v1.
+  run; whole programs that run are `[program]` (§5.8).
 
-`docs/reference/check_examples_prototype.py` is the prototype used to
-validate the seeds. M1 replaces it with the CMake pipeline.
+The CMake pipeline (`cmake/check_snippets.cmake`, M1) replaced the Python
+prototype that first validated the seeds.
 
 ### 5.6 Name index
 
@@ -908,7 +908,7 @@ tests/                          doctest units; tests/golden/*.txt
 tools/upstream/                 maintainer-only Python (stdlib), §6
 installer/cxxman.iss            Inno Setup (ported from legacy)
 scripts/install.sh  scripts/uninstall.sh
-docs/PLAN.md  STYLE.md  JSON.md  reference/
+docs/PLAN.md  STYLE.md  GUIDE.md  JSON.md  EDITORS.md  LOOKUPS.md
 .github/workflows/ci.yml  release.yml  upstream.yml
 ```
 
@@ -1296,7 +1296,8 @@ fills `[support]` for C++17+ entities.
 over a log of at least 100 lines.
 
 **M10 — v1.0.0.** README (screenshots of the card, finder and compare;
-install; usage; why not cppreference/cppman; contributing), CONTRIBUTING.md,
+install; usage; why not cppreference/cppman; contributing), CONTRIBUTING.md
+(written early, 2026-12-05, with `docs/GUIDE.md`: M10 brings them up to date),
 the v0.3.1 upgrade test, and the `v1.0.0` tag.
 
 **M10.5 — Topic and language pages.** `kind = topic` for what is looked
@@ -1509,3 +1510,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-05 | `--coverage` prints one more column, `decl` (names with declarations per header), and the total line gains "N have declarations (P%)" | §5.9 asks for the column; a count is enough because its total is the cards column's |
 | 2026-12-05 | The weekly report runs on a desk machine (`report.py --issue`), not on a schedule in CI; `upstream.yml` stays, by hand only. Fetch and API errors stop a check like the request budget does and are named in the report | Test runs 47467848469 and 47468403452: cppreference answered every request from the GitHub runner with HTTP 403 (pages and `api.php`), while the same requests work from a desk machine; a scheduled run would post an empty "403" issue every week |
 | 2026-12-05 | M8 "Done when": `report.py --offline` on the seeds: no stale card, index and declarations in sync, a `[support]` proposal for `optional`; a hand-edited lock row (`algorithm/unique`) showed as stale; run 47468403452 opened issue #1; 2,599 of 2,687 names (96.7 %) have declarations, so `malloc`, `filesystem::path`, `make_shared` show SYNOPSIS offline. CI run 47467549406 green on five jobs | The milestone's checks, on record |
+| 2026-12-05 | `docs/GUIDE.md` (every feature, for users) and `CONTRIBUTING.md` (goals and direction, design in brief, developer workflow) written before M10, at the owner's request; README links both | The app's features are complete after M8; only content grows in M9, so the guides stay true. M10 updates them with the screenshots |

@@ -30,8 +30,11 @@ More cards come milestone by milestone (`docs/PLAN.md` §12).
 
 Download the archive or the Windows setup for your platform from the
 [releases page](https://github.com/tamilarsen-dev/cxxman/releases)
-(v0.9.0 is under "Pre-release"). An installed cxxman updates itself with
-`cxxman update` (`cxxman update --pre` for pre-releases).
+(v0.9.0 is under "Pre-release"): the Windows setup, a portable Windows
+zip, or a Linux/macOS archive with `install.sh`. An installed cxxman
+updates itself with `cxxman update` (`cxxman update --pre` for
+pre-releases). Step by step, including the macOS first-run note:
+[docs/GUIDE.md §2](docs/GUIDE.md#2-install).
 
 ## Usage
 
@@ -47,8 +50,12 @@ cxxman -H algorithm         # the names of a header
 cxxman sort --web           # open cppreference
 ```
 
-`cxxman --help` lists every option. `docs/EDITORS.md` shows how to call it
-from Vim, Emacs and VS Code; `docs/JSON.md` describes `--json`.
+**[docs/GUIDE.md](docs/GUIDE.md) explains every feature**: the finder and
+its keys, pages and sections, search, recipes and compares, `--std`,
+display options, the config file, shell completion, exit codes.
+`cxxman --help` is the short version. [docs/EDITORS.md](docs/EDITORS.md)
+shows how to call it from Vim, Emacs and VS Code; [docs/JSON.md](docs/JSON.md)
+describes `--json`.
 
 ## Build from source
 
@@ -65,6 +72,10 @@ ctest --preset dev
 The executable is in `build/dev/` (`build/dev/Debug/` with Visual Studio).
 Configure with `-DCXXMAN_CHECK_SNIPPETS=ON` to also compile every example
 and run every page program.
+
+Want to change the code or write cards? [CONTRIBUTING.md](CONTRIBUTING.md)
+has the goals and direction of the project, the design in brief, and the
+developer workflow.
 
 ## How the content is made
 
