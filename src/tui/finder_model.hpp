@@ -51,6 +51,8 @@ class FinderModel {
   // The names of `header` (cards and card-less names), A to Z, or ranked by
   // `query` like find(): the finder's header drill-down.
   std::vector<Match> in_header(std::string_view header, std::string_view query) const;
+  // How many items in_header(header, "") lists.
+  std::size_t header_size(std::string_view header) const;
 
   // Reorders `ms` by name or standard (NameOrder); stable.
   void sort(std::vector<Match>& ms, NameOrder o) const;

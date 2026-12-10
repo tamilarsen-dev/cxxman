@@ -126,8 +126,9 @@ bool goes_before(std::string_view a, Std as, std::string_view b, Std bs, NameOrd
 
 void sort_names(std::vector<NameInfo>& names, NameOrder o) {
   std::ranges::stable_sort(names, [o](const NameInfo& a, const NameInfo& b) {
-    if (a.name == b.name) return a.header < b.header;
-    return goes_before(a.name, a.since, b.name, b.since, o);
+    if (goes_before(a.name, a.since, b.name, b.since, o)) return true;
+    if (goes_before(b.name, b.since, a.name, a.since, o)) return false;
+    return a.header < b.header;
   });
 }
 

@@ -39,6 +39,7 @@ void page(app::Output& io, const term::Info& t) {
     std::optional<tui::Doc> other;
     if (io.other) other = tui::Doc{std::move(io.other->first), std::move(io.other->second)};
     tui::Pager p(tui::Doc{std::move(io.out), std::move(io.anchors)}, std::move(other), io.out_is_page);
+    io.out.clear();  // moved into the pager
     const std::size_t rows = tui::page(*tty, p);
     if (io.keep) kept = p.screen(rows);
   }

@@ -190,6 +190,11 @@ std::vector<Match> FinderModel::tasks(std::string_view q) const {
   return out;
 }
 
+std::size_t FinderModel::header_size(std::string_view header) const {
+  const auto it = by_header_.find(header);
+  return it == by_header_.end() ? 0 : it->second.size();
+}
+
 std::vector<Match> FinderModel::in_header(std::string_view header, std::string_view query) const {
   const auto it = by_header_.find(header);
   if (it == by_header_.end()) return {};

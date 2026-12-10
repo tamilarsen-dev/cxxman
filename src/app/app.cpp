@@ -48,7 +48,7 @@ constexpr std::string_view help_text =
     "  -c, --compare <a> <b>     which one to use: cxxman -c map unordered_map\n"
     "  -H, --header <header>     a header's names (also --sort): cxxman -H algorithm\n"
     "  --new <std>               names added in a standard: cxxman --new 17\n"
-    "  --list [--kind K] [--header H] [--since S] [--sort name|since]\n"
+    "  --list [--kind K] [--header H] [--since S] [--sort [-]name|[-]since]\n"
     "  --coverage [--missing <header>]\n"
     "\n"
     "card:\n"

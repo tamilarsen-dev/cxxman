@@ -7,5 +7,5 @@
 
 
 
- ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  ^E examples  ^Y copy  ^W web
+ ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy
 ~

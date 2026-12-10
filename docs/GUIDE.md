@@ -134,10 +134,11 @@ cxxman --list --since 20 --sort -since   # newest first
 cxxman --coverage              # which headers have cards and declarations
 ```
 
-`--sort` orders `--list` and `-H`: `name` (A–Z, the default), `-name`
+`--sort` orders `--list` and `-H`: `name` (A–Z, ignoring case), `-name`
 (Z–A), `since` (oldest standard first) or `-since` (newest first); names
 whose standard is not known go last. On `-H` it orders the names inside
-each group.
+each group. Without `--sort`, lists are in index order (capitals first)
+and `-H` groups keep their written order.
 
 Today there are 10 recipes (split, trim, join, to lower/upper, read a
 file, read lines, string ↔ number, iterate a map, remove if, sort by key)
@@ -156,8 +157,9 @@ preview on the right (or below, in narrow terminals) shows the card.
 - In Headers, Enter on a header lists its names; Backspace on an empty
   query goes back.
 - Ctrl-R changes the order: relevance, A–Z, Z–A, newest standard first.
-  Without a query the list starts A–Z; with one, best match first. The
-  order shows at the right of the bar.
+  Without a query the list starts A–Z; with one, best match first. Going
+  round to that order again makes it follow the query again. The order
+  shows at the right of the bar.
 
 | Key | Does |
 |---|---|

@@ -11,7 +11,7 @@ find:
   -c, --compare <a> <b>     which one to use: cxxman -c map unordered_map
   -H, --header <header>     a header's names (also --sort): cxxman -H algorithm
   --new <std>               names added in a standard: cxxman --new 17
-  --list [--kind K] [--header H] [--since S] [--sort name|since]
+  --list [--kind K] [--header H] [--since S] [--sort [-]name|[-]since]
   --coverage [--missing <header>]
 
 card:

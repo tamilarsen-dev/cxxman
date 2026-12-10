@@ -67,7 +67,6 @@ Std next_std(Std s) {
 
 Finder::Finder(const Catalog& cat, const FinderModel& model, FinderSettings s)
     : cat_(&cat), model_(&model), settings_(s), known_(known_names(cat)), page_(s.page) {
-  for (const auto& n : known_) ++per_header_[n.header];
   for (std::size_t i = 0; i < scope_total_.size(); ++i) scope_total_[i] = model.find("", static_cast<Scope>(i)).size();
   requery();
 }
@@ -94,7 +93,7 @@ void Finder::enter_header(std::string_view header) {
   saved_query_ = std::move(query_);
   query_.clear();
   drill_ = header;
-  drill_total_ = model_->in_header(header, "").size();
+  drill_total_ = model_->header_size(header);
   requery();
 }
 
@@ -216,10 +215,14 @@ Finder::Action Finder::handle(const term::Key& k, term::Size s) {
       requery();
       break;
     }
-    case 'r':
-      order_ = order() == Order::Newest ? Order::Relevance : static_cast<Order>(static_cast<int>(order()) + 1);
+    case 'r': {  // the next order; back at the automatic one, it follows the query again
+      const Order next =
+          order() == Order::Newest ? Order::Relevance : static_cast<Order>(static_cast<int>(order()) + 1);
+      order_ = next;
+      if (next == (bare_query(query_).empty() ? Order::Name : Order::Relevance)) order_.reset();
       requery();
       break;
+    }
     case 'o': return selected() ? Action::Print : Action::None;
     case 'y': return selected() ? Action::Copy : Action::None;
     case 'w': return selected() ? Action::Web : Action::None;
@@ -290,8 +293,8 @@ Line Finder::help(std::size_t cols) const {
   if (!notice_.empty()) return Line().add(" " + render::truncate(notice_, cols > 1 ? cols - 1 : 0, ""), Role::Accent);
   const std::string_view items[] = {settings_.ascii ? "up/down move" : "↑↓ move",
                                     settings_.ascii ? "enter open" : "⏎ open",
-                                    "^T scope", "^R sort", "^G page", "^E examples", "^Y copy", "^W web", "^S std",
-                                    "esc quit", "tab preview"};
+                                    "^T scope", "^R sort", "^G page", "esc quit", "^E examples", "^Y copy",
+                                    "^W web", "^S std", "tab preview"};
   std::string text;
   for (auto item : items) {
     if (render::display_width(text) + 2 + render::display_width(item) > cols) break;
@@ -310,12 +313,12 @@ std::vector<Line> Finder::list(std::size_t rows, std::size_t width) const {
   // What each row shows after the name: <header>, recipe, compare, or a count.
   auto detail = [&](const Item& it) -> std::pair<std::string, Role> {
     switch (it.kind) {
-      case K::Card: case K::Name: return {"<" + std::string(it.header) + ">", Role::Header};
+      case K::Card: case K::Name:  // a name is kept under its first header
+        return {"<" + std::string(drill_.empty() ? it.header : drill_) + ">", Role::Header};
       case K::Recipe: return {"recipe", Role::Badge};
       case K::Compare: return {"compare", Role::Badge};
       case K::Header: {
-        const auto it2 = per_header_.find(it.name);
-        const std::size_t n = it2 == per_header_.end() ? 0 : it2->second;
+        const std::size_t n = model_->header_size(it.name);
         return {render::group_digits(n) + (n == 1 ? " name" : " names"), Role::Note};
       }
     }

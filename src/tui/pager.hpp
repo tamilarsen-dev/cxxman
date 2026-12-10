@@ -63,6 +63,8 @@ class Pager {
   std::array<Doc, 2> docs_;  // [0] the only text or the card, [1] the page
   bool two_ = false;
   std::size_t cur_ = 0;
+  std::array<std::optional<std::size_t>, 2> left_{};  // each text's top when `p` left it
+  std::size_t arrived_ = static_cast<std::size_t>(-1);  // the top `p` arrived at
   std::vector<std::string_view> lines_;  // of docs_[cur_], as painted
   std::vector<std::string> plain_;       // without escape codes
   std::vector<std::string> folded_;      // plain_, ASCII-lowercased, for search

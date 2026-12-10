@@ -424,7 +424,7 @@ console handlers).
 │ is_sorted      <algorithm>  │   sort(first, last, comp)                     │
 │#sort-by-key    recipe       │   ...                                         │
 ╰─────────────────────────────┴──────────────────────────────────────────────╯
- ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  ^E examples  ^Y copy  esc quit
+ ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy
 ```
 
 - Input is matched with the fuzzy scorer over card ids, aliases, index
@@ -439,7 +439,8 @@ console handlers).
   with the query as it was. Ctrl-O on a header still prints its index.
 - Ctrl-R cycles the order: relevance, A–Z, Z–A, newest first (by
   `since`; unknown last). Without a choice it is relevance with a query
-  and A–Z without one. The order is shown at the right of the scope bar.
+  and A–Z without one; cycling back to that order drops the choice. The
+  order is shown at the right of the scope bar.
 - Every keystroke re-renders within one frame (≤ 16 ms for ≈ 3k
   items). Only changed lines are redrawn (diff against the previous
   frame buffer), so there is no flicker.
@@ -479,7 +480,8 @@ b/PgUp, j/k, g/G, `/` search with n/N, `p` card ↔ page (for a name),
 and q. It reuses the finder's terminal layer. `p` keeps the place: the
 last section that starts on or above the top line, else the nearest
 section before it in page order that the other view has (card parts
-stand for SYNOPSIS, EXAMPLES, GOTCHAS, COMPLEXITY and SEE ALSO). On
+stand for SYNOPSIS, EXAMPLES, GOTCHAS, COMPLEXITY and SEE ALSO); `p`
+again without scrolling returns to where the first view was left. On
 quit (q, Esc, Ctrl-C) after a direct command, the last screen is printed
 to the normal buffer (`pager_keep`, §7.5). `--pager never` or a non-tty stdout prints directly. The
 built-in pager is used instead of `$PAGER` for consistent behavior on

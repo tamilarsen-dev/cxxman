@@ -82,22 +82,29 @@ void Pager::load(std::size_t doc) {
 
 // The other text, at the section being read: the last section that starts
 // on or above the top line, or the nearest one before it in page order that
-// the other text has. In the title block, the other text's top.
+// the other text has. In the title block, the other text's top. Switching
+// back without scrolling returns to where the other text was left.
 void Pager::toggle(std::size_t rows) {
-  const render::Anchors& from = docs_[cur_].anchors;
+  const std::size_t from = cur_, left_at = top_;
+  const bool unmoved = arrived_ == top_;
   std::optional<render::Section> at;
-  for (const auto& [s, line] : from)
+  for (const auto& [s, line] : docs_[from].anchors)
     if (line <= top_) at = s;
-  load(1 - cur_);
-  if (!at) return;
-  std::optional<std::size_t> best;
-  render::Section best_s{};
-  for (const auto& [s, line] : docs_[cur_].anchors)
-    if (s <= *at && (!best || s > best_s)) {
-      best = line;
-      best_s = s;
-    }
-  if (best) top_ = std::min(*best, max_top(rows));
+  load(1 - from);
+  if (unmoved && left_[cur_]) {
+    top_ = std::min(*left_[cur_], max_top(rows));
+  } else if (at) {
+    std::optional<std::size_t> best;
+    render::Section best_s{};
+    for (const auto& [s, line] : docs_[cur_].anchors)
+      if (s <= *at && (!best || s > best_s)) {
+        best = line;
+        best_s = s;
+      }
+    if (best) top_ = std::min(*best, max_top(rows));
+  }
+  left_[from] = left_at;
+  arrived_ = top_;
 }
 
 std::size_t Pager::max_top(std::size_t rows) const {

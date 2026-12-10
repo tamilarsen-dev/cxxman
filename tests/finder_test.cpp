@@ -262,10 +262,21 @@ TEST_CASE("finder Ctrl-R cycles the order; the default follows the query") {
   CHECK(f.frame(s)[1].ends_with("sort: newest first"));
   f.handle(ctrl('r'), s);
   CHECK(f.order() == O::Relevance);
-  // A chosen order stays when the query changes.
+  // A chosen order stays when the query changes...
   f.handle(ctrl('r'), s);
   f.handle(ctrl('u'), s);
   CHECK(f.order() == O::Name);
+  type(f, "sort", s);
+  CHECK(f.order() == O::Name);
+  // ...until the cycle comes round to the automatic order, which then
+  // follows the query again.
+  for (int i = 0; i < 3; ++i) f.handle(ctrl('r'), s);
+  CHECK(f.order() == O::Relevance);
+  f.handle(ctrl('u'), s);
+  CHECK(f.order() == O::Name);
+  type(f, "sort", s);
+  CHECK(f.order() == O::Relevance);
+  CHECK(selected(f) == "sort");
 }
 
 TEST_CASE("finder header drill-down: Enter lists a header's names, Backspace goes back") {
@@ -292,6 +303,20 @@ TEST_CASE("finder header drill-down: Enter lists a header's names, Backspace goe
   f.handle(ctrl('t'), s);
   CHECK(f.drill().empty());
   CHECK(f.scope() == tui::Scope::Recipes);
+  // Every row shows the header being browsed (size_t is kept under
+  // <cstddef>, its first header), and the header row counts what it lists.
+  auto g = finder();
+  type(g, "<cstdio>", s);
+  const auto header_row = g.frame(s)[3];
+  g.handle(key(C::Enter), s);
+  REQUIRE(g.drill() == "cstdio");
+  const auto rows = g.frame(s);
+  CHECK(rows[0].find(std::to_string(g.match_count()) + " / " + std::to_string(g.match_count())) != std::string::npos);
+  CHECK(header_row.find(std::to_string(g.match_count()) + " names") != std::string::npos);
+  for (std::size_t r = 3; r + 2 < rows.size(); ++r) {
+    INFO("row: ", rows[r]);
+    CHECK(rows[r].find("<cstddef>") == std::string::npos);
+  }
 }
 
 TEST_CASE("finder Tab turns the preview off and on") {

@@ -223,9 +223,16 @@ TEST_CASE("pager p switches card and page at the nearest section") {
   CHECK_FALSE(p.showing_page());
   CHECK(p.top() == 5);
   CHECK(p.status({rows, 80}).ends_with("p page "));
-  // Back from the card's examples: the page's EXAMPLES.
+  // Back without scrolling: where the page was left; and again to the card.
   CHECK(p.handle(chr('p'), rows));
-  CHECK(p.top() == 30);
+  CHECK(p.top() == 42);
+  p.handle(chr('p'), rows);
+  CHECK(p.top() == 5);
+  // After scrolling, the section decides: the card's SYNOPSIS (2) is above
+  // top 4, so the page's SYNOPSIS.
+  p.handle(chr('k'), rows);
+  p.handle(chr('p'), rows);
+  CHECK(p.top() == 2);
   // DESCRIPTION is not on the card: its nearest section before is SYNOPSIS.
   p.handle(chr('g'), rows);
   for (int i = 0; i < 12; ++i) p.handle(chr('j'), rows);
@@ -242,6 +249,15 @@ TEST_CASE("pager p switches card and page at the nearest section") {
   for (int i = 0; i < 31; ++i) q.handle(chr('j'), rows);
   q.handle(chr('p'), rows);
   CHECK(q.top() == 5);  // EXAMPLES starts at 13, but 15 lines on 10 rows end at top 5
+  // A card that fits one screen stays at its top; p brings the page back to
+  // EXAMPLES, not to its top.
+  const render::Anchors small{{S::Synopsis, 2}, {S::Examples, 4}};
+  tui::Pager r(doc("page", 60, page), doc("card", 8, small), true);
+  for (int i = 0; i < 30; ++i) r.handle(chr('j'), rows);
+  r.handle(chr('p'), rows);
+  CHECK(r.top() == 0);
+  r.handle(chr('p'), rows);
+  CHECK(r.top() == 30);
 }
 
 TEST_CASE("pager p does nothing with one text; screen() is what is shown") {

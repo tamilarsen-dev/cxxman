@@ -13,5 +13,5 @@
 │ copy_n                <algorithm> │       ForwardIt adjacent_find(ExecutionPolicy&& policy,      │
 │ count                 <algorithm> │           ForwardIt first,                                   │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
- ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  ^E examples  ^Y copy  ^W web  ^S std  esc quit
+ ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy  ^W web  ^S std
 ~

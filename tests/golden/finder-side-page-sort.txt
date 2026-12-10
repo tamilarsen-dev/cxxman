@@ -17,5 +17,5 @@
 │ partial_sort_copy     <algorithm> │           RandomIt last);                                    │
 │ ranges::partial_sort  <algorithm> │   (4) template<class ExecutionPolicy, class RandomIt, class  │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
- ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  ^E examples  ^Y copy  ^W web  ^S std  esc quit
+ ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy  ^W web  ^S std
 ~

@@ -121,3 +121,19 @@ TEST_CASE("normalize_header") {
   CHECK(normalize_header("<>") == "");
   CHECK(normalize_header("") == "");
 }
+
+// --sort (PLAN §3.1): a strict order over the whole index, so a name in
+// several headers never splits a standard's block.
+TEST_CASE("sort_names orders every known name by standard, then name, then header") {
+  const Catalog cat = Catalog::builtin();
+  for (NameOrder o : {NameOrder::Name, NameOrder::NameDesc, NameOrder::Since, NameOrder::SinceDesc}) {
+    auto names = known_names(cat);
+    sort_names(names, o);
+    for (std::size_t i = 1; i < names.size(); ++i) {
+      const NameInfo &a = names[i - 1], &b = names[i];
+      INFO("order ", static_cast<int>(o), ": ", a.name, " <", a.header, "> before ", b.name, " <", b.header, ">");
+      CHECK_FALSE(goes_before(b.name, b.since, a.name, a.since, o));
+      if (!goes_before(a.name, a.since, b.name, b.since, o)) CHECK(a.header < b.header);
+    }
+  }
+}

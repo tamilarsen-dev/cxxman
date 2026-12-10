@@ -47,7 +47,7 @@ enum class NameOrder : std::uint8_t { Name, NameDesc, Since, SinceDesc };
 // Whether `a` (with standard `as`) goes before `b` in `o`.
 bool goes_before(std::string_view a, Std as, std::string_view b, Std bs, NameOrder o);
 
-// Sorts `names` by `o` (ties: by header).
+// Sorts `names` by `o`; ties (the same name and standard) by header.
 void sort_names(std::vector<NameInfo>& names, NameOrder o);
 
 // "algorithm" for "<algorithm>", " algorithm " or "algorithm".

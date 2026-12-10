@@ -112,7 +112,6 @@ class Finder {
   const FinderModel* model_;
   FinderSettings settings_;
   std::vector<NameInfo> known_;                       // for header previews
-  std::map<std::string_view, std::size_t> per_header_;  // names per header
   std::array<std::size_t, scope_names.size()> scope_total_{};  // items per scope
 
   std::string query_;
