@@ -48,7 +48,7 @@ name = "bad_function_call"
 
 [[name.decl]]
 text  = "class bad_function_call;"
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = "bad_function_call() noexcept;"
@@ -210,7 +210,7 @@ since = "C++17"
 text  = '''
 boyer_moore_horspool_searcher(RandomIt1 pat_first, RandomIt1 pat_last,
     Hash hf = Hash(), BinaryPredicate pred = BinaryPredicate());'''
-since = "C++98"
+since = "C++17"
 
 [[name]]
 name = "boyer_moore_searcher"
@@ -229,7 +229,7 @@ since = "C++17"
 text  = '''
 boyer_moore_searcher(RandomIt1 pat_first, RandomIt1 pat_last,
     Hash hf = Hash(), BinaryPredicate pred = BinaryPredicate());'''
-since = "C++98"
+since = "C++17"
 
 [[name]]
 name = "compare_three_way"

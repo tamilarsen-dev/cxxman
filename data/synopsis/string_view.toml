@@ -132,13 +132,13 @@ name = "hash<std::u8string_view>"
 text  = '''
 template<>
 struct hash<std::string_view>;'''
-since = "C++17"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<>
 struct hash<std::wstring_view>;'''
-since = "C++17"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -150,13 +150,13 @@ since = "C++20"
 text  = '''
 template<>
 struct hash<std::u16string_view>;'''
-since = "C++17"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<>
 struct hash<std::u32string_view>;'''
-since = "C++17"
+since = "C++20"
 
 [[name]]
 name = "hash<std::wstring_view>"

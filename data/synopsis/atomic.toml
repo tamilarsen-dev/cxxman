@@ -100,13 +100,13 @@ name = "atomic_char8_t"
 text  = '''
 template<class T>
 struct atomic;'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class U>
 struct atomic<U*>;'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "atomic_compare_exchange_strong"
@@ -1030,13 +1030,13 @@ name = "atomic_signed_lock_free"
 text  = '''
 template<class T>
 struct atomic;'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class U>
 struct atomic<U*>;'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "atomic_size_t"
@@ -1373,13 +1373,13 @@ name = "atomic_unsigned_lock_free"
 text  = '''
 template<class T>
 struct atomic;'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class U>
 struct atomic<U*>;'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "atomic_ushort"

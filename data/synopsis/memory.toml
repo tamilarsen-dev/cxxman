@@ -174,24 +174,24 @@ since = "C++20"
 
 [[name.decl]]
 text  = "constexpr atomic() noexcept = default;"
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = "constexpr atomic(std::nullptr_t) noexcept : atomic() {}"
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = "atomic(std::shared_ptr<T> desired) noexcept;"
-since = "C++98"
+since = "C++20"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = "atomic(const atomic&) = delete;"
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = "void operator=(const atomic&) = delete;"
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "atomic<std::weak_ptr>"
@@ -204,20 +204,20 @@ since = "C++20"
 
 [[name.decl]]
 text  = "constexpr atomic() noexcept = default;"
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = "atomic(std::weak_ptr<T> desired) noexcept;"
-since = "C++98"
+since = "C++20"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = "atomic(const atomic&) = delete;"
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = "void operator=(const atomic&) = delete;"
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "atomic_compare_exchange_strong"
@@ -450,7 +450,7 @@ since = "C++11"
 
 [[name.decl]]
 text  = "constexpr default_delete() noexcept = default;"
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
@@ -920,7 +920,7 @@ text  = '''
 template<class T, class U, class V>
 std::basic_ostream<U, V>&
 operator<<(std::basic_ostream<U, V>& os, const std::shared_ptr<T>& ptr);'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''

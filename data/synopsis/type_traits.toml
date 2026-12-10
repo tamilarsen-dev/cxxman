@@ -165,7 +165,7 @@ text  = '''
 template<class T, class U, template<class> class TQual,
          template<class> class UQual>
 struct basic_common_reference {};'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "bool_constant"
@@ -189,7 +189,7 @@ since = "C++20"
 text  = '''
 template<class... T>
 using common_reference_t = std::common_reference<T...>::type;'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "common_type"

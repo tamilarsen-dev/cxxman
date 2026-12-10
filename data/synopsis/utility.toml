@@ -92,7 +92,7 @@ text  = '''
 template<class R>
 constexpr auto operator=(R) const noexcept -> std::constant_wrapper<(
     value = R::value)>;'''
-since = "C++98"
+since = "C++26"
 
 [[name]]
 name = "cw"
@@ -632,14 +632,14 @@ name = "swap"
 text  = '''
 template<class T>
 void swap(T& a, T& b) /* see below */;'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
 template<class T2, std::size_t N>
 void swap(T2(&a)[N], T2(&b)[N]) /* see below */;'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++20"]
 
 [[name.decl]]

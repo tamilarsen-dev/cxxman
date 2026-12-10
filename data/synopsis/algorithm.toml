@@ -148,7 +148,7 @@ text  = '''
 template<class InputIt, class OutputIt, class UnaryPred>
 OutputIt copy_if(InputIt first, InputIt last, OutputIt d_first,
                  UnaryPred pred);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++20"]
 
 [[name.decl]]
@@ -2227,14 +2227,14 @@ text  = '''
 template<class I2>
   requires std::convertible_to<const I&, I2>
 constexpr operator in_found_result<I2>() const &;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class I2>
   requires std::convertible_to<I, I2>
 constexpr operator in_found_result<I2>() &&;'''
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "ranges::in_fun_result"
@@ -2251,14 +2251,14 @@ template<class I2, class F2>
   requires std::convertible_to<const I&,
                                I2> && std::convertible_to<const F&, F2>
 constexpr operator in_fun_result<I2, F2>() const &;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class I2, class F2>
   requires std::convertible_to<I, I2> && std::convertible_to<F, F2>
 constexpr operator in_fun_result<I2, F2>() &&;'''
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "ranges::in_in_out_result"
@@ -2276,7 +2276,7 @@ template<class II1, class II2, class OO>
                                II1> && std::convertible_to<const I2&,
       II2> && std::convertible_to<const O&, OO>
 constexpr operator in_in_out_result<II1, II2, OO>() const &;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -2284,7 +2284,7 @@ template<class II1, class II2, class OO>
   requires std::convertible_to<I1, II1> && std::convertible_to<I2,
       II2> && std::convertible_to<O, OO>
 constexpr operator in_in_out_result<II1, II2, OO>() &&;'''
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "ranges::in_in_result"
@@ -2301,14 +2301,14 @@ template<class II1, class II2>
   requires std::convertible_to<const I1&,
                                II1> && std::convertible_to<const I2&, II2>
 constexpr operator in_in_result<II1, II2>() const &;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class II1, class II2>
   requires std::convertible_to<I1, II1> && std::convertible_to<I2, II2>
 constexpr operator in_in_result<II1, II2>() &&;'''
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "ranges::in_out_out_result"
@@ -2326,7 +2326,7 @@ template<class II, class OO1, class OO2>
                                II> && std::convertible_to<const O1&,
       OO1> && std::convertible_to<const O2&, OO2>
 constexpr operator in_out_out_result<II, OO1, OO2>() const &;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -2334,7 +2334,7 @@ template<class II, class OO1, class OO2>
   requires std::convertible_to<I, II> && std::convertible_to<O1,
       OO1> && std::convertible_to<O2, OO2>
 constexpr operator in_out_out_result<II, OO1, OO2>() &&;'''
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "ranges::in_out_result"
@@ -2351,14 +2351,14 @@ template<class I2, class O2>
   requires std::convertible_to<const I&,
                                I2> && std::convertible_to<const O&, O2>
 constexpr operator in_out_result<I2, O2>() const &;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class I2, class O2>
   requires std::convertible_to<I, I2> && std::convertible_to<O, O2>
 constexpr operator in_out_result<I2, O2>() &&;'''
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "ranges::in_value_result"
@@ -2374,14 +2374,14 @@ text  = '''
 template<class I2, class T2>
   requires convertible_to<const I&, I2> && convertible_to<const T&, T2>
 constexpr operator in_value_result<I2, T2>() const &;'''
-since = "C++98"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<class I2, class T2>
   requires convertible_to<I, I2> && convertible_to<T, T2>
 constexpr operator in_value_result<I2, T2>() &&;'''
-since = "C++98"
+since = "C++23"
 
 [[name]]
 name = "ranges::inplace_merge"
@@ -2790,14 +2790,14 @@ text  = '''
 template<class T2>
   requires std::convertible_to<const T&, T2>
 constexpr operator min_max_result<T2>() const &;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class T2>
   requires std::convertible_to<T, T2>
 constexpr operator min_max_result<T2>() &&;'''
-since = "C++98"
+since = "C++20"
 
 [[name]]
 name = "ranges::minmax"
@@ -3013,14 +3013,14 @@ text  = '''
 template<class O2, class T2>
   requires convertible_to<const O&, O2> && convertible_to<const T&, T2>
 constexpr operator out_value_result<O2, T2>() const &;'''
-since = "C++98"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<class O2, class T2>
   requires convertible_to<O, O2> && convertible_to<T, T2>
 constexpr operator out_value_result<O2, T2>() &&;'''
-since = "C++98"
+since = "C++23"
 
 [[name]]
 name = "ranges::partial_sort"

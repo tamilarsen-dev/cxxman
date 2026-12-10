@@ -160,65 +160,65 @@ since = "C++23"
 text  = '''
 template<>
 constexpr bool enable_nonlocking_formatter_optimization<CharT> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<>
 constexpr bool enable_nonlocking_formatter_optimization<CharT*> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<>
 constexpr bool enable_nonlocking_formatter_optimization<const
     CharT*> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<std::size_t N>
 constexpr bool enable_nonlocking_formatter_optimization<CharT[N]> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<class Traits, class Alloc>
 constexpr bool enable_nonlocking_formatter_optimization<std::basic_string<
     CharT, Traits, Alloc>> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<class Traits>
 constexpr bool enable_nonlocking_formatter_optimization<
     std::basic_string_view<CharT, Traits>> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<>
 constexpr bool enable_nonlocking_formatter_optimization<ArithmeticT> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<>
 constexpr bool enable_nonlocking_formatter_optimization<
     std::nullptr_t> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<>
 constexpr bool enable_nonlocking_formatter_optimization<void*> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<>
 constexpr bool enable_nonlocking_formatter_optimization<const void*> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
@@ -226,7 +226,7 @@ template<class Rep, class Period>
 constexpr bool enable_nonlocking_formatter_optimization<
     std::chrono::duration<Rep,
     Period>> = enable_nonlocking_formatter_optimization<Rep>;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
@@ -234,7 +234,7 @@ template<class Duration>
 constexpr bool enable_nonlocking_formatter_optimization<
     std::chrono::zoned_time<Duration,
                             const std::chrono::time_zone*>> = true;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
@@ -242,7 +242,7 @@ template<class... Ts>
 constexpr bool enable_nonlocking_formatter_optimization<std::pair<
     Ts...>> = (enable_nonlocking_formatter_optimization<std::remove_cvref_t<
         Ts>> && ...);'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
@@ -250,14 +250,14 @@ template<class... Ts>
 constexpr bool enable_nonlocking_formatter_optimization<std::tuple<
     Ts...>> = (enable_nonlocking_formatter_optimization<std::remove_cvref_t<
         Ts>> && ...);'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<class T, class Container>
 constexpr bool enable_nonlocking_formatter_optimization<std::queue<T,
     Container>> = false;'''
-since = "C++20"
+since = "C++23"
 
 [[name]]
 name = "format"
@@ -626,7 +626,7 @@ since = "C++23"
 text  = '''
 template<std::range_format K, ranges::input_range R, class CharT>
 struct /*range-default-formatter*/;'''
-since = "C++20"
+since = "C++23"
 
 [[name]]
 name = "make_format_args"

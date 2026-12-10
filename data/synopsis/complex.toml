@@ -542,13 +542,13 @@ since = "C++11"
 text  = '''
 template<class FloatingPoint>
 std::complex<FloatingPoint> proj(FloatingPoint f);'''
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 std::complex<double> proj(Integer i);'''
-since = "C++98"
+since = "C++11"
 
 [[name]]
 name = "real"

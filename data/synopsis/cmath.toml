@@ -136,14 +136,14 @@ name = "acosh"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ acosh(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double acosh(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -198,14 +198,14 @@ name = "asinh"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ asinh(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double asinh(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -351,14 +351,14 @@ name = "atanh"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ atanh(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double atanh(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -419,14 +419,14 @@ name = "cbrt"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ cbrt(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double cbrt(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -566,13 +566,13 @@ name = "copysign"
 text  = '''
 constexpr /*floating-point-type*/
 copysign(/*floating-point-type*/ mag, /*floating-point-type*/ sgn);'''
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double copysign(Integer mag, Integer sgn);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++23"]
 
 [[name]]
@@ -867,14 +867,14 @@ name = "erf"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ erf(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double erf(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -882,14 +882,14 @@ name = "erfc"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ erfc(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double erfc(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -944,14 +944,14 @@ name = "exp2"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ exp2(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double exp2(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -1018,14 +1018,14 @@ name = "expm1"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ expm1(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double expm1(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -1081,13 +1081,13 @@ name = "fdim"
 text  = '''
 constexpr /*floating-point-type*/
 fdim(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double fdim(Integer x, Integer y);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++23"]
 
 [[name]]
@@ -1176,13 +1176,13 @@ name = "fmax"
 text  = '''
 constexpr /*floating-point-type*/
 fmax(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double fmax(Integer x, Integer y);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++23"]
 
 [[name]]
@@ -1208,13 +1208,13 @@ name = "fmin"
 text  = '''
 constexpr /*floating-point-type*/
 fmin(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double fmin(Integer x, Integer y);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++23"]
 
 [[name]]
@@ -1681,14 +1681,14 @@ name = "lgamma"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ lgamma(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double lgamma(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -1815,14 +1815,14 @@ name = "log1p"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ log1p(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double log1p(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -1846,14 +1846,14 @@ name = "log2"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ log2(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double log2(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -1877,13 +1877,13 @@ name = "logb"
 
 [[name.decl]]
 text  = "constexpr /*floating-point-type*/ logb(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double logb(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++23"]
 
 [[name]]
@@ -2040,13 +2040,13 @@ name = "nearbyint"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ nearbyint(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double nearbyint(Integer num);'''
-since = "C++98"
+since = "C++11"
 
 [[name]]
 name = "nearbyintf"
@@ -2175,13 +2175,13 @@ name = "remainder"
 text  = '''
 constexpr /*floating-point-type*/
 remainder(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double remainder(Integer x, Integer y);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++23"]
 
 [[name]]
@@ -2642,14 +2642,14 @@ name = "tgamma"
 
 [[name.decl]]
 text  = "/*floating-point-type*/ tgamma(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double tgamma(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++26"]
 
 [[name]]
@@ -2673,13 +2673,13 @@ name = "trunc"
 
 [[name.decl]]
 text  = "constexpr /*floating-point-type*/ trunc(/*floating-point-type*/ num);"
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 double trunc(Integer num);'''
-since = "C++98"
+since = "C++11"
 attrs = ["constexpr C++23"]
 
 [[name]]

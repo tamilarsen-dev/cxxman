@@ -10,8 +10,9 @@ Rules (PLAN §14, 2026-12-05):
   (`(until C++11)` followed by `(since C++11)`) keeps only the newer form, so
   our (1), (2) match the page's. A number whose every form was removed keeps
   its last form with `removed`.
-- `since` is the first form's mark, else the header's standard, else C++98; rows
-  newer than model.hpp's latest_std are left out. Attributes kept:
+- `since` is the first form's mark, but never older than the header's standard
+  or the name's own `since` in names.tsv (a page may leave a mark out), else
+  C++98; rows newer than model.hpp's latest_std are left out. Attributes kept:
   `constexpr C++NN` and `deprecated C++NN`.
 - Formatting: no spaces inside `< >` and `( )`, one space between words,
   `template<…>` on its own line, continuation lines re-aligned; a
@@ -421,7 +422,11 @@ def sync(fetch: up.Fetcher, only: set[str] | None, log=sys.stderr):
     header_since = sync_index.parse_header_list(fetch.page("header") or "")
     newest = up.latest_std()
     by_header: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    name_since: dict[tuple[str, str], str] = {}
     for r in rows:
+        if r.since:
+            name_since[(r.header, r.name)] = _later(name_since.get((r.header, r.name), r.since),
+                                                     r.since)
         if only is None or r.header in only:
             if r.url not in by_header[r.header][r.name]:
                 by_header[r.header][r.name].append(r.url)
@@ -439,8 +444,9 @@ def sync(fetch: up.Fetcher, only: set[str] | None, log=sys.stderr):
                     if page is None:
                         report.append(f"! {name}\t<{header}>\t{url}: page not found")
                         continue
-                    got, notes = select(up.declarations(page), header, name,
-                                        header_since.get(header, "C++98"), newest)
+                    floor = _later(header_since.get(header, "C++98"),
+                                   name_since.get((header, name), "C++98"))
+                    got, notes = select(up.declarations(page), header, name, floor, newest)
                     for n in notes:
                         report.append(f"! {name}\t<{header}>\t{n}")
                     for d in got:

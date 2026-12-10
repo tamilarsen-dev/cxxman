@@ -37,11 +37,11 @@ since = "C++26"
 text  = '''
 struct /*callback-type*/ { explicit
     /*callback-type*/(never_stop_token, auto&&) noexcept {} };'''
-since = "C++20"
+since = "C++26"
 
 [[name.decl]]
 text  = "bool operator==(const never_stop_token&) const = default;"
-since = "C++20"
+since = "C++26"
 
 [[name]]
 name = "nostopstate"

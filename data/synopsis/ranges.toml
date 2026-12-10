@@ -1721,26 +1721,26 @@ text  = '''
 template<class... Rs>
 using /*concat-reference-t*/ = ranges::common_reference_t<
     ranges::range_reference_t<Rs>...>;'''
-since = "C++20"
+since = "C++26"
 
 [[name.decl]]
 text  = '''
 template<class... Rs>
 using /*concat-value-t*/ = std::common_type_t<ranges::range_value_t<Rs>...>;'''
-since = "C++20"
+since = "C++26"
 
 [[name.decl]]
 text  = '''
 template<class... Rs>
 using /*concat-rvalue-reference-t*/ = ranges::common_reference_t<
     ranges::range_rvalue_reference_t<Rs>...>;'''
-since = "C++20"
+since = "C++26"
 
 [[name.decl]]
 text  = '''
 template<class Ref, class RRef, class It>
 concept /*concat-indirectly-readable-impl*/ = /* see description */;'''
-since = "C++20"
+since = "C++26"
 
 [[name]]
 name = "views::counted"
@@ -2119,21 +2119,21 @@ text  = '''
 template<class V>
 concept /*slide-caches-nothing*/ = ranges::random_access_range<
     V> && ranges::sized_range<V>;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<class V>
 concept /*slide-caches-last*/ = !/*slide-caches-nothing*/<
     V> && ranges::bidirectional_range<V> && ranges::common_range<V>;'''
-since = "C++20"
+since = "C++23"
 
 [[name.decl]]
 text  = '''
 template<class V>
 concept /*slide-caches-first*/ = !/*slide-caches-nothing*/<
     V> && !/*slide-caches-last*/<V>;'''
-since = "C++20"
+since = "C++23"
 
 [[name]]
 name = "views::split"

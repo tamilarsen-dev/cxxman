@@ -728,7 +728,7 @@ typename std::common_type<duration<Rep1, Period1>,
                           duration<Rep2, Period2>>::type constexpr
 operator+(const duration<Rep1, Period1>& lhs,
           const duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -747,14 +747,14 @@ text  = '''
 template<class C, class D1, class R2, class P2>
 constexpr time_point<C, std::common_type_t<D1, duration<R2, P2>>>
 operator+(const time_point<C, D1>& pt, const duration<R2, P2>& d);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class R1, class P1, class C, class D2>
 constexpr time_point<C, std::common_type_t<duration<R1, P1>, D2>>
 operator+(const duration<R1, P1>& d, const time_point<C, D2>& pt);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -839,7 +839,7 @@ typename std::common_type<duration<Rep1, Period1>,
                           duration<Rep2, Period2>>::type constexpr
 operator-(const duration<Rep1, Period1>& lhs,
           const duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -858,14 +858,14 @@ text  = '''
 template<class C, class D1, class R2, class P2>
 constexpr time_point<C, std::common_type_t<D1, duration<R2, P2>>>
 operator-(const time_point<C, D1>& pt, const duration<R2, P2>& d);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class C, class D1, class D2>
 constexpr std::common_type_t<D1, D2>
 operator-(const time_point<C, D1>& pt_lhs, const time_point<C, D2>& pt_rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -934,7 +934,7 @@ text  = '''
 template<class Rep1, class Period, class Rep2>
 duration<typename std::common_type<Rep1, Rep2>::type, Period> constexpr
 operator/(const duration<Rep1, Period>& d, const Rep2& s);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -942,7 +942,7 @@ template<class Rep1, class Period1, class Rep2, class Period2>
 typename std::common_type<Rep1, Rep2>::type constexpr
 operator/(const duration<Rep1, Period1>& lhs,
           const duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1038,14 +1038,14 @@ text  = '''
 template<class Rep1, class Period1, class Rep2, class Period2>
 constexpr bool operator<(const std::chrono::duration<Rep1, Period1>& lhs,
                          const std::chrono::duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class Rep1, class Period1, class Rep2, class Period2>
 constexpr bool operator<=(const std::chrono::duration<Rep1, Period1>& lhs,
                           const std::chrono::duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1104,14 +1104,14 @@ text  = '''
 template<class Clock, class Dur1, class Dur2>
 constexpr bool operator<(const std::chrono::time_point<Clock, Dur1>& lhs,
                          const std::chrono::time_point<Clock, Dur2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class Clock, class Dur1, class Dur2>
 constexpr bool operator<=(const std::chrono::time_point<Clock, Dur1>& lhs,
                           const std::chrono::time_point<Clock, Dur2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1259,7 +1259,7 @@ text  = '''
 template<class Rep1, class Period1, class Rep2, class Period2>
 constexpr bool operator<=(const std::chrono::duration<Rep1, Period1>& lhs,
                           const std::chrono::duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1304,7 +1304,7 @@ text  = '''
 template<class Clock, class Dur1, class Dur2>
 constexpr bool operator<=(const std::chrono::time_point<Clock, Dur1>& lhs,
                           const std::chrono::time_point<Clock, Dur2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1428,7 +1428,7 @@ text  = '''
 template<class Rep1, class Period1, class Rep2, class Period2>
 constexpr bool operator==(const std::chrono::duration<Rep1, Period1>& lhs,
                           const std::chrono::duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1478,7 +1478,7 @@ text  = '''
 template<class Clock, class Dur1, class Dur2>
 constexpr bool operator==(const std::chrono::time_point<Clock, Dur1>& lhs,
                           const std::chrono::time_point<Clock, Dur2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1524,14 +1524,14 @@ text  = '''
 template<class Rep1, class Period1, class Rep2, class Period2>
 constexpr bool operator>(const std::chrono::duration<Rep1, Period1>& lhs,
                          const std::chrono::duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class Rep1, class Period1, class Rep2, class Period2>
 constexpr bool operator>=(const std::chrono::duration<Rep1, Period1>& lhs,
                           const std::chrono::duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1566,14 +1566,14 @@ text  = '''
 template<class Clock, class Dur1, class Dur2>
 constexpr bool operator>(const std::chrono::time_point<Clock, Dur1>& lhs,
                          const std::chrono::time_point<Clock, Dur2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
 template<class Clock, class Dur1, class Dur2>
 constexpr bool operator>=(const std::chrono::time_point<Clock, Dur1>& lhs,
                           const std::chrono::time_point<Clock, Dur2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "chrono::operator>="
@@ -1583,7 +1583,7 @@ text  = '''
 template<class Rep1, class Period1, class Rep2, class Period2>
 constexpr bool operator>=(const std::chrono::duration<Rep1, Period1>& lhs,
                           const std::chrono::duration<Rep2, Period2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -1604,7 +1604,7 @@ text  = '''
 template<class Clock, class Dur1, class Dur2>
 constexpr bool operator>=(const std::chrono::time_point<Clock, Dur1>& lhs,
                           const std::chrono::time_point<Clock, Dur2>& rhs);'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "chrono::parse"
@@ -1988,7 +1988,7 @@ name = "formatter<std::chrono::day>"
 text  = '''
 template<class CharT>
 struct formatter<std::chrono::day, CharT>;'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "formatter<std::chrono::duration>"
@@ -1997,7 +1997,7 @@ name = "formatter<std::chrono::duration>"
 text  = '''
 template<class Rep, class Period, class CharT>
 struct formatter<std::chrono::duration<Rep, Period>, CharT>;'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "formatter<std::chrono::file_time>"
@@ -2042,7 +2042,7 @@ name = "formatter<std::chrono::local_time>"
 text  = '''
 template<class Duration, class CharT>
 struct formatter<std::chrono::local_time<Duration>, CharT>;'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "formatter<std::chrono::month>"
@@ -2159,7 +2159,7 @@ name = "formatter<std::chrono::year>"
 text  = '''
 template<class CharT>
 struct formatter<std::chrono::year, CharT>;'''
-since = "C++11"
+since = "C++20"
 
 [[name]]
 name = "formatter<std::chrono::year_month>"

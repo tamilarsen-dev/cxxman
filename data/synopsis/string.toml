@@ -571,7 +571,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++17"
 
 [[name.decl]]
 text  = '''
@@ -590,7 +590,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++17"
 
 [[name.decl]]
 text  = '''
@@ -609,7 +609,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++17"
 
 [[name.decl]]
 text  = '''
@@ -628,7 +628,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++17"
 
 [[name.decl]]
 text  = '''
@@ -647,7 +647,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -656,7 +656,7 @@ template<class CharT, class Traits = std::char_traits<CharT>>
 using basic_string = std::basic_string<CharT, Traits,
     std::pmr::polymorphic_allocator<CharT>>;
 }'''
-since = "C++17"
+since = "C++20"
 
 [[name]]
 name = "pmr::wstring"
@@ -666,7 +666,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++17"
 
 [[name.decl]]
 text  = '''
@@ -899,7 +899,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
@@ -918,7 +918,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++11"
 
 [[name.decl]]
 text  = '''
@@ -937,7 +937,7 @@ text  = '''
 template<class CharT, class Traits = std::char_traits<CharT>,
          class Allocator = std::allocator<CharT>>
 class basic_string;'''
-since = "C++98"
+since = "C++20"
 
 [[name.decl]]
 text  = '''
@@ -946,7 +946,7 @@ template<class CharT, class Traits = std::char_traits<CharT>>
 using basic_string = std::basic_string<CharT, Traits,
     std::pmr::polymorphic_allocator<CharT>>;
 }'''
-since = "C++17"
+since = "C++20"
 
 [[name]]
 name = "wstring"
