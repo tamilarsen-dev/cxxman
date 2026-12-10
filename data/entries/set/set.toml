@@ -1,0 +1,122 @@
+id         = "set"
+name       = "std::set"
+kind       = "class"
+header     = "set"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+complexity = "O(log n) find, insert and erase"
+summary    = "Sorted collection of unique keys. Iterates in order."
+tags       = ["unique values", "ordered set", "treeset", "sorted unique", "container"]
+url        = "container/set"
+verified   = 2026-12-10
+see_also   = ["unordered_set", "multiset", "flat_set", "map"]
+
+[[signature]]
+text = "set<Key>"
+
+[[signature]]
+text = "set<Key, Compare>"
+note = "custom order, e.g. std::greater<>"
+
+[[member_group]]
+title   = "Lookup"
+members = ["find", "contains", "count", "lower_bound", "upper_bound", "equal_range"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["insert", "emplace", "erase", "extract", "merge", "clear"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[member_group]]
+title   = "Non-members"
+members = ["std::erase_if"]
+since   = "C++20"
+
+[[example]]
+code    = "std::set<int> s{3, 1, 3, 2};"
+comment = "{1, 2, 3}"
+
+[[example]]
+code    = "auto [it, added] = s.insert(4);"
+comment = "added: was it new?"
+
+[[example]]
+code    = "if (s.contains(2)) { /* ... */ }"
+comment = "membership"
+std     = "C++20"
+
+[[example]]
+code    = "s.erase(1);"
+comment = "by value"
+
+[[gotcha]]
+level = "warn"
+text  = "elements are const: erase and re-insert to change one"
+
+[[gotcha]]
+level = "warn"
+text  = "std::find on a set is O(n): call s.find() or s.contains()"
+
+[[gotcha]]
+level = "perf"
+text  = "a node per element: sorted vector or flat_set is often faster"
+
+[test]
+chain    = true
+includes = ["set"]
+
+[page]
+description = """
+Keys kept sorted by Compare (std::less<Key> by default), each at most
+once; usually a red-black tree. Two keys are the same when neither is
+less than the other, so Compare decides uniqueness, not ==. Iteration
+goes in order, so lower_bound and upper_bound answer range queries.
+multiset allows repeated keys. (2) is the same set with a
+std::pmr::polymorphic_allocator."""
+invalidates = """
+insert and emplace: nothing; erase: only the erased elements. Nodes
+stay put, so iterators and references live until their element goes."""
+notes       = [
+  "insert returns {iterator, bool}: false if the key was already there",
+  "Compare must be a strict weak ordering: never <=",
+]
+
+[[page.history]]
+std  = "C++14"
+text = "heterogeneous lookup with a transparent Compare"
+
+[[page.history]]
+std  = "C++17"
+text = "extract, merge; pmr::set"
+
+[[page.history]]
+std  = "C++20"
+text = "contains; std::erase_if; <=> replaces <"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <set>
+
+int main() {
+    std::set<int> s{5, 1, 4, 1, 5};
+    auto [it, added] = s.insert(4);
+    std::cout << s.size() << ' ' << added << " |";
+    for (int x : s) std::cout << ' ' << x;
+    auto lo = s.lower_bound(2);  // first key >= 2
+    std::cout << " | " << *lo << '\\n';
+}"""
+output = """
+3 0 | 1 4 5 | 4
+"""

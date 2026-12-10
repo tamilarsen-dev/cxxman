@@ -5,10 +5,13 @@ container/array	rev:191239	2026-12-10	agent
 container/deque	rev:188712	2026-12-10	agent
 container/list	rev:188714	2026-12-10	agent
 container/map	rev:188717	2026-12-10	agent
+container/set	rev:188715	2026-12-10	agent
 container/span	rev:182834	2026-12-10	agent
 container/unordered_map	rev:188563	2026-12-10	agent
+container/unordered_set	rev:188719	2026-12-10	agent
 container/vector	rev:188710	2026-12-04	agent
 container/vector/erase	rev:119433	2026-12-04	agent
+string/basic_string	rev:186925	2026-12-10	agent
 string/basic_string_view	rev:185233	2026-12-10	agent
 utility/optional	rev:188895	2026-12-04	agent
 utility/pair	rev:181396	2026-12-10	agent

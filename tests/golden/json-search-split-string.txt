@@ -14,6 +14,13 @@ exit 0
     },
     {
       "target": "card",
+      "name": "string",
+      "header": "string",
+      "summary": "Owning, growable sequence of char, always '\\0'-terminated.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "string_view",
       "header": "string_view",
       "summary": "Read-only view of characters owned elsewhere. Copying never allocates.",
@@ -42,13 +49,6 @@ exit 0
     },
     {
       "target": "index",
-      "name": "string",
-      "header": "string",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
       "name": "to_string",
       "header": "stacktrace",
       "summary": null,
@@ -63,15 +63,15 @@ exit 0
     },
     {
       "target": "index",
-      "name": "basic_string",
-      "header": "string",
+      "name": "views::split",
+      "header": "ranges",
       "summary": null,
       "headers": 1
     },
     {
       "target": "index",
-      "name": "views::split",
-      "header": "ranges",
+      "name": "format_string",
+      "header": "format",
       "summary": null,
       "headers": 1
     }

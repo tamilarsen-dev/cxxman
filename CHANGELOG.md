@@ -14,10 +14,13 @@ Each with its man-style page and a program built and run in CI.
 - `<deque>`: deque
 - `<list>`: list
 - `<map>`: map
+- `<set>`: set
 - `<span>`: span
+- `<string>`: string
 - `<string_view>`: string_view
 - `<tuple>`: tuple
 - `<unordered_map>`: unordered_map
+- `<unordered_set>`: unordered_set
 - `<utility>`: pair
 
 ### Updated cards

@@ -1,0 +1,118 @@
+id         = "unordered_set"
+name       = "std::unordered_set"
+kind       = "class"
+header     = "unordered_set"
+since      = "C++11"
+badges     = ["constexpr C++26"]
+complexity = "O(1) average find, insert, erase; O(n) worst case"
+summary    = "Hash set of unique keys. Fast membership test, no order."
+tags       = ["hashset", "hash set", "unique values", "membership", "seen set"]
+url        = "container/unordered_set"
+verified   = 2026-12-10
+see_also   = ["set", "unordered_map", "unordered_multiset", "hash"]
+
+[[signature]]
+text = "unordered_set<Key>"
+
+[[signature]]
+text = "unordered_set<Key, Hash>"
+note = "custom key: give a hash or specialize std::hash"
+
+[[member_group]]
+title   = "Lookup"
+members = ["find", "contains", "count", "equal_range"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["insert", "emplace", "erase", "extract", "merge", "clear"]
+
+[[member_group]]
+title   = "Buckets"
+members = ["reserve", "rehash", "load_factor", "max_load_factor", "bucket_count"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[example]]
+code    = "std::unordered_set<std::string> seen;"
+comment = "empty"
+
+[[example]]
+code    = "if (seen.insert(\"a\").second) { /* first time */ }"
+comment = "insert and test"
+
+[[example]]
+code    = "bool has = seen.contains(\"a\");"
+comment = "membership"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "iteration order is unspecified and changes after a rehash"
+
+[[gotcha]]
+level = "warn"
+text  = "insert may rehash: iterators die, but refs and pointers stay valid"
+
+[[gotcha]]
+level = "perf"
+text  = "a weak hash puts many keys in one bucket: lookup degrades to O(n)"
+
+[test]
+chain    = true
+includes = ["unordered_set", "string"]
+
+[page]
+description = """
+Keys grouped into buckets by their hash, each key at most once. Lookup
+hashes the key and searches one bucket: O(1) on average, O(n) if many
+keys share a bucket. There is no order. Keys are const in the set: erase
+and re-insert to change one. A key type needs std::hash and == (or a
+Hash and KeyEqual you pass). (2) is the same set with a
+std::pmr::polymorphic_allocator."""
+invalidates = """
+insert, emplace: all iterators if they rehash, else none; erase: only
+the erased element. References survive rehashing."""
+notes       = [
+  "insert returns {iterator, bool}: false if the key was already there",
+  "Equal keys must give equal hashes, or lookups silently fail",
+  "reserve(n) makes room for n keys without a rehash",
+]
+
+[[page.history]]
+std  = "C++17"
+text = "extract, merge; pmr::unordered_set"
+
+[[page.history]]
+std  = "C++20"
+text = "contains; heterogeneous lookup; std::erase_if"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+std    = "C++20"
+code   = """
+#include <iostream>
+#include <string>
+#include <unordered_set>
+#include <vector>
+
+int main() {
+    std::vector<std::string> words{"to", "be", "or", "not", "to", "be"};
+    std::unordered_set<std::string> seen;
+    int dups = 0;
+    for (const auto& w : words)
+        if (!seen.insert(w).second) ++dups;
+    std::cout << seen.size() << ' ' << dups << ' ';
+    std::cout << seen.contains("or") << seen.contains("is") << '\\n';
+}"""
+output = """
+4 2 10
+"""

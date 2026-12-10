@@ -1,0 +1,129 @@
+id         = "string"
+name       = "std::string"
+kind       = "class"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+complexity = "O(1) index, amortized O(1) append at the end"
+summary    = "Owning, growable sequence of char, always '\\0'-terminated."
+tags       = ["str", "text", "char array", "std string", "string class", "concatenate"]
+url        = "string/basic_string"
+verified   = 2026-12-10
+aliases    = ["basic_string", "wstring"]
+see_also   = ["string_view", "to_string", "stoi", "format", "getline"]
+
+[[signature]]
+text = "string s{\"text\"};"
+
+[[signature]]
+text = "string(n, ch)"
+note = "n copies of ch; braces would make 2 chars"
+
+[[signature]]
+text  = "\"text\"s"
+since = "C++14"
+note  = "a std::string literal (std::literals)"
+
+[[member_group]]
+title   = "Access"
+members = ["operator[]", "at", "front", "back", "c_str", "data"]
+
+[[member_group]]
+title   = "Size"
+members = ["size", "length", "empty", "reserve", "capacity", "resize"]
+
+[[member_group]]
+title   = "Modify"
+members = ["append", "operator+=", "push_back", "insert", "erase", "replace", "clear"]
+
+[[member_group]]
+title   = "Search"
+members = ["find", "rfind", "find_first_of", "find_last_of", "find_first_not_of"]
+
+[[member_group]]
+title   = "Pieces"
+members = ["substr", "compare", "starts_with", "ends_with", "contains"]
+
+[[example]]
+code    = "std::string s = \"hello\";\ns += \" world\";"
+comment = "append"
+
+[[example]]
+code    = "auto pos = s.find(\"world\");\nif (pos != std::string::npos) s.erase(pos);"
+comment = "find, then cut"
+
+[[example]]
+code    = "std::string part = s.substr(1, 3);"
+comment = "copy of chars 1..3"
+
+[[example]]
+code    = "bool yes = s.starts_with(\"he\");"
+comment = "prefix test"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "s[i] is unchecked; s.at(i) throws std::out_of_range"
+
+[[gotcha]]
+level = "warn"
+text  = "find returns npos on a miss, not -1 as an int: compare with npos"
+
+[[gotcha]]
+level = "ub"
+text  = "c_str() and data() pointers die when the string is modified"
+
+[[gotcha]]
+level = "warn"
+text  = "\"a\" + \"b\" adds two arrays and fails: write std::string(\"a\") + \"b\""
+
+[test]
+chain    = true
+includes = ["string"]
+
+[page]
+description = """
+A contiguous sequence of char that owns its storage and grows as
+needed. A '\\0' always follows the last character, so c_str() and
+data() can go to C functions. It is basic_string<char>; wstring,
+u8string, u16string and u32string are the same template for other
+character types. (2) is the same with std::pmr::polymorphic_allocator."""
+notes       = [
+  "s[s.size()] is valid and is the '\\0'; changing it is undefined",
+  "substr(pos) throws std::out_of_range if pos > size()",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "contiguous and '\\0'-terminated; to_string, stoi"
+
+[[page.history]]
+std  = "C++17"
+text = "pmr::string; conversion to string_view"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; starts_with, ends_with; std::erase, erase_if"
+
+[[page.history]]
+std  = "C++23"
+text = "contains; resize_and_overwrite; *_range members"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "key=value";
+    auto eq = s.find('=');
+    std::string key = s.substr(0, eq);
+    std::string value = s.substr(eq + 1);
+    value += '!';
+    std::cout << key << ' ' << value << ' ' << s.size() << '\\n';
+    std::cout << (s.find('#') == std::string::npos) << '\\n';
+}"""
+output = """
+key value! 9
+1
+"""

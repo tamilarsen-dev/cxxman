@@ -3,6 +3,7 @@ name       = "std::map"
 kind       = "class"
 header     = "map"
 since      = "C++98"
+badges     = ["constexpr C++26"]
 complexity = "O(log n) find, insert and erase"
 summary    = "Sorted key-value map with unique keys. Iterates in key order."
 tags       = ["dictionary", "associative array", "ordered map", "treemap", "key value", "sorted map"]
@@ -95,10 +96,6 @@ notes       = [
 ]
 
 [[page.history]]
-std  = "C++11"
-text = "emplace, emplace_hint; allocator-aware"
-
-[[page.history]]
 std  = "C++14"
 text = "heterogeneous lookup with a transparent Compare"
 
@@ -109,6 +106,10 @@ text = "try_emplace, insert_or_assign, extract, merge; pmr::map"
 [[page.history]]
 std  = "C++20"
 text = "contains; std::erase_if; <=> replaces <"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
 
 [program]
 std    = "C++20"
