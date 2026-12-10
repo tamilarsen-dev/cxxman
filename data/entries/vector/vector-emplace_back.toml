@@ -1,0 +1,91 @@
+id         = "vector::emplace_back"
+name       = "std::vector::emplace_back"
+kind       = "member"
+parent     = "vector"
+header     = "vector"
+since      = "C++11"
+badges     = ["constexpr C++20"]
+summary    = "Construct an element in place at the end from constructor args."
+tags       = ["append", "construct in place", "emplace", "add element", "add to end"]
+complexity = "amortized O(1)"
+url        = "container/vector/emplace_back"
+verified   = 2026-12-10
+see_also   = ["vector::push_back", "vector::reserve", "vector"]
+
+[[signature]]
+text = "emplace_back(args...) -> T&"
+note = "returns the new element (C++17)"
+
+[[example]]
+code    = "pts.emplace_back(1, 2);"
+comment = "calls Point(1, 2)"
+
+[[example]]
+code    = "auto& p = pts.emplace_back(3, 4);\np.x += 1;"
+comment = "use the new element"
+
+[[gotcha]]
+level = "warn"
+text  = "runs explicit ctors: on vector<vector<int>>, emplace_back(10) adds 10 0s"
+
+[[gotcha]]
+level = "warn"
+text  = "emplace_back({1, 2}) does not compile: braces cannot be forwarded"
+
+[[gotcha]]
+level = "ub"
+text  = "a reallocation kills every iterator and reference into the vector"
+
+[test]
+includes = ["vector"]
+global   = "struct Point { Point(int x_, int y_) : x{x_}, y{y_} {} int x, y; };"
+prelude  = "std::vector<Point> pts;"
+
+[page]
+description = """
+Builds a new element after the last one directly from args, forwarded
+to T's constructor, so no temporary T is made and moved. If size()
+would exceed capacity(), the elements first move to a larger block.
+For a ready-made T, push_back(std::move(x)) does the same work."""
+returns     = [
+  "a reference to the new element (since C++17; nothing before)",
+]
+throws      = [
+  "what allocation or T's constructor throws; then no effect",
+  "if T's move can throw and T cannot be copied, the state is unspecified",
+]
+requires    = ["T is constructible from args and move-insertable"]
+invalidates = """
+on reallocation (new size > old capacity): all iterators, end() and
+references; otherwise only end()"""
+
+[[page.param]]
+name = "args"
+text = "arguments forwarded to the constructor of T"
+
+[[page.history]]
+std  = "C++17"
+text = "returns a reference to the new element"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> v;
+    v.emplace_back(3, 'x');        // std::string(3, 'x')
+    v.emplace_back("abc", 2);      // std::string("abc", 2)
+    auto& last = v.emplace_back("tail");
+    last += '!';
+    for (const auto& s : v) std::cout << s << ',';
+    std::cout << '\\n';
+}"""
+output = """
+xxx,ab,tail!,
+"""

@@ -1,0 +1,89 @@
+id         = "map::operator[]"
+name       = "std::map::operator[]"
+kind       = "member"
+parent     = "map"
+header     = "map"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+summary    = "Get the value for key, inserting a default one if key is missing."
+tags       = ["subscript", "get or insert", "map access", "set value", "count words"]
+complexity = "O(log n)"
+url        = "container/map/operator_at"
+verified   = 2026-12-10
+see_also   = ["map", "unordered_map"]
+
+[[signature]]
+text = "m[key] -> T&"
+note = "inserts T{} first if key is missing"
+
+[[example]]
+code    = "m[\"b\"] = 2;"
+comment = "insert or overwrite"
+
+[[example]]
+code    = "++m[\"hits\"];"
+comment = "count; starts at 0"
+
+[[example]]
+code    = "int n = m.contains(\"x\") ? m.at(\"x\") : 0;"
+comment = "read without inserting"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "reading m[key] for a missing key inserts it: use find, contains or at"
+
+[[gotcha]]
+level = "warn"
+text  = "not usable on a const map or a const& parameter: use at() or find()"
+
+[[gotcha]]
+level = "warn"
+text  = "T must be default-constructible: else use try_emplace or insert"
+
+[test]
+includes = ["map", "string"]
+prelude  = "std::map<std::string, int> m{{\"a\", 1}};"
+
+[page]
+description = """
+Returns a reference to the value stored under key. If there is no such
+key, it first inserts one with a value-initialized T (0 for numbers, ""
+for strings, T{} in general) and returns a reference to that. So it is
+both a read and a write, which is why it is not const. (2) takes the key
+by rvalue and moves it into the new element. (3) (C++26) looks up any
+type a transparent Compare accepts."""
+returns     = ["a reference to the value for key, inserted if it was missing"]
+throws      = ["what inserting throws (allocation, T's constructor); then no effect"]
+requires    = ["T is default-constructible, Key copy- or move-constructible"]
+invalidates = "nothing: iterators and references to other elements stay valid"
+
+[[page.param]]
+name = "key"
+text = "the key to look up or insert"
+
+[[page.history]]
+std  = "C++11"
+text = "(2) moves an rvalue key"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr; (3) heterogeneous key"
+
+[program]
+code   = """
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> m;
+    m["apple"] = 3;
+    ++m["pear"];                          // inserted as 0, then 1
+    std::cout << m.size() << ' ';
+    int ghost = m["ghost"];               // a read that inserts
+    std::cout << ghost << ' ' << m.size() << ' ' << m["apple"] << '\\n';
+}"""
+output = """
+2 0 3 3
+"""

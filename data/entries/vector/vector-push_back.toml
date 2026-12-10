@@ -1,0 +1,95 @@
+id         = "vector::push_back"
+name       = "std::vector::push_back"
+kind       = "member"
+parent     = "vector"
+header     = "vector"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Append a copy of value, or move it in. May reallocate."
+tags       = ["append", "add element", "push", "add to end", "insert at end"]
+complexity = "amortized O(1)"
+url        = "container/vector/push_back"
+verified   = 2026-12-10
+see_also   = ["vector::emplace_back", "vector::reserve", "vector"]
+
+[[signature]]
+text = "push_back(value)"
+note = "copies an lvalue"
+
+[[signature]]
+text  = "push_back(std::move(value))"
+since = "C++11"
+note  = "moves; value is left valid but unspecified"
+
+[[example]]
+code    = "v.push_back(4);"
+comment = "append"
+
+[[example]]
+code    = "std::string s = \"long text\";\nnames.push_back(std::move(s));"
+comment = "no copy"
+
+[[example]]
+code    = "v.reserve(v.size() + 100);\nfor (int i = 0; i < 100; ++i) v.push_back(i);"
+comment = "one allocation"
+
+[[gotcha]]
+level = "ub"
+text  = "a reallocation kills every iterator and reference into v"
+
+[[gotcha]]
+level = "ub"
+text  = "push_back inside a range-for over the same vector: iterate by index"
+
+[[gotcha]]
+level = "perf"
+text  = "reserve() before every push_back makes growth linear: reserve once"
+
+[test]
+includes = ["vector", "string", "utility"]
+prelude  = "std::vector<int> v{1, 2, 3};\nstd::vector<std::string> names;"
+
+[page]
+description = """
+Adds one element after the last: (1) copy-constructs it from value,
+(2) move-constructs it. If size() would exceed capacity(), the vector
+first moves its elements to a larger block, which is why a series of
+appends costs amortized O(1) each, not O(1) every time."""
+returns     = ["nothing"]
+throws      = [
+  "what allocation or T's copy/move constructor throws; then no effect",
+  "if T's move can throw and T cannot be copied, the state is unspecified",
+]
+invalidates = """
+on reallocation (new size > old capacity): all iterators, end() and
+references; otherwise only end()"""
+
+[[page.param]]
+name = "value"
+text = "the element to append"
+
+[[page.history]]
+std  = "C++11"
+text = "rvalue overload (2) moves"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v;
+    v.reserve(3);
+    const int* before = v.data();
+    for (int i = 1; i <= 3; ++i) v.push_back(i * 10);
+    bool same = v.data() == before;  // no reallocation within capacity
+    for (int x : v) std::cout << x << ' ';
+    std::cout << "| " << v.size() << ' ' << same << '\\n';
+}"""
+output = """
+10 20 30 | 3 1
+"""

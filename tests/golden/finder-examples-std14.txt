@@ -1,4 +1,4 @@
- cxxman ❯ unique                                                                 C++14 · 11 / 2,692
+ cxxman ❯ unique                                                                 C++14 · 11 / 2,697
  [All]  Names  Headers  Recipes  Compares                                           sort: relevance
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌unique                <algorithm> │ std::unique  <algorithm>           C++98 · ⚑ constexpr C++20 │

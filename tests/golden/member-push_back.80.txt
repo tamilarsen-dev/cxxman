@@ -1,8 +1,23 @@
 $ cxxman push_back --width 80 --color never
 exit 0
-std::vector::push_back  <vector>
-  (1) void push_back(const T& value);                    C++98 · constexpr C++20
-  (2) void push_back(T&& value);                         C++11 · constexpr C++20
+std::vector::push_back  <vector>                         C++98 · constexpr C++20
+Append a copy of value, or move it in. May reallocate.
 
-No card yet. Full reference:
-https://en.cppreference.com/cpp/container/vector/push_back
+  push_back(value)
+      copies an lvalue
+  push_back(std::move(value))
+      C++11 · moves; value is left valid but unspecified
+
+  v.push_back(4);                // append
+  std::string s = "long text";   // no copy
+  names.push_back(std::move(s));
+  v.reserve(v.size() + 100);     // one allocation
+  for (int i = 0; i < 100; ++i) v.push_back(i);
+
+  ✗ a reallocation kills every iterator and reference into v
+  ✗ push_back inside a range-for over the same vector: iterate by index
+  ~ reserve() before every push_back makes growth linear: reserve once
+
+amortized O(1)
+see: vector::emplace_back vector::reserve vector
+                                                  cxxman vector::push_back --web

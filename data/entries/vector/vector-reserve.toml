@@ -1,0 +1,82 @@
+id         = "vector::reserve"
+name       = "std::vector::reserve"
+kind       = "member"
+parent     = "vector"
+header     = "vector"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Grow capacity to at least n. Size and elements stay the same."
+tags       = ["capacity", "preallocate", "avoid reallocation", "allocate", "grow"]
+complexity = "at most O(size())"
+url        = "container/vector/reserve"
+verified   = 2026-12-10
+see_also   = ["vector::push_back", "vector", "vector::emplace_back"]
+
+[[signature]]
+text = "reserve(n)"
+note = "never shrinks: see shrink_to_fit()"
+
+[[example]]
+code    = "v.reserve(1000);"
+comment = "room for 1000"
+
+[[example]]
+code    = "v.reserve(v.size() + extra.size());\nfor (int x : extra) v.push_back(x);"
+comment = "one allocation"
+
+[[gotcha]]
+level = "ub"
+text  = "v.reserve(n); v[0] = 1; is out of bounds: reserve adds no elements"
+
+[[gotcha]]
+level = "perf"
+text  = "reserve(size() + 1) before each push_back can reallocate every time"
+
+[[gotcha]]
+level = "warn"
+text  = "a reallocation kills every iterator and reference into v"
+
+[test]
+includes = ["vector"]
+prelude  = "std::vector<int> v{1, 2};\nstd::vector<int> extra{3, 4};"
+
+[page]
+description = """
+If n is greater than capacity(), moves the elements to a new block with
+room for at least n, so later appends up to n elements do not
+reallocate. If n is not greater than capacity(), it does nothing.
+size() and the elements never change: use resize() to add elements."""
+returns     = ["nothing"]
+throws      = [
+  "std::length_error if n > max_size()",
+  "what allocation throws (std::bad_alloc); then no effect",
+  "if T's move can throw and T cannot be copied, the state is unspecified",
+]
+invalidates = """
+if it reallocates (n > capacity()): all iterators, end() and
+references; otherwise nothing"""
+
+[[page.param]]
+name = "n"
+text = "the minimum capacity wanted, in elements"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    v.reserve(100);
+    std::cout << v.size() << ' ' << (v.capacity() >= 100) << ' ';
+    const int* p = v.data();
+    for (int i = 0; i < 97; ++i) v.push_back(i);
+    std::cout << v.size() << ' ' << (p == v.data()) << '\\n';
+}"""
+output = """
+3 1 100 1
+"""

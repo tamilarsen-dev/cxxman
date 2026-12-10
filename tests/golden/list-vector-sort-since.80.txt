@@ -4,6 +4,7 @@ erase                    <vector>  function  C++20
 erase_if                 <vector>  function  C++20
 operator<=>              <vector>  function  C++20
 hash<std::vector<bool>>  <vector>  class     C++11
+vector::emplace_back     <vector>  member    C++11
 operator!=               <vector>  function  C++98
 operator<                <vector>  function  C++98
 operator<=               <vector>  function  C++98
@@ -13,9 +14,10 @@ operator>=               <vector>  function  C++98
 swap                     <vector>  function  C++98
 vector                   <vector>  class     C++98
 vector::erase            <vector>  member    C++98
+vector::push_back        <vector>  member    C++98
+vector::reserve          <vector>  member    C++98
 vector<bool>             <vector>  class     C++98
 vector::clear            <vector>  member
 vector::pop_back         <vector>  member
-vector::push_back        <vector>  member
 
-17 names
+19 names

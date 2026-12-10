@@ -13,15 +13,16 @@ Each with its man-style page and a program built and run in CI.
 - `<array>`: array
 - `<deque>`: deque
 - `<list>`: list
-- `<map>`: map
+- `<map>`: map, map::operator[]
 - `<set>`: set
 - `<span>`: span
-- `<string>`: string
+- `<string>`: string, string::find, string::substr
 - `<string_view>`: string_view
 - `<tuple>`: tuple
 - `<unordered_map>`: unordered_map
 - `<unordered_set>`: unordered_set
 - `<utility>`: pair
+- `<vector>`: vector::push_back, vector::emplace_back, vector::reserve
 
 ### Updated cards
 

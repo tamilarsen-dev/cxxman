@@ -27,6 +27,20 @@ exit 0
       "headers": 1
     },
     {
+      "target": "card",
+      "name": "string::find",
+      "header": "string",
+      "summary": "Find the first occurrence of a substring or char. npos if absent.",
+      "headers": 1
+    },
+    {
+      "target": "card",
+      "name": "string::substr",
+      "header": "string",
+      "summary": "Copy count chars starting at pos into a new string. Clamps count.",
+      "headers": 1
+    },
+    {
       "target": "recipe",
       "name": "string-to-number",
       "header": null,
@@ -58,20 +72,6 @@ exit 0
       "target": "index",
       "name": "pmr::string",
       "header": "string",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "views::split",
-      "header": "ranges",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "format_string",
-      "header": "format",
       "summary": null,
       "headers": 1
     }

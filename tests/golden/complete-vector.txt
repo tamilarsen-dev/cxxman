@@ -1,6 +1,8 @@
 $ cxxman --complete vector::
 exit 0
 vector::clear
+vector::emplace_back
 vector::erase
 vector::pop_back
 vector::push_back
+vector::reserve

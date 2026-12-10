@@ -1,0 +1,113 @@
+id         = "string::find"
+name       = "std::string::find"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Find the first occurrence of a substring or char. npos if absent."
+tags       = ["search", "indexof", "index of", "contains", "substring search", "strstr"]
+url        = "string/basic_string/find"
+verified   = 2026-12-10
+see_also   = ["string::substr", "string", "string_view", "search"]
+
+[[signature]]
+text = "find(str, pos = 0) -> size_type"
+note = "str: string, string_view, const char*"
+
+[[signature]]
+text = "find(ch, pos = 0) -> size_type"
+
+[[signature]]
+text = "find(ptr, pos, n) -> size_type"
+note = "the first n chars of ptr"
+
+[[example]]
+code    = "auto i = s.find(\"lo\");\nif (i != std::string::npos) { /* ... */ }"
+comment = "test the result"
+
+[[example]]
+code    = "auto at = s.find('l', 3);"
+comment = "search from index 3"
+
+[[example]]
+code    = "for (auto i = s.find('l'); i != std::string::npos;\n     i = s.find('l', i + 1)) { /* ... */ }"
+comment = "every match"
+
+[[gotcha]]
+level = "warn"
+text  = "a miss returns npos, a huge size_t: never test with if (s.find(x))"
+
+[[gotcha]]
+level = "warn"
+text  = "int i = s.find(x) narrows npos: keep the result as auto or size_t"
+
+[[gotcha]]
+level = "warn"
+text  = "find_first_of(\"ab\") finds a or b; find(\"ab\") finds the pair"
+
+[test]
+includes = ["string"]
+prelude  = "std::string s = \"hello world\";"
+
+[page]
+description = """
+Searches s from index pos onward for the first place where the
+characters of str (1), ptr[0..n) (2), the C string ptr (3), the char ch
+(4), or a string_view-like t (5) appear, and returns that index. An
+empty needle is found at pos if pos <= size()."""
+returns     = [
+  "the index where the match starts, or npos if there is none",
+]
+throws      = [
+  "(1), (4) none (noexcept)",
+  "(5) only if converting t to a string_view throws",
+]
+requires    = [
+  "(2) [ptr, ptr + n) is a valid range",
+  "(3) ptr points to a '\\0'-terminated string",
+]
+
+[[page.param]]
+name = "str, ptr, ch, t"
+text = "what to look for"
+
+[[page.param]]
+name = "pos"
+text = "the index to start at; past the end means no match"
+
+[[page.param]]
+name = "n"
+text = "(2) how many characters of ptr to match"
+
+[[page.history]]
+std  = "C++11"
+text = "(1) and (4) are noexcept"
+
+[[page.history]]
+std  = "C++17"
+text = "(5) any type convertible to string_view"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "a,b,,c";
+    std::size_t count = 0;
+    auto i = s.find(',');
+    while (i != std::string::npos) {
+        ++count;
+        i = s.find(',', i + 1);
+    }
+    std::cout << count << ' ' << s.find("b,") << ' ';
+    std::cout << (s.find('x') == std::string::npos) << '\\n';
+}"""
+output = """
+3 2 1
+"""

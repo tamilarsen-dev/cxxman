@@ -72,9 +72,10 @@ TEST_CASE("a bare member name") {
 
   // Only one class has it: go straight there.
   const auto builtin = Catalog::builtin();
-  r = resolve(builtin, "push_back");
+  r = resolve(builtin, "pop_back");
   REQUIRE(r.what == What::Index);
-  CHECK(builtin.index[static_cast<std::size_t>(r.rows[0])].name == "vector::push_back");
+  CHECK(builtin.index[static_cast<std::size_t>(r.rows[0])].name == "vector::pop_back");
+  CHECK(id_of(builtin, resolve(builtin, "push_back")) == "vector::push_back");
 }
 
 TEST_CASE("did you mean") {

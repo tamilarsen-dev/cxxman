@@ -86,6 +86,12 @@ exit 0
       "since": null
     },
     {
+      "name": "vector::emplace_back",
+      "card": true,
+      "kind": "member",
+      "since": "C++11"
+    },
+    {
       "name": "vector::erase",
       "card": true,
       "kind": "member",
@@ -99,9 +105,15 @@ exit 0
     },
     {
       "name": "vector::push_back",
-      "card": false,
+      "card": true,
       "kind": "member",
-      "since": null
+      "since": "C++98"
+    },
+    {
+      "name": "vector::reserve",
+      "card": true,
+      "kind": "member",
+      "since": "C++98"
     },
     {
       "name": "vector<bool>",

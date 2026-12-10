@@ -13,9 +13,11 @@ operator>=               <vector>  function  C++98
 swap                     <vector>  function  C++98
 vector                   <vector>  class     C++98
 vector::clear            <vector>  member
+vector::emplace_back     <vector>  member    C++11
 vector::erase            <vector>  member    C++98
 vector::pop_back         <vector>  member
-vector::push_back        <vector>  member
+vector::push_back        <vector>  member    C++98
+vector::reserve          <vector>  member    C++98
 vector<bool>             <vector>  class     C++98
 
-17 names
+19 names

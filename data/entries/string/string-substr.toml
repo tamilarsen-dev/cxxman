@@ -1,0 +1,92 @@
+id         = "string::substr"
+name       = "std::string::substr"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Copy count chars starting at pos into a new string. Clamps count."
+tags       = ["substring", "slice", "cut", "part of string", "left", "mid"]
+complexity = "O(count)"
+url        = "string/basic_string/substr"
+verified   = 2026-12-10
+see_also   = ["string::find", "string_view", "string"]
+
+[[signature]]
+text = "substr(pos = 0, count = npos) -> string"
+note = "count is a length, not an end index"
+
+[[example]]
+code    = "auto head = s.substr(0, 5);"
+comment = "first 5 chars"
+
+[[example]]
+code    = "auto tail = s.substr(6);"
+comment = "from index 6 to end"
+
+[[example]]
+code    = "std::string_view v{s};\nauto word = v.substr(0, 5);"
+comment = "no copy"
+
+[[gotcha]]
+level = "warn"
+text  = "the 2nd argument is a length: substr(2, 5) is s[2..6], not s[2..4]"
+
+[[gotcha]]
+level = "warn"
+text  = "pos > size() throws std::out_of_range; pos == size() gives \"\""
+
+[[gotcha]]
+level = "perf"
+text  = "every call allocates a copy: slice a std::string_view instead"
+
+[test]
+includes = ["string", "string_view"]
+prelude  = "std::string s = \"hello world\";"
+
+[page]
+description = """
+Returns a new string with the characters [pos, pos + count) of s. If
+count runs past the end (count == npos does), it stops at size(). The
+original is not changed. (2), called on an rvalue string, may reuse its
+storage instead of copying."""
+returns     = [
+  "a new string with the selected characters; empty if pos == size()",
+]
+throws      = [
+  "std::out_of_range if pos > size()",
+  "what allocation throws; then no effect",
+]
+
+[[page.param]]
+name = "pos"
+text = "index of the first character to copy; must be <= size()"
+
+[[page.param]]
+name = "count"
+text = "how many characters at most; npos means to the end"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++23"
+text = "&& overload (2) moves out of a temporary string"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "2026-12-10";
+    std::string year = s.substr(0, 4);
+    std::string day = s.substr(8);
+    std::string month = s.substr(5, 2);
+    std::cout << day << '/' << month << '/' << year << ' ';
+    std::cout << s.substr(10).empty() << '\\n';
+}"""
+output = """
+10/12/2026 1
+"""
