@@ -187,7 +187,9 @@ General rules:
   are; page fields add what the card has no room for.
 - Refer to overloads by number, `(1)`, `(2)`, `(1-2)`, in the order the
   page's SYNOPSIS shows them: the `data/synopsis/` declarations when
-  there are any, else the card's signatures.
+  there are any, else the card's signatures. A single item has no
+  number, so write no `(1)`. The linter rejects a number SYNOPSIS does
+  not show.
 - Facts, not standardese. Write "comp is a strict weak ordering", not
   the standard's wording. No "shall"; no "the behavior is undefined if"
   on every line: PRECONDITIONS already means "broken = undefined".

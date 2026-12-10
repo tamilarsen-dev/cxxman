@@ -50,9 +50,9 @@ description = """
 Returns a reference to the value stored under key. If there is no such
 key, it first inserts one with a value-initialized T (0 for numbers, ""
 for strings, T{} in general) and returns a reference to that. So it is
-both a read and a write, which is why it is not const. (2) takes the key
-by rvalue and moves it into the new element. (3) (C++26) looks up any
-type a transparent Compare accepts."""
+both a read and a write, which is why it is not const. An rvalue key
+is moved into the new element. With a transparent Compare (C++26), key
+can be any type that compares with Key."""
 returns     = ["a reference to the value for key, inserted if it was missing"]
 throws      = ["what inserting throws (allocation, T's constructor); then no effect"]
 requires    = ["T is default-constructible, Key copy- or move-constructible"]
@@ -64,11 +64,11 @@ text = "the key to look up or insert"
 
 [[page.history]]
 std  = "C++11"
-text = "(2) moves an rvalue key"
+text = "an rvalue key is moved in"
 
 [[page.history]]
 std  = "C++26"
-text = "constexpr; (3) heterogeneous key"
+text = "constexpr; any key type a transparent Compare accepts"
 
 [program]
 code   = """

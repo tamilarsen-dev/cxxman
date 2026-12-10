@@ -52,24 +52,25 @@ prelude  = "std::string s = \"hello world\";"
 
 [page]
 description = """
-Searches s from index pos onward for the first place where the
-characters of str (1), ptr[0..n) (2), the C string ptr (3), the char ch
-(4), or a string_view-like t (5) appear, and returns that index. An
-empty needle is found at pos if pos <= size()."""
+Searches s from index pos onward for the first place where str (1), the
+char ch (2) or the first n chars of ptr (3) appear, and returns that
+index. str can be a string, a '\\0'-terminated const char*, or (C++17)
+anything convertible to string_view. An empty needle is found at pos if
+pos <= size()."""
 returns     = [
   "the index where the match starts, or npos if there is none",
 ]
 throws      = [
-  "(1), (4) none (noexcept)",
-  "(5) only if converting t to a string_view throws",
+  "(1) with a string, (2): none (noexcept)",
+  "(1) with a string_view-like str: only if converting it throws",
 ]
 requires    = [
-  "(2) [ptr, ptr + n) is a valid range",
-  "(3) ptr points to a '\\0'-terminated string",
+  "(1) a const char* str points to a '\\0'-terminated string",
+  "(3) [ptr, ptr + n) is a valid range",
 ]
 
 [[page.param]]
-name = "str, ptr, ch, t"
+name = "str, ch, ptr"
 text = "what to look for"
 
 [[page.param]]
@@ -78,15 +79,15 @@ text = "the index to start at; past the end means no match"
 
 [[page.param]]
 name = "n"
-text = "(2) how many characters of ptr to match"
+text = "(3) how many characters of ptr to match"
 
 [[page.history]]
 std  = "C++11"
-text = "(1) and (4) are noexcept"
+text = "noexcept for a string str (1) and for ch (2)"
 
 [[page.history]]
 std  = "C++17"
-text = "(5) any type convertible to string_view"
+text = "(1) takes any type convertible to string_view"
 
 [[page.history]]
 std  = "C++20"

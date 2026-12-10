@@ -317,6 +317,25 @@ TEST_CASE("page: history must agree with constexpr badges") {
             .has("but the card has no badge 'constexpr C++20'"));
 }
 
+TEST_CASE("page: overload numbers must be ones SYNOPSIS shows") {
+  auto described = [](std::string c, std::string_view text) {
+    return replace(std::move(c), "description = \"Frobs x.\"", "description = \"" + std::string(text) + "\"");
+  };
+  // Two signatures: (1), (2), (1-2) are fine; (3) and (2, 3) are not.
+  CHECK(run({described(paged(card), "(1) frobs x, (2) x and y, (1-2) both.")}).diags.errors() == 0);
+  CHECK(run({described(paged(card), "(3) frobs.")}).has("overload number (3) but SYNOPSIS shows 2 items"));
+  CHECK(run({described(paged(card), "Frobs (2, 3).")}).has("overload number (2, 3)"));
+  // A call and a standard in parentheses are not overload numbers.
+  CHECK(run({described(paged(card), "Like frob(3) (C++26) (see below).")}).diags.errors() == 0);
+  // One signature: SYNOPSIS has no numbers at all.
+  CHECK(run({replace(card + page_only, "Frobs x.", "(1) frobs x.")})
+            .has("overload number (1) but SYNOPSIS shows one unnumbered item"));
+  // Declarations, when there are any, set the count, not the signatures.
+  constexpr std::string_view two = "[[name]]\nname = \"frob\"\n\n[[name.decl]]\ntext = \"void frob(int);\"\n"
+                                   "since = \"C++11\"\n\n[[name.decl]]\ntext = \"void frob(long);\"\nsince = \"C++11\"\n";
+  CHECK(run({replace(card + page_only, "Frobs x.", "(2) frobs a long.")}, "2026-11-26", two).diags.errors() == 0);
+}
+
 TEST_CASE("program: main, output budget") {
   const auto p = paged(card);
   CHECK(run({replace(p, "int main() { frob(1); }", "void g() {}")}).has("program code needs 'int main('"));

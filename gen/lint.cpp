@@ -329,6 +329,73 @@ class Linter {
     if (e.signatures.size() <= 1 && !declared(e))
       d_.warn(e.loc, "one [[signature]] and no declarations in data/synopsis/<" + e.header +
                          ">.toml: SYNOPSIS will be thin");
+    overload_numbers(e);
+  }
+
+  // How many items SYNOPSIS numbers: the declarations of the id and aliases
+  // in the card's header (as the page shows them), else the signatures. One
+  // item gets no number.
+  std::size_t synopsis_items(const Entry& e) const {
+    std::vector<std::string_view> names{e.id};
+    for (const auto& a : e.aliases)
+      names.push_back(std::string_view(a).starts_with("std::") ? std::string_view(a).substr(5)
+                                                                : std::string_view(a));
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < names.size(); ++i) {
+      if (std::find(names.begin(), names.begin() + static_cast<std::ptrdiff_t>(i), names[i]) !=
+          names.begin() + static_cast<std::ptrdiff_t>(i))
+        continue;
+      for (const auto& s : data_.synopses)
+        if (s.header == e.header && s.name == names[i]) n += s.decls.size();
+    }
+    if (n == 0) n = e.signatures.size();
+    return n < 2 ? 0 : n;
+  }
+
+  // Every overload number in page text, "(2)", "(1-2)", "(3, 5)", must be one
+  // SYNOPSIS shows. A "(" right after a name is a call, "f(2)", and is skipped.
+  void overload_numbers(const Entry& e) {
+    const std::size_t items = synopsis_items(e);
+    auto check = [&](std::string_view text, const Loc& at) {
+      for (std::size_t open = text.find('('); open != std::string_view::npos;
+           open = text.find('(', open + 1)) {
+        if (open > 0) {
+          const char before = text[open - 1];
+          if (std::isalnum(static_cast<unsigned char>(before)) || before == '_') continue;
+        }
+        const auto close = text.find(')', open);
+        if (close == std::string_view::npos) return;
+        const auto inside = text.substr(open + 1, close - open - 1);
+        if (inside.empty() || !std::isdigit(static_cast<unsigned char>(inside.front())) ||
+            inside.find_first_not_of("0123456789-, ") != std::string_view::npos)
+          continue;
+        std::size_t top = 0, v = 0;
+        for (char c : inside) {
+          if (std::isdigit(static_cast<unsigned char>(c))) {
+            v = v * 10 + static_cast<std::size_t>(c - '0');
+          } else {
+            top = std::max(top, v);
+            v = 0;
+          }
+        }
+        top = std::max(top, v);
+        if (top > items)
+          d_.error(at, "overload number (" + std::string(inside) + ") but SYNOPSIS shows " +
+                           (items == 0 ? std::string("one unnumbered item")
+                                       : std::to_string(items) + " items"));
+      }
+    };
+    const Page& p = e.page;
+    const Loc& at = p.present ? p.loc : e.loc;
+    check(p.description.value, p.description.loc);
+    check(p.invalidates.value, p.invalidates.loc);
+    for (const auto* list : {&p.returns, &p.throws, &p.preconditions, &p.notes})
+      for (const auto& x : *list) check(x, at);
+    for (const auto& x : p.params) {
+      check(x.name, x.loc);
+      check(x.text, x.loc);
+    }
+    for (const auto& h : p.history) check(h.text, h.loc);
   }
 
   // `constexpr C++20` on the card means a C++20 history row that mentions

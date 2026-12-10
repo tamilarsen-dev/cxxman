@@ -48,8 +48,8 @@ prelude  = "std::string s = \"hello world\";"
 description = """
 Returns a new string with the characters [pos, pos + count) of s. If
 count runs past the end (count == npos does), it stops at size(). The
-original is not changed. (2), called on an rvalue string, may reuse its
-storage instead of copying."""
+original is not changed. Called on an rvalue string (C++23), it may
+reuse that string's storage instead of copying."""
 returns     = [
   "a new string with the selected characters; empty if pos == size()",
 ]
@@ -72,7 +72,7 @@ text = "constexpr"
 
 [[page.history]]
 std  = "C++23"
-text = "&& overload (2) moves out of a temporary string"
+text = "an && overload moves out of a temporary string"
 
 [program]
 code   = """
