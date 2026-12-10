@@ -3,6 +3,7 @@
 #pragma once
 
 #include "app/config.hpp"
+#include "model/lookup.hpp"
 #include "model/model.hpp"
 #include "render/section.hpp"
 #include "render/style.hpp"
@@ -62,6 +63,7 @@ struct Invocation {
   Std new_std = Std::Unknown;  // New
   std::optional<Kind> kind;    // List filter
   Std since = Std::Unknown;    // List filter: since this standard or later
+  std::optional<NameOrder> sort;  // List, Header: --sort
   Show show = Show::Card;      // Card
   bool support = false;        // Card: add the support line (--support)
   bool card = false;           // Card: --card, the card even when view = page

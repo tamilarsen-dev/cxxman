@@ -241,6 +241,9 @@ const std::vector<Case> cases = {
     // --new, --list, --coverage.
     {"new-17", {"--new", "17"}, {60, 80, 100}},
     {"list-vector", {"--list", "--header", "vector"}, {80}},
+    {"list-vector-sort-since", {"--list", "--header", "vector", "--sort", "-since"}, {80}},
+    {"list-vector-sort-name", {"--list", "--header", "vector", "--sort=-name"}, {80}},
+    {"header-algorithm-sort-since", {"-H", "algorithm", "--sort", "since"}, {80}},
     {"coverage", {"--coverage"}, {80}},
     {"coverage-missing-vector", {"--coverage", "--missing", "vector"}, {80}},
     // Shell completion: the scripts, and what they ask --complete for.

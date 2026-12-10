@@ -103,6 +103,81 @@ TEST_CASE("finder uses task search when the query has a space") {
   CHECK(names(m.find("split string"), 1) == std::vector<std::string_view>{"split-string"});
 }
 
+TEST_CASE("finder scopes: Names, Headers, Recipes, Compares; a prefix wins") {
+  using tui::Scope;
+  const auto& m = model();
+  auto kinds = [&](const std::vector<tui::Match>& ms) {
+    std::set<K> out;
+    for (const auto& x : ms) out.insert(m.item(x.item).kind);
+    return out;
+  };
+  CHECK(m.find("", Scope::All).size() == m.size());
+  CHECK(kinds(m.find("", Scope::Names)) == std::set<K>{K::Card, K::Name});
+  CHECK(kinds(m.find("sort", Scope::Names)) == std::set<K>{K::Card, K::Name});
+  CHECK(kinds(m.find("remove duplicates", Scope::Names)) == std::set<K>{K::Card, K::Name});
+  CHECK(kinds(m.find("split string", Scope::Names)).count(K::Recipe) == 0);
+  CHECK(names(m.find("alg", Scope::Headers), 1) == std::vector<std::string_view>{"algorithm"});
+  CHECK(m.find("", Scope::Recipes).size() == 10);
+  CHECK(kinds(m.find("map", Scope::Compares)) == std::set<K>{K::Compare});
+  // A prefix picks the scope, whatever was chosen.
+  CHECK(names(m.find("<alg", Scope::Recipes), 1) == std::vector<std::string_view>{"algorithm"});
+  CHECK(tui::scope_of(" #x", Scope::Names) == Scope::Recipes);
+  CHECK(tui::scope_of("x", Scope::Names) == Scope::Names);
+  CHECK(tui::bare_query(" = map ") == "map");
+}
+
+TEST_CASE("finder header drill-down: the names of one header") {
+  const auto& m = model();
+  const auto all = m.in_header("algorithm", "");
+  const Catalog cat = Catalog::builtin();
+  std::set<std::string_view> expected;
+  for (const auto& n : known_names(cat))
+    if (n.header == "algorithm") expected.insert(n.name);
+  std::set<std::string_view> got;
+  for (const auto& x : all) {
+    CHECK((m.item(x.item).kind == K::Card || m.item(x.item).kind == K::Name));
+    got.insert(m.item(x.item).name);
+  }
+  // Every name of the header, once; a card stands for its aliases there
+  // (sort covers ranges::sort).
+  CHECK(got.size() == all.size());
+  for (auto n : expected) {
+    INFO("name: ", n);
+    CHECK((got.contains(n) || card_for(cat, n) >= 0));
+  }
+  for (auto n : got) CHECK(expected.contains(n));
+  CHECK(!got.contains("ranges::sort"));
+  CHECK(names(all, 2) == std::vector<std::string_view>{"adjacent_find", "all_of"});  // A to Z
+  CHECK(names(m.in_header("algorithm", "stable"), 1) == std::vector<std::string_view>{"stable_sort"});
+  // `swap` is in several headers: it is listed under each of them.
+  CHECK(!m.in_header("utility", "swap").empty());
+  CHECK(m.in_header("nosuchheader", "").empty());
+}
+
+TEST_CASE("finder sorts by name and by standard") {
+  const auto& m = model();
+  auto ms = m.find("", tui::Scope::Names);
+  m.sort(ms, NameOrder::Name);
+  CHECK(names(ms, 1) == std::vector<std::string_view>{"_1"});  // '_' sorts before letters
+  CHECK(std::ranges::is_sorted(ms, [&](const tui::Match& a, const tui::Match& b) {
+    return goes_before(m.item(a.item).name, Std::Unknown, m.item(b.item).name, Std::Unknown, NameOrder::Name);
+  }));
+  m.sort(ms, NameOrder::NameDesc);
+  for (std::size_t i = 1; i < ms.size(); ++i)
+    CHECK_FALSE(goes_before(m.item(ms[i].item).name, Std::Unknown, m.item(ms[i - 1].item).name, Std::Unknown,
+                            NameOrder::NameDesc));
+  m.sort(ms, NameOrder::SinceDesc);
+  // Newest first, then older, then the names whose standard is unknown.
+  bool unknown = false;
+  for (std::size_t i = 1; i < ms.size(); ++i) {
+    const Std a = m.since(ms[i - 1].item), b = m.since(ms[i].item);
+    if (a == Std::Unknown) unknown = true;
+    if (unknown) CHECK(b == Std::Unknown);
+    else if (b != Std::Unknown) CHECK(a >= b);
+  }
+  CHECK(m.since(ms.front().item) >= Std::Cpp26);
+}
+
 // PLAN §10: scoring all keys must take at most 2 ms. Only an optimized build
 // is held to it; a debug build reports the time.
 TEST_CASE("finder benchmark: one query over every key") {

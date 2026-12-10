@@ -46,9 +46,9 @@ constexpr std::string_view help_text =
     "  -s, -k, --search <words>  search by task: cxxman -s remove duplicates\n"
     "  -r, --recipe <words...>   a recipe: cxxman -r split string\n"
     "  -c, --compare <a> <b>     which one to use: cxxman -c map unordered_map\n"
-    "  -H, --header <header>     what a header has: cxxman -H algorithm\n"
+    "  -H, --header <header>     a header's names (also --sort): cxxman -H algorithm\n"
     "  --new <std>               names added in a standard: cxxman --new 17\n"
-    "  --list [--kind K] [--header H] [--since S]\n"
+    "  --list [--kind K] [--header H] [--since S] [--sort name|since]\n"
     "  --coverage [--missing <header>]\n"
     "\n"
     "card:\n"
@@ -575,7 +575,7 @@ int show_header(const Invocation& inv, const Context& ctx, Output& io) {
   }
   if (names.empty() && !h) return no_header(header, all, io);
   if (inv.show == Show::Web) return open_page(render::header_url(header), io);
-  io.out += render::paint(render::header_index(ctx.catalog, header, h, names, v.o), v.style);
+  io.out += render::paint(render::header_index(ctx.catalog, header, h, names, v.o, inv.sort), v.style);
   return 0;
 }
 
@@ -593,6 +593,7 @@ int show_list(const Invocation& inv, const Context& ctx, Output& io) {
     io.err += "cxxman: no names match\n";
     return 1;
   }
+  if (inv.sort) sort_names(names, *inv.sort);
   io.out += render::paint(render::name_list(ctx.catalog, names, v.o), v.style);
   return 0;
 }

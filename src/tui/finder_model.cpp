@@ -39,6 +39,20 @@ bool starts_with_std(std::string_view s) {
 
 }  // namespace
 
+Scope scope_of(std::string_view query, Scope chosen) {
+  const std::string_view q = trim(query);
+  if (q.starts_with('<')) return Scope::Headers;
+  if (q.starts_with('#')) return Scope::Recipes;
+  if (q.starts_with('=')) return Scope::Compares;
+  return chosen;
+}
+
+std::string_view bare_query(std::string_view query) {
+  std::string_view q = trim(query);
+  if (q.starts_with('<') || q.starts_with('#') || q.starts_with('=')) q = trim(q.substr(1));
+  return q;
+}
+
 FinderModel::FinderModel(const Catalog& cat) : cat_(&cat) {
   auto add = [&](K kind, std::int32_t index, std::string_view name, std::string_view header) {
     items_.push_back({kind, index, name, header});
@@ -89,19 +103,59 @@ FinderModel::FinderModel(const Catalog& cat) : cat_(&cat) {
   }
   for (std::size_t i = headers_from_; i < items_.size(); ++i)
     keys_.push_back({items_[i].name, static_cast<std::uint32_t>(i)});
+
+  // The name items of each header: a card stands for its index rows.
+  for (std::size_t i = 0; i < cat.index.size(); ++i) {
+    const IndexName& n = cat.index[i];
+    std::int32_t item = -1;
+    if (n.entry >= 0) {
+      item = entry_item_[static_cast<std::size_t>(n.entry)];
+    } else if (auto it = std::ranges::lower_bound(names_, n.name, {}, &KeyRef::key);
+               it != names_.end() && it->key == n.name) {
+      item = static_cast<std::int32_t>(it->item);
+    }
+    if (item >= 0) by_header_[n.header].push_back(static_cast<std::uint32_t>(item));
+  }
+  for (std::size_t i = 0; i < cat.entries.size(); ++i)
+    by_header_[cat.entries[i].header].push_back(static_cast<std::uint32_t>(entry_item_[i]));
+  for (auto& [header, list] : by_header_) {
+    std::ranges::sort(list, [&](std::uint32_t a, std::uint32_t b) {
+      return goes_before(items_[a].name, Std::Unknown, items_[b].name, Std::Unknown, NameOrder::Name) ||
+             (items_[a].name == items_[b].name && a < b);
+    });
+    const auto twice = std::ranges::unique(list);
+    list.erase(twice.begin(), twice.end());
+  }
 }
 
-std::vector<Match> FinderModel::rank(std::string_view q, Item::Kind only, bool any) const {
-  auto wanted = [&](const Item& it) { return any ? it.kind != K::Header : it.kind == only; };
+Std FinderModel::since(std::uint32_t i) const {
+  const Item& it = items_[i];
+  const auto at = static_cast<std::size_t>(it.index);
+  switch (it.kind) {
+    case K::Card: return cat_->entries[at].since;
+    case K::Name: return cat_->index[at].since;
+    case K::Recipe: case K::Compare: case K::Header: break;
+  }
+  return Std::Unknown;
+}
+
+void FinderModel::sort(std::vector<Match>& ms, NameOrder o) const {
+  std::ranges::stable_sort(ms, [&](const Match& a, const Match& b) {
+    return goes_before(items_[a.item].name, since(a.item), items_[b.item].name, since(b.item), o);
+  });
+}
+
+template <class Wanted>
+std::vector<Match> FinderModel::rank(std::string_view q, Wanted wanted) const {
   std::vector<Match> out;
   if (q.empty()) {
-    for (std::size_t i = 0; i < items_.size(); ++i)
-      if (wanted(items_[i])) out.push_back({static_cast<std::uint32_t>(i), 0});
+    for (std::uint32_t i = 0; i < items_.size(); ++i)
+      if (wanted(i)) out.push_back({i, 0});
     return out;
   }
   std::vector<int> best(items_.size(), 0);
   for (const auto& k : keys_) {
-    if (!wanted(items_[k.item])) continue;
+    if (!wanted(k.item)) continue;
     best[k.item] = std::max(best[k.item], search::fuzzy_score(q, k.key));
   }
   for (std::size_t i = 0; i < best.size(); ++i)
@@ -136,18 +190,43 @@ std::vector<Match> FinderModel::tasks(std::string_view q) const {
   return out;
 }
 
-std::vector<Match> FinderModel::find(std::string_view query) const {
-  std::string_view q = trim(query);
-  if (q.starts_with('<')) {
-    q = trim(q.substr(1));
-    if (q.ends_with('>')) q.remove_suffix(1);
-    return rank(q, K::Header, false);
+std::vector<Match> FinderModel::in_header(std::string_view header, std::string_view query) const {
+  const auto it = by_header_.find(header);
+  if (it == by_header_.end()) return {};
+  const std::vector<std::uint32_t>& list = it->second;
+  const std::string_view q = trim(query);
+  if (q.empty()) {
+    std::vector<Match> out;
+    for (auto i : list) out.push_back({i, 0});
+    return out;
   }
-  if (q.starts_with('#')) return rank(trim(q.substr(1)), K::Recipe, false);
-  if (q.starts_with('=')) return rank(trim(q.substr(1)), K::Compare, false);
-  if (q.find(' ') != std::string_view::npos) return tasks(q);
+  std::vector<char> in(items_.size(), 0);
+  for (auto i : list) in[i] = 1;
+  return rank(q, [&](std::uint32_t i) { return in[i] != 0; });
+}
+
+std::vector<Match> FinderModel::find(std::string_view query, Scope scope) const {
+  scope = scope_of(query, scope);
+  std::string_view q = bare_query(query);
+  auto only = [&](K kind) { return [this, kind](std::uint32_t i) { return items_[i].kind == kind; }; };
+  auto name = [this](std::uint32_t i) { return items_[i].kind == K::Card || items_[i].kind == K::Name; };
+  switch (scope) {
+    case Scope::Headers:
+      if (q.ends_with('>')) q.remove_suffix(1);
+      return rank(q, only(K::Header));
+    case Scope::Recipes: return rank(q, only(K::Recipe));
+    case Scope::Compares: return rank(q, only(K::Compare));
+    case Scope::Names:
+    case Scope::All: break;
+  }
+  if (q.find(' ') != std::string_view::npos) {
+    auto out = tasks(q);
+    if (scope == Scope::Names) std::erase_if(out, [&](const Match& m) { return !name(m.item); });
+    return out;
+  }
   if (starts_with_std(q)) q.remove_prefix(5);
-  return rank(q, K::Card, true);
+  if (scope == Scope::Names) return rank(q, name);
+  return rank(q, [this](std::uint32_t i) { return items_[i].kind != K::Header; });
 }
 
 }  // namespace cxxman::tui

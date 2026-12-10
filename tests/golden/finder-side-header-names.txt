@@ -1,0 +1,17 @@
+ cxxman ❯                                                                                 200 / 200
+ Headers › <algorithm>  backspace: back                                                   sort: A–Z
+╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
+│▌adjacent_find         <algorithm> │ std::adjacent_find  <algorithm>                        C++98 │
+│ all_of                <algorithm> │   (1) template<class ForwardIt>              constexpr C++20 │
+│ any_of                <algorithm> │       ForwardIt adjacent_find(ForwardIt first, ForwardIt     │
+│ binary_search         <algorithm> │           last);                                             │
+│ binary_transform_re…  <algorithm> │   (2) template<class ForwardIt, class BinaryPred>            │
+│ clamp                 <algorithm> │       ForwardIt adjacent_find(ForwardIt first, ForwardIt     │
+│ copy                  <algorithm> │           last, BinaryPred p);                               │
+│ copy_backward         <algorithm> │                                              constexpr C++20 │
+│ copy_if               <algorithm> │   (3) template<class ExecutionPolicy, class ForwardIt>       │
+│ copy_n                <algorithm> │       ForwardIt adjacent_find(ExecutionPolicy&& policy,      │
+│ count                 <algorithm> │           ForwardIt first,                                   │
+╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
+ ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  ^E examples  ^Y copy  ^W web  ^S std  esc quit
+~

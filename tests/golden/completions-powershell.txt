@@ -14,6 +14,7 @@ Register-ArgumentCompleter -Native -CommandName cxxman, cxxman.exe -ScriptBlock 
     { $_ -in '--std', '--new', '--since' } { '11', '14', '17', '20', '23', '26' }
     '--completions' { 'bash', 'zsh', 'fish', 'powershell' }
     '--view' { 'card', 'page' }
+    '--sort' { 'name', '-name', 'since', '-since' }
     { $_ -in '-S', '--section' } { 'synopsis', 'description', 'params', 'returns', 'throws', 'requires', 'invalidates', 'complexity', 'examples', 'program', 'gotchas', 'notes', 'support', 'history', 'see' }
     { $_ -in '--width', '--header', '-H', '--missing', '--kind', '--copy' } { return }
   }

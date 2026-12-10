@@ -3,6 +3,7 @@
 #include "search/fuzzy.hpp"
 
 #include <algorithm>
+#include <compare>
 #include <map>
 #include <tuple>
 
@@ -95,6 +96,39 @@ std::string normalize_header(std::string_view input) {
   if (input.size() >= 2 && input.front() == '<' && input.back() == '>')
     input = input.substr(1, input.size() - 2);
   return std::string(input);
+}
+
+namespace {
+
+// a < b, ignoring ASCII case; equal folded names fall back to bytes.
+bool less_folded(std::string_view a, std::string_view b) {
+  auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+  const auto r = std::lexicographical_compare_three_way(a.begin(), a.end(), b.begin(), b.end(),
+                                                         [&](char x, char y) { return lower(x) <=> lower(y); });
+  return r != 0 ? r < 0 : a < b;
+}
+
+}  // namespace
+
+bool goes_before(std::string_view a, Std as, std::string_view b, Std bs, NameOrder o) {
+  switch (o) {
+    case NameOrder::NameDesc: return less_folded(b, a);
+    case NameOrder::Since:
+    case NameOrder::SinceDesc:
+      if (as == bs) break;
+      if (as == Std::Unknown) return false;
+      if (bs == Std::Unknown) return true;
+      return o == NameOrder::Since ? as < bs : as > bs;
+    case NameOrder::Name: break;
+  }
+  return less_folded(a, b);
+}
+
+void sort_names(std::vector<NameInfo>& names, NameOrder o) {
+  std::ranges::stable_sort(names, [o](const NameInfo& a, const NameInfo& b) {
+    if (a.name == b.name) return a.header < b.header;
+    return goes_before(a.name, a.since, b.name, b.since, o);
+  });
 }
 
 std::string fold(std::string_view s) {

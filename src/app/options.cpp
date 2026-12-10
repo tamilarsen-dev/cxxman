@@ -40,6 +40,7 @@ constexpr Flag flags[] = {
     {"--list", "", "", false, "", true},
     {"--kind", "", "", true, "", true},
     {"--since", "", "", true, "", true},
+    {"--sort", "", "", true, "", true},
     {"--coverage", "", "", false, "", true},
     {"--missing", "", "", true, "", true},
     {"--changelog", "", "", false, "", true},
@@ -400,9 +401,17 @@ bool parse_args(Invocation& inv, std::span<const std::string> args, Source src, 
       inv.new_std = *s;
       a = Action::New;
     } else {
-      // --header, --kind, --since: what they mean depends on the action; see parse().
+      // --header, --kind, --since, --sort: what they mean depends on the action;
+      // see parse().
       if (flag == "--header") {
         inv.header = value;
+      } else if (flag == "--sort") {
+        using P = std::pair<std::string_view, NameOrder>;
+        inv.sort.reset();
+        for (auto [text, order] : {P{"name", NameOrder::Name}, P{"-name", NameOrder::NameDesc},
+                                   P{"since", NameOrder::Since}, P{"-since", NameOrder::SinceDesc}})
+          if (value == text) inv.sort = order;
+        if (!inv.sort) return fail("--sort takes name, -name, since or -since, not '" + value + "'");
       } else if (flag == "--kind") {
         inv.kind = enum_from<Kind>(kind_names, value);
         if (!inv.kind) return fail("--kind must be one of " + kind_list() + ", not '" + value + "'");
@@ -433,6 +442,8 @@ std::string check_action(Invocation& inv, std::span<const std::string> names) {
   }
   if ((inv.kind || inv.since != Std::Unknown) && inv.action != Action::List)
     return std::string(inv.kind ? "--kind" : "--since") + " only filters --list";
+  if (inv.sort && inv.action != Action::List && inv.action != Action::Header) return "--sort orders --list and -H";
+  if (inv.sort && inv.json) return "'--json' and '--sort' do not go together";
   if (inv.action == Action::Search && names.empty()) return "--search needs words to search for";
   if (inv.action == Action::Recipe && names.empty()) return "--recipe needs a recipe id or words";
   if (inv.action == Action::Compare && names.empty()) return "--compare needs two names or a compare id";

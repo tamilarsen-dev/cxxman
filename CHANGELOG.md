@@ -27,6 +27,12 @@ the section of the running version.
 - In the pager, `p` switches between the card and the page of a name and
   keeps your place at the same section; the status line shows `p page`
   or `p card`.
+- The finder has scopes: a bar under the query (`All  Names  Headers
+  Recipes  Compares`), Ctrl-T to move between them. In Headers, Enter
+  lists the header's names and Backspace goes back.
+- The finder can sort: Ctrl-R cycles relevance, A–Z, Z–A and newest
+  standard first. An empty query now lists everything A–Z.
+- `--list` and `-H` take `--sort name|-name|since|-since`.
 - Leaving the pager keeps the screen you were reading in the terminal's
   scrollback (`cxxman vector --page`, then `q`). Config `pager_keep =
   "none"` turns it off; from the finder, `q` returns to the finder as

@@ -10,6 +10,7 @@ _cxxman() {
     --std|--new|--since) words='11 14 17 20 23 26' ;;
     --completions) words='bash zsh fish powershell' ;;
     --view) words='card page' ;;
+    --sort) words='name -name since -since' ;;
     -S|--section) words='synopsis description params returns throws requires invalidates complexity examples program gotchas notes support history see' ;;
     --width|--header|-H|--missing|--kind|--copy|--complete) return ;;
   esac

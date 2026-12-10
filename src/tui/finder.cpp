@@ -68,13 +68,50 @@ Std next_std(Std s) {
 Finder::Finder(const Catalog& cat, const FinderModel& model, FinderSettings s)
     : cat_(&cat), model_(&model), settings_(s), known_(known_names(cat)), page_(s.page) {
   for (const auto& n : known_) ++per_header_[n.header];
-  header_count_ = model.find("<").size();
+  for (std::size_t i = 0; i < scope_total_.size(); ++i) scope_total_[i] = model.find("", static_cast<Scope>(i)).size();
   requery();
 }
 
+Scope Finder::scope() const { return drill_.empty() ? scope_of(query_, scope_) : Scope::Headers; }
+
+Finder::Order Finder::order() const {
+  return order_.value_or(bare_query(query_).empty() ? Order::Name : Order::Relevance);
+}
+
 void Finder::requery() {
-  matches_ = model_->find(query_);
+  matches_ = drill_.empty() ? model_->find(query_, scope_) : model_->in_header(drill_, query_);
+  switch (order()) {
+    case Order::Relevance: break;
+    case Order::Name: model_->sort(matches_, NameOrder::Name); break;
+    case Order::NameDesc: model_->sort(matches_, NameOrder::NameDesc); break;
+    case Order::Newest: model_->sort(matches_, NameOrder::SinceDesc); break;
+  }
   sel_ = top_ = 0;
+}
+
+// Enter on a header: its names, with an empty query.
+void Finder::enter_header(std::string_view header) {
+  saved_query_ = std::move(query_);
+  query_.clear();
+  drill_ = header;
+  drill_total_ = model_->in_header(header, "").size();
+  requery();
+}
+
+// Back to the headers, with the query and the header selected as they were.
+void Finder::leave_header() {
+  const std::string_view header = drill_;
+  drill_ = {};
+  query_ = std::move(saved_query_);
+  saved_query_.clear();
+  requery();
+  for (std::size_t i = 0; i < matches_.size(); ++i) {
+    const Item& it = model_->item(matches_[i].item);
+    if (it.kind == K::Header && it.name == header) {
+      sel_ = i;
+      break;
+    }
+  }
 }
 
 const Item* Finder::selected() const {
@@ -85,19 +122,20 @@ Finder::Layout Finder::layout(term::Size s) const {
   Layout l;
   const std::size_t h = s.rows, w = s.cols;
   const bool preview = preview_on_.value_or(w >= preview_min);
+  // Rows: the query, the scope bar, the list (and preview), the help line.
   if (!preview || h < 8) {
     l.mode = Mode::List;
-    l.list_rows = h > 2 ? h - 2 : 1;
+    l.list_rows = h > 3 ? h - 3 : 1;
     l.list_w = w;
   } else if (w >= side_min) {
     l.mode = Mode::Side;
     // The preview keeps the 60 columns the cards are made for (+ margins).
     l.list_w = std::clamp<std::size_t>(w - 65, 30, 44);
     l.preview_w = w - l.list_w - 3;
-    l.list_rows = l.preview_rows = h - 4;
+    l.list_rows = l.preview_rows = h - 5;
   } else {
     l.mode = Mode::Stacked;
-    const std::size_t room = h - 3;  // the query, the rule and the help line
+    const std::size_t room = h - 4;  // the query, the scope bar, the rule and the help line
     l.list_rows = std::max<std::size_t>(3, room * 2 / 5);
     l.preview_rows = room - l.list_rows;
     l.list_w = l.preview_w = w;
@@ -123,7 +161,10 @@ Finder::Action Finder::handle(const term::Key& k, term::Size s) {
       requery();
       return Action::None;
     case C::Backspace:
-      if (query_.empty()) return Action::None;
+      if (query_.empty()) {
+        if (!drill_.empty()) leave_header();
+        return Action::None;
+      }
       while (!query_.empty() && (static_cast<unsigned char>(query_.back()) & 0xC0u) == 0x80u) query_.pop_back();
       if (!query_.empty()) query_.pop_back();
       requery();
@@ -135,7 +176,13 @@ Finder::Action Finder::handle(const term::Key& k, term::Size s) {
     case C::Home: move(-static_cast<std::ptrdiff_t>(sel_), l.list_rows); return Action::None;
     case C::End: move(static_cast<std::ptrdiff_t>(matches_.size()), l.list_rows); return Action::None;
     case C::Tab: preview_on_ = l.mode == Mode::List; return Action::None;
-    case C::Enter: return selected() ? Action::Open : Action::None;
+    case C::Enter:
+      if (!selected()) return Action::None;
+      if (selected()->kind == K::Header) {
+        enter_header(selected()->name);
+        return Action::None;
+      }
+      return Action::Open;
     case C::Esc: return Action::Quit;
     case C::Resize: move(0, l.list_rows); return Action::None;
     case C::Ctrl: break;
@@ -158,6 +205,21 @@ Finder::Action Finder::handle(const term::Key& k, term::Size s) {
       examples_ = false;
       break;
     case 's': settings_.std = next_std(settings_.std); break;
+    case 't': {  // the next scope; a prefix in the query gave the current one
+      const Scope now = scope();
+      if (!drill_.empty()) {
+        drill_ = {};
+        saved_query_.clear();
+      }
+      if (scope_of(query_, Scope::All) != Scope::All) query_ = std::string(bare_query(query_));
+      scope_ = static_cast<Scope>((static_cast<std::size_t>(now) + 1) % scope_names.size());
+      requery();
+      break;
+    }
+    case 'r':
+      order_ = order() == Order::Newest ? Order::Relevance : static_cast<Order>(static_cast<int>(order()) + 1);
+      requery();
+      break;
     case 'o': return selected() ? Action::Print : Action::None;
     case 'y': return selected() ? Action::Copy : Action::None;
     case 'w': return selected() ? Action::Web : Action::None;
@@ -176,15 +238,45 @@ std::string Finder::paint(const Line& line) const {
 Line Finder::prompt(std::size_t cols) const {
   Line l;
   l.add(" ").add("cxxman", Role::Accent).add(settings_.ascii ? " > " : " ❯ ", Role::Accent).add(query_);
-  const bool headers = !query_.empty() && query_.find_first_not_of(' ') != std::string::npos &&
-                       query_[query_.find_first_not_of(' ')] == '<';
+  const std::size_t total = drill_.empty() ? scope_total_[static_cast<std::size_t>(scope())] : drill_total_;
   Line right;
   if (settings_.std != Std::Unknown)
     right.add(to_string(settings_.std), Role::Newer).add(" " + std::string(render::sym(render::Sym::Dot, settings_.ascii)) + " ", Role::Note);
-  right.add(render::group_digits(matches_.size()) + " / " +
-                render::group_digits(headers ? header_count_ : model_->size()),
-            Role::Note);
+  right.add(render::group_digits(matches_.size()) + " / " + render::group_digits(total), Role::Note);
   right.add(" ");
+  render::put_right(l, right, cols, 2);
+  return l;
+}
+
+// " All  [Names]  Headers  Recipes  Compares" (or the header being browsed),
+// and the order on the right.
+Line Finder::scope_bar(std::size_t cols) const {
+  Line l;
+  l.add(" ");
+  if (!drill_.empty()) {
+    l.add("Headers", Role::Note)
+        .add(settings_.ascii ? " > " : " › ", Role::Note)
+        .add("<" + std::string(drill_) + ">", Role::Header)
+        .add("  backspace: back", Role::Note);
+  } else {
+    const auto now = static_cast<std::size_t>(scope());
+    for (std::size_t i = 0; i < scope_names.size(); ++i) {
+      if (i > 0) l.add("  ");
+      if (i == now)
+        l.add("[" + std::string(scope_names[i]) + "]", Role::Accent);
+      else
+        l.add(scope_names[i], Role::Note);
+    }
+  }
+  std::string_view order;
+  switch (this->order()) {
+    case Order::Relevance: order = "relevance"; break;
+    case Order::Name: order = settings_.ascii ? "A-Z" : "A–Z"; break;
+    case Order::NameDesc: order = settings_.ascii ? "Z-A" : "Z–A"; break;
+    case Order::Newest: order = "newest first"; break;
+  }
+  Line right;
+  right.add("sort: " + std::string(order) + " ", Role::Note);
   render::put_right(l, right, cols, 2);
   return l;
 }
@@ -198,7 +290,8 @@ Line Finder::help(std::size_t cols) const {
   if (!notice_.empty()) return Line().add(" " + render::truncate(notice_, cols > 1 ? cols - 1 : 0, ""), Role::Accent);
   const std::string_view items[] = {settings_.ascii ? "up/down move" : "↑↓ move",
                                     settings_.ascii ? "enter open" : "⏎ open",
-                                    "tab preview", "^E examples", "^Y copy", "^W web", "^S std", "esc quit", "^G page"};
+                                    "^T scope", "^R sort", "^G page", "^E examples", "^Y copy", "^W web", "^S std",
+                                    "esc quit", "tab preview"};
   std::string text;
   for (auto item : items) {
     if (render::display_width(text) + 2 + render::display_width(item) > cols) break;
@@ -326,6 +419,7 @@ std::vector<std::string> Finder::frame(term::Size s) {
   move(0, l.list_rows);  // keep the selection on screen after a resize
   std::vector<std::string> rows;
   rows.push_back(paint(clip(prompt(s.cols), s.cols)));
+  rows.push_back(paint(clip(scope_bar(s.cols), s.cols)));
   const auto items = list(l.list_rows, l.mode == Mode::Side ? l.list_w : s.cols);
   const Box& box = settings_.ascii ? ascii_box : unicode_box;
 

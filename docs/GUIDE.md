@@ -130,8 +130,14 @@ cxxman -c smart pointers       # a compare by its topic
 cxxman -H algorithm            # every name a header has, grouped
 cxxman --new 20                # names a standard added
 cxxman --list --header vector  # a plain list; also --kind and --since
+cxxman --list --since 20 --sort -since   # newest first
 cxxman --coverage              # which headers have cards and declarations
 ```
+
+`--sort` orders `--list` and `-H`: `name` (A–Z, the default), `-name`
+(Z–A), `since` (oldest standard first) or `-since` (newest first); names
+whose standard is not known go last. On `-H` it orders the names inside
+each group.
 
 Today there are 10 recipes (split, trim, join, to lower/upper, read a
 file, read lines, string ↔ number, iterate a map, remove if, sort by key)
@@ -144,13 +150,23 @@ Run `cxxman` with no arguments in a terminal. Type to filter; the
 preview on the right (or below, in narrow terminals) shows the card.
 
 - A query with a space searches by task (`remove dup`).
-- `<` browses headers (`<alg`), `#` shows only recipes, `=` only compares.
+- The bar under the query shows the scope: `All  Names  Headers  Recipes
+  Compares`. Ctrl-T moves to the next one. `<` (headers), `#` (recipes)
+  and `=` (compares) at the start of the query are shortcuts.
+- In Headers, Enter on a header lists its names; Backspace on an empty
+  query goes back.
+- Ctrl-R changes the order: relevance, A–Z, Z–A, newest standard first.
+  Without a query the list starts A–Z; with one, best match first. The
+  order shows at the right of the bar.
 
 | Key | Does |
 |---|---|
 | ↑ ↓, Ctrl-P Ctrl-N, PgUp PgDn, Home End | move |
-| Enter | open the card in the pager; `p` switches card and page, `q` comes back |
+| Enter | open the card in the pager (`p` switches card and page, `q` comes back); on a header, list its names |
 | Ctrl-O | print the card to the terminal and quit |
+| Ctrl-T | next scope: all, names, headers, recipes, compares |
+| Ctrl-R | next order: relevance, A–Z, Z–A, newest first |
+| Backspace (empty query) | from a header's names back to the headers |
 | Tab | show or hide the preview |
 | Ctrl-E | preview all examples |
 | Ctrl-G | preview the page instead of the card |

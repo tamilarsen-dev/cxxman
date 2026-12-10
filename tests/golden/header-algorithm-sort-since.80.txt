@@ -1,0 +1,38 @@
+$ cxxman -H algorithm --sort since --width 80 --color never
+exit 0
+<algorithm>  Generic algorithms over ranges: search, sort, modify, partition.
+
+  Search     binary_search  count  count_if  find  find_if  lower_bound  search
+             upper_bound  all_of  any_of  none_of
+  Sort       nth_element  partial_sort  sort  stable_sort  is_sorted
+  Modify     copy  fill  remove  remove_if  replace  reverse  rotate  transform
+             unique  copy_if  shuffle
+  Min / max  max  max_element  min  min_element  minmax  clamp
+  Other      adjacent_find  copy_backward  equal  equal_range  fill_n  find_end
+             find_first_of  for_each  generate  generate_n  includes
+             inplace_merge  iter_swap  lexicographical_compare  make_heap  merge
+             mismatch  next_permutation  partial_sort_copy  partition  pop_heap
+             prev_permutation  push_heap  random_shuffle  remove_copy
+             remove_copy_if  replace_copy  replace_copy_if  replace_if
+             reverse_copy  rotate_copy  search_n  set_difference
+             set_intersection  set_symmetric_difference  set_union  sort_heap
+             stable_partition  swap  swap_ranges  unique_copy  copy_n
+             find_if_not  is_heap  is_heap_until  is_partitioned  is_permutation
+             is_sorted_until  minmax_element  move  move_backward
+             partition_copy  partition_point  for_each_n  sample
+             lexicographical_compare_three_way  ranges::in_found_result
+             ranges::in_fun_result  ranges::in_in_out_result
+             ranges::in_in_result  ranges::in_out_out_result
+             ranges::in_out_result  ranges::min_max_result  shift_left
+             shift_right  ranges::contains  ranges::contains_subrange
+             ranges::ends_with  ranges::find_last  ranges::find_last_if
+             ranges::find_last_if_not  ranges::fold_left
+             ranges::fold_left_first  ranges::fold_left_first_with_iter
+             ranges::fold_left_with_iter  ranges::fold_right
+             ranges::fold_right_last  ranges::in_value_result
+             ranges::out_value_result  ranges::starts_with
+             binary_transform_result  remove_all
+
++ 87 ranges:: versions of the names above (cxxman --list --header algorithm)
+
+4 of 202 names have cards                              cxxman -H algorithm --web

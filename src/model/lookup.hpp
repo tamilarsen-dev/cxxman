@@ -39,6 +39,17 @@ struct NameInfo {
 // Every (name, header) pair once, sorted by name, then header.
 std::vector<NameInfo> known_names(const Catalog& cat);
 
+// How names are listed: --sort (PLAN §3.1) and the finder's Ctrl-R. Name
+// orders ignore ASCII case; names whose standard is unknown go last in both
+// standard orders, and ties go A to Z.
+enum class NameOrder : std::uint8_t { Name, NameDesc, Since, SinceDesc };
+
+// Whether `a` (with standard `as`) goes before `b` in `o`.
+bool goes_before(std::string_view a, Std as, std::string_view b, Std bs, NameOrder o);
+
+// Sorts `names` by `o` (ties: by header).
+void sort_names(std::vector<NameInfo>& names, NameOrder o);
+
 // "algorithm" for "<algorithm>", " algorithm " or "algorithm".
 std::string normalize_header(std::string_view input);
 

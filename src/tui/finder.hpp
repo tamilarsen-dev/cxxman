@@ -11,6 +11,7 @@
 #include "tui/finder_model.hpp"
 #include "tui/pager.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -34,6 +35,8 @@ class Finder {
  public:
   // What a key asks for beyond moving and typing; the caller carries it out.
   enum class Action : std::uint8_t { None, Quit, Open, Print, Copy, Web };
+  // The list order (Ctrl-R cycles it, PLAN M8.5).
+  enum class Order : std::uint8_t { Relevance, Name, NameDesc, Newest };
 
   // `cat` and `model` must outlive the finder.
   Finder(const Catalog& cat, const FinderModel& model, FinderSettings s);
@@ -56,6 +59,14 @@ class Finder {
   // Whether the preview shows the page instead of the card (Ctrl-G).
   bool page() const { return page_; }
   Std standard() const { return settings_.std; }
+  // What is listed: the query's prefix scope, else the Ctrl-T one; Headers
+  // while a header's names are listed.
+  Scope scope() const;
+  // The order in use: the Ctrl-R one, else relevance with a query and A to Z
+  // without one.
+  Order order() const;
+  // The header whose names are listed (Enter on a header), or "".
+  std::string_view drill() const { return drill_; }
 
   // The selected item in full, painted, for the pager and Ctrl-O: what
   // `cxxman <name>` prints (its examples after Ctrl-E). "" when nothing is
@@ -87,7 +98,10 @@ class Finder {
   Layout layout(term::Size s) const;
   void requery();
   void move(std::ptrdiff_t by, std::size_t rows);
+  void enter_header(std::string_view header);
+  void leave_header();
   render::Line prompt(std::size_t cols) const;
+  render::Line scope_bar(std::size_t cols) const;
   render::Line help(std::size_t cols) const;
   std::vector<render::Line> list(std::size_t rows, std::size_t width) const;
   const std::vector<render::Line>& preview(std::size_t width);
@@ -99,9 +113,14 @@ class Finder {
   FinderSettings settings_;
   std::vector<NameInfo> known_;                       // for header previews
   std::map<std::string_view, std::size_t> per_header_;  // names per header
-  std::size_t header_count_ = 0;
+  std::array<std::size_t, scope_names.size()> scope_total_{};  // items per scope
 
   std::string query_;
+  Scope scope_ = Scope::All;     // Ctrl-T
+  std::optional<Order> order_;   // Ctrl-R; unset: order() picks
+  std::string_view drill_;       // the header whose names are listed
+  std::size_t drill_total_ = 0;  // its names
+  std::string saved_query_;      // the query to go back to from the header
   std::vector<Match> matches_;
   std::size_t sel_ = 0, top_ = 0;
   std::optional<bool> preview_on_;  // unset: on when the screen is 60+ wide

@@ -9,9 +9,9 @@ find:
   -s, -k, --search <words>  search by task: cxxman -s remove duplicates
   -r, --recipe <words...>   a recipe: cxxman -r split string
   -c, --compare <a> <b>     which one to use: cxxman -c map unordered_map
-  -H, --header <header>     what a header has: cxxman -H algorithm
+  -H, --header <header>     a header's names (also --sort): cxxman -H algorithm
   --new <std>               names added in a standard: cxxman --new 17
-  --list [--kind K] [--header H] [--since S]
+  --list [--kind K] [--header H] [--since S] [--sort name|since]
   --coverage [--missing <header>]
 
 card:

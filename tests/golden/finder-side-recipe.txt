@@ -1,4 +1,5 @@
- cxxman ❯ #split                                                                          1 / 2,701
+ cxxman ❯ #split                                                                             1 / 10
+ All  Names  Headers  [Recipes]  Compares                                           sort: relevance
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌split-string  recipe              │ Split a string by a delimiter                         recipe │
 │                                   │ Break "a,b,c" into parts. Pick by standard and ownership     │
@@ -19,7 +20,6 @@
 │                                   │   ! getline drops a trailing empty field: "a,b," gives 2     │
 │                                   │     parts, not 3                                             │
 │                                   │   ! views::split over a string literal keeps its '\0': use   │
-│                                   │     string_view                                              │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
- ↑↓ move  ⏎ open  tab preview  ^E examples  ^Y copy  ^W web  ^S std  esc quit  ^G page
+ ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  ^E examples  ^Y copy  ^W web  ^S std  esc quit
 ~

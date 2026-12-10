@@ -167,6 +167,11 @@ TEST_CASE("discovery usage errors") {
   CHECK(parse_with({"--list", "--kind", "thing"}).error.starts_with("--kind must be one of function, "));
   CHECK(parse_with({"--kind", "class"}).error == "--kind only filters --list");
   CHECK(parse_with({"--since", "17", "sort"}).error == "--since only filters --list");
+  CHECK(parse_with({"--list", "--sort", "-since"}).sort == NameOrder::SinceDesc);
+  CHECK(parse_with({"-H", "vector", "--sort", "name"}).sort == NameOrder::Name);
+  CHECK(parse_with({"--list", "--sort", "size"}).error == "--sort takes name, -name, since or -since, not 'size'");
+  CHECK(parse_with({"sort", "--sort", "name"}).error == "--sort orders --list and -H");
+  CHECK(parse_with({"-H", "vector", "--json", "--sort", "name"}).error == "'--json' and '--sort' do not go together");
   CHECK(parse_with({"-H", "vector", "sort"}).error == "--header shows a header, or filters --list");
   CHECK(parse_with({"-s", "sort", "-H", "vector"}).error == "--header shows a header, or filters --list");
   CHECK(parse_with({"--list", "sort"}).error == "unexpected 'sort'");

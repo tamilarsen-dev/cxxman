@@ -124,9 +124,10 @@ cxxman [options]                        interactive finder (stdout is a tty) / u
 cxxman -s, --search <words...>          task search over cards, recipes, compares, index
 cxxman -r, --recipe <words...>          recipe by id or best search match
 cxxman -c, --compare <a> <b> [<c>]      comparison by subjects, or -c <topic-id>
-cxxman -H, --header <header>            header index
+cxxman -H, --header <header> [--sort O] header index
 cxxman --new <std>                      what's new in a standard (11..26)
-cxxman --list [--kind K] [--header H] [--since S]
+cxxman --list [--kind K] [--header H] [--since S] [--sort O]
+                                        O: name, -name, since (oldest first), -since
 cxxman --coverage [--missing <header>]
 cxxman update [--check] [--pre] [--quiet]
 cxxman check-updates | self-update      v0.3 aliases of `update --check` / `update`
@@ -414,6 +415,7 @@ console handlers).
 
 ```
  cxxman ❯ sort▏                                                     6 / 2,611
+ [All]  Names  Headers  Recipes  Compares                    sort: relevance
 ╭─────────────────────────────┬──────────────────────────────────────────────╮
 │▌sort           <algorithm>  │ std::sort  <algorithm>        C++98 · cexpr20 │
 │ stable_sort    <algorithm>  │ Sort a range in ascending order. Not stable.  │
@@ -422,13 +424,22 @@ console handlers).
 │ is_sorted      <algorithm>  │   sort(first, last, comp)                     │
 │#sort-by-key    recipe       │   ...                                         │
 ╰─────────────────────────────┴──────────────────────────────────────────────╯
- ↑↓ move  ⏎ open  tab preview  ^E examples  ^Y copy  ^W web  ^S std  esc quit
+ ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  ^E examples  ^Y copy  esc quit
 ```
 
 - Input is matched with the fuzzy scorer over card ids, aliases, index
   names, recipes and compares. If the query has a space, task search is
   used instead. Prefixes: `<` browses headers (`<alg`), `#` shows recipes
   only, `=` shows compares only.
+- A scope bar under the prompt: `All  Names  Headers  Recipes  Compares`,
+  the current one in brackets (and color). Ctrl-T moves to the next
+  scope; a prefix in the query picks the scope, and Ctrl-T drops it. In
+  Headers, Enter lists the header's names (a card stands for its
+  aliases there); Backspace on an empty query goes back to the headers
+  with the query as it was. Ctrl-O on a header still prints its index.
+- Ctrl-R cycles the order: relevance, A–Z, Z–A, newest first (by
+  `since`; unknown last). Without a choice it is relevance with a query
+  and A–Z without one. The order is shown at the right of the scope bar.
 - Every keystroke re-renders within one frame (≤ 16 ms for ≈ 3k
   items). Only changed lines are redrawn (diff against the previous
   frame buffer), so there is no flicker.
@@ -438,8 +449,9 @@ console handlers).
   to the finder with the query kept. `Ctrl-O` prints the card to normal
   stdout and exits (for copying from the scrollback).
 - Keys: ↑/↓ or Ctrl-P/N move · PgUp/PgDn · Home/End · Ctrl-U clears ·
-  Ctrl-E examples view · Ctrl-Y copies example 1 · Ctrl-W opens the web
-  page · Ctrl-S cycles `--std` (none/11/14/17/20/23/26) · Esc or Ctrl-C quits.
+  Ctrl-T scope · Ctrl-R order · Ctrl-E examples view · Ctrl-G page view ·
+  Ctrl-Y copies example 1 · Ctrl-W opens the web page · Ctrl-S cycles
+  `--std` (none/11/14/17/20/23/26) · Esc or Ctrl-C quits.
 - Resize events are handled (`SIGWINCH`; `WINDOW_BUFFER_SIZE_EVENT` on
   Windows).
 - Windows input uses `ReadConsoleInputW` (handles arrows and UTF-16
@@ -1551,3 +1563,7 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-05 | `log_misses` (from §13) moves into M8.5 as a config key, not a hidden flag; finder history and editor plugins stay in §13 | The lookup log is M9's bottleneck and misses are its most useful lines; a config key logs every miss without remembering a flag. History needs a second runtime file read (owner's call); editor plugins sit on the existing `--json` and add more after v1 |
 | 2026-12-10 | `p` keeps the place by section: card parts are marked with the page section they stand for, and the pager goes to the same section or the nearest one before it in page order | Line numbers mean nothing across two layouts; sections are what both views share. A card has no DESCRIPTION, so reading it on the page lands on SYNOPSIS, its nearest part |
 | 2026-12-10 | Every quit key (q, Esc, Ctrl-C) keeps the last screen, not only `q`; the pager's status line says `space b scroll` (was `space b page`) | One rule for leaving is easier to remember; "page" next to `p page` would mean two things |
+| 2026-12-10 | Finder scope bar: the current scope in brackets as well as color; Ctrl-T drops a typed prefix (`<`, `#`, `=`) and moves on from the scope it gave | §4.10: no information by color alone. A prefix left in the query would override the new scope and Ctrl-T would seem to do nothing |
+| 2026-12-10 | Enter on a header lists its names (drill-down) instead of paging its index; Ctrl-O still prints the index. In the drill-down a card stands for its aliases (`sort` covers `ranges::sort`) | The owner asked for browsing a header's names; the index stays one key away. One line per card matches the rest of the finder |
+| 2026-12-10 | A–Z ignores ASCII case and is plain byte order otherwise (`_1` comes before `abort`); with a query, A–Z/Z–A/newest sort every fuzzy match, weak ones too | The smallest rule that is predictable; filtering weak matches is the relevance order's job |
+| 2026-12-10 | `--sort since` is oldest first and `-since` newest first (like `name`/`-name`); the finder's standard order is newest first; names with no known standard go last in both; `--sort` with `--json` is a usage error | One sign rule on the CLI; the finder offers the order people browse by (what is new). JSON keeps one stable order for programs |

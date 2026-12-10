@@ -219,15 +219,90 @@ TEST_CASE("finder keys that ask for actions") {
   CHECK(f.handle(ctrl('y'), s) == A::None);
 }
 
+TEST_CASE("finder Ctrl-T cycles the scope; a prefix gives way to it") {
+  using tui::Scope;
+  const term::Size s{24, 100};
+  auto f = finder();
+  CHECK(f.scope() == Scope::All);
+  for (Scope want : {Scope::Names, Scope::Headers, Scope::Recipes, Scope::Compares, Scope::All}) {
+    f.handle(ctrl('t'), s);
+    CHECK(f.scope() == want);
+  }
+  f.handle(ctrl('t'), s);  // Names
+  type(f, "sort", s);
+  for (std::size_t i = 0; i < f.match_count(); ++i) f.handle(key(C::Down), s);
+  CHECK(f.selected()->kind == tui::Item::Kind::Name);  // no recipe or compare at the end
+  // "<alg" is Headers; Ctrl-T drops the '<' and goes on to Recipes.
+  auto g = finder();
+  type(g, "<alg", s);
+  CHECK(g.scope() == Scope::Headers);
+  g.handle(ctrl('t'), s);
+  CHECK(g.scope() == Scope::Recipes);
+  CHECK(g.query() == "alg");
+  CHECK(g.frame(s)[1].find("[Recipes]") != std::string::npos);
+}
+
+TEST_CASE("finder Ctrl-R cycles the order; the default follows the query") {
+  using O = tui::Finder::Order;
+  const term::Size s{24, 100};
+  auto f = finder();
+  CHECK(f.order() == O::Name);  // no query: A to Z
+  CHECK(selected(f) == "_1");
+  type(f, "sort", s);
+  CHECK(f.order() == O::Relevance);
+  CHECK(selected(f) == "sort");
+  f.handle(ctrl('r'), s);
+  CHECK(f.order() == O::Name);
+  CHECK(selected(f) == "allocate_shared_for_overwrite");  // every fuzzy match, A to Z
+  CHECK(f.frame(s)[1].ends_with("sort: A–Z"));
+  f.handle(ctrl('r'), s);
+  CHECK(f.order() == O::NameDesc);
+  f.handle(ctrl('r'), s);
+  CHECK(f.order() == O::Newest);
+  CHECK(f.frame(s)[1].ends_with("sort: newest first"));
+  f.handle(ctrl('r'), s);
+  CHECK(f.order() == O::Relevance);
+  // A chosen order stays when the query changes.
+  f.handle(ctrl('r'), s);
+  f.handle(ctrl('u'), s);
+  CHECK(f.order() == O::Name);
+}
+
+TEST_CASE("finder header drill-down: Enter lists a header's names, Backspace goes back") {
+  const term::Size s{16, 100};
+  auto f = finder();
+  type(f, "<alg", s);
+  CHECK(f.handle(key(C::Enter), s) == A::None);
+  CHECK(f.drill() == "algorithm");
+  CHECK(f.query().empty());
+  CHECK(f.scope() == tui::Scope::Headers);
+  CHECK(selected(f) == "adjacent_find");
+  check_golden("side-header-names", snapshot(f, s));
+  type(f, "stab", s);
+  CHECK(selected(f) == "stable_sort");
+  CHECK(f.handle(key(C::Enter), s) == A::Open);  // a name opens in the pager
+  for (int i = 0; i < 4; ++i) f.handle(key(C::Backspace), s);
+  CHECK(f.drill() == "algorithm");  // the query first
+  f.handle(key(C::Backspace), s);
+  CHECK(f.drill().empty());
+  CHECK(f.query() == "<alg");
+  CHECK(selected(f) == "algorithm");
+  // Ctrl-T leaves the header too.
+  f.handle(key(C::Enter), s);
+  f.handle(ctrl('t'), s);
+  CHECK(f.drill().empty());
+  CHECK(f.scope() == tui::Scope::Recipes);
+}
+
 TEST_CASE("finder Tab turns the preview off and on") {
   auto f = finder();
   type(f, "sort");
   const term::Size wide{16, 100}, narrow{16, 50};
-  CHECK(f.frame(wide)[1].starts_with("╭"));  // side by side
+  CHECK(f.frame(wide)[2].starts_with("╭"));  // side by side
   f.handle(key(C::Tab), wide);
-  CHECK(!f.frame(wide)[1].starts_with("╭"));  // list only
+  CHECK(!f.frame(wide)[2].starts_with("╭"));  // list only
   f.handle(key(C::Tab), wide);
-  CHECK(f.frame(wide)[1].starts_with("╭"));
+  CHECK(f.frame(wide)[2].starts_with("╭"));
   auto g = finder();
   type(g, "sort");
   const auto off = g.frame(narrow);  // under 60: no preview

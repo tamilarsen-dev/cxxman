@@ -173,7 +173,7 @@ Block search_results(const Catalog& cat, std::span<const search::Hit> hits, cons
 }
 
 Block header_index(const Catalog& cat, std::string_view header, const Header* h,
-                   std::span<const NameInfo> names, const Options& o) {
+                   std::span<const NameInfo> names, const Options& o, std::optional<NameOrder> order) {
   Block out;
   Line title;
   title.add(bracket(header), Role::Header, header_url(header));
@@ -194,8 +194,20 @@ Block header_index(const Catalog& cat, std::string_view header, const Header* h,
     return std::ranges::binary_search(grouped, name) ||
            std::ranges::binary_search(names, name, {}, &NameInfo::name);
   };
+  // --sort: by name or by the standard of the header's index row.
+  const auto since_of = [&](std::string_view name) {
+    const auto it = std::ranges::lower_bound(names, name, {}, &NameInfo::name);
+    return it != names.end() && it->name == name ? it->since : Std::Unknown;
+  };
+  const auto sorted = [&](std::vector<std::string_view> v) {
+    if (order)
+      std::ranges::stable_sort(v, [&](std::string_view a, std::string_view b) {
+        return goes_before(a, since_of(a), b, since_of(b), *order);
+      });
+    return v;
+  };
   constexpr std::string_view ranges_prefix = "ranges::";
-  std::vector<Line> rest;
+  std::vector<std::string_view> rest_names;
   std::size_t twins = 0;
   for (std::size_t i = 0; i < names.size(); ++i) {
     const std::string_view name = names[i].name;
@@ -205,7 +217,12 @@ Block header_index(const Catalog& cat, std::string_view header, const Header* h,
       ++twins;
       continue;
     }
-    rest.push_back(name_item(cat, name, names[i].entry));
+    rest_names.push_back(name);
+  }
+  std::vector<Line> rest;
+  for (auto name : sorted(std::move(rest_names))) {
+    const auto it = std::ranges::lower_bound(names, name, {}, &NameInfo::name);
+    rest.push_back(name_item(cat, name, it->entry));
   }
   const std::string_view rest_label = h && !h->groups.empty() ? "Other" : "Names";
   std::size_t label_w = rest.empty() ? 0 : display_width(rest_label);
@@ -217,7 +234,7 @@ Block header_index(const Catalog& cat, std::string_view header, const Header* h,
   if (h)
     for (const auto& g : h->groups) {
       std::vector<Line> items;
-      for (auto n : g.names) items.push_back(name_item(cat, n, card_for(cat, n)));
+      for (auto n : sorted({g.names.begin(), g.names.end()})) items.push_back(name_item(cat, n, card_for(cat, n)));
       group(out, g.title, Role::Plain, items, g.since, col, o);
     }
   if (!rest.empty()) group(out, rest_label, Role::Plain, rest, Std::Unknown, col, o);

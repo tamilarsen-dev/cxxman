@@ -6,6 +6,7 @@
 #include "render/card.hpp"
 #include "search/search.hpp"
 
+#include <optional>
 #include <span>
 #include <string_view>
 
@@ -15,9 +16,12 @@ namespace cxxman::render {
 Block search_results(const Catalog& cat, std::span<const search::Hit> hits, const Options& o);
 
 // `-H`: the header's groups, then its other names. `names` are the known
-// names of that header; `h` is its header file, or null.
+// names of that header, sorted by name; `h` is its header file, or null.
+// `order` (--sort) orders the names in each group; unset, groups keep their
+// written order and the rest go A to Z.
 Block header_index(const Catalog& cat, std::string_view header, const Header* h,
-                   std::span<const NameInfo> names, const Options& o);
+                   std::span<const NameInfo> names, const Options& o,
+                   std::optional<NameOrder> order = {});
 
 // `--list`: one name per line with header, kind and since.
 Block name_list(const Catalog& cat, std::span<const NameInfo> names, const Options& o);
