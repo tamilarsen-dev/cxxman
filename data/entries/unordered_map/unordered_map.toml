@@ -1,0 +1,130 @@
+id         = "unordered_map"
+name       = "std::unordered_map"
+kind       = "class"
+header     = "unordered_map"
+since      = "C++11"
+badges     = ["constexpr C++26"]
+complexity = "O(1) average find, insert, erase; O(n) worst case"
+summary    = "Hash map with unique keys. Fast lookup, no order."
+tags       = ["hashmap", "hash table", "dictionary", "dict", "associative array", "key value"]
+url        = "container/unordered_map"
+verified   = 2026-12-10
+see_also   = ["map", "unordered_set", "unordered_multimap", "hash"]
+
+[[signature]]
+text = "unordered_map<Key, T>"
+
+[[signature]]
+text = "unordered_map<Key, T, Hash>"
+note = "custom key: give a hash or specialize std::hash"
+
+[[signature]]
+text  = "pmr::unordered_map<Key, T>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Access"
+members = ["operator[]", "at"]
+
+[[member_group]]
+title   = "Lookup"
+members = ["find", "contains", "count", "equal_range"]
+
+[[member_group]]
+title   = "Insert"
+members = ["insert", "emplace", "try_emplace", "insert_or_assign"]
+
+[[member_group]]
+title   = "Remove"
+members = ["erase", "extract", "clear"]
+
+[[member_group]]
+title   = "Buckets"
+members = ["reserve", "rehash", "load_factor", "max_load_factor", "bucket_count"]
+
+[[example]]
+code    = "std::unordered_map<std::string, int> m{{\"a\", 1}};"
+comment = "init list"
+
+[[example]]
+code    = "++m[\"hits\"];"
+comment = "insert or update"
+
+[[example]]
+code    = "if (auto it = m.find(\"a\"); it != m.end())\n    it->second += 10;"
+comment = "look up without insert"
+
+[[example]]
+code    = "m.reserve(1000);"
+comment = "avoid rehashing"
+
+[[gotcha]]
+level = "warn"
+text  = "m[key] inserts a default value if key is missing: use find or contains"
+
+[[gotcha]]
+level = "warn"
+text  = "iteration order is unspecified and changes after a rehash"
+
+[[gotcha]]
+level = "warn"
+text  = "insert may rehash: iterators die, but refs and pointers stay valid"
+
+[[gotcha]]
+level = "perf"
+text  = "a weak hash puts many keys in one bucket: lookup degrades to O(n)"
+
+[test]
+chain    = true
+includes = ["unordered_map", "string"]
+
+[page]
+description = """
+Key-value pairs grouped into buckets by the hash of the key, each key at
+most once. Lookup hashes the key and searches one bucket: O(1) on
+average, O(n) if many keys land in the same bucket. There is no order.
+Each element is a std::pair<const Key, T>. A key type needs std::hash
+and == (or a Hash and KeyEqual you pass). (2) is the same map with a
+std::pmr::polymorphic_allocator."""
+invalidates = """
+insert, emplace, operator[]: all iterators if they rehash, else none;
+erase: only the erased element. References survive rehashing."""
+notes       = [
+  "at(key) throws std::out_of_range if the key is missing",
+  "Equal keys must give equal hashes, or lookups silently fail",
+]
+
+[[page.history]]
+std  = "C++17"
+text = "try_emplace, insert_or_assign, extract, merge; pmr"
+
+[[page.history]]
+std  = "C++20"
+text = "contains; heterogeneous lookup; std::erase_if"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+std    = "C++20"
+code   = """
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+int main() {
+    std::unordered_map<std::string, int> age{{"ann", 31}, {"bob", 27}};
+    age["cy"] = 40;
+    age.try_emplace("ann", 99);  // key exists: no change
+    std::cout << age.at("ann") << ' ' << age.size() << ' ';
+    std::cout << age.contains("dan") << ' ' << age.count("bob") << '\\n';
+}"""
+output = """
+31 3 0 1
+"""

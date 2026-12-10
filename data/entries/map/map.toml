@@ -1,0 +1,130 @@
+id         = "map"
+name       = "std::map"
+kind       = "class"
+header     = "map"
+since      = "C++98"
+complexity = "O(log n) find, insert and erase"
+summary    = "Sorted key-value map with unique keys. Iterates in key order."
+tags       = ["dictionary", "associative array", "ordered map", "treemap", "key value", "sorted map"]
+url        = "container/map"
+verified   = 2026-12-10
+see_also   = ["unordered_map", "multimap", "flat_map", "set", "pair"]
+
+[[signature]]
+text = "map<Key, T>"
+
+[[signature]]
+text = "map<Key, T, std::less<>>"
+note = "transparent: find(string_view) on a string key"
+
+[[signature]]
+text  = "pmr::map<Key, T>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Access"
+members = ["operator[]", "at"]
+
+[[member_group]]
+title   = "Lookup"
+members = ["find", "contains", "count", "lower_bound", "upper_bound", "equal_range"]
+
+[[member_group]]
+title   = "Insert"
+members = ["insert", "emplace", "try_emplace", "insert_or_assign"]
+
+[[member_group]]
+title   = "Remove"
+members = ["erase", "extract", "clear"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[example]]
+code    = "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};"
+comment = "init list"
+
+[[example]]
+code    = "m[\"c\"] = 3;\n++m[\"hits\"];"
+comment = "insert or update"
+
+[[example]]
+code    = "if (auto it = m.find(\"a\"); it != m.end())\n    it->second += 10;"
+comment = "look up without insert"
+
+[[example]]
+code    = "for (const auto& [key, value] : m) { /* ... */ }"
+comment = "in key order"
+
+[[gotcha]]
+level = "warn"
+text  = "m[key] inserts a default value if key is missing: use find or contains"
+
+[[gotcha]]
+level = "warn"
+text  = "operator[] does not compile on a const map: use at() or find()"
+
+[[gotcha]]
+level = "perf"
+text  = "for (const pair<K, V>& p : m) copies: the element is pair<const K, V>"
+
+[[gotcha]]
+level = "perf"
+text  = "a node per element: unordered_map or flat_map is often faster"
+
+[test]
+chain    = true
+includes = ["map", "string"]
+
+[page]
+description = """
+Key-value pairs kept sorted by key with Compare (std::less<Key> by
+default), each key at most once; usually a red-black tree. Each element
+is a std::pair<const Key, T>: the key cannot change in place. Iteration
+goes in key order, so lower_bound and upper_bound answer range queries.
+multimap is the same with repeated keys allowed. (2) is the same map
+with a std::pmr::polymorphic_allocator."""
+invalidates = """
+insert and emplace: nothing; erase: only the erased elements. Each node
+stays put, so iterators and references live until their element goes."""
+notes       = [
+  "at(key) throws std::out_of_range if the key is missing",
+  "insert does nothing if the key exists: insert_or_assign overwrites",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "emplace, emplace_hint; allocator-aware"
+
+[[page.history]]
+std  = "C++14"
+text = "heterogeneous lookup with a transparent Compare"
+
+[[page.history]]
+std  = "C++17"
+text = "try_emplace, insert_or_assign, extract, merge; pmr::map"
+
+[[page.history]]
+std  = "C++20"
+text = "contains; std::erase_if; <=> replaces <"
+
+[program]
+std    = "C++20"
+code   = """
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> count;
+    for (std::string w : {"b", "a", "b", "c", "b"}) ++count[w];
+    for (const auto& [word, n] : count) std::cout << word << n << ' ';
+    std::cout << count.contains("z") << ' ' << count.size();
+    auto it = count.lower_bound("b");
+    std::cout << ' ' << it->first << '\\n';
+}"""
+output = """
+a1 b3 c1 0 3 b
+"""

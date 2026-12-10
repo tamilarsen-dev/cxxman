@@ -1,0 +1,125 @@
+id         = "list"
+name       = "std::list"
+kind       = "class"
+header     = "list"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+complexity = "O(1) insert and erase at a known position; no indexing"
+summary    = "Doubly linked list: O(1) insert anywhere, iterators never move."
+tags       = ["linked list", "doubly linked list", "splice", "node", "container"]
+url        = "container/list"
+verified   = 2026-12-10
+see_also   = ["forward_list", "vector", "deque"]
+
+[[signature]]
+text = "list<T>"
+
+[[signature]]
+text  = "pmr::list<T>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Access"
+members = ["front", "back"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["push_front", "push_back", "emplace", "insert", "erase", "pop_front", "pop_back"]
+
+[[member_group]]
+title   = "List operations"
+members = ["splice", "merge", "sort", "unique", "remove", "remove_if", "reverse"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[example]]
+code    = "std::list<int> l{3, 1, 2};"
+comment = "init list"
+
+[[example]]
+code    = "l.sort();"
+comment = "not std::sort"
+
+[[example]]
+code    = "l.remove_if([](int x) { return x > 2; });"
+comment = "really erases"
+
+[[example]]
+code    = "std::list<int> other{9};\nl.splice(l.begin(), other);"
+comment = "move nodes, no copy"
+
+[[gotcha]]
+level = "warn"
+text  = "std::sort does not compile on a list: call l.sort() (stable)"
+
+[[gotcha]]
+level = "perf"
+text  = "one allocation per element and poor cache use: try vector first"
+
+[[gotcha]]
+level = "ub"
+text  = "front(), back(), pop_front(), pop_back() on empty: check empty() first"
+
+[test]
+chain    = true
+includes = ["list"]
+
+[page]
+description = """
+A sequence of T where each element lives in its own node, linked to the
+one before and after it. Inserting, erasing and moving elements at a
+known position is O(1) and never moves other elements, so iterators and
+references to them stay valid. There is no operator[]: reaching the
+n-th element walks n nodes. sort, merge, unique, remove and splice are
+members that relink nodes instead of copying values."""
+invalidates = """
+only iterators and references to the erased elements; splice keeps
+moved elements valid, now pointing into the destination list"""
+notes       = [
+  "size() is O(1) since C++11; it could be linear before",
+  "l.sort() is stable and keeps every iterator valid",
+  "remove and remove_if really erase; std::remove only moves elements",
+  "forward_list is the singly linked, smaller variant",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "emplace members; size() is O(1)"
+
+[[page.history]]
+std  = "C++17"
+text = "pmr::list (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "std::erase, std::erase_if; remove, unique return counts"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range, append_range, prepend_range, assign_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <list>
+
+int main() {
+    std::list<int> l{5, 1, 4};
+    auto it = l.begin();  // points to 5
+    l.push_front(0);
+    l.sort();
+    std::list<int> tail{8, 9};
+    l.splice(l.end(), tail);
+    for (int x : l) std::cout << x << ' ';
+    std::cout << "| " << *it << ' ' << tail.size() << '\\n';
+}"""
+output = """
+0 1 4 5 8 9 | 5 0
+"""

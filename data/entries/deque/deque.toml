@@ -1,0 +1,130 @@
+id         = "deque"
+name       = "std::deque"
+kind       = "class"
+header     = "deque"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+complexity = "O(1) index and at both ends, O(n) in the middle"
+summary    = "Double-ended queue: O(1) push and pop at both ends, indexable."
+tags       = ["double ended queue", "queue", "push front", "ring buffer", "fifo", "container"]
+url        = "container/deque"
+verified   = 2026-12-10
+see_also   = ["vector", "list", "queue", "stack"]
+
+[[signature]]
+text = "deque<T>"
+
+[[signature]]
+text  = "pmr::deque<T>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Access"
+members = ["at", "operator[]", "front", "back"]
+
+[[member_group]]
+title   = "Ends"
+members = ["push_front", "emplace_front", "pop_front", "push_back", "emplace_back", "pop_back"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["insert", "emplace", "erase", "clear", "resize", "swap"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size", "shrink_to_fit"]
+
+[[member_group]]
+title   = "Non-members"
+members = ["std::erase", "std::erase_if"]
+since   = "C++20"
+
+[[example]]
+code    = "std::deque<int> d{2, 3};"
+comment = "init list"
+
+[[example]]
+code    = "d.push_front(1);\nd.push_back(4);"
+comment = "grow at both ends"
+
+[[example]]
+code    = "int first = d.front();\nd.pop_front();"
+comment = "take from the front"
+
+[[gotcha]]
+level = "warn"
+text  = "push at either end kills all iterators; refs and pointers survive"
+
+[[gotcha]]
+level = "warn"
+text  = "not contiguous: no data(), cannot pass &d[0] to a T* API"
+
+[[gotcha]]
+level = "ub"
+text  = "front(), back(), pop_front(), pop_back() on empty: check empty() first"
+
+[[gotcha]]
+level = "perf"
+text  = "even one element allocates a whole block of elements"
+
+[test]
+chain    = true
+includes = ["deque"]
+
+[page]
+description = """
+A sequence of T stored in fixed-size blocks plus an index of blocks, so
+both ends grow and shrink in O(1) without moving the other elements.
+Indexing is O(1) but goes through the index, so it is slower than a
+vector's. Elements are not contiguous. Insert or erase in the middle
+moves elements and is O(n). (2) is the same deque with a
+std::pmr::polymorphic_allocator."""
+invalidates = """
+push or emplace at an end: all iterators, but references stay valid;
+pop: only the removed element. Insert in the middle: everything."""
+notes       = [
+  "std::queue and std::stack use a deque by default",
+  "Growth never copies existing elements, unlike vector",
+  "Block size is implementation-defined",
+  "Allocator::value_type must be T: ill-formed since C++20",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "emplace members, shrink_to_fit; allocator-aware"
+
+[[page.history]]
+std  = "C++17"
+text = "pmr::deque (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "std::erase and std::erase_if; <=> replaces <"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range, append_range, prepend_range, assign_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <deque>
+#include <iostream>
+
+int main() {
+    std::deque<int> d{3, 4};
+    int& ref = d.front();  // stays valid across push at the ends
+    d.push_front(2);
+    d.push_front(1);
+    d.push_back(5);
+    d.pop_back();
+    for (int x : d) std::cout << x << ' ';
+    std::cout << "| " << d[2] << ' ' << ref << '\\n';
+}"""
+output = """
+1 2 3 4 | 3 3
+"""

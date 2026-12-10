@@ -17,7 +17,8 @@ the stable release is still the older Python v0.3.1 until v1.0.0.
 What is there today:
 
 - full cards and pages for `sort`, `unique`, `optional`, `vector`,
-  `vector::erase`, `array`, `span`, `string_view`, `pair` and `tuple`;
+  `vector::erase`, `array`, `deque`, `list`, `map`, `unordered_map`,
+  `span`, `string_view`, `pair` and `tuple`;
 - 10 recipes (split a string, trim, read a file, …) and 6 compares
   (`map` vs `unordered_map`, smart pointers, …);
 - an index of about 3,300 standard-library names, about 2,600 of them

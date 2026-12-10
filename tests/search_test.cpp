@@ -78,7 +78,7 @@ TEST_CASE("search: scores follow PLAN 8.3 (doubled)") {
   // split-string: two id words (30 each), every word matched.
   CHECK(score_of("split string", "split-string") == (30 + 30) * 2 * 3 / 2);
   // An index name without a card: 10 per name word.
-  CHECK(score_of("unordered", "unordered_map") == 10 * 2 * 3 / 2);
+  CHECK(score_of("unordered", "unordered_multiset") == 10 * 2 * 3 / 2);
 }
 
 TEST_CASE("search: an index name in several headers is one result") {

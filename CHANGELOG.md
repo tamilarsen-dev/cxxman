@@ -11,9 +11,13 @@ the section of the running version.
 Each with its man-style page and a program built and run in CI.
 
 - `<array>`: array
+- `<deque>`: deque
+- `<list>`: list
+- `<map>`: map
 - `<span>`: span
 - `<string_view>`: string_view
 - `<tuple>`: tuple
+- `<unordered_map>`: unordered_map
 - `<utility>`: pair
 
 ### Updated cards
