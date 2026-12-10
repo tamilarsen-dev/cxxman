@@ -1,6 +1,8 @@
 #include "sys/paths.hpp"
 
+#include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <string>
 #include <system_error>
 
@@ -95,6 +97,19 @@ std::filesystem::path legacy_cache(const std::function<const char*(const char*)>
   }
 #endif
   return base.empty() ? std::filesystem::path{} : base / "cxxman" / "cxxman.sqlite3";
+}
+
+std::string today() {
+  const std::time_t now = std::time(nullptr);
+  std::tm local{};
+#ifdef _WIN32
+  if (localtime_s(&local, &now) != 0) return {};
+#else
+  if (!localtime_r(&now, &local)) return {};
+#endif
+  char buf[32];
+  std::snprintf(buf, sizeof buf, "%04d-%02d-%02d", local.tm_year + 1900, local.tm_mon + 1, local.tm_mday);
+  return buf;
 }
 
 }  // namespace cxxman::sys

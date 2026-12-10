@@ -80,6 +80,17 @@ void legacy_cache_note(const app::Context& ctx) {
   std::ofstream(marker) << "shown\n";
 }
 
+// Config log_misses (PLAN M8.5): one line per miss, appended to the file,
+// which cxxman never reads. A file it cannot write gets one warning.
+void log_misses(app::Output& io) {
+  if (io.miss_log.empty() || io.misses.empty()) return;
+  const std::filesystem::path path(std::u8string(io.miss_log.begin(), io.miss_log.end()));
+  std::ofstream f(path, std::ios::binary | std::ios::app);
+  const std::string date = sys::today();
+  for (const auto& [name, section] : io.misses) f << app::miss_line(date, name, section);
+  if (!f) io.err += "cxxman: cannot write the miss log " + io.miss_log + "\n";
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -119,6 +130,7 @@ int main(int argc, char** argv) {
     io.err += std::string("cxxman: internal error: ") + e.what() + "\n";
     code = 3;
   }
+  log_misses(io);
   // What run() asked for but does not do itself (PLAN §4.9, --web).
   if (io.install) {
     const auto& r = *io.install;

@@ -234,11 +234,26 @@ view = "card"        # or "page"
 pager = "auto"
 pager_keep = "screen" # or "none"
 interactive = true
+log_misses = "/home/me/notes/cxxman-misses.md"
 ```
 
 Keys: `theme`, `color`, `std`, `strict`, `width`, `ascii`, `hyperlinks`,
-`pager`, `pager_keep`, `interactive`, `view`. An unknown key or a bad value prints a
-one-line warning and is ignored.
+`pager`, `pager_keep`, `interactive`, `view`, `log_misses`. An unknown
+key or a bad value prints a one-line warning and is ignored.
+
+`log_misses` (off by default) names a file where cxxman appends one line
+each time a lookup finds nothing: a name it does not know (also when it
+suggests another), `-s` without results, `-r` or `-c` without a match,
+or a `-S` section a name does not have yet. The lines use the
+[lookup log](LOOKUPS.md) format, with `?` where your question goes:
+
+```
+- 2026-12-10 · vector::reserv · ? · search
+- 2026-12-10 · vector · ? · throws
+```
+
+Give a full path; `~` is not expanded. cxxman only appends to the file
+and never reads it.
 
 `CXXMAN_OPTS` holds options in command-line form, for example
 `CXXMAN_OPTS="--theme light --std 20"`.

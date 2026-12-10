@@ -28,6 +28,11 @@ Four fields, separated by ` · `:
 
 Do not filter: a lookup cxxman could never answer is the most useful line.
 
+To catch the lookups cxxman itself could not answer, set `log_misses =
+"<full path>"` in the config (see `docs/GUIDE.md` §8): it appends a line
+with `?` for the question each time. Fill in the question and copy the
+lines you want here.
+
 ## How to check (agent)
 
 For each line without a result, run the matching command on the current

@@ -1006,7 +1006,9 @@ produce a one-line warning to stderr; bad values fall back to defaults with
 a warning. A missing file is silent.
 
 Keys: `theme`, `color`, `std`, `strict`, `width`, `ascii`, `hyperlinks`,
-`pager`, `pager_keep` (`screen` or `none`), `interactive`, `view`. `--config` prints the path and the effective
+`pager`, `pager_keep` (`screen` or `none`), `interactive`, `view`,
+`log_misses` (a path; off when unset). The miss log is appended to and
+never read, so the config stays the only file cxxman reads. `--config` prints the path and the effective
 values with their source (default/config/env/flag). `--config init` writes
 a commented default file, and refuses to overwrite an existing one.
 
@@ -1567,3 +1569,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-10 | Enter on a header lists its names (drill-down) instead of paging its index; Ctrl-O still prints the index. In the drill-down a card stands for its aliases (`sort` covers `ranges::sort`) | The owner asked for browsing a header's names; the index stays one key away. One line per card matches the rest of the finder |
 | 2026-12-10 | A–Z ignores ASCII case and is plain byte order otherwise (`_1` comes before `abort`); with a query, A–Z/Z–A/newest sort every fuzzy match, weak ones too | The smallest rule that is predictable; filtering weak matches is the relevance order's job |
 | 2026-12-10 | `--sort since` is oldest first and `-since` newest first (like `name`/`-name`); the finder's standard order is newest first; names with no known standard go last in both; `--sort` with `--json` is a usage error | One sign rule on the CLI; the finder offers the order people browse by (what is new). JSON keeps one stable order for programs |
+| 2026-12-10 | The miss log also takes `-s` without results, `-r`/`-c` without a match (section `recipe`/`compare`) and each missing `-S` section (that section); not the finder, ambiguous names or names without a card. The path is used as written (no `~`); a write failure is one warning | Each is a lookup cxxman could not answer, which §12.3 values most; a finder query is typing, not a lookup. No path rewriting keeps the one rule simple |

@@ -134,7 +134,7 @@ std::string show_config(const Settings& s, const Context& ctx) {
     std::string line = "  " + std::string(key);
     line.resize(15, ' ');
     line += s.value_of(key);
-    line.resize(std::max<std::size_t>(line.size(), 26), ' ');
+    line.resize(std::max<std::size_t>(line.size() + 2, 26), ' ');
     line += source_name(s.source_of(key));
     out += line + '\n';
   }
@@ -231,12 +231,14 @@ int open_page(const std::string& url, Output& io) {
 }
 
 // -S: the sections the item has go to stdout, one line per missing one to
-// stderr; exit 1 when any is missing (PLAN §3.6).
-int show_sections(const render::Block& block, std::string_view name,
+// stderr (and to the miss log); exit 1 when any is missing (PLAN §3.6).
+int show_sections(const Invocation& inv, const render::Block& block, std::string_view name,
                   const std::vector<render::Section>& missing, const View& v, Output& io) {
   io.out += render::paint(block, v.style);
-  for (auto s : missing)
+  for (auto s : missing) {
     io.err += "cxxman: " + std::string(name) + " has no " + std::string(render::to_string(s)) + " yet\n";
+    io.misses.emplace_back(inv.name, render::to_string(s));
+  }
   return missing.empty() ? 0 : 1;
 }
 
@@ -278,7 +280,7 @@ int show_card(const Invocation& inv, const Catalog& cat, const Entry& e,
     case Show::Section: {
       std::vector<render::Section> missing;
       const auto block = render::sections(cat, e, inv.sections, missing, v.o);
-      return show_sections(block, e.name, missing, v, io);
+      return show_sections(inv, block, e.name, missing, v, io);
     }
     case Show::Examples:
       if (e.examples.empty()) return none("examples");
@@ -336,7 +338,7 @@ int show_index(const Invocation& inv, const Catalog& cat, const Resolution& r, c
     const IndexName& n = cat.index[static_cast<std::size_t>(r.rows.front())];
     std::vector<render::Section> missing;
     const auto block = render::index_sections(n, inv.sections, missing, v.o);
-    return show_sections(block, render::parts::display_name(n), missing, v, io);
+    return show_sections(inv, block, render::parts::display_name(n), missing, v, io);
   }
   if (inv.show == Show::Brief) {  // -b / -f (whatis): one line per header
     for (auto i : r.rows)
@@ -363,6 +365,7 @@ int show_name(const Invocation& inv, const Context& ctx, Output& io) {
   View v = view_for(inv.settings, ctx);
   v.o.support = inv.support;
   const Resolution r = resolve(ctx.catalog, inv.name);
+  if (r.what == Resolution::What::Missing) io.misses.emplace_back(inv.name, "search");
   if (inv.json) {
     switch (r.what) {
       case Resolution::What::Card:
@@ -393,6 +396,7 @@ int show_name(const Invocation& inv, const Context& ctx, Output& io) {
 int show_search(const Invocation& inv, const Context& ctx, Output& io) {
   const View v = view_for(inv.settings, ctx);
   const auto hits = search::search(ctx.catalog, inv.name);
+  if (hits.empty()) io.misses.emplace_back(inv.name, "search");
   if (inv.json) {
     io.out += render::json::search(ctx.catalog, inv.name, hits);
     return hits.empty() ? 1 : 0;
@@ -429,6 +433,7 @@ int show_recipe(const Invocation& inv, const Context& ctx, Output& io) {
   const View v = view_for(inv.settings, ctx);
   const std::int32_t i = find_recipe(ctx.catalog, inv.name);
   if (i < 0) {
+    io.misses.emplace_back(inv.name, "recipe");
     std::vector<std::string_view> ids;
     for (const auto& r : ctx.catalog.recipes) ids.push_back(r.id);
     if (inv.json) {
@@ -507,6 +512,7 @@ int show_compare(const Invocation& inv, const Context& ctx, Output& io) {
   const View v = view_for(inv.settings, ctx);
   const std::int32_t i = find_compare(ctx.catalog, inv.name);
   if (i < 0) {
+    io.misses.emplace_back(inv.name, "compare");
     std::vector<std::string_view> ids;
     for (const auto& c : ctx.catalog.compares) ids.push_back(c.id);
     if (inv.json) {
@@ -629,6 +635,13 @@ int show_coverage(const Invocation& inv, const Context& ctx, Output& io) {
 
 std::string_view version() { return CXXMAN_VERSION; }
 
+std::string miss_line(std::string_view date, std::string_view name, std::string_view section) {
+  std::string n(name);
+  std::ranges::replace(n, '\n', ' ');
+  std::ranges::replace(n, '\r', ' ');
+  return "- " + std::string(date) + " · " + n + " · ? · " + std::string(section) + "\n";
+}
+
 bool allowed_url(std::string_view url) {
   constexpr std::string_view prefix = "https://en.cppreference.com/";
   if (!url.starts_with(prefix) || url.size() == prefix.size()) return false;
@@ -663,6 +676,7 @@ int run(std::span<const std::string> args, const Context& ctx, Output& io) {
       inv.settings.pager != Mode::Never)
     io.page = inv.settings.pager == Mode::Always ? Paging::Always : Paging::Auto;
   io.keep = inv.settings.pager_keep;
+  io.miss_log = inv.settings.log_misses;
 
   switch (inv.action) {
     case Action::Version: io.out += "cxxman " CXXMAN_VERSION "\n"; return 0;

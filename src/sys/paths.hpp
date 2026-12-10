@@ -1,8 +1,9 @@
-// Environment and well-known paths.
+// Environment, well-known paths and the local date.
 #pragma once
 
 #include <filesystem>
 #include <functional>
+#include <string>
 
 namespace cxxman::sys {
 
@@ -21,5 +22,8 @@ std::filesystem::path self_path();
 // %LOCALAPPDATA%\cxxman\cxxman.sqlite3 on Windows and
 // $XDG_DATA_HOME/cxxman/cxxman.sqlite3 (default ~/.local/share) elsewhere.
 std::filesystem::path legacy_cache(const std::function<const char*(const char*)>& env);
+
+// Today's local date as YYYY-MM-DD (for the miss log, PLAN M8.5).
+std::string today();
 
 }  // namespace cxxman::sys

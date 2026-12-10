@@ -17,6 +17,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace cxxman::app {
 
@@ -50,6 +51,10 @@ struct InstallRequest {
 // "0.9.0-dev": the version this binary reports.
 std::string_view version();
 
+// One line of the miss log in the docs/LOOKUPS.md format:
+// "- 2026-12-10 · vector::reserv · ? · search\n".
+std::string miss_line(std::string_view date, std::string_view name, std::string_view section);
+
 // When main() shows `out` in the built-in pager (PLAN §4.8): Auto when it is
 // taller than the terminal.
 enum class Paging : std::uint8_t { Off, Auto, Always };
@@ -78,6 +83,11 @@ struct Output {
   std::optional<std::pair<std::string, render::Anchors>> other;
   bool out_is_page = false;
   bool keep = true;  // pager_keep = "screen": print the last screen on quit
+  // Lookups that ended in a miss or a did-you-mean: (what was typed, the
+  // section that should answer it). main() appends them to `miss_log`
+  // (config log_misses) when it is set.
+  std::vector<std::pair<std::string, std::string>> misses;
+  std::string miss_log;
   std::optional<FinderRequest> finder;    // a bare `cxxman` in a terminal
   std::optional<InstallRequest> install;  // `update` found and verified a release
 };

@@ -92,6 +92,7 @@ std::string_view default_config() {
 # pager_keep = "screen" # screen: the pager's last screen stays in the scrollback; or none
 # interactive = true    # a bare `cxxman` in a terminal opens the finder
 # view = "card"         # card or page: what `cxxman <name>` shows
+# log_misses = "/home/me/cxxman-misses.md"  # append lookups that found nothing
 )";
 }
 

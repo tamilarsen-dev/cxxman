@@ -334,6 +334,43 @@ TEST_CASE("run gives the pager the card and the page of a name") {
   CHECK(run({"sort"}, true).keep);
 }
 
+// The miss log (PLAN M8.5): what ended in a miss, in the docs/LOOKUPS.md
+// format; main() appends the lines to the log_misses file.
+TEST_CASE("miss log: the line, the misses, the config key") {
+  CHECK(app::miss_line("2026-12-10", "vector::reserv", "search") == "- 2026-12-10 · vector::reserv · ? · search\n");
+  CHECK(app::miss_line("2026-12-10", "a\nb", "recipe") == "- 2026-12-10 · a b · ? · recipe\n");
+
+  using Miss = std::pair<std::string, std::string>;
+  auto misses = [](std::vector<std::string> args, const std::filesystem::path& config = {}) {
+    app::Context ctx;
+    ctx.env = [](const char*) -> const char* { return nullptr; };
+    ctx.catalog = Catalog::builtin();
+    ctx.config_file = config;
+    app::Output io;
+    app::run(args, ctx, io);
+    return std::pair{io.misses, io.miss_log};
+  };
+  CHECK(misses({"srot"}).first == std::vector<Miss>{{"srot", "search"}});  // did you mean
+  CHECK(misses({"zzqqzz", "--json"}).first == std::vector<Miss>{{"zzqqzz", "search"}});
+  CHECK(misses({"-s", "zzqq", "xxyy"}).first == std::vector<Miss>{{"zzqq xxyy", "search"}});
+  CHECK(misses({"-r", "zzqq"}).first == std::vector<Miss>{{"zzqq", "recipe"}});
+  CHECK(misses({"-c", "zzqq", "xxyy"}).first == std::vector<Miss>{{"zzqq xxyy", "compare"}});
+  CHECK(misses({"vector", "-S", "throws,invalidates"}).first ==
+        std::vector<Miss>{{"vector", "throws"}, {"vector", "invalidates"}});
+  // Found, a name without a card, and an ambiguous name are not misses.
+  CHECK(misses({"sort"}).first.empty());
+  CHECK(misses({"malloc"}).first.empty());
+  CHECK(misses({"size"}).first.empty());
+  CHECK(misses({"srot"}).second.empty());  // off by default
+
+  const auto dir = std::filesystem::temp_directory_path() / "cxxman-miss-log-test";
+  std::filesystem::create_directories(dir);
+  const auto config = dir / "config.toml";
+  std::ofstream(config, std::ios::binary | std::ios::trunc) << "log_misses = \"/tmp/misses.md\"\n";
+  CHECK(misses({"srot"}, config).second == "/tmp/misses.md");
+  std::filesystem::remove_all(dir);
+}
+
 // A bare `cxxman` asks main() for the finder only with both ends a terminal
 // (PLAN §4.6); otherwise it prints the usage.
 TEST_CASE("run asks for the finder only in a terminal") {

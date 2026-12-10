@@ -144,6 +144,8 @@ std::string apply(Settings& s, std::string_view key, std::string_view v, Source 
     if (v == "screen") s.pager_keep = true;
     else if (v == "none") s.pager_keep = false;
     else return "pager_keep must be screen or none, not '" + std::string(v) + "'";
+  } else if (key == "log_misses") {
+    s.log_misses = v;
   } else if (key == "view") {
     if (v == "card") s.view = NameView::Card;
     else if (v == "page") s.view = NameView::Page;
@@ -483,6 +485,7 @@ std::string Settings::value_of(std::string_view key) const {
   if (key == "pager_keep") return pager_keep ? "screen" : "none";
   if (key == "interactive") return interactive ? "true" : "false";
   if (key == "view") return view == NameView::Page ? "page" : "card";
+  if (key == "log_misses") return log_misses.empty() ? "off" : log_misses;
   return {};
 }
 

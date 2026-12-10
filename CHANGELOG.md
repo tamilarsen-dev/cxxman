@@ -33,6 +33,11 @@ the section of the running version.
 - The finder can sort: Ctrl-R cycles relevance, A–Z, Z–A and newest
   standard first. An empty query now lists everything A–Z.
 - `--list` and `-H` take `--sort name|-name|since|-since`.
+- Config `log_misses = "<path>"`: every lookup that finds nothing (an
+  unknown name, `-s` without results, `-r`/`-c` without a match, a
+  missing `-S` section) appends a line in the lookup-log format to that
+  file. Off by default.
+- `--config` keeps two spaces between a long value and its source.
 - Leaving the pager keeps the screen you were reading in the terminal's
   scrollback (`cxxman vector --page`, then `q`). Config `pager_keep =
   "none"` turns it off; from the finder, `q` returns to the finder as
