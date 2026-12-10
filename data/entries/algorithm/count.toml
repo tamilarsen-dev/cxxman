@@ -1,0 +1,109 @@
+id         = "count"
+name       = "std::count"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Count the elements equal to value, or passing a test."
+aliases    = ["count_if", "ranges::count", "ranges::count_if"]
+tags       = ["count", "occurrences", "how many", "frequency", "count if", "tally", "number of"]
+complexity = "O(n): exactly n comparisons or calls of p"
+url        = "algorithm/count"
+verified   = 2026-12-10
+see_also   = ["find", "all_of", "unordered_map"]
+
+[[signature]]
+text = "count(first, last, value) -> difference_type"
+
+[[signature]]
+text = "count_if(first, last, p) -> difference_type"
+note = "p(x) -> bool"
+
+[[signature]]
+text  = "ranges::count(r, value, proj = {})"
+since = "C++20"
+note  = "also ranges::count_if(r, p, proj = {})"
+
+[[example]]
+code    = "auto n = std::count(v.begin(), v.end(), 2);"
+comment = "how many 2s"
+
+[[example]]
+code    = "auto n = std::count_if(v.begin(), v.end(), is_even);"
+comment = "how many pass"
+
+[[example]]
+code    = "auto a = std::ranges::count(s, 'a');"
+comment = "in a string"
+std     = "C++20"
+
+[[gotcha]]
+level = "perf"
+text  = "count(...) > 0 scans it all: find or any_of stop at the first hit"
+
+[[gotcha]]
+level = "perf"
+text  = "std::count on a set or map is O(n): the member s.count(key) is not"
+
+[test]
+includes = ["algorithm", "string", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 2, 3};
+std::string s = "banana";
+auto is_even = [](int x) { return x % 2 == 0; };"""
+
+[page]
+description = """
+Walks [first, last) and counts the elements that match: (1-2) count
+compares with ==, (3-4) count_if counts those with p(x) true. (5-10)
+are the ranges forms: a range or an iterator and sentinel, with proj
+applied first. (2, 4) and (9-10) take an execution policy."""
+returns     = ["how many elements matched, as the iterators' difference type"]
+throws      = ["what ==, p or proj throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; input iterators (forward with a policy)"
+
+[[page.param]]
+name = "value"
+text = "what elements are compared with, using =="
+
+[[page.param]]
+name = "p"
+text = "p(x) -> bool: count x if true"
+
+[[page.param]]
+name = "proj"
+text = "applied to each element before the test (5-10)"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (2, 4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms (5-8)"
+
+[[page.history]]
+std  = "C++26"
+text = "value can be {} (default T); ranges forms with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 2, 3, 2, 4};
+    std::cout << std::count(v.begin(), v.end(), 2) << ' ';
+    std::cout << std::count_if(v.begin(), v.end(),
+                               [](int x) { return x % 2 == 0; });
+    std::string s = "banana";
+    std::cout << ' ' << std::count(s.begin(), s.end(), 'a') << '\\n';
+}"""
+output = """
+3 4 3
+"""

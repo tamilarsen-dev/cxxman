@@ -1,0 +1,109 @@
+id         = "remove"
+name       = "std::remove"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Shift the kept elements forward. Erases nothing: pair it with erase."
+aliases    = ["remove_if", "ranges::remove", "ranges::remove_if"]
+tags       = ["remove", "remove if", "delete elements", "erase remove", "filter out", "drop", "remove all"]
+complexity = "O(n): exactly n comparisons or calls of p"
+url        = "algorithm/remove"
+verified   = 2026-12-10
+see_also   = ["vector::erase", "unique", "copy", "map::erase"]
+
+[[signature]]
+text = "remove(first, last, value) -> iterator"
+note = "returns the new logical end"
+
+[[signature]]
+text = "remove_if(first, last, p) -> iterator"
+
+[[signature]]
+text  = "ranges::remove(r, value, proj = {}) -> subrange"
+since = "C++20"
+note  = "the tail to erase; also ranges::remove_if"
+
+[[example]]
+code    = "v.erase(std::remove(v.begin(), v.end(), 2), v.end());"
+comment = "erase all 2s"
+
+[[example]]
+code    = "v.erase(std::remove_if(v.begin(), v.end(), odd), v.end());"
+comment = "erase odds"
+
+[[example]]
+code    = "std::erase_if(v, odd);"
+comment = "simpler"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "size is unchanged: always erase from the returned iterator to end()"
+
+[[gotcha]]
+level = "warn"
+text  = "remove(b, e, v[0]) takes a reference into the range: pass a copy"
+
+[[gotcha]]
+level = "perf"
+text  = "on std::list call l.remove(x): it unlinks nodes, moves no values"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = "std::vector<int> v{1, 2, 3, 2};\nauto odd = [](int x) { return x % 2 == 1; };"
+
+[page]
+description = """
+Moves the elements to keep to the front, in order, and returns the new
+logical end: (1-2) remove drops those == value, (3-4) remove_if those
+with p(x) true. Nothing is erased; the tail holds valid but unspecified
+values. (5-8) are the ranges forms; (2, 4, 8) take a policy."""
+returns     = ["(1-4) the new logical end; (5-8) the leftover tail as a subrange"]
+throws      = ["what ==, p or a move throws; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "value"
+text = "elements == value are removed"
+
+[[page.param]]
+name = "p"
+text = "p(x) -> bool: remove x if true"
+
+[[page.param]]
+name = "proj"
+text = "applied to each element before the test (5-8)"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (2, 4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms (5-7)"
+
+[[page.history]]
+std  = "C++26"
+text = "value can be {} (default T); ranges::remove_if with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 2, 4, 2};
+    auto end = std::remove(v.begin(), v.end(), 2);
+    std::cout << v.size() << ' ' << (end - v.begin()) << ' ';
+    v.erase(end, v.end());
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+6 3 1,3,4,
+"""

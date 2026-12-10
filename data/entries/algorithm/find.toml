@@ -1,0 +1,101 @@
+id         = "find"
+name       = "std::find"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Find the first element equal to value or passing a test. Linear."
+aliases    = ["find_if", "find_if_not", "ranges::find", "ranges::find_if", "ranges::find_if_not"]
+tags       = ["search", "linear search", "indexof", "index of", "contains", "first match", "lookup"]
+complexity = "O(n): at most n comparisons or calls of p"
+url        = "algorithm/find"
+verified   = 2026-12-10
+see_also   = ["count", "all_of", "binary_search", "map::find", "string::find"]
+
+[[signature]]
+text = "find(first, last, value) -> iterator"
+note = "last if not found"
+
+[[signature]]
+text = "find_if(first, last, p) -> iterator"
+note = "p(x) -> bool; find_if_not wants false"
+
+[[signature]]
+text  = "ranges::find(r, value, proj = {}) -> iterator"
+since = "C++20"
+note  = "also ranges::find_if(r, p, proj = {})"
+
+[[example]]
+code    = "auto it = std::find(v.begin(), v.end(), 3);"
+comment = "find a value"
+
+[[example]]
+code    = "auto it = std::find_if(v.begin(), v.end(), is_even);"
+comment = "first even"
+
+[[example]]
+code    = "auto p = std::ranges::find(people, \"bo\", &Person::name);"
+comment = "by member"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "*find(...) without checking != last is undefined on a miss"
+
+[[gotcha]]
+level = "perf"
+text  = "on a sorted range find is O(n): use binary_search or lower_bound"
+
+[test]
+includes = ["algorithm", "string", "vector"]
+global   = "struct Person { std::string name; int age; };"
+prelude  = """
+std::vector<int> v{1, 2, 3, 4};
+auto is_even = [](int x) { return x % 2 == 0; };
+std::vector<Person> people{{"al", 30}, {"bo", 25}};"""
+
+[page]
+description = """
+The first element of [first, last) that matches: (1-2) find uses ==,
+(3-4) find_if wants p(x) true, (5-6) find_if_not q(x) false. (7-17)
+are the ranges forms, proj applied first. (2, 4, 6) and the C++26
+ranges ones take an execution policy."""
+returns     = ["the first match, or last (the end of r) if there is none"]
+throws      = ["what ==, p, q or proj throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; input iterators (forward with a policy)"
+
+[[page.param]]
+name = "p, q"
+text = "p(x) -> bool: find_if takes true, find_if_not false"
+
+[[page.param]]
+name = "proj"
+text = "(7-17) applied to each element before the test"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (2, 4, 6)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{4, 7, 2, 9, 7};
+    auto b = v.begin(), e = v.end();
+    std::cout << (std::find(b, e, 7) - b) << ' '             // index 1
+              << *std::find_if(b, e, [](int x) { return x > 8; }) << ' '
+              << (std::find(b, e, 5) == e) << '\\n';         // missing
+}"""
+output = """
+1 9 1
+"""

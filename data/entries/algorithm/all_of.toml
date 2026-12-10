@@ -1,0 +1,98 @@
+id         = "all_of"
+name       = "std::all_of"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Test a predicate on a range: all, any or none of it passes."
+aliases    = ["any_of", "none_of", "ranges::all_of", "ranges::any_of", "ranges::none_of"]
+tags       = ["all", "any", "none", "every", "some", "each", "check all", "exists", "contains if"]
+complexity = "O(n): at most n calls of p; stops early"
+url        = "algorithm/all_any_none_of"
+verified   = 2026-12-10
+see_also   = ["find", "count"]
+
+[[signature]]
+text = "all_of(first, last, p) -> bool"
+
+[[signature]]
+text = "any_of(first, last, p) -> bool"
+
+[[signature]]
+text = "none_of(first, last, p) -> bool"
+
+[[signature]]
+text  = "ranges::all_of(r, p, proj = {}) -> bool"
+since = "C++20"
+note  = "also ranges::any_of, ranges::none_of"
+
+[[example]]
+code    = "bool ok = std::all_of(v.begin(), v.end(), positive);"
+comment = "all positive?"
+
+[[example]]
+code    = "bool any = std::ranges::any_of(v, positive);"
+comment = "ranges form"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "an empty range: all_of and none_of give true, any_of gives false"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = "std::vector<int> v{1, 2, 3, 4};\nauto positive = [](int x) { return x > 0; };"
+
+[page]
+description = """
+Applies p to the elements of [first, last) and stops as soon as the
+answer is known: (1-2) all_of is true if p fails for none, (3-4)
+any_of is true if p passes for one, (5-6) none_of is true if p passes
+for none. (7-18) are the ranges forms, with proj applied before p.
+(2, 4, 6) and the C++26 ranges overloads take an execution policy."""
+returns     = ["the answer; for an empty range all_of and none_of give true"]
+throws      = ["what p or proj throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; input iterators (forward with a policy)"
+
+[[page.param]]
+name = "p"
+text = "p(x) -> bool; it must not change x"
+
+[[page.param]]
+name = "proj"
+text = "applied to each element before p (7-18)"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (2, 4, 6)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges forms with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{2, 4, 6, 7};
+    auto even = [](int x) { return x % 2 == 0; };
+    std::cout << std::all_of(v.begin(), v.end(), even)
+              << std::any_of(v.begin(), v.end(), even)
+              << std::none_of(v.begin(), v.end(), even) << ' ';
+    std::vector<int> e;
+    std::cout << std::all_of(e.begin(), e.end(), even)
+              << std::any_of(e.begin(), e.end(), even) << '\\n';
+}"""
+output = """
+010 10
+"""

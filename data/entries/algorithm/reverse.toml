@@ -1,0 +1,91 @@
+id         = "reverse"
+name       = "std::reverse"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Reverse the order of a range, in place."
+aliases    = ["ranges::reverse"]
+tags       = ["reverse", "flip", "backwards", "reverse string", "invert order", "mirror"]
+complexity = "exactly n/2 swaps"
+url        = "algorithm/reverse"
+verified   = 2026-12-10
+see_also   = ["rotate", "sort", "string"]
+
+[[signature]]
+text = "reverse(first, last)"
+note = "bidirectional iterators"
+
+[[signature]]
+text  = "ranges::reverse(r) -> iterator"
+since = "C++20"
+note  = "returns the end of r"
+
+[[example]]
+code    = "std::reverse(s.begin(), s.end());"
+comment = "reverse a string"
+
+[[example]]
+code    = "std::string r(s.rbegin(), s.rend());"
+comment = "reversed copy"
+
+[[example]]
+code    = "std::ranges::reverse(v);"
+comment = "whole container"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "it swaps bytes: UTF-8 text with non-ASCII characters comes out broken"
+
+[[gotcha]]
+level = "perf"
+text  = "on std::list call l.reverse(): it relinks nodes instead of swapping"
+
+[test]
+includes = ["algorithm", "string", "vector"]
+prelude  = "std::string s = \"abc\";\nstd::vector<int> v{1, 2, 3};"
+
+[page]
+description = """
+Swaps the first element with the last, the second with the one before
+it, and so on, so [first, last) ends up in reverse order. (2) takes an
+execution policy. (3-4) are ranges::reverse; (5-6) add a policy."""
+returns     = ["(1-2) nothing; (3-6) an iterator to the end of the range"]
+throws      = ["what a swap throws; (2): std::bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; bidirectional iterators"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::reverse (3-4)"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges::reverse with a policy (5-6)"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::string s = "stressed";
+    std::reverse(s.begin(), s.end());
+    std::vector<int> v{1, 2, 3, 4};
+    std::reverse(v.begin() + 1, v.end());   // only the tail
+    std::cout << s << ' ';
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+desserts 1,4,3,2,
+"""

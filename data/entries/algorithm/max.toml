@@ -1,0 +1,109 @@
+id         = "max"
+name       = "std::max"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++14"]
+summary    = "Return the larger (or smaller) of two values or of a braced list."
+aliases    = ["min", "ranges::max", "ranges::min"]
+tags       = ["max", "min", "maximum", "minimum", "larger", "smaller", "greater of", "bigger"]
+complexity = "one comparison; n-1 for a list"
+url        = "algorithm/max"
+verified   = 2026-12-10
+see_also   = ["min_element", "clamp", "minmax"]
+
+[[signature]]
+text = "max(a, b) -> const T&"
+note = "a if they are equal; min(a, b) likewise"
+
+[[signature]]
+text  = "max({a, b, c, ...}) -> T"
+since = "C++11"
+note  = "a copy of the largest"
+
+[[signature]]
+text = "max(a, b, comp) -> const T&"
+note = "comp(x, y): true if x is less than y"
+
+[[signature]]
+text  = "ranges::max(r, comp = {}, proj = {})"
+since = "C++20"
+note  = "also ranges::min"
+
+[[example]]
+code    = "int m = std::max(a, b);"
+comment = "larger of two"
+
+[[example]]
+code    = "int lo = std::min({a, b, 7});"
+comment = "smallest of several"
+
+[[example]]
+code    = "auto n = std::max<long long>(big, a);"
+comment = "mixed types: name T"
+
+[[gotcha]]
+level = "ub"
+text  = "const auto& r = std::max(a, f()); dangles if f's temporary wins"
+
+[[gotcha]]
+level = "warn"
+text  = "max(i, 0L) with an int i fails to compile: write std::max<long>(i, 0)"
+
+[[gotcha]]
+level = "warn"
+text  = "<windows.h> defines max/min macros: NOMINMAX, or write (std::max)(a, b)"
+
+[test]
+includes = ["algorithm"]
+prelude  = "int a = 3, b = 5;\nlong long big = 10;"
+
+[page]
+description = """
+(1-2) return the larger of a and b, a if they are equivalent; (3-4)
+return a copy of the largest value of a braced list, the first if
+several tie. (5-8) min does the same for the smaller. They compare
+with < or comp. (9-12) are ranges::max and ranges::min, which apply
+proj first."""
+returns     = ["(1-2, 5-6) a or b, a if equivalent; (3-4, 7-8) a copy, first if tied"]
+throws      = ["what < or comp throws; (3-4, 7-8) also T's copy constructor"]
+requires    = ["(3-4, 7-8) the list is not empty"]
+
+[[page.param]]
+name = "a, b, ilist"
+text = "two values, or (3-4, 7-8) a braced list; one type T"
+
+[[page.param]]
+name = "comp"
+text = "comp(x, y) -> bool: true if x is less than y"
+
+[[page.param]]
+name = "proj"
+text = "applied to each value before comp (9-12)"
+
+[[page.history]]
+std  = "C++11"
+text = "initializer-list overloads (3-4, 7-8)"
+
+[[page.history]]
+std  = "C++14"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++20"
+text = "ranges::max, ranges::min"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string x = "pear", y = "apple";
+    std::cout << std::max(3, 8) << ' ' << std::min({4, 1, 7}) << ' '
+              << std::min(x, y) << '\\n';
+}"""
+output = """
+8 1 apple
+"""

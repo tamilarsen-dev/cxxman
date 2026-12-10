@@ -13,6 +13,13 @@ exit 0
       "headers": 1
     },
     {
+      "target": "card",
+      "name": "remove",
+      "header": "algorithm",
+      "summary": "Shift the kept elements forward. Erases nothing: pair it with erase.",
+      "headers": 1
+    },
+    {
       "target": "recipe",
       "name": "remove-if",
       "header": null,
@@ -35,24 +42,10 @@ exit 0
     },
     {
       "target": "index",
-      "name": "remove",
-      "header": "algorithm",
-      "summary": null,
-      "headers": 2
-    },
-    {
-      "target": "index",
       "name": "remove_cv",
       "header": "meta",
       "summary": null,
       "headers": 2
-    },
-    {
-      "target": "index",
-      "name": "remove_if",
-      "header": "algorithm",
-      "summary": null,
-      "headers": 1
     },
     {
       "target": "index",
@@ -71,6 +64,13 @@ exit 0
     {
       "target": "index",
       "name": "remove_const",
+      "header": "meta",
+      "summary": null,
+      "headers": 2
+    },
+    {
+      "target": "index",
+      "name": "remove_cvref",
       "header": "meta",
       "summary": null,
       "headers": 2

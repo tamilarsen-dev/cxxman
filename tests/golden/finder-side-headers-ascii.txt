@@ -1,7 +1,7 @@
  cxxman > <alg                                                                              1 / 112
  All  Names  [Headers]  Recipes  Compares                                           sort: relevance
 +-----------------------------------+--------------------------------------------------------------+
-|><algorithm>  200 names            | <algorithm>  Generic algorithms over ranges: search, sort,   |
+|><algorithm>  172 names            | <algorithm>  Generic algorithms over ranges: search, sort,   |
 |                                   | modify, partition.                                           |
 |                                   |                                                              |
 |                                   |   Search     find  find_if  count  count_if  search          |

@@ -1,0 +1,101 @@
+id         = "copy"
+name       = "std::copy"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy a range to an output: every element, or those passing a test."
+aliases    = ["copy_if", "ranges::copy", "ranges::copy_if"]
+tags       = ["copy", "copy if", "filter", "copy range", "append to", "back_inserter", "select"]
+complexity = "O(n): n assignments; copy_if also n calls of pred"
+url        = "algorithm/copy"
+verified   = 2026-12-10
+see_also   = ["transform", "remove", "vector::insert"]
+
+[[signature]]
+text = "copy(first, last, out) -> out_end"
+
+[[signature]]
+text  = "copy_if(first, last, out, pred) -> out_end"
+since = "C++11"
+note  = "keeps the order of the copied elements"
+
+[[signature]]
+text  = "ranges::copy(r, out)"
+since = "C++20"
+note  = "returns {in_end, out_end}; also ranges::copy_if"
+
+[[example]]
+code    = "std::copy(v.begin(), v.end(), std::back_inserter(w));"
+comment = "append to w"
+
+[[example]]
+code    = "std::copy_if(v.begin(), v.end(), std::back_inserter(w), odd);"
+comment = "filter"
+
+[[example]]
+code    = "std::ranges::copy(v, std::back_inserter(w));"
+comment = "ranges form"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "copy to w.begin() of an empty w writes past the end: back_inserter(w)"
+
+[[gotcha]]
+level = "ub"
+text  = "out inside [first, last) is undefined: copy_backward copies rightward"
+
+[test]
+includes = ["algorithm", "iterator", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3};
+std::vector<int> w;
+auto odd = [](int x) { return x % 2 == 1; };"""
+
+[page]
+description = """
+(1-2) copy every element of [first, last), front to back, to out;
+(3-4) copy_if only those with pred(x) true, keeping their order.
+(5-8) are the ranges forms; (2, 4, 7) take an execution policy. out
+needs room, or use an inserter such as std::back_inserter."""
+returns     = ["out past the last element written; (5-8) also the input's end"]
+throws      = ["what a copy or pred throws; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the source range; input iterators (forward with a policy)"
+
+[[page.param]]
+name = "out"
+text = "output iterator to the first destination"
+
+[[page.param]]
+name = "pred"
+text = "pred(x) -> bool: copy x if true"
+
+[[page.history]]
+std  = "C++11"
+text = "copy_if (3)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::copy (5-6), ranges::copy_if (8)"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4, 5}, evens;
+    std::copy_if(v.begin(), v.end(), std::back_inserter(evens),
+                 [](int x) { return x % 2 == 0; });
+    for (int x : evens) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+2,4,
+"""

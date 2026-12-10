@@ -1,0 +1,106 @@
+id         = "transform"
+name       = "std::transform"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Write f(x) for each x, or f(a, b) for pairs, to an output."
+aliases    = ["ranges::transform"]
+tags       = ["map", "transform", "convert each", "apply function", "to upper", "zip with", "elementwise"]
+complexity = "exactly n calls of f"
+url        = "algorithm/transform"
+verified   = 2026-12-10
+see_also   = ["for_each", "copy"]
+
+[[signature]]
+text = "transform(first, last, out, f) -> out_end"
+note = "f(x) -> the value to store"
+
+[[signature]]
+text = "transform(first1, last1, first2, out, f) -> out_end"
+note = "f(a, b) on elements at the same position"
+
+[[signature]]
+text  = "ranges::transform(r, out, f, proj = {})"
+since = "C++20"
+
+[[example]]
+code    = "std::transform(v.begin(), v.end(), v.begin(), twice);"
+comment = "double"
+
+[[example]]
+code    = "std::transform(v.begin(), v.end(), w.begin(), v.begin(), add);"
+comment = "v += w"
+
+[[example]]
+code    = "std::ranges::transform(s, s.begin(), upper);"
+comment = "upper"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "out needs room: an empty vector's begin() is undefined; back_inserter"
+
+[[gotcha]]
+level = "ub"
+text  = "binary form: the second range must be at least as long as the first"
+
+[[gotcha]]
+level = "warn"
+text  = "f may run out of order: use for_each for in-order side effects"
+
+[test]
+includes = ["algorithm", "cctype", "functional", "string", "vector"]
+prelude  = """
+std::string s = "hi";
+std::vector<int> v{1, 2, 3};
+std::vector<int> w{10, 20, 30};
+auto twice = [](int x) { return x * 2; };
+auto add = std::plus<>{};
+auto upper = [](unsigned char c) { return static_cast<char>(std::toupper(c)); };"""
+
+[page]
+description = """
+Stores results in order from out on: (1) f(x) for each x of [first1,
+last1); (2) f(a, b) for each a and the b at the same position from
+first2. out may be first1 to update in place. f may run in any order.
+(3-4) take an execution policy; ranges::transform takes ranges."""
+returns     = ["out, advanced past the last element written"]
+throws      = ["what f or a copy throws; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first1, last1"
+text = "the input range; (2, 4) first2 starts the second"
+
+[[page.param]]
+name = "out"
+text = "output iterator to the first destination; needs room"
+
+[[page.param]]
+name = "f"
+text = "f(x) or f(a, b) -> the value to store"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (3-4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::transform"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> a{1, 2, 3}, b{10, 20, 30}, sum(3);
+    std::transform(a.begin(), a.end(), b.begin(), sum.begin(),
+                   [](int x, int y) { return x + y; });
+    for (int x : sum) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+11,22,33,
+"""

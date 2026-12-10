@@ -1,0 +1,108 @@
+id         = "min_element"
+name       = "std::min_element"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++17", "parallel C++17"]
+summary    = "Find the smallest (or largest) element of a range. Gives an iterator."
+aliases    = ["max_element", "ranges::min_element", "ranges::max_element"]
+tags       = ["min", "max", "smallest", "largest", "minimum", "maximum", "argmin", "argmax", "biggest"]
+complexity = "exactly n-1 comparisons"
+url        = "algorithm/min_element"
+verified   = 2026-12-10
+see_also   = ["max", "minmax_element", "sort"]
+
+[[signature]]
+text = "min_element(first, last, comp = less) -> iterator"
+note = "the first smallest; last if empty"
+
+[[signature]]
+text = "max_element(first, last, comp = less) -> iterator"
+note = "the first largest"
+
+[[signature]]
+text  = "ranges::min_element(r, comp = {}, proj = {})"
+since = "C++20"
+note  = "also ranges::max_element"
+
+[[example]]
+code    = "auto it = std::min_element(v.begin(), v.end());"
+comment = "smallest"
+
+[[example]]
+code    = "auto i = std::max_element(v.begin(), v.end()) - v.begin();"
+comment = "argmax"
+
+[[example]]
+code    = "auto p = std::ranges::max_element(ps, {}, &Person::age);"
+comment = "member"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "an empty range returns last: check before dereferencing"
+
+[[gotcha]]
+level = "warn"
+text  = "comp means less-than for max_element too: std::greater finds the min"
+
+[[gotcha]]
+level = "perf"
+text  = "min_element then max_element walks twice: minmax_element walks once"
+
+[test]
+includes = ["algorithm", "string", "vector"]
+global   = "struct Person { std::string name; int age; };"
+prelude  = """
+std::vector<int> v{3, 1, 4};
+std::vector<Person> ps{{"al", 30}, {"bo", 25}};"""
+
+[page]
+description = """
+Scans [first, last) once and returns its first smallest element (1-4,
+min_element) or first largest (5-8, max_element), comparing with < or
+comp. (9-16) are the ranges forms, proj applied first. (3-4, 7-8) and
+the C++26 ranges ones take an execution policy."""
+returns     = ["an iterator to the first smallest or largest element; last if empty"]
+throws      = ["what comp or proj throws; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a is less than b"
+
+[[page.param]]
+name = "proj"
+text = "applied to each element before comp (9-16)"
+
+[[page.history]]
+std  = "C++17"
+text = "constexpr; execution-policy overloads (3-4, 7-8)"
+
+[[page.history]]
+std  = "C++20"
+text = "the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges forms with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{3, 9, 1, 9, 4};
+    auto lo = std::min_element(v.begin(), v.end());
+    auto hi = std::max_element(v.begin(), v.end());
+    std::cout << *lo << " at " << (lo - v.begin()) << ", ";
+    std::cout << *hi << " at " << (hi - v.begin()) << '\\n';
+}"""
+output = """
+1 at 2, 9 at 1
+"""

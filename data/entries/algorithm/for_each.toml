@@ -1,0 +1,103 @@
+id         = "for_each"
+name       = "std::for_each"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Call f on every element, in order. Returns f with its state."
+aliases    = ["ranges::for_each"]
+tags       = ["for each", "foreach", "iterate", "loop", "apply to each", "visit", "each element"]
+complexity = "exactly n calls of f"
+url        = "algorithm/for_each"
+verified   = 2026-12-10
+see_also   = ["transform", "accumulate"]
+
+[[signature]]
+text = "for_each(first, last, f) -> f"
+note = "whatever f returns is ignored"
+
+[[signature]]
+text  = "ranges::for_each(r, f, proj = {})"
+since = "C++20"
+note  = "returns {end, f}"
+
+[[example]]
+code    = "std::for_each(v.begin(), v.end(), [](int& x) { x *= 2; });"
+comment = "double each"
+
+[[example]]
+code    = "auto s = std::for_each(v.begin(), v.end(), Sum{});"
+comment = "sum in s.total"
+
+[[example]]
+code    = "std::ranges::for_each(v, print);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "a lambda taking int (not int&) changes a copy: take a reference"
+
+[[gotcha]]
+level = "warn"
+text  = "f is taken by value: its state is in the returned copy, not yours"
+
+[[gotcha]]
+level = "warn"
+text  = "with a policy, f runs out of order on many threads and returns void"
+
+[test]
+includes = ["algorithm", "iostream", "vector"]
+global   = "struct Sum { int total = 0; void operator()(int x) { total += x; } };"
+prelude  = "std::vector<int> v{1, 2, 3};\nauto print = [](int x) { std::cout << x << ' '; };"
+
+[page]
+description = """
+Calls f(x) for each element of [first, last), front to back; f may
+change x through a mutable iterator, and its result is ignored. (2)
+runs under an execution policy: any order, maybe on several threads.
+(3-4) are ranges::for_each, proj applied first; (5-6) add a policy."""
+returns     = ["(1) f with its state; (2) nothing; (3-4) {end, f}; (5-6) the end"]
+throws      = ["what f or proj throws; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; input iterators (forward with a policy)"
+
+[[page.param]]
+name = "f"
+text = "called once per element as f(x)"
+
+[[page.param]]
+name = "proj"
+text = "applied to each element before f (3-6)"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::for_each (3-4)"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges::for_each with a policy (5-6)"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    std::for_each(v.begin(), v.end(), [](int& x) { x *= 10; });
+    int sum = 0;
+    std::for_each(v.begin(), v.end(), [&sum](int x) { sum += x; });
+    for (int x : v) std::cout << x << ',';
+    std::cout << " sum " << sum << '\\n';
+}"""
+output = """
+10,20,30, sum 60
+"""

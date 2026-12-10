@@ -55,6 +55,13 @@ exit 0
       "headers": 1
     },
     {
+      "target": "card",
+      "name": "reverse",
+      "header": "algorithm",
+      "summary": "Reverse the order of a range, in place.",
+      "headers": 1
+    },
+    {
       "target": "recipe",
       "name": "read-file",
       "header": null,
@@ -67,13 +74,6 @@ exit 0
       "header": "stacktrace",
       "summary": null,
       "headers": 2
-    },
-    {
-      "target": "index",
-      "name": "pmr::string",
-      "header": "string",
-      "summary": null,
-      "headers": 1
     }
   ]
 }

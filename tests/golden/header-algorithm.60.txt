@@ -49,4 +49,4 @@ modify, partition.
 + 87 ranges:: versions of the names above
   (cxxman --list --header algorithm)
 
-4 of 202 names have cards          cxxman -H algorithm --web
+42 of 202 names have cards         cxxman -H algorithm --web
