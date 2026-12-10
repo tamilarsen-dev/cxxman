@@ -5,6 +5,7 @@ exit 0
   Names  erase  erase_if  hash<std::vector<bool>>  operator!=  operator<
          operator<=  operator<=>  operator==  operator>  operator>=  swap
          vector  vector::clear  vector::emplace_back  vector::erase
-         vector::pop_back  vector::push_back  vector::reserve  vector<bool>
+         vector::insert  vector::pop_back  vector::push_back  vector::reserve
+         vector::resize  vector<bool>
 
-5 of 19 names have cards                                  cxxman -H vector --web
+7 of 21 names have cards                                  cxxman -H vector --web

@@ -1,0 +1,110 @@
+id         = "map::insert"
+name       = "std::map::insert"
+kind       = "member"
+parent     = "map"
+header     = "map"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+summary    = "Add a key-value pair if the key is absent. Never overwrites."
+tags       = ["add", "insert pair", "add key", "put", "add if missing"]
+complexity = "O(log n) each; amortized O(1) at the right hint"
+url        = "container/map/insert"
+verified   = 2026-12-10
+see_also   = ["map::try_emplace", "map::operator[]", "map::find", "map"]
+
+[[signature]]
+text = "insert(value) -> pair<iterator, bool>"
+note = "value is {key, mapped}; false if key was there"
+
+[[signature]]
+text = "insert(hint, value) -> iterator"
+
+[[signature]]
+text = "insert(first, last)"
+
+[[signature]]
+text  = "insert({{k, v}, ...})"
+since = "C++11"
+
+[[example]]
+code    = "auto [it, added] = m.insert({\"b\", 2});"
+comment = "added: was b new?"
+std     = "C++17"
+
+[[example]]
+code    = "if (!m.insert({\"a\", 9}).second) { /* a kept its value */ }"
+comment = "spot a duplicate"
+
+[[example]]
+code    = "m.insert({{\"x\", 1}, {\"y\", 2}});"
+comment = "several at once"
+
+[[gotcha]]
+level = "warn"
+text  = "an existing key keeps its value: use m[k] = v or insert_or_assign"
+
+[[gotcha]]
+level = "warn"
+text  = "insert(std::move(p)) may move from p even if the key exists: try_emplace"
+
+[test]
+includes = ["map", "string"]
+prelude  = "std::map<std::string, int> m{{\"a\", 1}};"
+
+[page]
+description = """
+Adds value only if no element has an equivalent key; otherwise nothing
+changes. (1) reports where the key is and whether it was added. (2)
+starts the search at hint: if the element belongs just before hint, it
+is amortized O(1). (3) adds the elements of [first, last), (4) those of
+an initializer list, skipping keys already present."""
+returns     = [
+  "(1) {iterator to the element with that key, true if it was added}",
+  "(2) an iterator to the element with that key",
+  "(3-4) nothing",
+]
+throws      = ["(1-2) what allocation or the copy/move throws; then no effect"]
+invalidates = "nothing: no iterator or reference is invalidated"
+
+[[page.param]]
+name = "value"
+text = "a pair<const Key, T>; {key, mapped} converts"
+
+[[page.param]]
+name = "hint"
+text = "where the new element is expected to go"
+
+[[page.param]]
+name = "first, last"
+text = "input iterators to the pairs to add"
+
+[[page.history]]
+std  = "C++11"
+text = "takes any type a pair converts from; (4) initializer list"
+
+[[page.history]]
+std  = "C++17"
+text = "a value_type&& overload; node-handle overloads"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+std    = "C++17"
+code   = """
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> m{{"a", 1}};
+    auto [it, added] = m.insert({"b", 2});
+    auto r = m.insert({"a", 99});          // a exists: no change
+    m.insert({{"c", 3}, {"a", 7}});
+    std::cout << it->first << ' ' << added << ' ' << r.first->second
+              << ' ' << r.second << ' ' << m.at("a") << '\\n';
+}"""
+output = """
+b 1 1 0 1
+"""

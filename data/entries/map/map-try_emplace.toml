@@ -1,0 +1,98 @@
+id         = "map::try_emplace"
+name       = "std::map::try_emplace"
+kind       = "member"
+parent     = "map"
+header     = "map"
+since      = "C++17"
+badges     = ["constexpr C++26"]
+summary    = "Add key with a value built from args, only if key is absent."
+tags       = ["add if missing", "insert if absent", "emplace", "construct in place", "move only value"]
+complexity = "O(log n); amortized O(1) at the right hint"
+url        = "container/map/try_emplace"
+verified   = 2026-12-10
+see_also   = ["map::insert", "map::operator[]", "map"]
+
+[[signature]]
+text = "try_emplace(key, args...) -> pair<iterator, bool>"
+note = "builds T(args...) only if key is missing"
+
+[[signature]]
+text = "try_emplace(hint, key, args...) -> iterator"
+
+[[example]]
+code    = "m.try_emplace(\"b\", 2);"
+comment = "add b if missing"
+
+[[example]]
+code    = "auto [it, added] = m.try_emplace(\"a\", 9);"
+comment = "false: a keeps 1"
+
+[[example]]
+code    = "owners.try_emplace(\"a\", std::move(p));"
+comment = "p untouched if a exists"
+
+[[gotcha]]
+level = "warn"
+text  = "never replaces an existing value: use insert_or_assign for that"
+
+[[gotcha]]
+level = "warn"
+text  = "args are still evaluated when key exists: only the move is skipped"
+
+[test]
+includes = ["map", "memory", "string"]
+prelude  = """
+std::map<std::string, int> m{{"a", 1}};
+std::map<std::string, std::unique_ptr<int>> owners;
+auto p = std::make_unique<int>(1);"""
+
+[page]
+description = """
+If no element has a key equivalent to key, adds one: the key from key
+and the value constructed in place from args. If the key exists, it
+does nothing at all, so an rvalue key or argument is not moved from.
+Unlike emplace, args build the value only, not the pair. (2) starts
+the search at hint."""
+returns     = [
+  "(1) {iterator to the element with key, true if it was added}",
+  "(2) an iterator to the element with key",
+]
+throws      = ["what allocation or T's constructor throws"]
+requires    = ["(2) hint is an iterator of this map; end() is fine"]
+invalidates = "nothing: no iterator or reference is invalidated"
+
+[[page.param]]
+name = "key"
+text = "the key to look up, and to store if it is missing"
+
+[[page.param]]
+name = "args"
+text = "arguments for the constructor of T"
+
+[[page.param]]
+name = "hint"
+text = "where the new element is expected to go"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr; any key type a transparent Compare accepts"
+
+[program]
+code   = """
+#include <iostream>
+#include <map>
+#include <memory>
+#include <string>
+
+int main() {
+    std::map<std::string, std::unique_ptr<int>> m;
+    auto p = std::make_unique<int>(1);
+    auto q = std::make_unique<int>(2);
+    m.try_emplace("k", std::move(p));
+    auto [it, added] = m.try_emplace("k", std::move(q));  // k exists
+    std::cout << *it->second << ' ' << added << ' ';
+    std::cout << (p == nullptr) << ' ' << (q != nullptr) << '\\n';
+}"""
+output = """
+1 0 1 1
+"""

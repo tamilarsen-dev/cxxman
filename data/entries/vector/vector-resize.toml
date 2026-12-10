@@ -1,0 +1,94 @@
+id         = "vector::resize"
+name       = "std::vector::resize"
+kind       = "member"
+parent     = "vector"
+header     = "vector"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Set the size to n: drop the tail or append new elements."
+tags       = ["set size", "truncate", "grow", "shrink", "fill with zeros"]
+complexity = "O(|n - size()|), plus a move of all elements on reallocation"
+url        = "container/vector/resize"
+verified   = 2026-12-10
+see_also   = ["vector::reserve", "vector::erase", "vector"]
+
+[[signature]]
+text = "resize(n)"
+note = "new elements are value-initialized: 0 for int"
+
+[[signature]]
+text = "resize(n, value)"
+note = "new elements are copies of value"
+
+[[example]]
+code    = "v.resize(5);"
+comment = "1 2 3 0 0"
+
+[[example]]
+code    = "v.resize(v.size() + 2, -1);"
+comment = "append two -1s"
+
+[[example]]
+code    = "v.resize(1);"
+comment = "keep only the first"
+
+[[gotcha]]
+level = "warn"
+text  = "resize(n) then push_back appends after n elements: want room? reserve(n)"
+
+[[gotcha]]
+level = "warn"
+text  = "shrinking keeps the capacity: call shrink_to_fit() to release memory"
+
+[[gotcha]]
+level = "ub"
+text  = "a reallocation kills every iterator and reference into v"
+
+[test]
+includes = ["vector"]
+prelude  = "std::vector<int> v{1, 2, 3};"
+
+[page]
+description = """
+Makes size() equal n. If n < size(), the elements past n are destroyed.
+If n > size(), new elements are appended: (1) value-initialized (0,
+nullptr, T{}), (2) copies of value. If n exceeds capacity(), all
+elements first move to a larger block. Shrinking never lowers
+capacity()."""
+returns     = ["nothing"]
+throws      = [
+  "what allocation or T's constructors throw; then no effect",
+  "(1) a throwing move of a non-copyable T leaves the state unspecified",
+]
+invalidates = """
+on reallocation: all iterators, end() and references; when shrinking:
+those to removed elements and end(); otherwise end()"""
+
+[[page.param]]
+name = "n"
+text = "the new size"
+
+[[page.param]]
+name = "value"
+text = "(2) what new elements are copied from"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    v.resize(5);                 // 1 2 3 0 0
+    v.resize(6, 9);              // 1 2 3 0 0 9
+    for (int x : v) std::cout << x << ',';
+    v.resize(2);
+    std::cout << "| " << v.size() << ' ' << (v.capacity() >= 6) << '\\n';
+}"""
+output = """
+1,2,3,0,0,9,| 2 1
+"""

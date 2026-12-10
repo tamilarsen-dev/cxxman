@@ -98,6 +98,12 @@ exit 0
       "since": "C++98"
     },
     {
+      "name": "vector::insert",
+      "card": true,
+      "kind": "member",
+      "since": "C++98"
+    },
+    {
       "name": "vector::pop_back",
       "card": false,
       "kind": "member",
@@ -111,6 +117,12 @@ exit 0
     },
     {
       "name": "vector::reserve",
+      "card": true,
+      "kind": "member",
+      "since": "C++98"
+    },
+    {
+      "name": "vector::resize",
       "card": true,
       "kind": "member",
       "since": "C++98"

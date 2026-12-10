@@ -1,0 +1,89 @@
+id         = "map::find"
+name       = "std::map::find"
+kind       = "member"
+parent     = "map"
+header     = "map"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+summary    = "Find the element with a key. Returns end() if there is none."
+tags       = ["lookup", "search", "find key", "get", "has key", "contains key"]
+complexity = "O(log n)"
+url        = "container/map/find"
+verified   = 2026-12-10
+see_also   = ["map::operator[]", "map::erase", "map", "unordered_map"]
+
+[[signature]]
+text = "find(key) -> iterator"
+note = "const_iterator on a const map; end() if missing"
+
+[[example]]
+code    = "if (auto it = m.find(\"a\"); it != m.end()) it->second += 1;"
+comment = "look up and edit"
+std     = "C++17"
+
+[[example]]
+code    = "bool missing = m.find(\"zz\") == m.end();"
+comment = "test for a key"
+
+[[example]]
+code    = "std::map<std::string, int, std::less<>> fast{{\"a\", 1}};\nauto it = fast.find(std::string_view{\"a\"});"
+comment = "no std::string built"
+std     = "C++17"
+
+[[gotcha]]
+level = "ub"
+text  = "*m.find(k) without comparing to end() first is undefined on a miss"
+
+[[gotcha]]
+level = "perf"
+text  = "std::find(m.begin(), m.end(), ...) is O(n) on pairs: use m.find(key)"
+
+[[gotcha]]
+level = "perf"
+text  = "find then m[key] looks up twice: reuse it->second"
+
+[test]
+includes = ["map", "string", "string_view", "functional"]
+prelude  = "std::map<std::string, int> m{{\"a\", 1}};"
+
+[page]
+description = """
+Looks up the element whose key is equivalent to key (neither compares
+less than the other under Compare) and returns an iterator to it, or
+end() if there is none. With a transparent Compare such as std::less<>
+(C++14), key can be any type that compares with Key, so no temporary
+Key is built."""
+returns     = [
+  "an iterator to the element (const_iterator on a const map), or end()",
+]
+throws      = ["none of its own; what Compare throws escapes"]
+
+[[page.param]]
+name = "key"
+text = "the key to look for"
+
+[[page.history]]
+std  = "C++14"
+text = "any key type a transparent Compare accepts"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+std    = "C++17"
+code   = """
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> m{{"apple", 3}, {"pear", 5}};
+    if (auto it = m.find("pear"); it != m.end())
+        it->second += 1;                    // edit in place
+    std::cout << m.at("pear") << ' ';
+    std::cout << (m.find("kiwi") == m.end()) << ' ' << m.size() << '\\n';
+}"""
+output = """
+6 1 2
+"""

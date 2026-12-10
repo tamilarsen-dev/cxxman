@@ -1,9 +1,11 @@
 $ cxxman --list --header vector --sort=-name --width 80 --color never
 exit 0
 vector<bool>             <vector>  class     C++98
+vector::resize           <vector>  member    C++98
 vector::reserve          <vector>  member    C++98
 vector::push_back        <vector>  member    C++98
 vector::pop_back         <vector>  member
+vector::insert           <vector>  member    C++98
 vector::erase            <vector>  member    C++98
 vector::emplace_back     <vector>  member    C++11
 vector::clear            <vector>  member
@@ -20,4 +22,4 @@ hash<std::vector<bool>>  <vector>  class     C++11
 erase_if                 <vector>  function  C++20
 erase                    <vector>  function  C++20
 
-19 names
+21 names

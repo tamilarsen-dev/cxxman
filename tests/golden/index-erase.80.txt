@@ -16,4 +16,4 @@ No card yet. Full reference:
     https://en.cppreference.com/cpp/string/basic_string/erase2
   <vector>
     https://en.cppreference.com/cpp/container/vector/erase2
-also: vector::erase
+also: map::erase  vector::erase

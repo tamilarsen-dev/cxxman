@@ -3,6 +3,8 @@ exit 0
 vector::clear
 vector::emplace_back
 vector::erase
+vector::insert
 vector::pop_back
 vector::push_back
 vector::reserve
+vector::resize

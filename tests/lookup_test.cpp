@@ -56,11 +56,11 @@ TEST_CASE("an index name without a card") {
   REQUIRE(r.rows.size() == 1);
   CHECK(cat.index[static_cast<std::size_t>(r.rows[0])].header == "sstream");
 
-  // std::erase lives in several headers; vector::erase is a member card.
+  // std::erase lives in several headers; map::erase and vector::erase are member cards.
   r = resolve(cat, "erase");
   REQUIRE(r.what == What::Index);
   CHECK(r.rows.size() == 7);
-  CHECK(r.also == std::vector<std::string_view>{"vector::erase"});
+  CHECK(r.also == std::vector<std::string_view>{"map::erase", "vector::erase"});
 }
 
 TEST_CASE("a bare member name") {

@@ -1,0 +1,106 @@
+id         = "map::erase"
+name       = "std::map::erase"
+kind       = "member"
+parent     = "map"
+header     = "map"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+summary    = "Remove by key or by iterator. Returns a count or the next iterator."
+tags       = ["remove", "delete", "remove key", "delete key", "erase while iterating"]
+complexity = "by key O(log n); by iterator amortized O(1)"
+url        = "container/map/erase"
+verified   = 2026-12-10
+see_also   = ["map::find", "map::insert", "map", "vector::erase"]
+
+[[signature]]
+text = "erase(key) -> size_type"
+note = "0 or 1: how many were removed"
+
+[[signature]]
+text = "erase(pos) -> iterator"
+note = "returns the element after pos"
+
+[[signature]]
+text = "erase(first, last) -> iterator"
+
+[[example]]
+code    = "m.erase(\"a\");"
+comment = "by key; fine if missing"
+
+[[example]]
+code    = """
+for (auto it = m.begin(); it != m.end();) {
+    if (it->second == 0) it = m.erase(it); else ++it;
+}"""
+comment = "erase while looping"
+
+[[example]]
+code    = "std::erase_if(m, [](const auto& kv) { return kv.second == 0; });"
+comment = "drop all matching"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "m.erase(it) then ++it uses a dead iterator: write it = m.erase(it)"
+
+[[gotcha]]
+level = "ub"
+text  = "erase(m.find(k)) on a missing k erases end(): use erase(k)"
+
+[test]
+includes = ["map", "string"]
+prelude  = "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 0}};"
+
+[page]
+description = """
+(1) removes the element whose key is equivalent to key, if there is
+one. (2) removes the element at pos, (3) those in [first, last). Only
+the erased elements are destroyed; the others stay where they are."""
+returns     = [
+  "(1) how many elements were removed: 0 or 1",
+  "(2-3) an iterator to the element after the last one removed",
+]
+throws      = ["(1) only what Compare throws; (2-3) nothing"]
+requires    = ["(2) pos is an element of this map, never end(); (3) a range of it"]
+invalidates = "only iterators and references to the erased elements"
+
+[[page.param]]
+name = "key"
+text = "the key of the element to remove"
+
+[[page.param]]
+name = "pos"
+text = "iterator to the element to remove"
+
+[[page.param]]
+name = "first, last"
+text = "the range to remove"
+
+[[page.history]]
+std  = "C++11"
+text = "(2-3) take const_iterator"
+
+[[page.history]]
+std  = "C++23"
+text = "(1) any key type a transparent Compare accepts"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <iterator>
+#include <map>
+
+int main() {
+    std::map<char, int> m{{'a', 0}, {'b', 2}, {'c', 0}, {'d', 7}};
+    std::cout << m.erase('b') << m.erase('z') << ' ';
+    for (auto it = m.begin(); it != m.end();)
+        it = it->second == 0 ? m.erase(it) : std::next(it);
+    std::cout << m.size() << ' ' << m.begin()->first << '\\n';
+}"""
+output = """
+10 1 d
+"""

@@ -13,7 +13,8 @@ Each with its man-style page and a program built and run in CI.
 - `<array>`: array
 - `<deque>`: deque
 - `<list>`: list
-- `<map>`: map, map::operator[]
+- `<map>`: map, map::operator[], map::find, map::insert, map::try_emplace,
+  map::erase
 - `<set>`: set
 - `<span>`: span
 - `<string>`: string, string::find, string::substr
@@ -22,7 +23,8 @@ Each with its man-style page and a program built and run in CI.
 - `<unordered_map>`: unordered_map
 - `<unordered_set>`: unordered_set
 - `<utility>`: pair
-- `<vector>`: vector::push_back, vector::emplace_back, vector::reserve
+- `<vector>`: vector::push_back, vector::emplace_back, vector::reserve,
+  vector::insert, vector::resize
 
 ### Updated cards
 

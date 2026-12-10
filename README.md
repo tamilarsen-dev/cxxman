@@ -16,11 +16,11 @@ the stable release is still the older Python v0.3.1 until v1.0.0.
 
 What is there today:
 
-- full cards and pages for `sort`, `unique`, `optional`, `vector`,
-  `vector::erase`, `vector::push_back`, `vector::emplace_back`,
-  `vector::reserve`, `array`, `deque`, `list`, `map`, `map::operator[]`,
-  `unordered_map`, `set`, `unordered_set`, `string`, `string::find`,
-  `string::substr`, `string_view`, `span`, `pair` and `tuple`;
+- 29 full cards, each with a man-style page and a program run in CI:
+  the main containers (`vector`, `map`, `string`, `unordered_map`, …)
+  and their key members (`vector::push_back`, `map::find`,
+  `string::substr`, …), plus `sort`, `unique` and `optional`.
+  `cxxman --coverage` counts them per header;
 - 10 recipes (split a string, trim, read a file, …) and 6 compares
   (`map` vs `unordered_map`, smart pointers, …);
 - an index of about 3,300 standard-library names, about 2,600 of them

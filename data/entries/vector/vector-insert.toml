@@ -1,0 +1,111 @@
+id         = "vector::insert"
+name       = "std::vector::insert"
+kind       = "member"
+parent     = "vector"
+header     = "vector"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Insert elements before pos. Shifts the rest back; may reallocate."
+tags       = ["insert at", "add at index", "prepend", "append range", "concatenate"]
+complexity = "O(inserted + elements after pos)"
+url        = "container/vector/insert"
+verified   = 2026-12-10
+see_also   = ["vector::push_back", "vector::erase", "vector::reserve", "vector"]
+
+[[signature]]
+text = "insert(pos, value) -> iterator"
+note = "returns the new element"
+
+[[signature]]
+text = "insert(pos, n, value) -> iterator"
+
+[[signature]]
+text = "insert(pos, first, last) -> iterator"
+
+[[signature]]
+text  = "insert(pos, {a, b, ...}) -> iterator"
+since = "C++11"
+
+[[example]]
+code    = "v.insert(v.begin(), 0);"
+comment = "prepend"
+
+[[example]]
+code    = "v.insert(v.end(), extra.begin(), extra.end());"
+comment = "append a range"
+
+[[example]]
+code    = "v.insert(v.begin() + 1, 2, -1);"
+comment = "two -1s at index 1"
+
+[[gotcha]]
+level = "ub"
+text  = "pos and later iterators die, all of them on reallocation: use the result"
+
+[[gotcha]]
+level = "ub"
+text  = "v.insert(pos, v.begin(), v.end()) is undefined: copy the range first"
+
+[[gotcha]]
+level = "perf"
+text  = "front inserts in a loop are O(n^2): build in order, or use deque"
+
+[test]
+includes = ["vector"]
+prelude  = "std::vector<int> v{1, 2};\nstd::vector<int> extra{3, 4};"
+
+[page]
+description = """
+Inserts before pos, which may be end(): (1) one element, copied or
+moved from value; (2) n copies of value; (3) the elements of [first,
+last); (4) those of an initializer list. The elements from pos onward
+move back to make room. If the new size exceeds capacity(), all
+elements first move to a larger block."""
+returns     = ["an iterator to the first inserted element; (2-4) pos if none"]
+throws      = ["no effect if it throws, unless T's copy/move or InputIt threw"]
+requires    = ["(3) first and last do not point into this vector"]
+invalidates = """
+on reallocation: all iterators, end() and references; otherwise those
+at or after pos, end() included"""
+
+[[page.param]]
+name = "pos"
+text = "insert before this element; end() appends"
+
+[[page.param]]
+name = "value"
+text = "the element to insert"
+
+[[page.param]]
+name = "n"
+text = "(2) how many copies"
+
+[[page.param]]
+name = "first, last"
+text = "(3) input iterators to the elements to copy"
+
+[[page.history]]
+std  = "C++11"
+text = "takes const_iterator; an rvalue value is moved; (4) added"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 5};
+    auto it = v.insert(v.begin() + 1, 4);   // 1 4 5
+    v.insert(it, {2, 3});                   // 1 2 3 4 5
+    std::vector<int> tail{6, 7};
+    v.insert(v.end(), tail.begin(), tail.end());
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,2,3,4,5,6,7,
+"""
