@@ -1,6 +1,6 @@
 $ cxxman --coverage --width 80 --color never
 exit 0
-7 of 2,687 names have cards (0.2%); 2,599 have declarations (96.7%)
+19 of 2,687 names have cards (0.7%); 2,599 have declarations (96.7%)
 
                           cards   decl
   <cmath>               0 / 263    263
@@ -18,7 +18,7 @@ exit 0
   <cwchar>              0 /  63     63
   <filesystem>          0 /  54     52
   <cstdio>              0 /  53     53
-  <utility>             0 /  51     51
+  <utility>             2 /  51     51
   <cstdlib>             0 /  47     47
   <locale>              0 /  45     45
   <regex>               0 /  43     40
@@ -34,8 +34,6 @@ exit 0
   <cfenv>               0 /  22     21
   <ctime>               0 /  22     22
   <stacktrace>          0 /  22     22
-  <string_view>         0 /  22     22
-  <tuple>               0 /  22     22
   <compare>             0 /  21     19
   <variant>             0 /  21     21
   <bit>                 0 /  20     14
@@ -43,11 +41,13 @@ exit 0
   <exception>           0 /  19     19
   <mutex>               0 /  19     19
   <simd>                0 /  19     19
+  <string_view>         3 /  22     22
   <cwctype>             0 /  18     18
   <new>                 0 /  17     15
   <system_error>        0 /  17     17
-  <array>               0 /  15     15
+  <tuple>               5 /  22     22
   <vector>              2 /  17     17
+  <array>               1 /  15     15
   <cctype>              0 /  14     14
   <mdspan>              0 /  14     14
   <ostream>             0 /  14     14
@@ -95,13 +95,13 @@ exit 0
   <codecvt>             0 /   4      4
   <condition_variable>  0 /   4      4
   <shared_mutex>        0 /   4      4
-  <span>                0 /   4      4
   <strstream>           0 /   4      4
   <csetjmp>             0 /   3      3
   <debugging>           0 /   3      3
   <inplace_vector>      0 /   3      3
   <limits>              0 /   3      3
   <scoped_allocator>    0 /   3      3
+  <span>                1 /   4      4
   <stdckdint.h>         0 /   3      3
   <streambuf>           0 /   3      3
   <typeinfo>            0 /   3      3

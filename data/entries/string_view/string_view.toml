@@ -1,0 +1,121 @@
+id         = "string_view"
+name       = "std::string_view"
+kind       = "class"
+header     = "string_view"
+since      = "C++17"
+complexity = "O(1) to copy and to substr"
+summary    = "Read-only view of characters owned elsewhere. Copying never allocates."
+tags       = ["string slice", "str", "substring", "non-owning string", "string ref", "string parameter"]
+url        = "string/basic_string_view"
+verified   = 2026-12-10
+aliases    = ["basic_string_view", "wstring_view"]
+see_also   = ["string", "span"]
+
+[[signature]]
+text = "string_view(s)"
+note = "s: std::string, const char* or literal"
+
+[[signature]]
+text = "string_view(ptr, n)"
+note = "n chars from ptr, '\\0' allowed"
+
+[[member_group]]
+title   = "Access"
+members = ["operator[]", "at", "front", "back", "data"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["size", "length", "empty"]
+
+[[member_group]]
+title   = "Shrink"
+members = ["remove_prefix", "remove_suffix", "substr"]
+
+[[member_group]]
+title   = "Search"
+members = ["find", "rfind", "find_first_of", "find_last_of", "find_first_not_of", "find_last_not_of"]
+
+[[member_group]]
+title   = "Compare"
+members = ["compare", "starts_with", "ends_with", "contains"]
+
+[[example]]
+code    = "std::string_view sv = \"hello world\";"
+comment = "no copy"
+
+[[example]]
+code    = "auto word = sv.substr(0, 5);"
+comment = "\"hello\", still no copy"
+
+[[example]]
+code    = "sv.remove_prefix(6);"
+comment = "now \"world\""
+
+[[example]]
+code    = "bool yes = sv.starts_with(\"wor\");"
+comment = "prefix test"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "a view of a temporary dangles: sv = s + \"x\"; is dead after the ;"
+
+[[gotcha]]
+level = "warn"
+text  = "data() may lack the final '\\0': copy to std::string for a C API"
+
+[[gotcha]]
+level = "ub"
+text  = "a view of a null const char* is undefined: check for nullptr first"
+
+[test]
+chain    = true
+includes = ["string_view"]
+
+[page]
+description = """
+A pointer and a length over characters that something else owns: a
+std::string, a literal, a buffer. The view never copies or frees them,
+so it is cheap to pass by value and to slice with substr() and
+remove_prefix(). It stays valid only while the characters do. The
+search and compare members match std::string's."""
+notes       = [
+  "Pass it by value: it is two words",
+  "A std::string converts to it implicitly; the reverse is explicit",
+  "substr(pos) throws std::out_of_range if pos > size()",
+  "A view, not a container: ranges treat it as a borrowed view",
+  "wstring_view, u8string_view, u16string_view, u32string_view also exist",
+]
+
+[[page.history]]
+std  = "C++20"
+text = "starts_with, ends_with; iterator-pair constructor; <=>"
+
+[[page.history]]
+std  = "C++23"
+text = "contains; range constructor; string_view(nullptr) deleted"
+
+[[page.history]]
+std  = "C++26"
+text = "subview"
+
+[program]
+code   = """
+#include <iostream>
+#include <string_view>
+
+int main() {
+    std::string_view path = "/usr/local/bin";
+    std::string_view rest = path;
+    while (!rest.empty()) {
+        rest.remove_prefix(1);  // drop the '/'
+        auto slash = rest.find('/');
+        std::cout << '[' << rest.substr(0, slash) << ']';
+        if (slash == std::string_view::npos) break;
+        rest.remove_prefix(slash);
+    }
+    std::cout << ' ' << path.size() << '\\n';
+}"""
+output = """
+[usr][local][bin] 14
+"""

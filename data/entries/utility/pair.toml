@@ -1,0 +1,103 @@
+id         = "pair"
+name       = "std::pair"
+kind       = "class"
+header     = "utility"
+since      = "C++98"
+summary    = "Two values of any types in one object: first and second."
+tags       = ["tuple", "2-tuple", "key value", "two values", "return two values", "first second"]
+url        = "utility/pair"
+verified   = 2026-12-10
+aliases    = ["make_pair"]
+see_also   = ["tuple", "map"]
+
+[[signature]]
+text = "pair<T1, T2>{a, b}"
+
+[[signature]]
+text = "make_pair(a, b) -> pair<A, B>"
+note = "types deduced, decayed"
+
+[[member_group]]
+title   = "Members"
+members = ["first", "second", "swap"]
+
+[[member_group]]
+title   = "Non-members"
+members = ["std::make_pair", "std::get", "operator<=>", "std::tuple_size"]
+
+[[example]]
+code    = "std::pair<std::string, int> p{\"age\", 42};"
+comment = "explicit types"
+
+[[example]]
+code    = "auto q = std::make_pair(1, 2.5);"
+comment = "pair<int, double>"
+
+[[example]]
+code    = "auto [key, value] = p;"
+comment = "unpack"
+
+[[example]]
+code    = "std::pair r{1, 'x'};"
+comment = "pair<int, char>"
+
+[[gotcha]]
+level = "perf"
+text  = "a map holds pair<const K, V>: const pair<K, V>& binds to a copy"
+
+[[gotcha]]
+level = "warn"
+text  = "< compares first, then second: both types need operator<"
+
+[test]
+chain    = true
+includes = ["utility", "string"]
+
+[page]
+description = """
+A struct with two public members, first of type T1 and second of type
+T2. It is what maps store, what insert() returns, and the usual way to
+return two values. Comparison is lexicographic: first decides, second
+breaks ties. A pair also works as a two-element tuple: std::get<0>,
+std::get<1> and structured bindings."""
+notes       = [
+  "make_pair decays: arrays become pointers, reference_wrapper becomes T&",
+  "A struct with named members often reads better than first and second",
+  "std::piecewise_construct builds each member from its own argument list",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "swap; std::get; tuple_size and tuple_element; piecewise"
+
+[[page.history]]
+std  = "C++17"
+text = "deduction guide: pair{1, 'x'} is pair<int, char>"
+
+[[page.history]]
+std  = "C++20"
+text = "<=> replaces <, <=, >, >= and !="
+
+[[page.history]]
+std  = "C++23"
+text = "std::format support; common_type"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::pair<int, std::string>> v{
+        {2, "b"}, {1, "z"}, {2, "a"}};
+    std::sort(v.begin(), v.end());  // by first, then second
+    for (const auto& [n, s] : v) std::cout << n << s << ' ';
+    auto p = std::make_pair(3, 'c');
+    std::cout << p.first << p.second << '\\n';
+}"""
+output = """
+1z 2a 2b 3c
+"""

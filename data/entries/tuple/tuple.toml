@@ -1,0 +1,119 @@
+id         = "tuple"
+name       = "std::tuple"
+kind       = "class"
+header     = "tuple"
+since      = "C++11"
+summary    = "Fixed set of values of different types, read by index or type."
+tags       = ["multiple return values", "heterogeneous", "record", "n-tuple", "tie", "unpack"]
+url        = "utility/tuple"
+verified   = 2026-12-10
+aliases    = ["make_tuple", "tie", "tuple_cat", "forward_as_tuple"]
+see_also   = ["pair", "apply"]
+
+[[signature]]
+text = "tuple<Ts...>{a, b, c}"
+
+[[signature]]
+text = "make_tuple(a, b, c) -> tuple<A, B, C>"
+note = "copies, types decayed"
+
+[[signature]]
+text = "tie(a, b) = t;"
+note = "assigns into existing variables"
+
+[[signature]]
+text = "get<I>(t)"
+note = "get<T>(t) too (C++14) if T is unique"
+
+[[member_group]]
+title   = "Make"
+members = ["std::make_tuple", "std::tie", "std::forward_as_tuple", "std::tuple_cat"]
+
+[[member_group]]
+title   = "Access"
+members = ["std::get", "std::tuple_size", "std::tuple_element", "std::apply"]
+
+[[example]]
+code    = "std::tuple<int, std::string, double> t{1, \"a\", 2.5};"
+comment = "three types"
+
+[[example]]
+code    = "auto& name = std::get<1>(t);"
+comment = "by index"
+
+[[example]]
+code    = "auto [id, text, score] = t;"
+comment = "unpack copies"
+
+[[example]]
+code    = "int n; double d;\nstd::tie(n, std::ignore, d) = t;"
+comment = "assign, skip one"
+
+[[gotcha]]
+level = "ub"
+text  = "returning tie() or forward_as_tuple() of locals: the refs dangle"
+
+[[gotcha]]
+level = "warn"
+text  = "get<T> fails to compile if T appears twice: use get<I>"
+
+[[gotcha]]
+level = "warn"
+text  = "get<I> needs a constant I: no loop over a tuple with a runtime index"
+
+[test]
+chain    = true
+includes = ["tuple", "string"]
+
+[page]
+description = """
+A fixed list of values whose types may all differ, sized at compile
+time. Elements are reached with std::get<I> (or std::get<T> when the
+type is unique) or unpacked with structured bindings or std::tie.
+Comparison is lexicographic, element by element. std::pair is the
+two-element case; std::apply calls a function with the elements as
+arguments."""
+notes       = [
+  "make_tuple copies; tie makes lvalue refs; forward_as_tuple any refs",
+  "A struct with named members reads better past two or three fields",
+  "tuple<> (no types) is valid and empty",
+]
+
+[[page.history]]
+std  = "C++14"
+text = "get<T> by type"
+
+[[page.history]]
+std  = "C++17"
+text = "deduction guide: tuple{1, 2.5} is tuple<int, double>"
+
+[[page.history]]
+std  = "C++20"
+text = "<=> replaces <, <=, >, >= and !="
+
+[[page.history]]
+std  = "C++23"
+text = "std::format support; common_type with tuple-like types"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <tuple>
+
+std::tuple<int, int> divmod(int a, int b) { return {a / b, a % b}; }
+
+int main() {
+    auto [q, r] = divmod(17, 5);
+    std::cout << q << ' ' << r << '\\n';
+    std::tuple<std::string, int> t{"x", 7};
+    std::get<int>(t) += 1;
+    int n = 0;
+    std::tie(std::ignore, n) = t;
+    std::cout << std::get<0>(t) << n << ' ';
+    std::cout << std::tuple_size_v<decltype(t)> << '\\n';
+}"""
+output = """
+3 2
+x8 2
+"""

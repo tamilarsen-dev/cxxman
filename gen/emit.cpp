@@ -436,7 +436,10 @@ std::vector<SnippetFile> make_snippets(const Data& data) {
     if (!e.program.present) continue;
     SnippetFile f;
     f.name = stem("program-", e.id);
-    f.std = e.program.std == Std::Unknown ? snippet_floor : std::max(snippet_floor, e.program.std);
+    // same rule as the card's snippets (PLAN 5.5): floor, the card's since, program.std
+    f.std = snippet_floor;
+    if (e.since != Std::Unknown) f.std = std::max(f.std, e.since);
+    if (e.program.std != Std::Unknown) f.std = std::max(f.std, e.program.std);
     for (const auto& s : e.test.skip) f.skip.push_back(s.compiler);
     f.program = true;
     f.output = e.program.output.value;

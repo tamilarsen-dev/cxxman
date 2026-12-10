@@ -1,0 +1,110 @@
+id         = "array"
+name       = "std::array"
+kind       = "class"
+header     = "array"
+since      = "C++11"
+complexity = "O(1) index; swap and compare are O(N)"
+summary    = "Fixed-size array as a value type. No heap, size is in the type."
+tags       = ["fixed array", "static array", "c array", "fixed size", "stack array", "container"]
+url        = "container/array"
+verified   = 2026-12-10
+see_also   = ["vector", "span", "to_array", "inplace_vector"]
+
+[[signature]]
+text = "array<T, N>"
+
+[[signature]]
+text  = "array{x, y, z}"
+since = "C++17"
+note  = "deduces array<T, 3>"
+
+[[member_group]]
+title   = "Access"
+members = ["at", "operator[]", "front", "back", "data"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size", "max_size"]
+
+[[member_group]]
+title   = "Operations"
+members = ["fill", "swap"]
+
+[[member_group]]
+title   = "Non-members"
+members = ["std::get", "std::to_array", "std::tuple_size"]
+
+[[example]]
+code    = "std::array<int, 3> a{1, 2, 3};"
+comment = "init list"
+
+[[example]]
+code    = "std::array<int, 4> z{};"
+comment = "all zero"
+
+[[example]]
+code    = "std::array b{1.5, 2.5};"
+comment = "array<double, 2>"
+
+[[example]]
+code    = "auto c = std::to_array({1, 2, 3});"
+comment = "size deduced"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "array<int, N> a; leaves the ints uninitialized: write a{} to zero them"
+
+[[gotcha]]
+level = "ub"
+text  = "a[i] is unchecked; a.at(i) throws std::out_of_range"
+
+[[gotcha]]
+level = "warn"
+text  = "N is part of the type: take std::span<T> to accept any size"
+
+[[gotcha]]
+level = "perf"
+text  = "copy, move and swap touch all N elements: pass large arrays by ref"
+
+[test]
+includes = ["array"]
+
+[page]
+description = """
+An aggregate that holds a plain T[N] and adds the container interface:
+size(), iterators, at(), comparison and assignment. It never allocates;
+the elements live inside the object, on the stack if the object is.
+It does not decay to a pointer: use data() for a T*. Initialize it like
+a struct: missing elements are value-initialized, but with no braces at
+all, elements of built-in type are left uninitialized."""
+notes       = [
+  "Iterators stay valid for the life of the array",
+  "After swap, iterators point to the same slot, now with the other value",
+  "N may be 0; then begin() == end() and front()/back() are undefined",
+  "Works as a tuple: std::get<I>, tuple_size, structured bindings",
+]
+
+[[page.history]]
+std  = "C++17"
+text = "deduction guide: array{1, 2, 3} is array<int, 3>"
+
+[[page.history]]
+std  = "C++20"
+text = "std::to_array; <=> replaces <, <=, >, >= and !="
+
+[program]
+code   = """
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    std::array<int, 5> a{4, 1, 3};  // the last two are 0
+    std::sort(a.begin(), a.end());
+    for (int x : a) std::cout << x << ' ';
+    std::cout << "| " << a.size() << ' ' << std::get<4>(a) << '\\n';
+}"""
+output = """
+0 0 1 3 4 | 5 4
+"""

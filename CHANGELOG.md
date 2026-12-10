@@ -6,6 +6,16 @@ the section of the running version.
 
 ## 0.10.0 (not released yet)
 
+### New cards
+
+Each with its man-style page and a program built and run in CI.
+
+- `<array>`: array
+- `<span>`: span
+- `<string_view>`: string_view
+- `<tuple>`: tuple
+- `<utility>`: pair
+
 ### Updated cards
 
 - `sort`: SYNOPSIS also lists the C++26 execution-policy overloads of

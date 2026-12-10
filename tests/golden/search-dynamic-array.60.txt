@@ -2,11 +2,11 @@ $ cxxman -s dynamic array --width 60 --color never
 exit 0
   vector                   <vector>       Dynamic array wit…
 ≠ vector-vs-deque-vs-list  compare        vector vs deque v…
-  array                    <array>        no card yet
+  array                    <array>        Fixed-size array…
+  span                     <span>         Non-owning view o…
   is_array                 <type_traits>  no card yet
   to_array                 <array>        no card yet
   mask_array               <valarray>     no card yet
   slice_array              <valarray>     no card yet
   gslice_array             <valarray>     no card yet
   is_array_type            <meta>         no card yet
-  dynamic_extent           <span>         no card yet

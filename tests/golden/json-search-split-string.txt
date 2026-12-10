@@ -13,6 +13,13 @@ exit 0
       "headers": 1
     },
     {
+      "target": "card",
+      "name": "string_view",
+      "header": "string_view",
+      "summary": "Read-only view of characters owned elsewhere. Copying never allocates.",
+      "headers": 1
+    },
+    {
       "target": "recipe",
       "name": "string-to-number",
       "header": null,
@@ -51,13 +58,6 @@ exit 0
       "target": "index",
       "name": "pmr::string",
       "header": "string",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "string_view",
-      "header": "string_view",
       "summary": null,
       "headers": 1
     },

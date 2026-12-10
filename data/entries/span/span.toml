@@ -1,0 +1,118 @@
+id         = "span"
+name       = "std::span"
+kind       = "class"
+header     = "span"
+since      = "C++20"
+summary    = "Non-owning view of a contiguous sequence: pointer plus size."
+tags       = ["array view", "slice", "array_view", "buffer", "pointer and size", "array parameter"]
+url        = "container/span"
+verified   = 2026-12-10
+see_also   = ["string_view", "vector", "array", "mdspan"]
+
+[[signature]]
+text = "span<T>"
+note = "dynamic extent: size known at run time"
+
+[[signature]]
+text = "span<T, N>"
+note = "static extent: size is part of the type"
+
+[[signature]]
+text = "span{c}"
+note = "from vector, array, T[N]; T deduced"
+
+[[member_group]]
+title   = "Access"
+members = ["operator[]", "at", "front", "back", "data"]
+
+[[member_group]]
+title   = "Size"
+members = ["size", "size_bytes", "empty"]
+
+[[member_group]]
+title   = "Subviews"
+members = ["first", "last", "subspan"]
+
+[[member_group]]
+title   = "Non-members"
+members = ["std::as_bytes", "std::as_writable_bytes"]
+
+[[example]]
+code    = "int total = sum(v);"
+comment = "vector to span<const>"
+
+[[example]]
+code    = "std::span<int> s{v};"
+comment = "view a vector"
+
+[[example]]
+code    = "auto head = s.first(2);"
+comment = "first two elements"
+
+[[example]]
+code    = "for (int& x : s.subspan(1)) x *= 2;"
+comment = "writes through"
+
+[[gotcha]]
+level = "ub"
+text  = "a span of a temporary or of a reallocated vector dangles"
+
+[[gotcha]]
+level = "ub"
+text  = "s[i], first(n), subspan(off, n) are unchecked: out of range is UB"
+
+[[gotcha]]
+level = "warn"
+text  = "span<T> lets callers write: take span<const T> to read only"
+
+[test]
+chain    = true
+includes = ["span", "vector"]
+global   = "int sum(std::span<const int> s) { return int(s.size()); }"
+prelude  = "std::vector<int> v{1, 2, 3, 4};"
+
+[page]
+description = """
+A pointer to the first element and a count, over storage that something
+else owns: a vector, an array, a C array, part of a buffer. Copying a
+span copies the two values, never the elements. Writing through a
+span<T> writes the original; span<const T> is the read-only form.
+With a static extent N, the size is checked at compile time where it
+can be; with the default dynamic extent it is any size."""
+notes       = [
+  "Pass it by value: it is a pointer and a size",
+  "A view, not a container: ranges treat it as a borrowed view",
+  "first<N>(), last<N>(), subspan<O, N>() give spans with a static extent",
+  "at() (C++26) is the only checked access: it throws std::out_of_range",
+]
+
+[[page.history]]
+std  = "C++23"
+text = "cbegin, cend, crbegin, crend"
+
+[[page.history]]
+std  = "C++26"
+text = "at()"
+
+[program]
+code   = """
+#include <iostream>
+#include <span>
+#include <vector>
+
+int sum(std::span<const int> s) {
+    int total = 0;
+    for (int x : s) total += x;
+    return total;
+}
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4, 5};
+    int raw[] = {10, 20, 30};
+    std::cout << sum(v) << ' ' << sum(raw) << ' ';
+    std::span<int> s{v};
+    std::cout << sum(s.last(2)) << ' ' << sum(s.subspan(1, 2)) << '\\n';
+}"""
+output = """
+15 60 9 5
+"""

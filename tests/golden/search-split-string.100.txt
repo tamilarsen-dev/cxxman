@@ -1,12 +1,12 @@
 $ cxxman -s split string --width 100 --color never
 exit 0
 # split-string           recipe         Break "a,b,c" into parts. Pick by standard and ownership ne…
+  string_view            <string_view>  Read-only view of characters owned elsewhere. Copying never…
 # string-to-number       recipe         Parse "42" into an int, and turn numbers back into text.
 ≠ string-vs-string_view  compare        string vs string_view
 # read-file              recipe         Load a file's contents into one std::string.
   string                 <string>       no card yet
   to_string              <stacktrace>   no card yet · in 2 headers
   pmr::string            <string>       no card yet
-  string_view            <string_view>  no card yet
   basic_string           <string>       no card yet
   views::split           <ranges>       no card yet
