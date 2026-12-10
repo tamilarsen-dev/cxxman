@@ -243,26 +243,35 @@ Block card(const Catalog& cat, const Entry& e, std::span<const std::string_view>
   Parts p = parts_of(e, o);
   entry_head(out, e, p.hidden, o, true);
 
+  // Each part marks the page section it stands for (see mark()).
   if (!p.signatures.empty()) {
     blank(out);
+    const auto at = out.size();
     signatures(out, p.signatures, o);
+    mark(out, at, Section::Synopsis);
   }
   if (!p.members.empty()) {
     blank(out);
+    const auto at = out.size();
     members(out, cat, e, p.members, o);
+    if (p.signatures.empty()) mark(out, at, Section::Synopsis);
   }
   if (!p.examples.empty()) {
     blank(out);
+    const auto at = out.size();
     examples(out, p.examples, o, true);
+    mark(out, at, Section::Examples);
   }
   if (!e.gotchas.empty()) {
     blank(out);
+    const auto at = out.size();
     gotchas(out, e.gotchas, o);
+    mark(out, at, Section::Gotchas);
   }
   hidden_line(out, p.hidden, o);
 
   blank(out);
-  if (!e.complexity.empty()) out.emplace_back().add(e.complexity);
+  if (!e.complexity.empty()) out.emplace_back().add(e.complexity).starts(Section::Complexity);
   // "gcc 13 · clang 17 · msvc 19.29 · __cpp_lib_format" (PLAN §4.3): shown with
   // --support, or with --std C++20 or later when the card has support data.
   if (auto items = support_items(e, o); items.empty()) {
@@ -286,7 +295,9 @@ Block card(const Catalog& cat, const Entry& e, std::span<const std::string_view>
     put_right(l, hint, o.width, 0);
     footer.push_back(std::move(l));
   }
+  const auto at = out.size();
   push(out, std::move(footer));
+  mark(out, at, Section::See);
   also_line(out, also, o);
   return out;
 }
@@ -356,7 +367,9 @@ Block index_only(const Catalog& cat, std::span<const std::int32_t> rows,
     title_block(out, std::move(title), badge, o.width);
     if (!first.decls.empty()) {  // PLAN §3.4: declarations from data/synopsis/
       Hidden hidden;
+      const auto at = out.size();
       declarations(out, first.decls, {}, first.since, hidden, o);
+      mark(out, at, Section::Synopsis);
       hidden_line(out, hidden, o);
       blank(out);
     }

@@ -114,6 +114,10 @@ with 1.
 To get the page by default, set `view = page` in the config (or
 `--view page`); `--card` then shows the card for one call.
 
+When a card or a page opens in the pager, `p` switches to the other one
+and keeps your place at the same section (EXAMPLES on the page goes to
+the examples on the card, and back).
+
 ## 4. Find what you need
 
 When you do not know the name:
@@ -145,7 +149,7 @@ preview on the right (or below, in narrow terminals) shows the card.
 | Key | Does |
 |---|---|
 | ↑ ↓, Ctrl-P Ctrl-N, PgUp PgDn, Home End | move |
-| Enter | open the card in the pager; `q` comes back |
+| Enter | open the card in the pager; `p` switches card and page, `q` comes back |
 | Ctrl-O | print the card to the terminal and quit |
 | Tab | show or hide the preview |
 | Ctrl-E | preview all examples |
@@ -182,9 +186,13 @@ cxxman --std 17 --strict sort    # hide it instead
 
 Long output (all examples, big headers, lists) opens in the built-in
 pager when it does not fit the screen: Space/PgDn, b/PgUp, j/k, g/G,
-`/` to search with n/N, and q to leave. When stdout is not a terminal
-(a pipe, a file, an editor), cxxman prints plain text without color or
-pager.
+`/` to search with n/N, `p` to switch between card and page, and q to
+leave. When you leave, the screen you were reading stays in the
+terminal's scrollback, so you can still see it while you type; set
+`pager_keep = "none"` to leave nothing (like `less`). From the finder,
+`q` goes back to the finder and leaves nothing. When stdout is not a
+terminal (a pipe, a file, an editor), cxxman prints plain text without
+color or pager.
 
 ## 8. Settings
 
@@ -208,11 +216,12 @@ strict = false
 width = 90
 view = "card"        # or "page"
 pager = "auto"
+pager_keep = "screen" # or "none"
 interactive = true
 ```
 
 Keys: `theme`, `color`, `std`, `strict`, `width`, `ascii`, `hyperlinks`,
-`pager`, `interactive`, `view`. An unknown key or a bad value prints a
+`pager`, `pager_keep`, `interactive`, `view`. An unknown key or a bad value prints a
 one-line warning and is ignored.
 
 `CXXMAN_OPTS` holds options in command-line form, for example

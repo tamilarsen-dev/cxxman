@@ -146,7 +146,7 @@ TEST_CASE("pager status line: position, percent, help when it fits") {
   const std::string wide = p.status({rows, 80});
   CHECK(wide.size() == 80);
   CHECK(wide.starts_with(" lines 1-10 of 40  25%"));
-  CHECK(wide.ends_with("q quit  / search  space b page "));
+  CHECK(wide.ends_with("q quit  / search  space b scroll "));
   CHECK(p.status({rows, 30}) == " lines 1-10 of 40  25%");
   p.handle(chr('G'), rows);
   CHECK(p.status({rows, 30}) == " lines 31-40 of 40  (END)");
@@ -182,12 +182,77 @@ TEST_CASE("pager strips OSC 8 links and CRLF for search") {
 TEST_CASE("page() draws, reads keys until q, and redraws on resize") {
   const std::string text = numbered(50);
   FakeTty tty({rows, 80}, {chr(' '), key(C::Resize), chr('q'), chr('j')});
-  tui::page(tty, text);
+  tui::Pager p(text);
+  CHECK(tui::page(tty, p) == 16);  // the rows it last had
   CHECK(tty.frames == 3);   // first screen, after space, after resize
   CHECK(tty.left() == 1);   // stopped at q
   CHECK(tty.written.find("lines 11-20 of 50") != std::string::npos);
   CHECK(tty.written.find("lines 11-25 of 50") != std::string::npos);  // 16 rows now
   FakeTty gone({rows, 80}, {chr(' ')});
-  tui::page(gone, text);  // Eof after space: returns
+  tui::Pager q(text);
+  tui::page(gone, q);  // Eof after space: returns
   CHECK(gone.frames == 2);
+}
+
+namespace {
+
+// "<name> 1" ... "<name> n" with `marks` (section -> line) as anchors.
+tui::Doc doc(std::string_view name, int n, render::Anchors marks) {
+  std::string text;
+  for (int i = 1; i <= n; ++i) text += std::string(name) + " " + std::to_string(i) + "\n";
+  return {text, std::move(marks)};
+}
+
+using S = render::Section;
+
+}  // namespace
+
+TEST_CASE("pager p switches card and page at the nearest section") {
+  // The card: synopsis at 2, examples at 5, see at 12 (15 lines). The page:
+  // synopsis 2, description 10, examples 30, program 40, see 55 (60 lines).
+  const render::Anchors card{{S::Synopsis, 2}, {S::Examples, 5}, {S::See, 12}};
+  const render::Anchors page{
+      {S::Synopsis, 2}, {S::Description, 10}, {S::Examples, 30}, {S::Program, 40}, {S::See, 55}};
+  tui::Pager p(doc("page", 60, page), doc("card", 15, card), true);
+  CHECK(p.showing_page());
+  CHECK(p.status({rows, 80}).ends_with("space b scroll  p card "));
+  // From the page's EXAMPLE PROGRAM: the card has no program, so its examples.
+  for (int i = 0; i < 42; ++i) p.handle(chr('j'), rows);
+  CHECK(p.top() == 42);
+  CHECK(p.handle(chr('p'), rows));
+  CHECK_FALSE(p.showing_page());
+  CHECK(p.top() == 5);
+  CHECK(p.status({rows, 80}).ends_with("p page "));
+  // Back from the card's examples: the page's EXAMPLES.
+  CHECK(p.handle(chr('p'), rows));
+  CHECK(p.top() == 30);
+  // DESCRIPTION is not on the card: its nearest section before is SYNOPSIS.
+  p.handle(chr('g'), rows);
+  for (int i = 0; i < 12; ++i) p.handle(chr('j'), rows);
+  p.handle(chr('p'), rows);
+  CHECK(p.top() == 2);
+  // Above the first section (the title block): the top.
+  p.handle(chr('g'), rows);
+  p.handle(chr('p'), rows);
+  CHECK(p.showing_page());
+  CHECK(p.top() == 0);
+  // A section past the last full screen: the last screen.
+  const render::Anchors low{{S::Synopsis, 2}, {S::Examples, 13}};
+  tui::Pager q(doc("page", 60, page), doc("card", 15, low), true);
+  for (int i = 0; i < 31; ++i) q.handle(chr('j'), rows);
+  q.handle(chr('p'), rows);
+  CHECK(q.top() == 5);  // EXAMPLES starts at 13, but 15 lines on 10 rows end at top 5
+}
+
+TEST_CASE("pager p does nothing with one text; screen() is what is shown") {
+  const std::string text = numbered(30);
+  tui::Pager p(text);
+  CHECK(p.handle(chr('p'), rows));
+  CHECK(p.top() == 0);
+  CHECK(p.status({rows, 80}).ends_with("space b scroll "));
+  p.handle(chr(' '), rows);
+  CHECK(p.screen(rows) ==
+        "line 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\n");
+  tui::Pager two_lines(std::string_view("a\nb\n"));
+  CHECK(two_lines.screen(rows) == "a\nb\n");
 }

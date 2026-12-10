@@ -240,6 +240,23 @@ int show_sections(const render::Block& block, std::string_view name,
   return missing.empty() ? 0 : 1;
 }
 
+// Whether `cxxman <name>` shows the page: --page, or view = page without --card.
+bool wants_page(const Invocation& inv) {
+  return inv.show == Show::Page || (inv.show == Show::Card && !inv.card && inv.settings.view == NameView::Page);
+}
+
+// The card or the page of a name, with the other one for `p` when it may be
+// paged (PLAN M8.5).
+void show_view(const render::Block& card, const render::Block& page, bool show_page, const View& v,
+               Output& io) {
+  const render::Block& shown = show_page ? page : card;
+  io.out += render::paint(shown, v.style);
+  io.anchors = render::anchors(shown);
+  io.out_is_page = show_page;
+  const render::Block& other = show_page ? card : page;
+  io.other.emplace(render::paint(other, v.style), render::anchors(other));
+}
+
 // `cxxman <name>` with its modifier (PLAN §3.2) on a card.
 int show_card(const Invocation& inv, const Catalog& cat, const Entry& e,
               std::span<const std::string_view> also, const View& v, Output& io) {
@@ -249,12 +266,15 @@ int show_card(const Invocation& inv, const Catalog& cat, const Entry& e,
   };
   switch (inv.show) {
     case Show::Card:
-      if (inv.settings.view != NameView::Page || inv.card) {
-        io.out += render::paint(render::card(cat, e, also, v.o), v.style);
+    case Show::Page: {
+      const bool page = wants_page(inv);
+      if (io.page == Paging::Off) {
+        io.out += render::paint(page ? render::page(cat, e, also, v.o) : render::card(cat, e, also, v.o), v.style);
         return 0;
       }
-      [[fallthrough]];
-    case Show::Page: io.out += render::paint(render::page(cat, e, also, v.o), v.style); return 0;
+      show_view(render::card(cat, e, also, v.o), render::page(cat, e, also, v.o), page, v, io);
+      return 0;
+    }
     case Show::Section: {
       std::vector<render::Section> missing;
       const auto block = render::sections(cat, e, inv.sections, missing, v.o);
@@ -295,14 +315,16 @@ int show_card(const Invocation& inv, const Catalog& cat, const Entry& e,
 // A known name without a card: only its header and URL are known.
 int show_index(const Invocation& inv, const Catalog& cat, const Resolution& r, const View& v,
                Output& io) {
-  const bool page = inv.show == Show::Page || (inv.show == Show::Card && !inv.card &&
-                                                inv.settings.view == NameView::Page);
-  if (page) {
-    io.out += render::paint(render::index_page(cat, r.rows, r.also, v.o), v.style);
-    return 0;
-  }
-  if (inv.show == Show::Card) {
-    io.out += render::paint(render::index_only(cat, r.rows, r.also, v.o), v.style);
+  if (inv.show == Show::Card || inv.show == Show::Page) {
+    const bool page = wants_page(inv);
+    if (io.page == Paging::Off) {
+      io.out += render::paint(page ? render::index_page(cat, r.rows, r.also, v.o)
+                                   : render::index_only(cat, r.rows, r.also, v.o),
+                              v.style);
+      return 0;
+    }
+    show_view(render::index_only(cat, r.rows, r.also, v.o), render::index_page(cat, r.rows, r.also, v.o), page,
+              v, io);
     return 0;
   }
   if (inv.show == Show::Section) {
@@ -639,6 +661,7 @@ int run(std::span<const std::string> args, const Context& ctx, Output& io) {
   if (ctx.term.out_tty && !inv.json && inv.show != Show::Copy && inv.action != Action::Complete &&
       inv.settings.pager != Mode::Never)
     io.page = inv.settings.pager == Mode::Always ? Paging::Always : Paging::Auto;
+  io.keep = inv.settings.pager_keep;
 
   switch (inv.action) {
     case Action::Version: io.out += "cxxman " CXXMAN_VERSION "\n"; return 0;

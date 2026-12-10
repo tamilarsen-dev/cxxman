@@ -302,6 +302,18 @@ TEST_CASE("--page, --card and view (PLAN 3.6)") {
   CHECK(parse_with({"sort", "--view", "man"}).error == "--view: view must be card or page, not 'man'");
 }
 
+TEST_CASE("pager_keep is a config key: screen (default) or none") {
+  CHECK(parse_with({"sort"}).settings.pager_keep);
+  auto none = parse_with({"sort"}, {}, "pager_keep = \"none\"\n");
+  CHECK_FALSE(none.settings.pager_keep);
+  CHECK(none.settings.value_of("pager_keep") == "none");
+  CHECK(none.settings.source_of("pager_keep") == Source::Config);
+  auto bad = parse_with({"sort"}, {}, "pager_keep = \"all\"\n");
+  CHECK(bad.settings.pager_keep);
+  REQUIRE(bad.warnings.size() == 1);
+  CHECK(bad.warnings[0] == "config.toml:1: pager_keep must be screen or none, not 'all'; using the default");
+}
+
 TEST_CASE("-S/--section (PLAN 3.6)") {
   using render::Section;
   auto s = parse_with({"sort", "-S", "throws, returns,returns"});

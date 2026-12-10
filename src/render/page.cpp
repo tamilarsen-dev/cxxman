@@ -262,11 +262,13 @@ void sections_body(Block& out, std::vector<Part>& parts, Hidden& hidden, const O
       hidden_line(out, hidden, o);
       hidden_shown = true;
     }
+    const auto at = out.size();
     if (p.heading.empty())
       blank(out);
     else
       heading(out, p.heading, p.right, o);
     push(out, std::move(p.body));
+    mark(out, at, p.section);
   }
   if (!hidden_shown) hidden_line(out, hidden, o);
 }

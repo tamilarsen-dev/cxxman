@@ -463,8 +463,13 @@ always|never` overrides.
 `-e`, `--new`, `--list`, `-H` for large headers, and finder "open"
 can exceed one screen. When stdout is a tty and the output is taller
 than the terminal, a minimal built-in pager is used: space/PgDn,
-b/PgUp, j/k, g/G, `/` search with n/N, and q. It reuses the finder's
-terminal layer. `--pager never` or a non-tty stdout prints directly. The
+b/PgUp, j/k, g/G, `/` search with n/N, `p` card ↔ page (for a name),
+and q. It reuses the finder's terminal layer. `p` keeps the place: the
+last section that starts on or above the top line, else the nearest
+section before it in page order that the other view has (card parts
+stand for SYNOPSIS, EXAMPLES, GOTCHAS, COMPLEXITY and SEE ALSO). On
+quit (q, Esc, Ctrl-C) after a direct command, the last screen is printed
+to the normal buffer (`pager_keep`, §7.5). `--pager never` or a non-tty stdout prints directly. The
 built-in pager is used instead of `$PAGER` for consistent behavior on
 Windows.
 
@@ -989,7 +994,7 @@ produce a one-line warning to stderr; bad values fall back to defaults with
 a warning. A missing file is silent.
 
 Keys: `theme`, `color`, `std`, `strict`, `width`, `ascii`, `hyperlinks`,
-`pager`, `interactive`. `--config` prints the path and the effective
+`pager`, `pager_keep` (`screen` or `none`), `interactive`, `view`. `--config` prints the path and the effective
 values with their source (default/config/env/flag). `--config init` writes
 a commented default file, and refuses to overwrite an existing one.
 
@@ -1544,3 +1549,5 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-05 | The card stays the default view; the page is one key (`p`) or one config line (`view = "page"`) away | The card answers the common lookup in one screen without a pager; making the page the default would page almost every lookup. Both views stay first-class |
 | 2026-12-05 | On quit, the pager prints the last shown screen to the normal buffer (`pager_keep = "screen"`), not the whole text and not nothing | Nothing loses what was read (the owner's complaint); the whole text floods the scrollback for `-e`, `--list` and big `-H`; leaving the alternate screen out breaks clean scrolling and search |
 | 2026-12-05 | `log_misses` (from §13) moves into M8.5 as a config key, not a hidden flag; finder history and editor plugins stay in §13 | The lookup log is M9's bottleneck and misses are its most useful lines; a config key logs every miss without remembering a flag. History needs a second runtime file read (owner's call); editor plugins sit on the existing `--json` and add more after v1 |
+| 2026-12-10 | `p` keeps the place by section: card parts are marked with the page section they stand for, and the pager goes to the same section or the nearest one before it in page order | Line numbers mean nothing across two layouts; sections are what both views share. A card has no DESCRIPTION, so reading it on the page lands on SYNOPSIS, its nearest part |
+| 2026-12-10 | Every quit key (q, Esc, Ctrl-C) keeps the last screen, not only `q`; the pager's status line says `space b scroll` (was `space b page`) | One rule for leaving is easier to remember; "page" next to `p page` would mean two things |

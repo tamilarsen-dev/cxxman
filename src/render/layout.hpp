@@ -2,10 +2,14 @@
 // width, never byte length.
 #pragma once
 
+#include "render/section.hpp"
+
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace cxxman::render {
@@ -43,13 +47,28 @@ class Line {
   std::size_t width() const noexcept { return width_; }
   bool empty() const noexcept { return spans_.empty(); }
   const std::vector<Span>& spans() const noexcept { return spans_; }
+  // The page section this line starts, if any: where the pager keeps the
+  // reading place when it switches between card and page.
+  Line& starts(Section s) noexcept {
+    section_ = s;
+    return *this;
+  }
+  std::optional<Section> section() const noexcept { return section_; }
 
  private:
   std::vector<Span> spans_;
   std::size_t width_ = 0;
+  std::optional<Section> section_;
 };
 
 using Block = std::vector<Line>;
+
+// Each marked section with the line it starts on, in line order.
+using Anchors = std::vector<std::pair<Section, std::size_t>>;
+Anchors anchors(const Block& b);
+
+// Marks the first non-empty line from `from` on as the start of `s`.
+void mark(Block& b, std::size_t from, Section s);
 
 Line spaces(std::size_t n);  // a line of n spaces
 

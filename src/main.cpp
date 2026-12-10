@@ -16,7 +16,9 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -24,15 +26,23 @@ namespace {
 using namespace cxxman;
 
 // Shows `io.out` in the built-in pager when run() allowed it and it does not
-// fit on the screen (PLAN §4.8); true when it was shown.
-bool page(app::Output& io, const term::Info& t) {
-  if (io.page == app::Paging::Off || io.out.empty()) return false;
+// fit on the screen (PLAN §4.8). Once shown, io.out becomes the last screen
+// with pager_keep (printed after the terminal is restored), else empty.
+void page(app::Output& io, const term::Info& t) {
+  if (io.page == app::Paging::Off || io.out.empty()) return;
   const auto lines = static_cast<std::size_t>(std::ranges::count(io.out, '\n'));
-  if (io.page == app::Paging::Auto && (t.rows == 0 || lines < t.rows)) return false;
-  auto tty = term::open_fullscreen();  // restores the terminal when it goes
-  if (!tty) return false;
-  tui::page(*tty, io.out);
-  return true;
+  if (io.page == app::Paging::Auto && (t.rows == 0 || lines < t.rows)) return;
+  std::string kept;
+  {
+    auto tty = term::open_fullscreen();  // restores the terminal when it goes
+    if (!tty) return;
+    std::optional<tui::Doc> other;
+    if (io.other) other = tui::Doc{std::move(io.other->first), std::move(io.other->second)};
+    tui::Pager p(tui::Doc{std::move(io.out), std::move(io.anchors)}, std::move(other), io.out_is_page);
+    const std::size_t rows = tui::page(*tty, p);
+    if (io.keep) kept = p.screen(rows);
+  }
+  io.out = std::move(kept);
 }
 
 // The interactive finder (PLAN §4.6); false when there is no terminal to
@@ -136,19 +146,19 @@ int main(int argc, char** argv) {
       code = 1;
     }
   }
-  bool paged = false;
   try {
     if (io.finder && !finder(*io.finder, ctx.catalog, io)) {
       io.err += "cxxman: cannot open the terminal for the finder; try 'cxxman --help'\n";
       code = 2;
     }
-    paged = page(io, t);
+    page(io, t);
   } catch (const std::exception& e) {  // the terminal is restored by now
     io.err += std::string("cxxman: internal error: ") + e.what() + "\n";
     code = 3;
   }
   // A reader that went away (cxxman sort | head -1) is not an error.
-  if (!paged && !term::write_out(io.out)) return 0;
+  // After the pager, io.out holds the kept screen (or nothing).
+  if (!term::write_out(io.out)) return 0;
   term::write_err(io.err);
   return code;
 }

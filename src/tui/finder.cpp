@@ -264,7 +264,7 @@ std::vector<Line> Finder::list(std::size_t rows, std::size_t width) const {
 }
 
 // The item as `cxxman <name>` shows it, at `width` (60 to 100).
-render::Block Finder::block(const Item& it, std::size_t width) const {
+render::Block Finder::block(const Item& it, std::size_t width, bool page) const {
   // The renderers are made for 60 to 100 columns; a narrower cell is cut.
   render::Options o{std::clamp<std::size_t>(width, 60, 100), settings_.ascii, settings_.std, settings_.strict};
   render::Block b;
@@ -272,7 +272,7 @@ render::Block Finder::block(const Item& it, std::size_t width) const {
   switch (it.kind) {
     case K::Card: {
       const Entry& e = cat_->entries[i];
-      if (page_)
+      if (page)
         b = render::page(*cat_, e, resolve(*cat_, e.id).also, o);
       else if (examples_ && !e.examples.empty())
         b = render::examples_only(e, o);
@@ -284,7 +284,7 @@ render::Block Finder::block(const Item& it, std::size_t width) const {
       std::vector<std::int32_t> rows;
       for (std::size_t r = 0; r < cat_->index.size(); ++r)
         if (cat_->index[r].name == it.name) rows.push_back(static_cast<std::int32_t>(r));
-      b = page_ ? render::index_page(*cat_, rows, {}, o) : render::index_only(*cat_, rows, {}, o);
+      b = page ? render::index_page(*cat_, rows, {}, o) : render::index_only(*cat_, rows, {}, o);
       break;
     }
     case K::Header: {
@@ -315,7 +315,7 @@ const std::vector<Line>& Finder::preview(std::size_t width) {
     return preview_lines_;
   cached_ = {item, width, settings_.std, examples_, page_, true};
 
-  const render::Block b = block(*it, width);
+  const render::Block b = block(*it, width, page_);
   preview_lines_.clear();
   for (const auto& l : b) preview_lines_.push_back(clip(l, width));
   return preview_lines_;
@@ -363,7 +363,20 @@ std::vector<std::string> Finder::frame(term::Size s) {
 
 std::string Finder::text(std::size_t width) const {
   const Item* it = selected();
-  return it ? render::paint(block(*it, width), settings_.style) : std::string();
+  return it ? render::paint(block(*it, width, page_), settings_.style) : std::string();
+}
+
+Finder::Views Finder::views(std::size_t width) const {
+  Views v;
+  const Item* it = selected();
+  if (!it) return v;
+  auto doc = [&](const render::Block& b) { return Doc{render::paint(b, settings_.style), render::anchors(b)}; };
+  const bool examples = examples_ && it->kind == K::Card &&
+                        !cat_->entries[static_cast<std::size_t>(it->index)].examples.empty();
+  v.shown = doc(block(*it, width, page_));
+  v.page = page_;
+  if ((it->kind == K::Card || it->kind == K::Name) && !examples) v.other = doc(block(*it, width, !page_));
+  return v;
 }
 
 std::pair<std::string, std::string> Finder::example() const {
@@ -407,8 +420,9 @@ std::string session(term::Tty& tty, Finder& f, const Effects& fx) {
         return f.text(std::clamp<std::size_t>(cols, 60, 100));
       }
       case Finder::Action::Open: {
-        const auto text = f.text(std::clamp<std::size_t>(tty.size().cols, 60, 100));
-        page(tty, text);
+        auto v = f.views(std::clamp<std::size_t>(tty.size().cols, 60, 100));
+        Pager p(std::move(v.shown), std::move(v.other), v.page);
+        page(tty, p);
         break;
       }
       case Finder::Action::Copy: {

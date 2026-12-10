@@ -21,9 +21,9 @@ enum class Mode : std::uint8_t { Auto, Always, Never };
 enum class Source : std::uint8_t { Default, Config, Env, Flag };
 
 // The settings a config file can hold, in display order.
-inline constexpr std::array<std::string_view, 10> setting_keys{
-    "theme", "color", "std", "strict", "width", "ascii", "hyperlinks", "pager", "interactive",
-    "view"};
+inline constexpr std::array<std::string_view, 11> setting_keys{
+    "theme", "color", "std", "strict", "width", "ascii", "hyperlinks", "pager", "pager_keep",
+    "interactive", "view"};
 
 // What `cxxman <name>` shows (PLAN §3.6).
 enum class NameView : std::uint8_t { Card, Page };
@@ -37,6 +37,7 @@ struct Settings {
   std::optional<bool> ascii;  // unset: automatic
   Mode hyperlinks = Mode::Auto;
   Mode pager = Mode::Auto;
+  bool pager_keep = true;  // "screen": the last screen stays in the scrollback; "none"
   bool interactive = true;
   NameView view = NameView::Card;
   std::array<Source, setting_keys.size()> source{};  // per setting_keys entry

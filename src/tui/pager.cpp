@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <optional>
+#include <utility>
 
 namespace cxxman::tui {
 
@@ -52,7 +54,19 @@ constexpr std::size_t npos = static_cast<std::size_t>(-1);
 
 }  // namespace
 
-Pager::Pager(std::string_view text) {
+Pager::Pager(Doc shown, std::optional<Doc> other, bool shown_is_page) : two_(other.has_value()) {
+  const std::size_t at = two_ && shown_is_page ? 1 : 0;
+  docs_[at] = std::move(shown);
+  if (other) docs_[1 - at] = std::move(*other);
+  load(at);
+}
+
+void Pager::load(std::size_t doc) {
+  cur_ = doc;
+  lines_.clear();
+  plain_.clear();
+  folded_.clear();
+  std::string_view text = docs_[doc].text;
   while (!text.empty()) {
     const auto nl = text.find('\n');
     const auto line = text.substr(0, nl);
@@ -62,6 +76,28 @@ Pager::Pager(std::string_view text) {
     if (nl == std::string_view::npos) break;
     text.remove_prefix(nl + 1);
   }
+  top_ = 0;
+  match_ = npos;
+}
+
+// The other text, at the section being read: the last section that starts
+// on or above the top line, or the nearest one before it in page order that
+// the other text has. In the title block, the other text's top.
+void Pager::toggle(std::size_t rows) {
+  const render::Anchors& from = docs_[cur_].anchors;
+  std::optional<render::Section> at;
+  for (const auto& [s, line] : from)
+    if (line <= top_) at = s;
+  load(1 - cur_);
+  if (!at) return;
+  std::optional<std::size_t> best;
+  render::Section best_s{};
+  for (const auto& [s, line] : docs_[cur_].anchors)
+    if (s <= *at && (!best || s > best_s)) {
+      best = line;
+      best_s = s;
+    }
+  if (best) top_ = std::min(*best, max_top(rows));
 }
 
 std::size_t Pager::max_top(std::size_t rows) const {
@@ -153,6 +189,9 @@ bool Pager::handle(const term::Key& k, std::size_t rows) {
     case 'j': case 'e': scroll(1, rows); break;
     case 'k': case 'y': scroll(-1, rows); break;
     case 'g': case '<': top_ = 0; break;
+    case 'p':
+      if (two_) toggle(rows);
+      break;
     case 'G': case '>': top_ = max_top(rows); break;
     case '/':
       typing_ = true;
@@ -205,7 +244,8 @@ std::string Pager::status(term::Size s) const {
     left += top_ >= max_top(s.rows) ? "  (END)" : "  " + std::to_string(n == 0 ? 100 : last * 100 / n) + "%";
     if (!query_.empty()) left += "  /" + query_;
   }
-  constexpr std::string_view help = "q quit  / search  space b page";
+  const std::string help = std::string("q quit  / search  space b scroll") +
+                           (two_ ? cur_ == 1 ? "  p card" : "  p page" : "");
   // " left", at least two spaces, "help ".
   const auto lw = render::display_width(left) + 1, rw = help.size() + 1;
   if (lw + 2 + rw > s.cols) return " " + left;
@@ -231,13 +271,19 @@ std::string Pager::frame(term::Size s) const {
   return out;
 }
 
-void page(term::Tty& tty, std::string_view text) {
-  Pager p(text);
+std::string Pager::screen(std::size_t rows) const {
+  std::string out;
+  const auto end = std::min(top_ + body(rows), lines_.size());
+  for (std::size_t i = top_; i < end; ++i) (out += lines_[i]) += '\n';
+  return out;
+}
+
+std::size_t page(term::Tty& tty, Pager& p) {
   for (;;) {
     const term::Size s = tty.size();
     tty.write(p.frame(s));
     const term::Key k = tty.read();
-    if (k.code == C::Eof || !p.handle(k, tty.size().rows)) return;
+    if (k.code == C::Eof || !p.handle(k, tty.size().rows)) return tty.size().rows;
   }
 }
 

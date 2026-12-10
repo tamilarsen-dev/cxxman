@@ -279,6 +279,30 @@ TEST_CASE("session: Enter pages and q returns, Ctrl-Y and Ctrl-W report, Ctrl-O 
   CHECK(tty.written.find("opened https://en.cppreference.com/cpp/algorithm/sort") != std::string::npos);
 }
 
+TEST_CASE("session: p in the pager switches the card to the page and back") {
+  tui::Effects fx;
+  auto f = finder();
+  test::FakeTty tty({16, 100}, {chr('s'), chr('o'), chr('r'), chr('t'), key(C::Enter), chr('p'), chr('p'),
+                                chr('q'), key(C::Esc)});
+  CHECK(tui::session(tty, f, fx).empty());
+  CHECK(tty.left() == 0);
+  const auto card = tty.written.find("p page ");
+  const auto page = tty.written.find("SYNOPSIS");
+  const auto back = tty.written.find("p card ");
+  REQUIRE(card != std::string::npos);
+  REQUIRE(page != std::string::npos);
+  REQUIRE(back != std::string::npos);
+  CHECK(card < page);
+  CHECK(tty.written.find("p page ", back) != std::string::npos);  // the card again
+  CHECK_FALSE(f.page());  // the preview stays as it was
+  // A recipe has no page: no `p` in the status line.
+  auto r = finder();
+  test::FakeTty one({16, 100}, {chr('#'), chr('s'), chr('p'), key(C::Enter), chr('p'), chr('q'), key(C::Esc)});
+  tui::session(one, r, fx);
+  CHECK(one.written.find("space b scroll ") != std::string::npos);
+  CHECK(one.written.find("p page ") == std::string::npos);
+}
+
 TEST_CASE("session: failures and things without examples or pages") {
   tui::Effects fx;
   fx.copy = [](const std::string&) { return tui::Effects::Copied::No; };

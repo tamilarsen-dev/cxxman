@@ -24,6 +24,13 @@ the section of the running version.
   and the real names of names it had wrong (`make_shared`, not
   `shared_ptr::make_shared`; `filesystem::path`, not `path`).
 - `--coverage` has a `decl` column: names with declarations per header.
+- In the pager, `p` switches between the card and the page of a name and
+  keeps your place at the same section; the status line shows `p page`
+  or `p card`.
+- Leaving the pager keeps the screen you were reading in the terminal's
+  scrollback (`cxxman vector --page`, then `q`). Config `pager_keep =
+  "none"` turns it off; from the finder, `q` returns to the finder as
+  before.
 
 ## 0.9.0 2026-12-04
 

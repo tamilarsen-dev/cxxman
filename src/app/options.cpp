@@ -139,6 +139,10 @@ std::string apply(Settings& s, std::string_view key, std::string_view v, Source 
     if (ec != std::errc{} || end != v.data() + v.size() || w <= 0)
       return "width must be a number of columns, not '" + std::string(v) + "'";
     s.width = w;
+  } else if (key == "pager_keep") {
+    if (v == "screen") s.pager_keep = true;
+    else if (v == "none") s.pager_keep = false;
+    else return "pager_keep must be screen or none, not '" + std::string(v) + "'";
   } else if (key == "view") {
     if (v == "card") s.view = NameView::Card;
     else if (v == "page") s.view = NameView::Page;
@@ -465,6 +469,7 @@ std::string Settings::value_of(std::string_view key) const {
   if (key == "strict") return strict ? "true" : "false";
   if (key == "width") return width > 0 ? std::to_string(width) : "auto";
   if (key == "ascii") return ascii ? (*ascii ? "true" : "false") : "auto";
+  if (key == "pager_keep") return pager_keep ? "screen" : "none";
   if (key == "interactive") return interactive ? "true" : "false";
   if (key == "view") return view == NameView::Page ? "page" : "card";
   return {};

@@ -9,6 +9,7 @@
 #include "term/keys.hpp"
 #include "term/tty.hpp"
 #include "tui/finder_model.hpp"
+#include "tui/pager.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -60,6 +61,14 @@ class Finder {
   // `cxxman <name>` prints (its examples after Ctrl-E). "" when nothing is
   // selected.
   std::string text(std::size_t width) const;
+  // The selected item for the pager (Enter): what text() gives and, for a
+  // card or a name (not its examples), the other of card and page for `p`.
+  struct Views {
+    Doc shown;
+    std::optional<Doc> other;
+    bool page = false;  // `shown` is the page
+  };
+  Views views(std::size_t width) const;
   // Example 1 of the selected card or variant 1 of the selected recipe
   // (Ctrl-Y), with "example 1 (3 lines)" for the message; empty when there is
   // none.
@@ -82,7 +91,7 @@ class Finder {
   render::Line help(std::size_t cols) const;
   std::vector<render::Line> list(std::size_t rows, std::size_t width) const;
   const std::vector<render::Line>& preview(std::size_t width);
-  render::Block block(const Item& it, std::size_t width) const;
+  render::Block block(const Item& it, std::size_t width, bool page) const;
   std::string paint(const render::Line& line) const;
 
   const Catalog* cat_;

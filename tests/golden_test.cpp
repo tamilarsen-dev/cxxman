@@ -8,6 +8,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -288,6 +289,46 @@ TEST_CASE("run asks for the pager only for text on a terminal") {
   CHECK(paging({"sort", "--copy"}, true) == app::Paging::Off);
   CHECK(paging({"sort", "-e"}, false) == app::Paging::Off);
   CHECK(paging({"sort", "--pager", "always"}, false) == app::Paging::Off);
+}
+
+// A name that may be paged carries the other view for `p`, and where the
+// sections start in both (PLAN M8.5).
+TEST_CASE("run gives the pager the card and the page of a name") {
+  auto run = [](std::vector<std::string> args, bool tty) {
+    app::Context ctx;
+    ctx.env = [](const char*) -> const char* { return nullptr; };
+    ctx.term = {tty, tty ? 120u : 0u, true, true};
+    ctx.catalog = Catalog::builtin();
+    app::Output io;
+    app::run(args, ctx, io);
+    return io;
+  };
+  using S = render::Section;
+  auto sections = [](const render::Anchors& a) {
+    std::vector<S> out;
+    for (const auto& [s, line] : a) out.push_back(s);
+    return out;
+  };
+  const auto card = run({"sort"}, true);
+  REQUIRE(card.other.has_value());
+  CHECK_FALSE(card.out_is_page);
+  CHECK(sections(card.anchors) == std::vector<S>{S::Synopsis, S::Examples, S::Gotchas, S::Complexity, S::See});
+  CHECK(card.other->first.find("SYNOPSIS") != std::string::npos);
+  CHECK(sections(card.other->second).front() == S::Synopsis);
+  // Each anchor is the line its section starts on.
+  const std::string& text = card.other->first;
+  const auto before = std::count(text.begin(), text.begin() + static_cast<std::ptrdiff_t>(text.find("SYNOPSIS")), '\n');
+  CHECK(static_cast<std::size_t>(before) == card.other->second.front().second);
+  const auto page = run({"sort", "--page"}, true);
+  REQUIRE(page.other.has_value());
+  CHECK(page.out_is_page);
+  CHECK(page.out == card.other->first);
+  CHECK(page.other->first == card.out);
+  CHECK(run({"malloc"}, true).other.has_value());           // a name without a card
+  CHECK_FALSE(run({"sort"}, false).other.has_value());       // not paged: no second view
+  CHECK_FALSE(run({"sort", "-e"}, true).other.has_value());  // only card and page switch
+  CHECK_FALSE(run({"-H", "algorithm"}, true).other.has_value());
+  CHECK(run({"sort"}, true).keep);
 }
 
 // A bare `cxxman` asks main() for the finder only with both ends a terminal

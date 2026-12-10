@@ -5,6 +5,7 @@
 #include "net/http.hpp"
 #include "update/apply.hpp"
 #include "model/lookup.hpp"
+#include "render/layout.hpp"
 #include "render/style.hpp"
 
 #include <cstddef>
@@ -15,6 +16,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace cxxman::app {
 
@@ -70,8 +72,14 @@ struct Output {
   std::string clipboard;  // --copy: text for the clipboard
   std::string copied;     // --copy: "example 1 (3 lines)", for the message
   Paging page = Paging::Off;  // stdout is a terminal and --pager allows it
-  std::optional<FinderRequest> finder;
-  std::optional<InstallRequest> install;  // `update` found and verified a release  // a bare `cxxman` in a terminal
+  // When paged: where page sections start in `out`, and for a name, the
+  // other view (the page when `out` is the card, else the card) for `p`.
+  render::Anchors anchors;
+  std::optional<std::pair<std::string, render::Anchors>> other;
+  bool out_is_page = false;
+  bool keep = true;  // pager_keep = "screen": print the last screen on quit
+  std::optional<FinderRequest> finder;    // a bare `cxxman` in a terminal
+  std::optional<InstallRequest> install;  // `update` found and verified a release
 };
 
 // Exit codes (PLAN §3.5): 0 ok, 1 not found, 2 ambiguous or usage, 3 internal.

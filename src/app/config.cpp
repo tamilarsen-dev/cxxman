@@ -89,6 +89,7 @@ std::string_view default_config() {
 # ascii = false         # plain ASCII instead of Unicode symbols
 # hyperlinks = "auto"   # auto, always or never
 # pager = "auto"        # auto, always or never
+# pager_keep = "screen" # screen: the pager's last screen stays in the scrollback; or none
 # interactive = true    # a bare `cxxman` in a terminal opens the finder
 # view = "card"         # card or page: what `cxxman <name>` shows
 )";

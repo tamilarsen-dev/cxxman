@@ -144,6 +144,21 @@ Line& Line::pad_to(std::size_t column) {
   return *this;
 }
 
+Anchors anchors(const Block& b) {
+  Anchors out;
+  for (std::size_t i = 0; i < b.size(); ++i)
+    if (auto s = b[i].section()) out.emplace_back(*s, i);
+  return out;
+}
+
+void mark(Block& b, std::size_t from, Section s) {
+  for (std::size_t i = from; i < b.size(); ++i)
+    if (!b[i].empty()) {
+      b[i].starts(s);
+      return;
+    }
+}
+
 Line spaces(std::size_t n) {
   Line l;
   l.add(std::string(n, ' '));
