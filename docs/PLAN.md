@@ -1308,7 +1308,7 @@ issue on a test run; and at least 95 % of index names have declarations
 (`--coverage` decl column), so `cxxman malloc` and `cxxman std::erase`
 show their SYNOPSIS offline.
 
-**M8.5 — Browse and view.** The owner's UX requests after using v0.9:
+**M8.5 — Browse and view.** ✅ 2026-12-10. The owner's UX requests after using v0.9:
 1. *Card ↔ page in the pager.* `p` in the pager switches between the
    card and the page of the same name, keeping the reading position at
    the nearest section. The card stays the default view (one screen,
