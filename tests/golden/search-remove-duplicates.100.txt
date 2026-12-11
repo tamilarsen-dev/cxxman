@@ -3,10 +3,10 @@ exit 0
   unique         <algorithm>  Remove consecutive duplicates. Does not shrink the container.
   remove         <algorithm>  Shift the kept elements forward. Erases nothing: pair it with erase.
 # remove-if      recipe       Erase every element a predicate picks, from vectors, lists or maps.
+  erase_if       <vector>     Erase every element that passes a test, from any container. C++20.
   map::erase     <map>        Remove by key or by iterator. Returns a count or the next iterator.
   vector::erase  <vector>     Remove elements at a position or in a range.
   remove_cv      <meta>       no card yet · in 2 headers
   remove_all     <algorithm>  no card yet
   remove_copy    <algorithm>  no card yet
   remove_const   <meta>       no card yet · in 2 headers
-  remove_cvref   <meta>       no card yet · in 2 headers

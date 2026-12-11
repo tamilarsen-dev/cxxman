@@ -26,6 +26,7 @@ algorithm/remove	rev:189039	2026-12-10	agent
 algorithm/replace	rev:189011	2026-12-11	agent
 algorithm/reverse	rev:189050	2026-12-10	agent
 algorithm/rotate	rev:189056	2026-12-11	agent
+algorithm/set_intersection	rev:189182	2026-12-11	agent
 algorithm/sort	rev:189154	2026-12-04	agent
 algorithm/stable_sort	rev:189156	2026-12-11	agent
 algorithm/swap	rev:188855	2026-12-11	agent
@@ -56,10 +57,12 @@ container/unordered_set	rev:188719	2026-12-10	agent
 container/vector	rev:188710	2026-12-04	agent
 container/vector/emplace_back	rev:124989	2026-12-10	agent
 container/vector/erase	rev:119433	2026-12-04	agent
+container/vector/erase2	rev:162072	2026-12-11	agent
 container/vector/insert	rev:121661	2026-12-10	agent
 container/vector/push_back	rev:98164	2026-12-10	agent
 container/vector/reserve	rev:186057	2026-12-10	agent
 container/vector/resize	rev:135148	2026-12-10	agent
+error/runtime_error	rev:176323	2026-12-11	agent
 filesystem/create_directory	rev:171249	2026-12-11	agent
 filesystem/directory_iterator	rev:177395	2026-12-11	agent
 filesystem/exists	rev:159790	2026-12-11	agent
@@ -67,10 +70,14 @@ filesystem/path	rev:189797	2026-12-11	agent
 io/basic_ifstream	rev:158179	2026-12-11	agent
 io/basic_ofstream	rev:158547	2026-12-11	agent
 io/basic_stringstream	rev:158997	2026-12-11	agent
+io/c/fprintf	rev:190273	2026-12-11	agent
 io/cin	rev:181468	2026-12-11	agent
 io/cout	rev:181465	2026-12-11	agent
 io/manip/setw	rev:155373	2026-12-11	agent
 io/print	rev:189656	2026-12-11	agent
+iterator/back_inserter	rev:167057	2026-12-11	agent
+iterator/distance	rev:182536	2026-12-11	agent
+iterator/next	rev:189174	2026-12-11	agent
 memory/shared_ptr	rev:184466	2026-12-11	agent
 memory/shared_ptr/make_shared	rev:190482	2026-12-11	agent
 memory/unique_ptr	rev:182561	2026-12-11	agent
@@ -95,9 +102,11 @@ ranges/take_view	rev:183849	2026-12-11	agent
 ranges/to	rev:185783	2026-12-11	agent
 ranges/transform_view	rev:185680	2026-12-11	agent
 string/basic_string	rev:186925	2026-12-10	agent
+string/basic_string/c_str	rev:177144	2026-12-11	agent
 string/basic_string/find	rev:172135	2026-12-10	agent
 string/basic_string/getline	rev:171694	2026-12-11	agent
 string/basic_string/replace	rev:187272	2026-12-11	agent
+string/basic_string/starts_with	rev:156934	2026-12-11	agent
 string/basic_string/stol	rev:156401	2026-12-11	agent
 string/basic_string/substr	rev:185239	2026-12-10	agent
 string/basic_string/to_string	rev:191220	2026-12-11	agent
@@ -122,6 +131,7 @@ utility/format/format	rev:190944	2026-12-11	agent
 utility/forward	rev:152006	2026-12-11	agent
 utility/from_chars	rev:190481	2026-12-11	agent
 utility/functional/function	rev:178280	2026-12-11	agent
+utility/hash	rev:182577	2026-12-11	agent
 utility/move	rev:184734	2026-12-11	agent
 utility/optional	rev:188895	2026-12-04	agent
 utility/pair	rev:181396	2026-12-10	agent

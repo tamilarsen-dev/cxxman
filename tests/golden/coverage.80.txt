@@ -1,6 +1,6 @@
 $ cxxman --coverage --width 80 --color never
 exit 0
-251 of 2,700 names have cards (9.2%); 2,599 have declarations (96.2%)
+272 of 2,702 names have cards (10.0%); 2,599 have declarations (96.1%)
 
                            cards   decl
   <cmath>                3 / 263    263
@@ -8,15 +8,15 @@ exit 0
   <chrono>              11 / 153    153
   <type_traits>          0 / 129    129
   <ranges>              17 / 140    135
-  <algorithm>           84 / 202    176
-  <iterator>             0 / 104     91
+  <algorithm>           87 / 202    176
   <execution>            0 / 103     96
   <memory>               7 / 107    105
   <atomic>               1 /  98     95
-  <functional>           1 /  82     80
+  <iterator>             7 / 104     91
+  <functional>           2 /  82     80
   <stdatomic.h>          0 /  77     75
   <cwchar>               0 /  63     63
-  <cstdio>               1 /  53     53
+  <cstdio>               4 /  53     53
   <filesystem>           8 /  54     52
   <utility>              5 /  51     51
   <cstdlib>              2 /  47     47
@@ -30,14 +30,14 @@ exit 0
   <random>               6 /  33     32
   <cstring>              0 /  25     25
   <iosfwd>               0 /  25     25
-  <string>              17 /  42     39
+  <string>              20 /  44     39
   <cfenv>                0 /  22     21
   <ctime>                0 /  22     22
   <compare>              0 /  21     19
   <bit>                  0 /  20     14
-  <stacktrace>           2 /  22     22
   <exception>            0 /  19     19
   <simd>                 0 /  19     19
+  <stacktrace>           3 /  22     22
   <cwctype>              0 /  18     18
   <string_view>          4 /  22     22
   <new>                  0 /  17     15
@@ -47,37 +47,37 @@ exit 0
   <mdspan>               0 /  14     14
   <mutex>                5 /  19     19
   <array>                2 /  15     15
-  <vector>               8 /  21     17
   <csignal>              0 /  12     12
   <numeric>              8 /  20     20
   <optional>             2 /  14     14
   <ostream>              2 /  14     14
   <spanstream>           1 /  13     13
   <stop_token>           0 /  12     11
+  <vector>               9 /  21     17
   <ratio>                0 /  11     11
   <clocale>              0 /  10     10
   <coroutine>            0 /  10     10
-  <forward_list>         1 /  11     11
   <memory_resource>      0 /  10     10
-  <stdexcept>            0 /  10     10
-  <deque>                2 /  11     11
-  <flat_map>             0 /   9      7
-  <flat_set>             0 /   9      9
+  <forward_list>         2 /  11     11
   <fstream>              4 /  13     13
-  <list>                 2 /  11     11
-  <map>                  7 /  16     11
   <queue>                3 /  12     12
-  <set>                  2 /  11     11
   <sstream>              4 /  13     13
   <cinttypes>            1 /   9      9
   <cstddef>              0 /   8      8
   <cuchar>               0 /   8      8
+  <deque>                3 /  11     11
+  <flat_map>             1 /   9      7
+  <flat_set>             1 /   9      9
   <future>               5 /  13     13
   <iomanip>              3 /  11     11
   <istream>              0 /   8      8
+  <list>                 3 /  11     11
+  <map>                  8 /  16     11
+  <set>                  3 /  11     11
   <stack>                2 /  10     10
   <bitset>               1 /   7      7
   <cfloat>               0 /   6      6
+  <stdexcept>            4 /  10     10
   <syncstream>           1 /   7      7
   <thread>               5 /  11     11
   <contracts>            0 /   5      5
@@ -86,23 +86,23 @@ exit 0
   <cctype>              10 /  14     14
   <codecvt>              0 /   4      4
   <expected>             1 /   5      5
-  <hive>                 1 /   5      5
   <iostream>             4 /   8      8
   <print>                2 /   6      6
   <strstream>            0 /   4      4
-  <unordered_map>        2 /   6      6
-  <unordered_set>        2 /   6      6
   <charconv>             2 /   5      5
   <csetjmp>              0 /   3      3
   <debugging>            0 /   3      3
-  <inplace_vector>       0 /   3      3
+  <hive>                 2 /   5      5
   <scoped_allocator>     0 /   3      3
   <shared_mutex>         1 /   4      4
   <span>                 1 /   4      4
   <stdckdint.h>          0 /   3      3
   <streambuf>            0 /   3      3
   <typeinfo>             0 /   3      3
+  <unordered_map>        3 /   6      6
+  <unordered_set>        3 /   6      6
   <condition_variable>   2 /   4      4
+  <inplace_vector>       1 /   3      3
   <limits>               1 /   3      3
   <semaphore>            0 /   2      2
   <text_encoding>        0 /   2      2

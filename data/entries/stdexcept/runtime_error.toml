@@ -1,0 +1,70 @@
+id         = "runtime_error"
+name       = "std::runtime_error"
+kind       = "class"
+header     = "stdexcept"
+since      = "C++98"
+summary    = "The usual exception to throw with a message (logic_error and kin too)."
+aliases    = ["logic_error", "invalid_argument", "out_of_range"]
+tags       = ["throw", "exception", "error", "raise", "error message", "what"]
+url        = "error/runtime_error"
+verified   = 2026-12-11
+see_also   = ["expected", "optional"]
+
+[[signature]]
+text = "throw std::runtime_error(\"message\");"
+
+[[signature]]
+text = "catch (const std::exception& e) { e.what(); }"
+note = "catch by const reference"
+
+[[member_group]]
+title   = "Members"
+members = ["what", "(constructor)", "operator="]
+
+[[example]]
+code    = "throw std::runtime_error(\"cannot open \" + name);"
+comment = "with a message"
+
+[[example]]
+code    = "throw std::invalid_argument(\"n must be > 0\");"
+comment = "bad argument"
+
+[[gotcha]]
+level = "warn"
+text  = "catch by const reference: by value slices a derived exception"
+
+[[gotcha]]
+level = "warn"
+text  = "what() points into the exception: copy it before the object goes"
+
+[test]
+includes = ["stdexcept", "string"]
+prelude  = "std::string name = \"x.txt\";"
+
+[page]
+description = """
+Exception classes that carry a message, returned by what(). Use
+runtime_error for errors only found at run time (a missing file),
+logic_error and its children invalid_argument and out_of_range for
+broken preconditions. All derive from std::exception."""
+
+[program]
+code   = """
+#include <iostream>
+#include <stdexcept>
+
+int parse_age(int n) {
+    if (n < 0) throw std::invalid_argument("age < 0");
+    return n;
+}
+
+int main() {
+    try {
+        parse_age(-1);
+    } catch (const std::logic_error& e) {
+        std::cout << "caught: " << e.what() << '\\n';
+    }
+}"""
+output = """
+caught: age < 0
+"""

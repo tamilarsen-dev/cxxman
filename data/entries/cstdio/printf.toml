@@ -1,0 +1,84 @@
+id         = "printf"
+name       = "std::printf"
+kind       = "function"
+header     = "cstdio"
+since      = "C++98"
+summary    = "C formatted output: %d, %s, %f... Types are not checked by the language."
+aliases    = ["fprintf", "snprintf"]
+tags       = ["printf", "format string", "print", "sprintf", "stdout", "%d", "c output"]
+url        = "io/c/fprintf"
+verified   = 2026-12-11
+see_also   = ["format", "print", "cout"]
+
+[[signature]]
+text = "printf(fmt, args...) -> int"
+note = "chars written, or negative"
+
+[[signature]]
+text = "snprintf(buf, size, fmt, args...) -> int"
+note = "never writes past size"
+
+[[example]]
+code    = "std::printf(\"%d items, %.2f each\\n\", n, price);"
+comment = "int, double"
+
+[[example]]
+code    = "std::printf(\"%s\\n\", s.c_str());"
+comment = "a std::string"
+
+[[example]]
+code    = "std::snprintf(buf, sizeof buf, \"%05d\", n);"
+comment = "into a buffer"
+
+[[gotcha]]
+level = "ub"
+text  = "a wrong % for the type is undefined: %d with a size_t, %s with string"
+
+[[gotcha]]
+level = "warn"
+text  = "size_t is %zu, long long %lld: enable -Wformat to catch mistakes"
+
+[[gotcha]]
+level = "ub"
+text  = "sprintf can overrun the buffer: use snprintf"
+
+[test]
+includes = ["cstdio", "string"]
+prelude  = """
+int n = 3;
+double price = 1.5;
+std::string s = "hi";
+char buf[16] = {};"""
+
+[page]
+description = """
+(1) writes to stdout, (2) fprintf to a FILE*, (3) snprintf to buf,
+at most size - 1 characters plus a null. Each % conversion in fmt
+takes the next argument, which must have the matching type, because
+arguments pass through C varargs without checks."""
+returns     = [
+  "(1-2) the number of characters written, or a negative value",
+  "(3) the length the full text needs, or a negative value",
+]
+throws      = ["none"]
+
+[[page.param]]
+name = "fmt"
+text = "the format: text with %d, %s, %f, %x, %zu, ..."
+
+[[page.param]]
+name = "buf, size"
+text = "(3) the buffer and its full size"
+
+[program]
+code   = """
+#include <cstdio>
+
+int main() {
+    char buf[8];
+    int need = std::snprintf(buf, sizeof buf, "%s-%04d", "id", 42);
+    std::printf("%s %d %5.1f|%-4s|\\n", buf, need, 3.14159, "ab");
+}"""
+output = """
+id-0042 7   3.1|ab  |
+"""

@@ -2,10 +2,10 @@ $ cxxman -H vector --color always --width 80
 exit 0
 \e]8;;https://en.cppreference.com/cpp/header/vector\e\\e[38;2;86;182;194m<vector>\e[0m\e]8;;\e\
 
-  Names  erase  erase_if  hash<std::vector<bool>>  operator!=  operator<
+  Names  erase  \e]8;;https://en.cppreference.com/cpp/container/vector/erase2\e\\e[1;4merase_if\e[0m\e]8;;\e\  hash<std::vector<bool>>  operator!=  operator<
          operator<=  operator<=>  operator==  operator>  operator>=  \e]8;;https://en.cppreference.com/cpp/algorithm/swap\e\\e[1;4mswap\e[0m\e]8;;\e\
          \e]8;;https://en.cppreference.com/cpp/container/vector\e\\e[1;4mvector\e[0m\e]8;;\e\  vector::clear  \e]8;;https://en.cppreference.com/cpp/container/vector/emplace_back\e\\e[1;4mvector::emplace_back\e[0m\e]8;;\e\  \e]8;;https://en.cppreference.com/cpp/container/vector/erase\e\\e[1;4mvector::erase\e[0m\e]8;;\e\
          \e]8;;https://en.cppreference.com/cpp/container/vector/insert\e\\e[1;4mvector::insert\e[0m\e]8;;\e\  vector::pop_back  \e]8;;https://en.cppreference.com/cpp/container/vector/push_back\e\\e[1;4mvector::push_back\e[0m\e]8;;\e\  \e]8;;https://en.cppreference.com/cpp/container/vector/reserve\e\\e[1;4mvector::reserve\e[0m\e]8;;\e\
          \e]8;;https://en.cppreference.com/cpp/container/vector/resize\e\\e[1;4mvector::resize\e[0m\e]8;;\e\  vector<bool>
 
-8 of 21 names have cards                                  \e]8;;https://en.cppreference.com/cpp/header/vector\e\\e[38;2;127;132;142mcxxman -H vector --web\e[0m\e]8;;\e\
+9 of 21 names have cards                                  \e]8;;https://en.cppreference.com/cpp/header/vector\e\\e[38;2;127;132;142mcxxman -H vector --web\e[0m\e]8;;\e\

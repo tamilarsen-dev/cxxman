@@ -16,7 +16,7 @@ the stable release is still the older Python v0.3.1 until v1.0.0.
 
 What is there today:
 
-- 129 full cards, each with a man-style page and a program run in CI:
+- 139 full cards, each with a man-style page and a program run in CI:
   the main containers (`vector`, `map`, `string`, …) and their key
   members (`vector::push_back`, `map::find`, …), the common algorithms
   (`sort`, `find`, `transform`, …) and ranges views, the vocabulary

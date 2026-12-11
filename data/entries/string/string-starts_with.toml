@@ -1,0 +1,73 @@
+id         = "string::starts_with"
+name       = "std::string::starts_with"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++20"
+badges     = ["constexpr"]
+summary    = "Check if a string begins (ends_with: ends) with a prefix."
+aliases    = ["string::ends_with"]
+tags       = ["prefix", "suffix", "startswith", "endswith", "has prefix", "file extension"]
+complexity = "O(length of the prefix)"
+url        = "string/basic_string/starts_with"
+verified   = 2026-12-11
+see_also   = ["string::find", "string::substr", "string_view"]
+
+[[signature]]
+text = "starts_with(x) -> bool"
+note = "x: a string_view, a char or a char*"
+
+[[signature]]
+text = "ends_with(x) -> bool"
+
+[[example]]
+code    = "if (path.starts_with(\"/tmp/\")) {}"
+comment = "prefix"
+
+[[example]]
+code    = "bool cpp = file.ends_with(\".cpp\");"
+comment = "extension"
+
+[[example]]
+code    = "bool neg = s.starts_with('-');"
+comment = "one char"
+
+[[gotcha]]
+level = "warn"
+text  = "C++20 only: before, compare s.rfind(p, 0) == 0"
+
+[[gotcha]]
+level = "warn"
+text  = "it is case-sensitive: lower both strings first to ignore case"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string path = "/tmp/a", file = "x.cpp", s = "-1";"""
+
+[page]
+description = """
+starts_with is true if the string begins with x, ends_with if it
+ends with it. x can be a string_view (or anything that converts
+to one), a single char, or a null-terminated char pointer. An empty x
+is a prefix and a suffix of every string."""
+returns     = ["true if the string starts (ends) with x"]
+throws      = ["none (noexcept)"]
+
+[[page.param]]
+name = "x"
+text = "the prefix or suffix"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string f = "report.final.pdf";
+    std::cout << f.starts_with("report") << f.ends_with(".pdf")
+              << f.ends_with('f') << f.starts_with("final") << '\\n';
+}"""
+output = """
+1110
+"""

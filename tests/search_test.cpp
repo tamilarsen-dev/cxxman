@@ -83,7 +83,7 @@ TEST_CASE("search: scores follow PLAN 8.3 (doubled)") {
 
 TEST_CASE("search: an index name in several headers is one result") {
   const Catalog cat = Catalog::builtin();
-  const auto hits = search::search(cat, "erase element");
+  const auto hits = search::search(cat, "erase");
   const auto it = std::ranges::find_if(hits, [&](const search::Hit& h) {
     return h.target == Target::Index && search::hit_name(cat, h) == "erase";
   });

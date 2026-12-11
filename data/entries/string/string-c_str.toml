@@ -1,0 +1,86 @@
+id         = "string::c_str"
+name       = "std::string::c_str"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Get a null-terminated const char* to the characters, for C APIs."
+aliases    = ["string::data"]
+tags       = ["char pointer", "const char*", "c string", "to char array", "null terminated", "fopen"]
+complexity = "O(1)"
+url        = "string/basic_string/c_str"
+verified   = 2026-12-11
+see_also   = ["string", "string_view", "printf"]
+
+[[signature]]
+text = "c_str() -> const char*"
+note = "null-terminated; same as data()"
+
+[[signature]]
+text = "data() -> char*"
+note = "non-const since C++17"
+
+[[example]]
+code    = "int r = std::remove(name.c_str());"
+comment = "a C API: delete file"
+
+[[example]]
+code    = "std::printf(\"%s\\n\", s.c_str());"
+comment = "printf"
+
+[[gotcha]]
+level = "ub"
+text  = "the pointer dies with the string: never keep c_str() of a temporary"
+
+[[gotcha]]
+level = "ub"
+text  = "any change to the string may invalidate the pointer"
+
+[[gotcha]]
+level = "warn"
+text  = "an embedded '\\0' ends the C string early: pass data() and size()"
+
+[test]
+includes = ["cstdio", "string"]
+prelude  = """
+std::string name = "in.txt", s = "hi";"""
+
+[page]
+description = """
+Returns a pointer to the characters followed by a null character, so
+it can go to functions that take a C string. c_str() and data() give
+the same pointer (since C++11); data() on a non-const string returns
+char* (since C++17), which may be written through, but not the null."""
+returns     = ["a pointer to the first character; [p, p + size()] ends in '\\0'"]
+throws      = ["none (noexcept)"]
+invalidates = """
+Nothing; but the pointer is invalid after any non-const call that
+changes the string, and after the string is destroyed."""
+
+[[page.history]]
+std  = "C++11"
+text = "c_str() and data() are the same, and noexcept"
+
+[[page.history]]
+std  = "C++17"
+text = "non-const data() returns char*"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <cstdio>
+#include <cstring>
+#include <string>
+
+int main() {
+    std::string s = "hello";
+    const char* p = s.c_str();
+    std::printf("%s %zu\\n", p, std::strlen(p));
+}"""
+output = """
+hello 5
+"""

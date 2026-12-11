@@ -1,7 +1,7 @@
 $ cxxman --coverage --missing vector --width 80 --color never
 exit 0
-<vector>: 13 of 21 names have no card
+<vector>: 12 of 21 names have no card
 
-  erase  erase_if  hash<std::vector<bool>>  operator!=  operator<  operator<=
-  operator<=>  operator==  operator>  operator>=  vector::clear
-  vector::pop_back  vector<bool>
+  erase  hash<std::vector<bool>>  operator!=  operator<  operator<=  operator<=>
+  operator==  operator>  operator>=  vector::clear  vector::pop_back
+  vector<bool>

@@ -1,0 +1,84 @@
+id         = "erase_if"
+name       = "std::erase_if"
+kind       = "function"
+header     = "vector"
+since      = "C++20"
+badges     = ["constexpr"]
+summary    = "Erase every element that passes a test, from any container. C++20."
+tags       = ["remove if", "delete matching", "filter out", "drop where", "erase remove"]
+complexity = "O(n) for vector, string, deque, list"
+url        = "container/vector/erase2"
+verified   = 2026-12-11
+see_also   = ["remove", "vector::erase", "map::erase"]
+
+[[signature]]
+text = "erase_if(c, pred) -> size_type"
+note = "how many were erased"
+
+[[signature]]
+text = "erase(c, value) -> size_type"
+note = "sequence containers: by value"
+
+[[example]]
+code    = "std::erase_if(v, [](int x) { return x < 0; });"
+comment = "drop negatives"
+
+[[example]]
+code    = "auto n = std::erase(s, ' ');"
+comment = "remove spaces"
+
+[[example]]
+code    = "std::erase_if(m, [](const auto& kv) { return kv.second == 0; });"
+comment = "map by value"
+
+[[gotcha]]
+level = "warn"
+text  = "C++20 only: before, write the erase-remove idiom"
+
+[[gotcha]]
+level = "warn"
+text  = "for maps and sets pred gets the element: a pair for a map"
+
+[test]
+includes = ["map", "string", "vector"]
+prelude  = """
+std::vector<int> v{1, -2, 3};
+std::string s = "a b";
+std::map<int, int> m{{1, 0}, {2, 5}};"""
+
+[page]
+description = """
+Erases from c every element for which pred is true, in one pass, and
+returns how many went. There is one overload per container: <vector>
+has it for vector, <string> for string, <map> for map, and so on.
+erase(c, value) does the same for elements equal to value."""
+returns     = ["the number of erased elements"]
+throws      = ["what pred or moving elements throws"]
+invalidates = """
+Those of erase on that container: for vector, at and after the first
+erased element."""
+
+[[page.param]]
+name = "c"
+text = "the container"
+
+[[page.param]]
+name = "pred"
+text = "pred(x) -> bool: true to erase x"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<int> v{3, -1, 4, -1, 5};
+    auto n = std::erase_if(v, [](int x) { return x < 0; });
+    std::string s = "a-b-c";
+    std::erase(s, '-');
+    std::cout << n << ' ' << v.size() << ' ' << s << '\\n';
+}"""
+output = """
+2 3 abc
+"""

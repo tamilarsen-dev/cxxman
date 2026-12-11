@@ -15,7 +15,7 @@ exit 0
     },
     {
       "name": "erase_if",
-      "card": false,
+      "card": true,
       "kind": "function",
       "since": "C++20"
     },

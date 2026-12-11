@@ -1,0 +1,86 @@
+id         = "distance"
+name       = "std::distance"
+kind       = "function"
+header     = "iterator"
+since      = "C++98"
+badges     = ["constexpr C++17"]
+summary    = "Count the steps from first to last (advance: move an iterator n steps)."
+aliases    = ["advance"]
+tags       = ["index of iterator", "iterator difference", "position", "count steps", "move iterator"]
+complexity = "O(1) for random-access iterators, else O(n)"
+url        = "iterator/distance"
+verified   = 2026-12-11
+see_also   = ["next", "find"]
+
+[[signature]]
+text = "distance(first, last) -> difference_type"
+
+[[signature]]
+text = "advance(it, n)"
+note = "changes it; returns nothing"
+
+[[example]]
+code    = "auto i = std::distance(v.begin(), it);"
+comment = "index of it"
+
+[[example]]
+code    = "std::advance(lit, 2);"
+comment = "list: two steps"
+
+[[gotcha]]
+level = "perf"
+text  = "on list, map or set it walks one step at a time: O(n)"
+
+[[gotcha]]
+level = "ub"
+text  = "last must be reachable from first (except random access)"
+
+[[gotcha]]
+level = "ub"
+text  = "advance past end() is undefined: no bounds check"
+
+[test]
+includes = ["algorithm", "iterator", "list", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3};
+auto it = std::find(v.begin(), v.end(), 2);
+std::list<int> l{1, 2, 3};
+auto lit = l.begin();"""
+
+[page]
+description = """
+(1) returns how many increments take first to last; for random-access
+iterators it is last - first, which may be negative. (2) advance moves
+it by n steps, backwards for a negative n if it is bidirectional. For
+a copy that has moved, use next and prev."""
+returns     = ["(1) the number of steps; (2) nothing"]
+throws      = ["what the iterator operations throw"]
+
+[[page.param]]
+name = "first, last"
+text = "two iterators into the same range"
+
+[[page.param]]
+name = "it, n"
+text = "the iterator to move, and how far"
+
+[[page.history]]
+std  = "C++17"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <iterator>
+#include <list>
+
+int main() {
+    std::list<char> l{'a', 'b', 'c', 'd'};
+    auto it = l.begin();
+    std::advance(it, 2);
+    std::cout << *it << ' ' << std::distance(l.begin(), it) << ' '
+              << std::distance(it, l.end()) << '\\n';
+}"""
+output = """
+c 2 2
+"""

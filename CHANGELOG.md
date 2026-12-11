@@ -13,8 +13,8 @@ Each with its man-style page and a program built and run in CI.
 - `<algorithm>`: find, count, all_of, for_each, copy, transform, remove,
   reverse, min_element, max, binary_search, lower_bound, stable_sort,
   partial_sort, nth_element, fill, replace, equal, clamp, shuffle,
-  partition, rotate, generate, is_sorted, merge (each with its `_if`,
-  `ranges::` and sibling names as aliases)
+  partition, rotate, generate, is_sorted, merge, set_intersection (each
+  with its `_if`, `ranges::` and sibling names as aliases)
 - `<any>`: any (+ any_cast, make_any)
 - `<array>`: array
 - `<atomic>`: atomic
@@ -28,6 +28,7 @@ Each with its man-style page and a program built and run in CI.
   chrono::time_point
 - `<condition_variable>`: condition_variable (+ condition_variable_any)
 - `<cstdlib>`: abs (+ labs)
+- `<cstdio>`: printf (+ fprintf, snprintf)
 - `<deque>`: deque
 - `<expected>`: expected
 - `<filesystem>`: filesystem::path, filesystem::exists (+ is_directory,
@@ -35,10 +36,12 @@ Each with its man-style page and a program built and run in CI.
   filesystem::create_directories
 - `<fstream>`: ifstream (+ fstream), ofstream
 - `<format>`: format (+ format_to, format_to_n, vformat)
-- `<functional>`: function
+- `<functional>`: function, hash
 - `<future>`: async, future (+ promise, shared_future)
 - `<iomanip>`: setw (+ setprecision, setfill)
 - `<iostream>`: cout (+ cerr, clog), cin
+- `<iterator>`: distance (+ advance), next (+ prev), back_inserter
+  (+ inserter, front_inserter)
 - `<limits>`: numeric_limits
 - `<list>`: list
 - `<map>`: map, map::operator[], map::find, map::insert, map::try_emplace,
@@ -59,8 +62,11 @@ Each with its man-style page and a program built and run in CI.
 - `<span>`: span
 - `<sstream>`: stringstream (+ istringstream, ostringstream)
 - `<stack>`: stack
-- `<string>`: string, string::find, string::substr, string::replace, to_string, stoi (+ stol,
-  stod, …), getline
+- `<stdexcept>`: runtime_error (+ logic_error, invalid_argument,
+  out_of_range)
+- `<string>`: string, string::find, string::substr, string::replace,
+  string::starts_with (+ ends_with), string::c_str (+ data), to_string,
+  stoi (+ stol, stod, …), getline
 - `<string_view>`: string_view
 - `<thread>`: thread, jthread, this_thread::sleep_for (+ sleep_until)
 - `<tuple>`: tuple
@@ -68,8 +74,8 @@ Each with its man-style page and a program built and run in CI.
 - `<unordered_set>`: unordered_set
 - `<utility>`: pair, move, forward, swap
 - `<variant>`: variant (+ visit, holds_alternative, get_if)
-- `<vector>`: vector::push_back, vector::emplace_back, vector::reserve,
-  vector::insert, vector::resize
+- `<vector>`: erase_if, vector::push_back, vector::emplace_back,
+  vector::reserve, vector::insert, vector::resize
 
 ### Updated cards
 

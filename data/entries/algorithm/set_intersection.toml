@@ -1,0 +1,84 @@
+id         = "set_intersection"
+name       = "std::set_intersection"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Write the elements two sorted ranges share (union, difference too)."
+aliases    = ["set_union", "set_difference"]
+tags       = ["intersection", "common elements", "union", "difference", "both", "set operations", "minus"]
+complexity = "at most 2 * (n1 + n2) - 1 comparisons"
+url        = "algorithm/set_intersection"
+verified   = 2026-12-11
+see_also   = ["merge", "sort", "set", "includes"]
+
+[[signature]]
+text = "set_intersection(f1, l1, f2, l2, out) -> out"
+note = "both ranges sorted; comp may follow"
+
+[[signature]]
+text = "set_union(...), set_difference(...)"
+note = "the same arguments"
+
+[[example]]
+code    = "std::set_intersection(a.begin(), ae, b.begin(), be, out);"
+comment = "in both"
+
+[[example]]
+code    = "std::set_difference(a.begin(), ae, b.begin(), be, out);"
+comment = "in a, not in b"
+
+[[gotcha]]
+level = "ub"
+text  = "unsorted inputs (or sorted by another comp) give garbage: sort first"
+
+[test]
+includes = ["algorithm", "iterator", "vector"]
+prelude  = """
+std::vector<int> a{1, 2, 3}, b{2, 3, 4}, c;
+auto out = std::back_inserter(c);
+auto ae = a.end(), be = b.end();"""
+
+[page]
+description = """
+Each walks two ranges sorted by < or comp and writes a sorted result:
+(1-4) the elements in both, (5-8) in either, (9-12) in the first only.
+An element present m and n times appears min(m, n), max(m, n) or
+max(m - n, 0) times. (3-4, 7-8, 11-12) take an execution policy."""
+returns     = ["an iterator past the last element written"]
+throws      = ["what comp or = throw; with a policy: bad_alloc, else terminate"]
+requires    = ["both ranges are sorted by comp; the output overlaps neither"]
+
+[[page.param]]
+name = "f1, l1, f2, l2"
+text = "the two sorted ranges"
+
+[[page.param]]
+name = "out"
+text = "the output; back_inserter if its size is unknown"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <vector>
+
+int main() {
+    std::vector<int> a{1, 2, 4, 5}, b{2, 3, 5}, both, only_a;
+    auto ae = a.end(), be = b.end();
+    std::set_intersection(a.begin(), ae, b.begin(), be,
+                          std::back_inserter(both));
+    std::set_difference(a.begin(), ae, b.begin(), be,
+                        std::back_inserter(only_a));
+    for (int x : both) std::cout << x << ',';
+    for (int x : only_a) std::cout << x << ';';
+    std::cout << '\\n';
+}"""
+output = """
+2,5,1;4;
+"""

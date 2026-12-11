@@ -1,0 +1,92 @@
+id         = "hash"
+name       = "std::hash"
+kind       = "class"
+header     = "functional"
+since      = "C++11"
+summary    = "The hash function of unordered containers. Specialize it for keys."
+tags       = ["hash function", "custom hash", "unordered_map key", "hashing", "hash struct", "hash combine"]
+url        = "utility/hash"
+verified   = 2026-12-11
+see_also   = ["unordered_map", "unordered_set"]
+
+[[signature]]
+text = "std::hash<T>{}(x) -> size_t"
+
+[[signature]]
+text = "template<> struct std::hash<Point> { ... };"
+note = "make Point a key"
+
+[[member_group]]
+title   = "Members"
+members = ["operator()"]
+
+[[example]]
+code    = "std::size_t h = std::hash<std::string>{}(s);"
+comment = "hash a string"
+
+[[example]]
+code    = "std::unordered_set<Point, PointHash> pts;"
+comment = "pass a hasher"
+
+[[gotcha]]
+level = "warn"
+text  = "equal keys must give equal hashes: hash exactly the fields == uses"
+
+[[gotcha]]
+level = "warn"
+text  = "values may differ between runs: never store or send them"
+
+[[gotcha]]
+level = "perf"
+text  = "a ^ b of two field hashes collides a lot: mix them, e.g. h1 * 31 + h2"
+
+[test]
+includes = ["cstddef", "functional", "string", "unordered_set"]
+global   = """
+struct Point {
+    int x, y;
+    bool operator==(const Point& o) const { return x == o.x && y == o.y; }
+};
+struct PointHash {
+    std::size_t operator()(const Point& p) const {
+        return std::hash<int>{}(p.x) * 31 + std::hash<int>{}(p.y);
+    }
+};"""
+prelude  = "std::string s = \"key\";"
+
+[page]
+description = """
+A function object that maps a value to a size_t. The library provides
+it for integers, floating types, pointers, strings, string_view,
+smart pointers, optional, variant and more. For your own type, either
+specialize std::hash or pass a hasher as the container's argument."""
+notes       = [
+  "Results only need to match within one run of the program",
+  "h(x) never throws unless it is your own specialization",
+]
+
+[program]
+code   = """
+#include <cstddef>
+#include <functional>
+#include <iostream>
+#include <unordered_set>
+
+struct Point {
+    int x, y;
+    bool operator==(const Point& o) const {
+        return x == o.x && y == o.y;
+    }
+};
+template<> struct std::hash<Point> {
+    std::size_t operator()(const Point& p) const noexcept {
+        return std::hash<int>{}(p.x) * 31 + std::hash<int>{}(p.y);
+    }
+};
+int main() {
+    std::unordered_set<Point> pts{{1, 2}, {1, 2}, {2, 1}};
+    std::cout << pts.size() << '\\n';
+}"""
+output = """
+2
+"""

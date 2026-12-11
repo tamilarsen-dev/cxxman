@@ -56,6 +56,13 @@ exit 0
     },
     {
       "target": "card",
+      "name": "string::c_str",
+      "header": "string",
+      "summary": "Get a null-terminated const char* to the characters, for C APIs.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "string::substr",
       "header": "string",
       "summary": "Copy count chars starting at pos into a new string. Clamps count.",
@@ -66,13 +73,6 @@ exit 0
       "name": "string::replace",
       "header": "string",
       "summary": "Replace a part of a string (pos, count) with other text. Not a search.",
-      "headers": 1
-    },
-    {
-      "target": "recipe",
-      "name": "string-to-number",
-      "header": null,
-      "summary": "Parse \"42\" into an int, and turn numbers back into text.",
       "headers": 1
     }
   ]

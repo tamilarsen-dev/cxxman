@@ -1,0 +1,85 @@
+id         = "back_inserter"
+name       = "std::back_inserter"
+kind       = "function"
+header     = "iterator"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "An output iterator that push_backs into a container. Grows it."
+aliases    = ["inserter", "front_inserter"]
+tags       = ["append", "output iterator", "push_back iterator", "insert iterator", "copy into"]
+url        = "iterator/back_inserter"
+verified   = 2026-12-11
+see_also   = ["copy", "transform", "fill"]
+
+[[signature]]
+text = "back_inserter(c) -> iterator"
+note = "each write is c.push_back(x)"
+
+[[signature]]
+text = "inserter(c, pos), front_inserter(c)"
+note = "insert at pos; push_front"
+
+[[example]]
+code    = "std::copy(a.begin(), a.end(), std::back_inserter(v));"
+comment = "append a to v"
+
+[[example]]
+code    = "std::copy(a.begin(), a.end(), std::inserter(s, s.end()));"
+comment = "into a set"
+
+[[gotcha]]
+level = "perf"
+text  = "it grows one push_back at a time: reserve() first for big copies"
+
+[[gotcha]]
+level = "warn"
+text  = "front_inserter reverses the order: each element goes to the front"
+
+[test]
+includes = ["algorithm", "iterator", "set", "vector"]
+prelude  = """
+std::vector<int> a{1, 2}, v;
+std::set<int> s;"""
+
+[page]
+description = """
+Algorithms that write through an output iterator never grow the
+target. These adapters make the writes add elements: (1)
+back_inserter calls push_back, (2) inserter calls insert at pos and
+moves pos along, (3) front_inserter calls push_front."""
+returns     = ["an insert iterator bound to c"]
+throws      = ["none"]
+
+[[page.param]]
+name = "c"
+text = "the container; it must outlive the iterator"
+
+[[page.param]]
+name = "pos"
+text = "(2) where to insert"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <algorithm>
+#include <deque>
+#include <iostream>
+#include <iterator>
+#include <vector>
+
+int main() {
+    std::vector<int> src{1, 2, 3}, back;
+    std::deque<int> front;
+    std::copy(src.begin(), src.end(), std::back_inserter(back));
+    std::copy(src.begin(), src.end(), std::front_inserter(front));
+    for (int x : back) std::cout << x;
+    std::cout << ' ';
+    for (int x : front) std::cout << x;
+    std::cout << '\\n';
+}"""
+output = """
+123 321
+"""

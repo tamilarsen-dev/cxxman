@@ -1,0 +1,82 @@
+id         = "next"
+name       = "std::next"
+kind       = "function"
+header     = "iterator"
+since      = "C++11"
+badges     = ["constexpr C++17"]
+summary    = "Return a copy of an iterator moved n steps forward (prev: back)."
+aliases    = ["prev"]
+tags       = ["next iterator", "previous", "iterator plus n", "second element", "last element"]
+complexity = "O(1) for random-access iterators, else O(n)"
+url        = "iterator/next"
+verified   = 2026-12-11
+see_also   = ["distance", "find"]
+
+[[signature]]
+text = "next(it, n = 1) -> iterator"
+
+[[signature]]
+text = "prev(it, n = 1) -> iterator"
+note = "needs a bidirectional iterator"
+
+[[example]]
+code    = "auto second = std::next(l.begin());"
+comment = "one step"
+
+[[example]]
+code    = "auto last = std::prev(l.end());"
+comment = "last element"
+
+[[example]]
+code    = "m.erase(std::next(m.begin(), 2));"
+comment = "erase the third"
+
+[[gotcha]]
+level = "ub"
+text  = "prev(end()) of an empty container is undefined: check empty()"
+
+[[gotcha]]
+level = "perf"
+text  = "on list, map or set next(it, n) walks n steps"
+
+[test]
+includes = ["iterator", "list", "map"]
+prelude  = """
+std::list<int> l{1, 2, 3};
+std::map<int, int> m{{1, 1}, {2, 2}, {3, 3}};"""
+
+[page]
+description = """
+(1) returns it advanced n times; (2) prev returns it moved back n
+times. it itself is not changed, which makes them handy inside
+expressions. A negative n reverses the direction for bidirectional
+iterators."""
+returns     = ["the moved copy of it"]
+throws      = ["what the iterator operations throw"]
+
+[[page.param]]
+name = "it"
+text = "the iterator to start from; passed by value"
+
+[[page.param]]
+name = "n"
+text = "how many steps; default 1"
+
+[[page.history]]
+std  = "C++17"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <iterator>
+#include <list>
+
+int main() {
+    std::list<int> l{10, 20, 30, 40};
+    std::cout << *std::next(l.begin()) << ' ' << *std::prev(l.end())
+              << ' ' << *std::next(l.begin(), 2) << '\\n';
+}"""
+output = """
+20 40 30
+"""
