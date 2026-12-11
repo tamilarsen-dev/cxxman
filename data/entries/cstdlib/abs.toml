@@ -1,0 +1,77 @@
+id         = "abs"
+name       = "std::abs"
+kind       = "function"
+header     = "cstdlib"
+since      = "C++98"
+badges     = ["constexpr C++23"]
+summary    = "Absolute value of a number. abs(INT_MIN) is undefined."
+aliases    = ["labs"]
+tags       = ["absolute value", "magnitude", "fabs", "distance", "modulus", "math"]
+url        = "numeric/math/abs"
+verified   = 2026-12-11
+see_also   = ["sqrt", "numeric_limits"]
+
+[[signature]]
+text = "abs(n) -> same type"
+note = "int, long, long long; floats in <cmath>"
+
+[[example]]
+code    = "int d = std::abs(a - b);"
+comment = "distance"
+
+[[example]]
+code    = "double e = std::abs(x - y);"
+comment = "<cmath> overload"
+
+[[gotcha]]
+level = "ub"
+text  = "abs(INT_MIN) does not fit in an int: undefined"
+
+[[gotcha]]
+level = "warn"
+text  = "for a double include <cmath>, or an old ::abs(int) may be called"
+
+[[gotcha]]
+level = "warn"
+text  = "a - b of unsigned values has already wrapped: abs cannot fix it"
+
+[test]
+includes = ["cmath", "cstdlib"]
+prelude  = """
+int a = 3, b = 10;
+double x = 1.5, y = 4.0;"""
+
+[page]
+description = """
+(1-3) return |n| for int, long and long long; labs (4) and llabs are
+the C names. The floating-point overloads are in <cmath>. If the
+result cannot be represented, as for the most negative value, the
+behavior is undefined."""
+returns     = ["the absolute value of n, of the same type"]
+throws      = ["none"]
+
+[[page.param]]
+name = "n"
+text = "the integer"
+
+[[page.history]]
+std  = "C++11"
+text = "long long overload (3) and llabs"
+
+[[page.history]]
+std  = "C++23"
+text = "constexpr"
+
+[program]
+code   = """
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+
+int main() {
+    int a = 3, b = 10;
+    std::cout << std::abs(a - b) << ' ' << std::abs(-2.5) << '\\n';
+}"""
+output = """
+7 2.5
+"""

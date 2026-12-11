@@ -1,0 +1,91 @@
+id         = "stack"
+name       = "std::stack"
+kind       = "class"
+header     = "stack"
+since      = "C++98"
+summary    = "LIFO adapter: push and pop at the top only. Uses a deque by default."
+tags       = ["lifo", "last in first out", "push pop", "undo", "call stack", "dfs"]
+complexity = "push, pop, top: those of the container's back operations"
+url        = "container/stack"
+verified   = 2026-12-11
+see_also   = ["queue", "priority_queue", "vector", "deque"]
+
+[[signature]]
+text = "stack<T, Container = deque<T>>"
+
+[[member_group]]
+title   = "Access"
+members = ["top"]
+
+[[member_group]]
+title   = "Modify"
+members = ["push", "emplace", "pop", "swap"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[example]]
+code    = "s.push(1);"
+comment = "on top"
+
+[[example]]
+code    = "int t = s.top(); s.pop();"
+comment = "read, then remove"
+
+[[example]]
+code    = "std::stack<int, std::vector<int>> sv;"
+comment = "vector underneath"
+
+[[gotcha]]
+level = "warn"
+text  = "pop() returns nothing: read top() before you pop"
+
+[[gotcha]]
+level = "ub"
+text  = "top() or pop() on an empty stack is undefined: check empty()"
+
+[[gotcha]]
+level = "warn"
+text  = "no iterators: keep a vector instead if you must walk the elements"
+
+[test]
+chain    = true
+includes = ["stack", "vector"]
+prelude  = "std::stack<int> s;"
+
+[page]
+description = """
+Gives a container a last-in, first-out interface: push adds on top,
+top reads it and pop removes it. The container needs back(),
+push_back() and pop_back(): deque (the default), vector or list. Its
+protected member c is the container itself."""
+
+[[page.history]]
+std  = "C++23"
+text = "push_range; construction from an iterator range"
+
+[program]
+code   = """
+#include <iostream>
+#include <stack>
+#include <string>
+
+bool balanced(const std::string& s) {
+    std::stack<char> open;
+    for (char c : s) {
+        if (c == '(') open.push(c);
+        else if (c == ')') {
+            if (open.empty()) return false;
+            open.pop();
+        }
+    }
+    return open.empty();
+}
+
+int main() {
+    std::cout << balanced("(a(b))") << balanced("(()") << '\\n';
+}"""
+output = """
+10
+"""

@@ -46,8 +46,11 @@ container/map/find	rev:128814	2026-12-10	agent
 container/map/insert	rev:180856	2026-12-10	agent
 container/map/operator_at	rev:135923	2026-12-10	agent
 container/map/try_emplace	rev:135736	2026-12-10	agent
+container/priority_queue	rev:188724	2026-12-11	agent
+container/queue	rev:188723	2026-12-11	agent
 container/set	rev:188715	2026-12-10	agent
 container/span	rev:182834	2026-12-10	agent
+container/stack	rev:188722	2026-12-11	agent
 container/unordered_map	rev:188563	2026-12-10	agent
 container/unordered_set	rev:188719	2026-12-10	agent
 container/vector	rev:188710	2026-12-04	agent
@@ -66,12 +69,16 @@ io/basic_ofstream	rev:158547	2026-12-11	agent
 io/basic_stringstream	rev:158997	2026-12-11	agent
 io/cin	rev:181468	2026-12-11	agent
 io/cout	rev:181465	2026-12-11	agent
+io/manip/setw	rev:155373	2026-12-11	agent
 io/print	rev:189656	2026-12-11	agent
 memory/shared_ptr	rev:184466	2026-12-11	agent
 memory/shared_ptr/make_shared	rev:190482	2026-12-11	agent
 memory/unique_ptr	rev:182561	2026-12-11	agent
 memory/unique_ptr/make_unique	rev:160470	2026-12-11	agent
 numeric/gcd	rev:162783	2026-12-11	agent
+numeric/math/abs	rev:191197	2026-12-11	agent
+numeric/math/pow	rev:191203	2026-12-11	agent
+numeric/math/sqrt	rev:160742	2026-12-11	agent
 numeric/random/mersenne_twister_engine	rev:187236	2026-12-11	agent
 numeric/random/normal_distribution	rev:179823	2026-12-11	agent
 numeric/random/random_device	rev:187252	2026-12-11	agent
@@ -90,6 +97,7 @@ ranges/transform_view	rev:185680	2026-12-11	agent
 string/basic_string	rev:186925	2026-12-10	agent
 string/basic_string/find	rev:172135	2026-12-10	agent
 string/basic_string/getline	rev:171694	2026-12-11	agent
+string/basic_string/replace	rev:187272	2026-12-11	agent
 string/basic_string/stol	rev:156401	2026-12-11	agent
 string/basic_string/substr	rev:185239	2026-12-10	agent
 string/basic_string/to_string	rev:191220	2026-12-11	agent
@@ -106,7 +114,9 @@ thread/scoped_lock	rev:182622	2026-12-11	agent
 thread/sleep_for	rev:161242	2026-12-11	agent
 thread/thread	rev:189846	2026-12-11	agent
 thread/unique_lock	rev:169985	2026-12-11	agent
+types/numeric_limits	rev:185967	2026-12-11	agent
 utility/any	rev:182562	2026-12-11	agent
+utility/bitset	rev:190719	2026-12-11	agent
 utility/expected	rev:191195	2026-12-11	agent
 utility/format/format	rev:190944	2026-12-11	agent
 utility/forward	rev:152006	2026-12-11	agent

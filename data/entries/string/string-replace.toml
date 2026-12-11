@@ -1,0 +1,106 @@
+id         = "string::replace"
+name       = "std::string::replace"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Replace a part of a string (pos, count) with other text. Not a search."
+tags       = ["replace substring", "replace all", "substitute", "str_replace", "find and replace"]
+url        = "string/basic_string/replace"
+verified   = 2026-12-11
+see_also   = ["string::find", "replace", "string::substr"]
+
+[[signature]]
+text = "replace(pos, count, str) -> string&"
+note = "count may run past the end"
+
+[[signature]]
+text = "replace(first, last, str) -> string&"
+note = "an iterator range"
+
+[[example]]
+code    = "s.replace(0, 3, \"Hey\");"
+comment = "first 3 chars"
+
+[[example]]
+code    = """
+std::size_t p = 0;
+while ((p = s.find(from, p)) != std::string::npos) {
+    s.replace(p, from.size(), to);
+    p += to.size();
+}"""
+comment = "replace all"
+
+[[gotcha]]
+level = "warn"
+text  = "it does not search: find the position first, loop to replace all"
+
+[[gotcha]]
+level = "warn"
+text  = "pos > size() throws out_of_range: check find's npos before calling"
+
+[[gotcha]]
+level = "warn"
+text  = "std::replace swaps single chars; this member replaces a range"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "Hi you, you";
+std::string from = "you", to = "all";"""
+
+[page]
+description = """
+Replaces the characters [pos, pos + count) or [first, last) with the
+given text, which may be another string, a substring of one, a char
+pointer, count copies of a char, or an initializer list. count is
+clamped to the end of the string. The string grows or shrinks."""
+returns     = ["*this"]
+throws      = ["std::out_of_range if pos > size(); std::length_error if too long"]
+invalidates = """
+All iterators, pointers and references to the characters."""
+
+[[page.param]]
+name = "pos, count"
+text = "where the part starts and how long it is"
+
+[[page.param]]
+name = "first, last"
+text = "the part as iterators into this string"
+
+[[page.param]]
+name = "str"
+text = "the new text: string, string_view, char*, or count2, ch"
+
+[[page.history]]
+std  = "C++17"
+text = "overloads taking a string_view-like type"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++23"
+text = "replace_with_range"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "one fish, two fish";
+    s.replace(0, 3, "red");
+    const std::string from = "fish", to = "cat";
+    std::size_t p = 0;
+    while ((p = s.find(from, p)) != std::string::npos) {
+        s.replace(p, from.size(), to);
+        p += to.size();
+    }
+    std::cout << s << '\\n';
+}"""
+output = """
+red cat, two cat
+"""

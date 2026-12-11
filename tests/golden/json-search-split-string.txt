@@ -62,17 +62,17 @@ exit 0
       "headers": 1
     },
     {
+      "target": "card",
+      "name": "string::replace",
+      "header": "string",
+      "summary": "Replace a part of a string (pos, count) with other text. Not a search.",
+      "headers": 1
+    },
+    {
       "target": "recipe",
       "name": "string-to-number",
       "header": null,
       "summary": "Parse \"42\" into an int, and turn numbers back into text.",
-      "headers": 1
-    },
-    {
-      "target": "compare",
-      "name": "string-vs-string_view",
-      "header": null,
-      "summary": "string vs string_view",
       "headers": 1
     }
   ]

@@ -1,0 +1,78 @@
+id         = "setw"
+name       = "std::setw"
+kind       = "function"
+header     = "iomanip"
+since      = "C++98"
+summary    = "Set the width of the next output field (setprecision, setfill too)."
+aliases    = ["setprecision", "setfill"]
+tags       = ["width", "padding", "align", "decimals", "precision", "leading zeros", "printf format"]
+url        = "io/manip/setw"
+verified   = 2026-12-11
+see_also   = ["format", "cout"]
+
+[[signature]]
+text = "os << std::setw(n) << x"
+note = "only for the next value"
+
+[[signature]]
+text = "os << std::setprecision(n) << std::setfill(c)"
+note = "these stay set"
+
+[[example]]
+code    = "std::cout << std::setw(8) << n << '\\n';"
+comment = "right in 8 columns"
+
+[[example]]
+code    = "std::cout << std::setfill('0') << std::setw(3) << n;"
+comment = "zero padded"
+
+[[example]]
+code    = "std::cout << std::fixed << std::setprecision(2) << x;"
+comment = "2 decimals"
+
+[[gotcha]]
+level = "warn"
+text  = "setw applies to the next value only; setfill and setprecision stick"
+
+[[gotcha]]
+level = "warn"
+text  = "without std::fixed, setprecision counts significant digits"
+
+[test]
+includes = ["iomanip", "iostream"]
+prelude  = """
+int n = 7;
+double x = 3.14159;"""
+
+[page]
+description = """
+Manipulators for a stream: (1) setw(n) sets the minimum width of the
+next formatted field, padded on the left by default; (2) setprecision
+sets the digits of floating-point output (after the point with fixed
+or scientific); (3) setfill sets the padding character."""
+returns     = ["an unspecified object to use with << or >>"]
+throws      = ["none"]
+
+[[page.param]]
+name = "n"
+text = "the width, or the number of digits"
+
+[[page.param]]
+name = "c"
+text = "the padding character"
+
+[program]
+code   = """
+#include <iomanip>
+#include <iostream>
+
+int main() {
+    std::cout << '[' << std::setw(5) << 42 << "][" << 42 << "]\\n";
+    std::cout << std::setfill('0') << std::setw(3) << 7 << ' ';
+    std::cout << std::setprecision(3) << 31.4159 << ' ';
+    std::cout << std::fixed << std::setprecision(2) << 31.4159 << '\\n';
+}"""
+output = """
+[   42][42]
+007 31.4 31.42
+"""

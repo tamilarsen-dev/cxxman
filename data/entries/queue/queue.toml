@@ -1,0 +1,82 @@
+id         = "queue"
+name       = "std::queue"
+kind       = "class"
+header     = "queue"
+since      = "C++98"
+summary    = "FIFO adapter: push at the back, pop at the front. Uses a deque."
+tags       = ["fifo", "first in first out", "bfs", "buffer", "job queue", "enqueue", "dequeue"]
+complexity = "push, pop, front: those of the container's ends"
+url        = "container/queue"
+verified   = 2026-12-11
+see_also   = ["priority_queue", "stack", "deque"]
+
+[[signature]]
+text = "queue<T, Container = deque<T>>"
+
+[[member_group]]
+title   = "Access"
+members = ["front", "back"]
+
+[[member_group]]
+title   = "Modify"
+members = ["push", "emplace", "pop", "swap"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[example]]
+code    = "q.push(job);"
+comment = "to the back"
+
+[[example]]
+code    = "int next = q.front(); q.pop();"
+comment = "take the oldest"
+
+[[gotcha]]
+level = "warn"
+text  = "pop() returns nothing: read front() before you pop"
+
+[[gotcha]]
+level = "ub"
+text  = "front() or pop() on an empty queue is undefined: check empty()"
+
+[[gotcha]]
+level = "perf"
+text  = "push(x) copies x: emplace or push(std::move(x)) for big objects"
+
+[test]
+chain    = true
+includes = ["queue"]
+prelude  = """
+std::queue<int> q;
+int job = 1;"""
+
+[page]
+description = """
+Gives a container a first-in, first-out interface: push adds at the
+back, front reads the oldest element and pop removes it. The
+container needs front(), back(), push_back() and pop_front(): deque
+(the default) or list, not vector."""
+
+[[page.history]]
+std  = "C++23"
+text = "push_range; construction from an iterator range"
+
+[program]
+code   = """
+#include <iostream>
+#include <queue>
+
+int main() {
+    std::queue<int> q;
+    for (int i = 1; i <= 3; ++i) q.push(i * 10);
+    while (!q.empty()) {
+        std::cout << q.front() << ',';
+        q.pop();
+    }
+    std::cout << '\\n';
+}"""
+output = """
+10,20,30,
+"""

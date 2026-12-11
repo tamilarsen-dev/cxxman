@@ -1,0 +1,88 @@
+id         = "numeric_limits"
+name       = "std::numeric_limits"
+kind       = "class"
+header     = "limits"
+since      = "C++98"
+summary    = "Properties of a number type: min, max, epsilon, infinity, digits."
+tags       = ["INT_MAX", "max int", "min value", "epsilon", "infinity", "NaN", "limits", "range of type"]
+url        = "types/numeric_limits"
+verified   = 2026-12-11
+see_also   = ["clamp", "abs"]
+
+[[signature]]
+text = "numeric_limits<T>::max()"
+
+[[signature]]
+text = "numeric_limits<double>::lowest()"
+note = "most negative; min() is tiny positive"
+
+[[member_group]]
+title   = "Range"
+members = ["min", "max", "lowest"]
+
+[[member_group]]
+title   = "Floating point"
+members = ["epsilon", "infinity", "quiet_NaN", "digits10", "max_digits10"]
+
+[[member_group]]
+title   = "Traits"
+members = ["is_signed", "is_integer", "is_specialized", "digits"]
+
+[[example]]
+code    = "int big = std::numeric_limits<int>::max();"
+comment = "largest int"
+
+[[example]]
+code    = "double lo = std::numeric_limits<double>::lowest();"
+comment = "most negative"
+
+[[example]]
+code    = "double inf = std::numeric_limits<double>::infinity();"
+comment = "+inf"
+
+[[gotcha]]
+level = "warn"
+text  = "min() of a floating type is the smallest positive: use lowest()"
+
+[[gotcha]]
+level = "ub"
+text  = "max() + 1 on a signed type overflows: undefined, not a wrap"
+
+[[gotcha]]
+level = "warn"
+text  = "a type without a specialization gives zeros: check is_specialized"
+
+[test]
+includes = ["limits"]
+
+[page]
+description = """
+A traits class: numeric_limits<T> tells, at compile time, the range
+and properties of the arithmetic type T. It is specialized for every
+built-in arithmetic type; for other types the primary
+template gives zero values and is_specialized is false."""
+notes       = ["The members are constexpr since C++11"]
+
+[[page.history]]
+std  = "C++11"
+text = "lowest() and max_digits10"
+
+[[page.history]]
+std  = "C++20"
+text = "numeric_limits<char8_t>"
+
+[program]
+code   = """
+#include <cstdint>
+#include <iostream>
+#include <limits>
+
+int main() {
+    std::cout << std::numeric_limits<std::int16_t>::max() << ' '
+              << std::numeric_limits<std::uint8_t>::max() + 0 << ' '
+              << std::numeric_limits<double>::is_iec559 << ' '
+              << (std::numeric_limits<double>::min() > 0) << '\\n';
+}"""
+output = """
+32767 255 1 1
+"""

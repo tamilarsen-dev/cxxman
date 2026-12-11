@@ -1,0 +1,89 @@
+id         = "bitset"
+name       = "std::bitset"
+kind       = "class"
+header     = "bitset"
+since      = "C++98"
+badges     = ["constexpr C++23"]
+summary    = "A fixed number of bits with set, test, count and string output."
+tags       = ["bits", "bit flags", "bitmask", "popcount", "binary string", "flags", "bit array"]
+url        = "utility/bitset"
+verified   = 2026-12-11
+see_also   = ["vector", "to_string"]
+
+[[signature]]
+text = "bitset<N> b{value};"
+note = "N fixed at compile time"
+
+[[signature]]
+text = "bitset<N> b{\"0101\"};"
+note = "from a string of 0 and 1"
+
+[[member_group]]
+title   = "Bits"
+members = ["test", "set", "reset", "flip", "operator[]"]
+
+[[member_group]]
+title   = "Query"
+members = ["count", "all", "any", "none", "size"]
+
+[[member_group]]
+title   = "Convert"
+members = ["to_string", "to_ulong", "to_ullong"]
+
+[[example]]
+code    = "std::bitset<8> b{0b1010'0001};"
+comment = "from a number"
+
+[[example]]
+code    = "std::size_t ones = b.count();"
+comment = "popcount"
+
+[[example]]
+code    = "std::string s = b.to_string();"
+comment = "\"10100001\""
+
+[[gotcha]]
+level = "warn"
+text  = "N is fixed at compile time: for a runtime size use vector<bool>"
+
+[[gotcha]]
+level = "warn"
+text  = "b[0] is the lowest bit, the last character of to_string()"
+
+[[gotcha]]
+level = "ub"
+text  = "b[i] with i >= N is undefined; test(i) throws out_of_range"
+
+[test]
+chain    = true
+includes = ["bitset", "cstddef", "string"]
+
+[page]
+description = """
+N bits packed into words, with bitwise operators (&, |, ^, ~, <<, >>)
+and per-bit access. Bit 0 is the least significant: it is printed
+last. to_ulong() throws std::overflow_error if a set bit does not fit
+in an unsigned long."""
+
+[[page.history]]
+std  = "C++11"
+text = "all(), to_ullong(), constructor from unsigned long long"
+
+[[page.history]]
+std  = "C++23"
+text = "constexpr"
+
+[program]
+code   = """
+#include <bitset>
+#include <iostream>
+
+int main() {
+    std::bitset<8> b{0b0000'0101};
+    b.set(7);
+    b.flip(0);
+    std::cout << b << ' ' << b.count() << ' ' << b.test(2) << '\\n';
+}"""
+output = """
+10000100 2 1
+"""

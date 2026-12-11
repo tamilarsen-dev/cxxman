@@ -1,0 +1,87 @@
+id         = "priority_queue"
+name       = "std::priority_queue"
+kind       = "class"
+header     = "queue"
+since      = "C++98"
+summary    = "A heap: top() is always the largest element (smallest with greater)."
+tags       = ["heap", "max heap", "min heap", "priority", "top k", "dijkstra", "scheduler"]
+complexity = "push and pop O(log n); top O(1)"
+url        = "container/priority_queue"
+verified   = 2026-12-11
+see_also   = ["queue", "partial_sort", "nth_element"]
+
+[[signature]]
+text = "priority_queue<T, Container = vector<T>, Compare = less<T>>"
+
+[[signature]]
+text = "priority_queue<int, vector<int>, greater<int>>"
+note = "a min-heap"
+
+[[member_group]]
+title   = "Access"
+members = ["top"]
+
+[[member_group]]
+title   = "Modify"
+members = ["push", "emplace", "pop", "swap"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[example]]
+code    = "pq.push(5);"
+comment = "add"
+
+[[example]]
+code    = "int best = pq.top(); pq.pop();"
+comment = "take the largest"
+
+[[example]]
+code    = "std::priority_queue<int, std::vector<int>, std::greater<>> mq;"
+comment = "smallest first"
+
+[[gotcha]]
+level = "warn"
+text  = "less gives the largest first: use std::greater for a min-heap"
+
+[[gotcha]]
+level = "warn"
+text  = "elements cannot be changed in place: push a new one, skip stale ones"
+
+[[gotcha]]
+level = "ub"
+text  = "top() or pop() on an empty queue is undefined: check empty()"
+
+[test]
+chain    = true
+includes = ["functional", "queue", "vector"]
+prelude  = "std::priority_queue<int> pq;"
+
+[page]
+description = """
+Keeps its elements as a binary heap in a random-access container
+(vector by default), so top() is the greatest by Compare. push and
+pop keep the heap order. Elements that compare equal come out in an
+unspecified order."""
+
+[[page.history]]
+std  = "C++23"
+text = "push_range; construction from a range (from_range)"
+
+[program]
+code   = """
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+    std::priority_queue<int> maxq;
+    std::priority_queue<int, std::vector<int>, std::greater<int>> minq;
+    for (int x : {5, 1, 8, 3}) { maxq.push(x); minq.push(x); }
+    std::cout << maxq.top() << ' ' << minq.top() << '\\n';
+}"""
+output = """
+8 1
+"""

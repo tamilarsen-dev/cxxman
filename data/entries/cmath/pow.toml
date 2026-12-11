@@ -1,0 +1,77 @@
+id         = "pow"
+name       = "std::pow"
+kind       = "function"
+header     = "cmath"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+summary    = "Raise base to a power, in floating point. Squares: just multiply."
+tags       = ["power", "exponent", "x^y", "**", "math", "square", "cube"]
+url        = "numeric/math/pow"
+verified   = 2026-12-11
+see_also   = ["sqrt", "abs"]
+
+[[signature]]
+text = "pow(base, exp) -> floating point"
+note = "ints are computed in double"
+
+[[example]]
+code    = "double k = std::pow(2.0, 10);"
+comment = "1024"
+
+[[example]]
+code    = "double grow = std::pow(1.05, years);"
+comment = "compound growth"
+
+[[example]]
+code    = "long n = std::lround(std::pow(10, 3));"
+comment = "round, then int"
+
+[[gotcha]]
+level = "warn"
+text  = "the result is floating point: round it before turning it into an int"
+
+[[gotcha]]
+level = "warn"
+text  = "a negative base with a fractional exp gives NaN"
+
+[[gotcha]]
+level = "perf"
+text  = "pow(x, 2) for a square is slower to read and run than x * x"
+
+[test]
+includes = ["cmath"]
+prelude  = "int years = 10;"
+
+[page]
+description = """
+Computes base raised to exp. (1) takes two values of one floating
+type; (2) were the int-exponent overloads before C++11; (3) takes any
+mix of arithmetic types and computes in their common floating type
+(double for integers). pow(0, negative) is a pole error."""
+returns     = ["base to the power exp; NaN or inf on a domain or pole error"]
+throws      = ["none; errors go to errno or the floating-point flags"]
+
+[[page.param]]
+name = "base, exp"
+text = "two arithmetic values"
+
+[[page.history]]
+std  = "C++11"
+text = "pow(T, int) removed; any arithmetic mix computes in double"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <cmath>
+#include <iostream>
+
+int main() {
+    std::cout << std::pow(2, 10) << ' ' << std::pow(9.0, 0.5) << ' '
+              << std::lround(std::pow(10, 2)) << '\\n';
+}"""
+output = """
+1024 3 100
+"""
