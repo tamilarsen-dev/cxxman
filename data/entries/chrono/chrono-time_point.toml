@@ -1,0 +1,77 @@
+id         = "chrono::time_point"
+name       = "std::chrono::time_point"
+kind       = "class"
+header     = "chrono"
+since      = "C++11"
+summary    = "A point in time on one clock: the clock's epoch plus a duration."
+tags       = ["timestamp", "deadline", "instant", "point in time", "time since epoch"]
+url        = "chrono/time_point"
+verified   = 2026-12-11
+see_also   = ["chrono::duration", "chrono::steady_clock", "chrono::system_clock"]
+
+[[signature]]
+text = "time_point<Clock, Duration = Clock::duration>"
+
+[[signature]]
+text = "tp2 - tp1 -> duration"
+note = "tp + d -> time_point"
+
+[[member_group]]
+title   = "Members"
+members = ["time_since_epoch", "min", "max", "operator+=", "operator-="]
+
+[[example]]
+code    = "auto deadline = std::chrono::steady_clock::now() + 5s;"
+comment = "5 s from now"
+
+[[example]]
+code    = "bool late = std::chrono::steady_clock::now() > deadline;"
+comment = "passed?"
+
+[[example]]
+code    = "auto d = deadline.time_since_epoch();"
+comment = "a duration"
+
+[[gotcha]]
+level = "warn"
+text  = "two clocks' time points do not mix: steady - system does not compile"
+
+[[gotcha]]
+level = "warn"
+text  = "adding two time points does not compile: add a duration to one"
+
+[test]
+chain    = true
+includes = ["chrono"]
+prelude  = "using namespace std::chrono_literals;"
+
+[page]
+description = """
+Stores a Duration measured from Clock's epoch. Subtracting two time
+points gives a duration, and adding a duration gives a new time point.
+Time points of different clocks are different types, so they cannot
+be compared or subtracted by mistake."""
+
+[[page.history]]
+std  = "C++17"
+text = "floor, ceil and round for time points"
+
+[[page.history]]
+std  = "C++20"
+text = "sys_time, local_time and <=>"
+
+[program]
+code   = """
+#include <chrono>
+#include <iostream>
+
+int main() {
+    using namespace std::chrono_literals;
+    std::chrono::system_clock::time_point start{};
+    auto end = start + 90min;
+    bool same = (end - start) == 90min;
+    std::cout << same << ' ' << (end > start) << '\\n';
+}"""
+output = """
+1 1
+"""

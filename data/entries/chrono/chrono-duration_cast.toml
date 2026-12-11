@@ -1,0 +1,72 @@
+id         = "chrono::duration_cast"
+name       = "std::chrono::duration_cast"
+kind       = "function"
+header     = "chrono"
+since      = "C++11"
+badges     = ["constexpr"]
+summary    = "Convert a duration to another unit. Truncates toward zero."
+tags       = ["convert time", "to milliseconds", "to seconds", "time units", "elapsed ms"]
+url        = "chrono/duration/duration_cast"
+verified   = 2026-12-11
+see_also   = ["chrono::duration", "chrono::steady_clock"]
+
+[[signature]]
+text = "duration_cast<ToDuration>(d) -> ToDuration"
+
+[[example]]
+code    = "auto s = std::chrono::duration_cast<std::chrono::seconds>(d);"
+comment = "1999ms -> 1s"
+
+[[example]]
+code    = "auto r = std::chrono::round<std::chrono::seconds>(d);"
+comment = "2s"
+std     = "C++17"
+
+[[example]]
+code    = "double sec = std::chrono::duration<double>(d).count();"
+comment = "1.999"
+
+[[gotcha]]
+level = "warn"
+text  = "it truncates toward zero: -1.5s gives -1s; floor, ceil, round in C++17"
+
+[[gotcha]]
+level = "ub"
+text  = "a float duration that is NaN, inf or too big for an int target is UB"
+
+[test]
+includes = ["chrono"]
+prelude  = "std::chrono::milliseconds d{1999};"
+
+[page]
+description = """
+Converts d to ToDuration's unit and representation, computing in the
+widest type and truncating like static_cast. floor, ceil and round
+(C++17) round the other ways. A conversion that cannot lose precision
+(hours to minutes) works without a cast."""
+returns     = ["d expressed in ToDuration"]
+throws      = ["what the Rep arithmetic throws; nothing for built-in types"]
+requires    = ["a floating-point d fits the integer target: no NaN or inf"]
+
+[[page.param]]
+name = "ToDuration"
+text = "the target type, such as std::chrono::milliseconds"
+
+[[page.param]]
+name = "d"
+text = "the duration to convert"
+
+[program]
+code   = """
+#include <chrono>
+#include <iostream>
+
+int main() {
+    std::chrono::milliseconds d{1999};
+    auto s = std::chrono::duration_cast<std::chrono::seconds>(d);
+    auto r = std::chrono::round<std::chrono::seconds>(d);
+    std::cout << s.count() << ' ' << r.count() << '\\n';
+}"""
+output = """
+1 2
+"""

@@ -1,0 +1,87 @@
+id         = "filesystem::path"
+name       = "std::filesystem::path"
+kind       = "class"
+header     = "filesystem"
+since      = "C++17"
+summary    = "A file system path: join with /, split into parts, change extension."
+tags       = ["file path", "join path", "filename", "extension", "basename", "dirname", "os.path", "pathlib"]
+url        = "filesystem/path"
+verified   = 2026-12-11
+see_also   = ["filesystem::exists", "filesystem::directory_iterator", "filesystem::create_directories"]
+
+[[signature]]
+text = "path p = \"dir/file.txt\";"
+
+[[signature]]
+text = "p / \"name\" -> path"
+note = "joins with one separator"
+
+[[member_group]]
+title   = "Parts"
+members = ["filename", "stem", "extension", "parent_path", "root_path"]
+
+[[member_group]]
+title   = "Modify"
+members = ["replace_extension", "replace_filename", "remove_filename", "operator/="]
+
+[[member_group]]
+title   = "Convert"
+members = ["string", "generic_string", "u8string", "c_str"]
+
+[[example]]
+code    = "std::filesystem::path p = \"data/report.txt\";"
+comment = "a path"
+
+[[example]]
+code    = "auto out = p.parent_path() / \"out.csv\";"
+comment = "data/out.csv"
+
+[[example]]
+code    = "std::string ext = p.extension().string();"
+comment = "\".txt\""
+
+[[gotcha]]
+level = "warn"
+text  = "std::cout << p prints it in quotes: print p.string()"
+
+[[gotcha]]
+level = "warn"
+text  = "string() uses \\\\ on Windows: generic_string() always uses /"
+
+[[gotcha]]
+level = "warn"
+text  = "a / \"/abs\" gives \"/abs\": joining an absolute path drops the left"
+
+[test]
+chain    = true
+includes = ["filesystem", "string"]
+
+[page]
+description = """
+Holds a path as text in the OS's format and splits it on demand: root,
+parent, filename, stem, extension. operator/ joins two paths with one
+separator. A path is only text: nothing is checked on disk, and the
+file need not exist."""
+notes       = ["Its value_type is wchar_t on Windows and char elsewhere"]
+
+[[page.history]]
+std  = "C++20"
+text = "u8string returns std::u8string; <=> comparison"
+
+[program]
+code   = """
+#include <filesystem>
+#include <iostream>
+
+int main() {
+    std::filesystem::path p = "photos/2026/beach.jpg";
+    std::cout << p.filename().string() << ' ' << p.stem().string()
+              << ' ' << p.extension().string() << ' '
+              << p.parent_path().generic_string() << '\\n';
+    p.replace_extension(".png");
+    std::cout << p.generic_string() << '\\n';
+}"""
+output = """
+beach.jpg beach .jpg photos/2026
+photos/2026/beach.png
+"""

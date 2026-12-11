@@ -1,0 +1,81 @@
+id         = "this_thread::sleep_for"
+name       = "std::this_thread::sleep_for"
+kind       = "function"
+header     = "thread"
+since      = "C++11"
+summary    = "Block the current thread for at least a given duration."
+aliases    = ["this_thread::sleep_until"]
+tags       = ["sleep", "delay", "wait", "pause", "usleep", "Sleep", "nap"]
+url        = "thread/sleep_for"
+verified   = 2026-12-11
+see_also   = ["chrono::duration", "chrono::steady_clock", "thread"]
+
+[[signature]]
+text = "this_thread::sleep_for(d)"
+note = "a chrono duration"
+
+[[signature]]
+text = "this_thread::sleep_until(tp)"
+note = "a chrono time point"
+
+[[example]]
+code    = "std::this_thread::sleep_for(std::chrono::milliseconds(100));"
+comment = "100 ms"
+
+[[example]]
+code    = "std::this_thread::sleep_for(50ms);"
+comment = "literal"
+
+[[example]]
+code    = "std::this_thread::sleep_until(next += 1s);"
+comment = "fixed rate"
+
+[[gotcha]]
+level = "warn"
+text  = "it may sleep longer, never shorter: sleep_until(next) keeps a rate"
+
+[[gotcha]]
+level = "perf"
+text  = "polling with sleeps to wait for a thread: use a condition_variable"
+
+[test]
+chain    = true
+includes = ["chrono", "thread"]
+prelude  = """
+using namespace std::chrono_literals;
+auto next = std::chrono::steady_clock::now();"""
+
+[page]
+description = """
+(1) blocks the calling thread for at least d; (2) until the clock
+reaches tp. Either may wake later than asked, because of scheduling.
+To run something at a fixed rate, keep a next time point, add the
+period, and sleep_until(next): the error does not add up."""
+returns     = ["nothing"]
+throws      = ["what the clock, time point or duration operations throw"]
+
+[[page.param]]
+name = "d"
+text = "how long to sleep: any std::chrono::duration"
+
+[[page.param]]
+name = "tp"
+text = "when to wake: a time point of any clock"
+
+[program]
+code   = """
+#include <chrono>
+#include <iostream>
+#include <thread>
+
+int main() {
+    using namespace std::chrono_literals;
+    for (int i = 3; i > 0; --i) {
+        std::cout << i << ' ';
+        std::this_thread::sleep_for(10ms);
+    }
+    std::cout << "go\\n";
+}"""
+output = """
+3 2 1 go
+"""

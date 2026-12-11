@@ -16,12 +16,13 @@ the stable release is still the older Python v0.3.1 until v1.0.0.
 
 What is there today:
 
-- 79 full cards, each with a man-style page and a program run in CI:
+- 89 full cards, each with a man-style page and a program run in CI:
   the main containers (`vector`, `map`, `string`, `unordered_map`, …)
   and their key members (`vector::push_back`, `map::find`,
   `string::substr`, …), the common algorithms (`sort`, `find`, `copy`,
   `transform`, `remove`, …), the vocabulary types (`optional`,
-  `variant`, `expected`, …) and smart pointers.
+  `variant`, `expected`, …), smart pointers, text formatting and
+  parsing (`format`, `from_chars`, …), `chrono` and `filesystem` basics.
   `cxxman --coverage` counts them per header;
 - 10 recipes (split a string, trim, read a file, …) and 6 compares
   (`map` vs `unordered_map`, smart pointers, …);

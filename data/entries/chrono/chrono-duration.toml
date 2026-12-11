@@ -1,0 +1,101 @@
+id         = "chrono::duration"
+name       = "std::chrono::duration"
+kind       = "class"
+header     = "chrono"
+since      = "C++11"
+summary    = "A length of time: a count of ticks of a fixed period (s, ms, ...)."
+aliases    = ["chrono::nanoseconds", "chrono::microseconds", "chrono::milliseconds", "chrono::seconds", "chrono::minutes", "chrono::hours"]
+tags       = ["time span", "interval", "timeout", "seconds", "milliseconds", "elapsed", "time units"]
+url        = "chrono/duration"
+verified   = 2026-12-11
+see_also   = ["chrono::duration_cast", "chrono::steady_clock", "chrono::time_point"]
+
+[[signature]]
+text = "duration<Rep, Period = ratio<1>>"
+
+[[signature]]
+text = "seconds, milliseconds, minutes, hours, ..."
+note = "ready-made durations"
+
+[[signature]]
+text  = "using namespace std::chrono_literals; 5s"
+since = "C++14"
+note  = "literals: h, min, s, ms, us, ns"
+
+[[member_group]]
+title   = "Read"
+members = ["count", "zero", "min", "max"]
+
+[[member_group]]
+title   = "Arithmetic"
+members = ["operator+", "operator-", "operator*", "operator/", "operator%"]
+
+[[example]]
+code    = "std::chrono::milliseconds ms{250};"
+comment = "250 ms"
+
+[[example]]
+code    = "auto t = 2s + 500ms;"
+comment = "2500ms"
+
+[[example]]
+code    = "long long n = ms.count();"
+comment = "the raw number"
+
+[[gotcha]]
+level = "warn"
+text  = "count() is in the duration's own unit: convert first, then count()"
+
+[[gotcha]]
+level = "warn"
+text  = "to a coarser unit needs duration_cast, which truncates: 1999ms -> 1s"
+
+[[gotcha]]
+level = "warn"
+text  = "seconds holds whole seconds: use duration<double> for fractions"
+
+[test]
+chain    = true
+includes = ["chrono"]
+prelude  = "using namespace std::chrono_literals;"
+
+[page]
+description = """
+A count of type Rep and a tick length Period, a std::ratio of seconds:
+milliseconds is a signed integer count of 1/1000 s. Conversions that
+cannot lose precision are implicit; the others need duration_cast, or
+floor, ceil and round. Arithmetic on two units gives the finer one."""
+notes       = [
+  "Each predefined type up to hours covers at least +-292 years",
+  "C++20 adds days, weeks, months and years",
+]
+
+[[page.history]]
+std  = "C++14"
+text = "literals 1h, 1min, 1s, 1ms, 1us, 1ns"
+
+[[page.history]]
+std  = "C++17"
+text = "floor, ceil, round and abs"
+
+[[page.history]]
+std  = "C++20"
+text = "days, weeks, months, years; operator<< and formatting"
+
+[program]
+code   = """
+#include <chrono>
+#include <iostream>
+
+int main() {
+    using namespace std::chrono_literals;
+    auto total = 1min + 30s;
+    std::chrono::milliseconds ms = total;
+    using std::chrono::minutes;
+    auto whole = std::chrono::duration_cast<minutes>(total);
+    std::cout << total.count() << ' ' << ms.count() << ' ';
+    std::cout << whole.count() << '\\n';
+}"""
+output = """
+90 90000 1
+"""

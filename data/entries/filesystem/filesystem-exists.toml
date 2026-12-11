@@ -1,0 +1,82 @@
+id         = "filesystem::exists"
+name       = "std::filesystem::exists"
+kind       = "function"
+header     = "filesystem"
+since      = "C++17"
+summary    = "Check if a path names an existing file or directory."
+aliases    = ["is_directory", "is_regular_file"]
+tags       = ["file exists", "path exists", "is file", "is dir", "check file", "stat", "access"]
+url        = "filesystem/exists"
+verified   = 2026-12-11
+see_also   = ["filesystem::path", "filesystem::create_directories"]
+
+[[signature]]
+text = "exists(p) -> bool"
+note = "follows symlinks; throws on OS errors"
+
+[[signature]]
+text = "exists(p, ec) -> bool"
+note = "noexcept; errors go to ec"
+
+[[signature]]
+text = "is_directory(p), is_regular_file(p) -> bool"
+
+[[example]]
+code    = "bool there = std::filesystem::exists(p);"
+comment = "file or dir"
+
+[[example]]
+code    = "bool dir = std::filesystem::is_directory(p);"
+comment = "a directory?"
+
+[[example]]
+code    = "bool ok = std::filesystem::exists(p, ec);"
+comment = "never throws"
+
+[[gotcha]]
+level = "warn"
+text  = "exists, then open is a race: just open the file and check that"
+
+[[gotcha]]
+level = "warn"
+text  = "the plain form throws filesystem_error (say, no permission): pass ec"
+
+[test]
+includes = ["filesystem", "system_error"]
+prelude  = """
+std::filesystem::path p = ".";
+std::error_code ec;"""
+
+[page]
+description = """
+(2-3) check the status of p, following symlinks, and return true if
+something is there. (1) takes a file_status you already have. (3)
+reports OS errors in ec instead of throwing; a missing file is not an
+error. is_directory and is_regular_file ask what kind it is."""
+returns     = ["true if p (after symlinks) exists, else false"]
+throws      = ["(2) filesystem_error on OS errors, bad_alloc; (1, 3) none"]
+
+[[page.param]]
+name = "p"
+text = "the path to check"
+
+[[page.param]]
+name = "ec"
+text = "(3) out: the OS error, cleared on success"
+
+[program]
+code   = """
+#include <filesystem>
+#include <iostream>
+
+int main() {
+    namespace fs = std::filesystem;
+    bool made = fs::create_directory("demo_exists");
+    std::cout << made << fs::exists("demo_exists")
+              << fs::is_directory("demo_exists")
+              << fs::exists("demo_no_such_file") << '\\n';
+    fs::remove("demo_exists");
+}"""
+output = """
+1110
+"""

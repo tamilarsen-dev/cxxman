@@ -1,0 +1,83 @@
+id         = "filesystem::directory_iterator"
+name       = "std::filesystem::directory_iterator"
+kind       = "class"
+header     = "filesystem"
+since      = "C++17"
+summary    = "Iterate over the entries of a directory. The order is unspecified."
+aliases    = ["filesystem::recursive_directory_iterator"]
+tags       = ["list files", "ls", "dir", "readdir", "walk", "os.walk", "glob", "list directory"]
+url        = "filesystem/directory_iterator"
+verified   = 2026-12-11
+see_also   = ["filesystem::path", "filesystem::exists"]
+
+[[signature]]
+text = "directory_iterator(dir)"
+note = "range-for gives directory_entry"
+
+[[signature]]
+text = "recursive_directory_iterator(dir)"
+note = "also walks subdirectories"
+
+[[member_group]]
+title   = "directory_entry"
+members = ["path", "is_directory", "is_regular_file", "file_size"]
+
+[[example]]
+code    = """
+for (const auto& e : std::filesystem::directory_iterator(dir))
+    std::cout << e.path().filename().string() << '\\n';"""
+comment = "list a directory"
+
+[[example]]
+code    = "auto all = std::filesystem::recursive_directory_iterator(dir);"
+comment = "the whole tree"
+
+[[gotcha]]
+level = "warn"
+text  = "the order is unspecified, not sorted: collect and sort if it matters"
+
+[[gotcha]]
+level = "warn"
+text  = "it throws if dir is missing or unreadable: pass an error_code"
+
+[test]
+includes = ["filesystem", "iostream"]
+prelude  = "std::filesystem::path dir = \".\";"
+
+[page]
+description = """
+An input iterator over the entries of one directory; each is a
+directory_entry with path(), is_directory() and file_size(). A default
+iterator is the end, and begin()/end() make it work in range-for. .
+and .. are skipped. recursive_directory_iterator also descends."""
+notes       = ["Files added or removed while iterating may or may not show up"]
+
+[[page.history]]
+std  = "C++20"
+text = "it is a borrowed range and a view (works with ranges)"
+
+[program]
+code   = """
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    namespace fs = std::filesystem;
+    fs::create_directories("demo_ls/sub");
+    for (auto n : {"b.txt", "a.txt"})
+        std::ofstream(fs::path("demo_ls") / n);
+    std::vector<std::string> names;
+    for (const auto& e : fs::directory_iterator("demo_ls"))
+        names.push_back(e.path().filename().string());
+    std::sort(names.begin(), names.end());
+    for (const auto& n : names) std::cout << n << ',';
+    std::cout << '\\n';
+    fs::remove_all("demo_ls");
+}"""
+output = """
+a.txt,b.txt,sub,
+"""

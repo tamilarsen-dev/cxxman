@@ -1,0 +1,75 @@
+id         = "chrono::system_clock"
+name       = "std::chrono::system_clock"
+kind       = "class"
+header     = "chrono"
+since      = "C++11"
+summary    = "The wall clock: the current date and time, convertible to time_t."
+tags       = ["current time", "now", "date", "timestamp", "unix time", "epoch", "wall clock"]
+url        = "chrono/system_clock"
+verified   = 2026-12-11
+see_also   = ["chrono::steady_clock", "chrono::time_point", "chrono::duration"]
+
+[[signature]]
+text = "system_clock::now() -> time_point"
+
+[[signature]]
+text = "system_clock::to_time_t(tp) -> time_t"
+note = "also from_time_t(t)"
+
+[[member_group]]
+title   = "Members"
+members = ["now", "to_time_t", "from_time_t", "is_steady"]
+
+[[example]]
+code    = "auto now = std::chrono::system_clock::now();"
+comment = "current time"
+
+[[example]]
+code    = "std::time_t t = std::chrono::system_clock::to_time_t(now);"
+comment = "for C APIs"
+
+[[example]]
+code    = "auto secs = now.time_since_epoch() / std::chrono::seconds(1);"
+comment = "unix seconds"
+
+[[gotcha]]
+level = "warn"
+text  = "it jumps when the system time is set: time intervals with steady_clock"
+
+[[gotcha]]
+level = "warn"
+text  = "now() is UTC, not local time: use zoned_time (C++20) or localtime"
+
+[test]
+chain    = true
+includes = ["chrono", "ctime"]
+
+[page]
+description = """
+The system's real-time clock. Since C++20 it counts Unix time: the
+time since 1970-01-01 00:00 UTC, leap seconds not counted (before,
+the epoch was unspecified but in practice the same). It is the only
+clock that converts to and from std::time_t."""
+notes       = ["now() may go back or jump forward when the system time changes"]
+
+[[page.history]]
+std  = "C++20"
+text = "the epoch is Unix time; sys_time and sys_days"
+
+[program]
+code   = """
+#include <chrono>
+#include <ctime>
+#include <iostream>
+
+int main() {
+    std::chrono::system_clock::time_point epoch{};
+    std::time_t t = std::chrono::system_clock::to_time_t(epoch);
+    auto later = std::chrono::system_clock::from_time_t(86400);
+    auto d = later - epoch;
+    auto h = std::chrono::duration_cast<std::chrono::hours>(d);
+    std::cout << t << ' ' << h.count() << '\\n';
+}"""
+output = """
+0 24
+"""

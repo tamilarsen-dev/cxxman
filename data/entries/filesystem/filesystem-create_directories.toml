@@ -1,0 +1,77 @@
+id         = "filesystem::create_directories"
+name       = "std::filesystem::create_directories"
+kind       = "function"
+header     = "filesystem"
+since      = "C++17"
+summary    = "Create a directory and any missing parents, like mkdir -p."
+aliases    = ["filesystem::create_directory"]
+tags       = ["mkdir", "mkdir -p", "make directory", "create folder", "makedirs", "new dir"]
+url        = "filesystem/create_directory"
+verified   = 2026-12-11
+see_also   = ["filesystem::exists", "filesystem::path"]
+
+[[signature]]
+text = "create_directories(p) -> bool"
+note = "true if it created p"
+
+[[signature]]
+text = "create_directory(p) -> bool"
+note = "one level; the parent must exist"
+
+[[example]]
+code    = "std::filesystem::create_directories(\"out/logs/2026\");"
+comment = "mkdir -p"
+
+[[example]]
+code    = "bool made = std::filesystem::create_directory(\"out\");"
+comment = "one level"
+
+[[example]]
+code    = "std::filesystem::create_directories(\"out\", ec);"
+comment = "never throws"
+
+[[gotcha]]
+level = "warn"
+text  = "false is no error: p already existed as a directory"
+
+[[gotcha]]
+level = "warn"
+text  = "it fails if p exists as a file: the plain form throws, so pass ec"
+
+[test]
+includes = ["filesystem", "system_error"]
+prelude  = "std::error_code ec;"
+
+[page]
+description = """
+(1-2) create every missing directory along p, like mkdir -p; it is
+fine if p already exists. create_directory (3-6) makes only the last
+one and needs its parent; (5-6) copy the attributes of another
+directory. The forms with ec report errors there instead of throwing."""
+returns     = ["true if a directory was created for p, false if it existed"]
+throws      = ["without ec: filesystem_error on OS errors, bad_alloc"]
+
+[[page.param]]
+name = "p"
+text = "the directory to create"
+
+[[page.param]]
+name = "ec"
+text = "out: the OS error, cleared on success"
+
+[program]
+code   = """
+#include <filesystem>
+#include <iostream>
+
+int main() {
+    namespace fs = std::filesystem;
+    bool first = fs::create_directories("demo_mk/a/b");
+    bool again = fs::create_directories("demo_mk/a/b");
+    std::cout << first << again << fs::is_directory("demo_mk/a");
+    std::cout << '\\n';
+    fs::remove_all("demo_mk");
+}"""
+output = """
+101
+"""

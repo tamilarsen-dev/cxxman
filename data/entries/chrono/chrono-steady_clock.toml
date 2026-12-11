@@ -1,0 +1,67 @@
+id         = "chrono::steady_clock"
+name       = "std::chrono::steady_clock"
+kind       = "class"
+header     = "chrono"
+since      = "C++11"
+summary    = "A clock that never goes back. Use it to measure elapsed time."
+tags       = ["timer", "stopwatch", "elapsed time", "benchmark", "measure time", "monotonic", "timing"]
+url        = "chrono/steady_clock"
+verified   = 2026-12-11
+see_also   = ["chrono::system_clock", "chrono::duration_cast", "chrono::time_point"]
+
+[[signature]]
+text = "steady_clock::now() -> time_point"
+
+[[member_group]]
+title   = "Members"
+members = ["now", "is_steady"]
+
+[[example]]
+code    = "auto t0 = std::chrono::steady_clock::now();"
+comment = "start"
+
+[[example]]
+code    = "auto dt = std::chrono::steady_clock::now() - t0;"
+comment = "elapsed"
+
+[[example]]
+code    = "auto n = std::chrono::duration_cast<ms>(dt).count();"
+comment = "in ms"
+
+[[gotcha]]
+level = "warn"
+text  = "its time points are not dates: use system_clock for the wall time"
+
+[[gotcha]]
+level = "warn"
+text  = "high_resolution_clock may be system_clock and jump: time with steady"
+
+[test]
+chain    = true
+includes = ["chrono"]
+prelude  = "using ms = std::chrono::milliseconds;"
+
+[page]
+description = """
+A monotonic clock: now() never returns an earlier time than before and
+its ticks are equal, so the difference of two now() values is a true
+duration even if the system time is changed. Its epoch is unspecified
+(often the boot time), so one time point means nothing by itself."""
+notes       = ["is_steady is always true"]
+
+[program]
+code   = """
+#include <chrono>
+#include <iostream>
+
+int main() {
+    auto t0 = std::chrono::steady_clock::now();
+    long long sum = 0;
+    for (int i = 0; i < 1000; ++i) sum += i;
+    auto dt = std::chrono::steady_clock::now() - t0;
+    std::cout << sum << ' ' << (dt.count() >= 0) << ' '
+              << std::chrono::steady_clock::is_steady << '\\n';
+}"""
+output = """
+499500 1 1
+"""

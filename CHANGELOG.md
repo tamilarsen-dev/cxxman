@@ -20,8 +20,14 @@ Each with its man-style page and a program built and run in CI.
 - `<cctype>`: toupper (+ tolower), isalpha (+ isdigit, isspace, isalnum,
   isupper, islower, ispunct, isxdigit)
 - `<charconv>`: from_chars, to_chars
+- `<chrono>`: chrono::duration (+ seconds, milliseconds, …),
+  chrono::duration_cast, chrono::steady_clock, chrono::system_clock,
+  chrono::time_point
 - `<deque>`: deque
 - `<expected>`: expected
+- `<filesystem>`: filesystem::path, filesystem::exists (+ is_directory,
+  is_regular_file), filesystem::directory_iterator,
+  filesystem::create_directories
 - `<format>`: format (+ format_to, format_to_n, vformat)
 - `<functional>`: function
 - `<list>`: list
@@ -37,6 +43,7 @@ Each with its man-style page and a program built and run in CI.
 - `<string>`: string, string::find, string::substr, to_string, stoi (+ stol,
   stod, …), getline
 - `<string_view>`: string_view
+- `<thread>`: this_thread::sleep_for (+ sleep_until)
 - `<tuple>`: tuple
 - `<unordered_map>`: unordered_map
 - `<unordered_set>`: unordered_set
