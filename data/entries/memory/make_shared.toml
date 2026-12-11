@@ -1,0 +1,89 @@
+id         = "make_shared"
+name       = "std::make_shared"
+kind       = "function"
+header     = "memory"
+since      = "C++11"
+badges     = ["constexpr C++26"]
+summary    = "Create an object and its shared_ptr count in one allocation."
+tags       = ["new", "allocate", "create object", "shared", "factory", "refcount"]
+url        = "memory/shared_ptr/make_shared"
+verified   = 2026-12-11
+see_also   = ["shared_ptr", "make_unique"]
+
+[[signature]]
+text = "make_shared<T>(args...) -> shared_ptr<T>"
+note = "args go to T's constructor"
+
+[[signature]]
+text  = "make_shared<T[]>(n) -> shared_ptr<T[]>"
+since = "C++20"
+
+[[example]]
+code    = "auto sp = std::make_shared<Widget>(1, 2);"
+comment = "Widget(1, 2)"
+
+[[example]]
+code    = "std::shared_ptr<Base> b = std::make_shared<Widget>(3, 4);"
+comment = "as a base"
+
+[[example]]
+code    = "auto arr = std::make_shared<int[]>(n);"
+comment = "n zeros"
+std     = "C++20"
+
+[[gotcha]]
+level = "perf"
+text  = "T's memory is held until the last weak_ptr dies too: mind big T"
+
+[[gotcha]]
+level = "warn"
+text  = "no custom deleter: write shared_ptr<T>(new T, d) for that"
+
+[test]
+includes = ["cstddef", "memory"]
+global   = """
+struct Base { virtual ~Base() = default; };
+struct Widget : Base { Widget(int, int) {} };"""
+prelude  = "std::size_t n = 4;"
+
+[page]
+description = """
+(1) creates a T from args and a shared_ptr that owns it, putting the
+object and the reference counts in one allocation. (2-5) do the same
+for arrays: n elements (or a T[N]), value-initialized or copies of u.
+Nothing leaks when a constructor throws."""
+returns     = ["a shared_ptr that owns the new object or array"]
+throws      = ["std::bad_alloc, or what T's constructor throws; nothing leaks"]
+notes       = ["The object's memory goes back only when no weak_ptr is left"]
+
+[[page.param]]
+name = "args"
+text = "(1) forwarded to T's constructor"
+
+[[page.param]]
+name = "N, u"
+text = "(2-5) the array size; the value to copy into each element"
+
+[[page.history]]
+std  = "C++20"
+text = "arrays (2-5)"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <memory>
+#include <string>
+
+int main() {
+    auto s = std::make_shared<std::string>("hi");
+    auto t = s;
+    *t += '!';
+    std::cout << *s << ' ' << s.use_count() << '\\n';
+}"""
+output = """
+hi! 2
+"""

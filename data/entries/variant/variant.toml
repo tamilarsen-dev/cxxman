@@ -1,0 +1,95 @@
+id         = "variant"
+name       = "std::variant"
+kind       = "class"
+header     = "variant"
+since      = "C++17"
+summary    = "A type-safe union: holds exactly one value of one of its types."
+aliases    = ["visit", "holds_alternative", "get_if"]
+tags       = ["tagged union", "sum type", "union", "either", "one of", "discriminated union", "enum with data"]
+url        = "utility/variant"
+verified   = 2026-12-11
+see_also   = ["optional", "any", "expected", "tuple"]
+
+[[signature]]
+text = "variant<Types...>"
+
+[[signature]]
+text = "visit(f, v) -> f(the held value)"
+note = "f must accept every alternative"
+
+[[member_group]]
+title   = "Check"
+members = ["index", "holds_alternative", "valueless_by_exception"]
+
+[[member_group]]
+title   = "Access"
+members = ["get", "get_if", "visit"]
+
+[[member_group]]
+title   = "Modify"
+members = ["emplace", "swap", "operator="]
+
+[[example]]
+code    = "std::variant<int, std::string> v = \"hi\";"
+comment = "holds a string"
+
+[[example]]
+code    = "if (auto p = std::get_if<int>(&v)) use(*p);"
+comment = "check and use"
+
+[[example]]
+code    = "std::visit([](const auto& x) { print(x); }, v);"
+comment = "any alternative"
+
+[[gotcha]]
+level = "warn"
+text  = "std::get<T>(v) throws bad_variant_access on the wrong type: use get_if"
+
+[[gotcha]]
+level = "warn"
+text  = "variant<string, const char*> v = \"x\" holds the const char*"
+
+[[gotcha]]
+level = "warn"
+text  = "default-constructs its first type: put std::monostate first if needed"
+
+[test]
+chain    = true
+includes = ["iostream", "string", "variant"]
+global   = """
+void use(int) {}
+template<class T> void print(const T& x) { std::cout << x; }"""
+
+[page]
+description = """
+Holds one value of one of Types..., stored inside the variant itself
+(no heap). index() says which one. A default-constructed variant
+holds a value-initialized first type. It is valueless only when a
+type change threw halfway; then index() is variant_npos."""
+notes       = [
+  "Types cannot be references, arrays or void; the same type may repeat",
+  "std::get<I> and std::get<T> throw std::bad_variant_access on a miss",
+]
+
+[[page.history]]
+std  = "C++26"
+text = "member v.visit(f)"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <variant>
+
+int main() {
+    std::variant<int, std::string> v = 42;
+    std::cout << v.index() << ' ' << std::get<int>(v) << '\\n';
+    v = std::string("hi");
+    std::visit([](const auto& x) { std::cout << x << '\\n'; }, v);
+    std::cout << std::holds_alternative<int>(v) << '\\n';
+}"""
+output = """
+0 42
+hi
+0
+"""

@@ -1,0 +1,106 @@
+id         = "unique_ptr"
+name       = "std::unique_ptr"
+kind       = "class"
+header     = "memory"
+since      = "C++11"
+badges     = ["constexpr C++23"]
+summary    = "Sole owner of a heap object; deletes it when it goes out of scope."
+tags       = ["smart pointer", "owning pointer", "raii", "auto delete", "box", "scoped pointer", "move only"]
+url        = "memory/unique_ptr"
+verified   = 2026-12-11
+see_also   = ["make_unique", "shared_ptr", "move"]
+
+[[signature]]
+text = "unique_ptr<T, Deleter = default_delete<T>>"
+
+[[signature]]
+text = "unique_ptr<T[]>"
+note = "owns an array; has operator[]"
+
+[[member_group]]
+title   = "Access"
+members = ["get", "operator*", "operator->", "operator bool", "operator[]"]
+
+[[member_group]]
+title   = "Modify"
+members = ["reset", "release", "swap", "operator="]
+
+[[member_group]]
+title   = "Deleter"
+members = ["get_deleter"]
+
+[[example]]
+code    = "auto p = std::make_unique<Widget>(1, 2);"
+comment = "owns a new Widget"
+
+[[example]]
+code    = "std::unique_ptr<Widget> q = std::move(p);"
+comment = "p is now null"
+
+[[example]]
+code    = "auto buf = std::make_unique<char[]>(n);"
+comment = "n zeroed chars"
+
+[[gotcha]]
+level = "warn"
+text  = "it cannot be copied: std::move it, or pass T& or T* to only use it"
+
+[[gotcha]]
+level = "ub"
+text  = "two unique_ptrs made from one raw pointer delete it twice"
+
+[[gotcha]]
+level = "warn"
+text  = "release() gives up ownership without deleting: reset() deletes"
+
+[test]
+chain    = true
+includes = ["cstddef", "memory", "utility"]
+global   = "struct Widget { Widget(int, int) {} };"
+prelude  = "std::size_t n = 8;"
+
+[page]
+description = """
+Owns at most one object through a pointer and destroys it with the
+deleter (delete by default) when the unique_ptr is destroyed, reset,
+or assigned. Ownership moves; it is never copied. (2) owns an array
+made with new[] and deletes it with delete[]."""
+notes       = [
+  "With the default deleter it is usually the size of a raw pointer",
+  "A custom deleter is part of the type: unique_ptr<FILE, Closer>",
+]
+
+[[page.history]]
+std  = "C++14"
+text = "std::make_unique"
+
+[[page.history]]
+std  = "C++20"
+text = "std::make_unique_for_overwrite; <=> comparison"
+
+[[page.history]]
+std  = "C++23"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <memory>
+#include <utility>
+
+struct Res {
+    ~Res() { std::cout << "freed\\n"; }
+};
+
+int main() {
+    auto p = std::make_unique<Res>();
+    auto q = std::move(p);
+    std::cout << (p == nullptr) << '\\n';
+    q.reset();
+    std::cout << "end\\n";
+}"""
+output = """
+1
+freed
+end
+"""

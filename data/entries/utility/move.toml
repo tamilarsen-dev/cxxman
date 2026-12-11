@@ -1,0 +1,83 @@
+id         = "move"
+name       = "std::move"
+kind       = "function"
+header     = "utility"
+since      = "C++11"
+badges     = ["constexpr C++14"]
+summary    = "Cast to an rvalue so the value can be moved from. Moves nothing itself."
+tags       = ["rvalue", "move semantics", "transfer", "steal", "avoid copy", "ownership"]
+url        = "utility/move"
+verified   = 2026-12-11
+see_also   = ["forward", "swap", "unique_ptr"]
+
+[[signature]]
+text = "std::move(x) -> T&&"
+note = "a cast; the receiver does the move"
+
+[[example]]
+code    = "v.push_back(std::move(s));"
+comment = "s moved from"
+
+[[example]]
+code    = "auto q = std::move(p);"
+comment = "hand over ownership"
+
+[[example]]
+code    = "s = \"reused\";"
+comment = "assign before reuse"
+
+[[gotcha]]
+level = "warn"
+text  = "a moved-from object is valid but unspecified: assign it before reading"
+
+[[gotcha]]
+level = "warn"
+text  = "std::move of a const object copies: const T&& binds to the copy ctor"
+
+[[gotcha]]
+level = "perf"
+text  = "return std::move(local) blocks copy elision: write return local;"
+
+[test]
+chain    = true
+includes = ["memory", "string", "utility", "vector"]
+prelude  = """
+std::string s = "text";
+std::vector<std::string> v;
+auto p = std::make_unique<int>(1);"""
+
+[page]
+description = """
+Returns its argument as an rvalue reference, so overload resolution
+picks a move constructor or move assignment if T has one. By itself
+it generates no code; the object is moved only if the function that
+receives it moves it."""
+returns     = ["static_cast<std::remove_reference_t<T>&&>(t)"]
+throws      = ["none (noexcept)"]
+notes       = ["std::move(first, last, out) in <algorithm> moves a range"]
+
+[[page.param]]
+name = "t"
+text = "the object to treat as an rvalue"
+
+[[page.history]]
+std  = "C++14"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::string s = "a long string, moved not copied";
+    std::vector<std::string> v;
+    v.push_back(std::move(s));
+    s = "reused";
+    std::cout << v[0].size() << ' ' << s << '\\n';
+}"""
+output = """
+31 reused
+"""

@@ -1,6 +1,6 @@
 $ cxxman --coverage --width 80 --color never
 exit 0
-126 of 2,698 names have cards (4.6%); 2,599 have declarations (96.3%)
+142 of 2,698 names have cards (5.2%); 2,599 have declarations (96.3%)
 
                            cards   decl
   <cmath>                0 / 263    263
@@ -8,18 +8,18 @@ exit 0
   <chrono>               0 / 153    153
   <ranges>               0 / 140    135
   <type_traits>          0 / 129    129
-  <algorithm>           82 / 202    176
-  <memory>               0 / 107    105
+  <algorithm>           83 / 202    176
   <iterator>             0 / 104     91
   <execution>            0 / 103     96
+  <memory>               5 / 107    105
   <atomic>               0 /  98     95
-  <functional>           0 /  82     80
+  <functional>           1 /  82     80
   <stdatomic.h>          0 /  77     75
   <cwchar>               0 /  63     63
   <filesystem>           0 /  54     52
   <cstdio>               1 /  53     53
-  <utility>              2 /  51     51
   <cstdlib>              0 /  47     47
+  <utility>              4 /  51     51
   <locale>               0 /  45     45
   <regex>                0 /  43     40
   <valarray>             0 /  42     24
@@ -35,7 +35,6 @@ exit 0
   <ctime>                0 /  22     22
   <stacktrace>           0 /  22     22
   <compare>              0 /  21     19
-  <variant>              0 /  21     21
   <bit>                  0 /  20     14
   <exception>            0 /  19     19
   <mutex>                0 /  19     19
@@ -45,6 +44,7 @@ exit 0
   <new>                  0 /  17     15
   <system_error>         0 /  17     17
   <tuple>                5 /  22     22
+  <variant>              4 /  21     21
   <array>                1 /  15     15
   <cctype>               0 /  14     14
   <mdspan>               0 /  14     14
@@ -83,17 +83,16 @@ exit 0
   <syncstream>           0 /   7      7
   <cfloat>               0 /   6      6
   <print>                0 /   6      6
-  <any>                  0 /   5      5
   <charconv>             0 /   5      5
   <contracts>            0 /   5      5
   <cstdarg>              0 /   5      5
-  <expected>             0 /   5      5
   <hive>                 0 /   5      5
   <stdfloat>             0 /   5      0
   <unordered_map>        1 /   6      6
   <unordered_set>        1 /   6      6
   <codecvt>              0 /   4      4
   <condition_variable>   0 /   4      4
+  <expected>             1 /   5      5
   <shared_mutex>         0 /   4      4
   <strstream>            0 /   4      4
   <csetjmp>              0 /   3      3
@@ -105,6 +104,7 @@ exit 0
   <stdckdint.h>          0 /   3      3
   <streambuf>            0 /   3      3
   <typeinfo>             0 /   3      3
+  <any>                  3 /   5      5
   <semaphore>            0 /   2      2
   <text_encoding>        0 /   2      2
   <typeindex>            0 /   2      2

@@ -1,0 +1,80 @@
+id         = "forward"
+name       = "std::forward"
+kind       = "function"
+header     = "utility"
+since      = "C++11"
+badges     = ["constexpr C++14"]
+summary    = "Pass an argument on as the caller gave it: perfect forwarding."
+tags       = ["perfect forwarding", "forwarding reference", "universal reference", "rvalue", "T&&"]
+url        = "utility/forward"
+verified   = 2026-12-11
+see_also   = ["move", "make_unique"]
+
+[[signature]]
+text = "std::forward<T>(x)"
+note = "T: the deduced type of a T&& parameter"
+
+[[example]]
+code    = "auto f = [](auto&& x) { g(std::forward<decltype(x)>(x)); };"
+comment = "pass x on"
+
+[[example]]
+code    = "auto h = []<class T>(T&& x) { g(std::forward<T>(x)); };"
+comment = "named T"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "only for T&& with a deduced T; for a plain T&& use std::move"
+
+[[gotcha]]
+level = "ub"
+text  = "forwarding one argument twice may move from it twice: forward it once"
+
+[[gotcha]]
+level = "warn"
+text  = "it needs the type: std::forward(x) without <T> does not compile"
+
+[test]
+includes = ["utility"]
+global   = """
+void g(int&) {}
+void g(int&&) {}"""
+
+[page]
+description = """
+In a template that takes T&& x (a forwarding reference),
+std::forward<T>(x) gives x back as an lvalue when the caller passed an
+lvalue and as an rvalue when it passed an rvalue. (2) rejects turning
+an rvalue into an lvalue reference."""
+returns     = ["static_cast<T&&>(t)"]
+throws      = ["none (noexcept)"]
+
+[[page.param]]
+name = "T"
+text = "the template parameter deduced from T&& x; always spell it"
+
+[[page.history]]
+std  = "C++14"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <utility>
+
+void take(const std::string&) { std::cout << "copy,"; }
+void take(std::string&&) { std::cout << "move,"; }
+
+template<class T> void relay(T&& x) { take(std::forward<T>(x)); }
+
+int main() {
+    std::string s = "x";
+    relay(s);
+    relay(std::string("y"));
+    std::cout << '\\n';
+}"""
+output = """
+copy,move,
+"""

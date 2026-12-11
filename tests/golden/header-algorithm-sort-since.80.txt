@@ -35,4 +35,4 @@ exit 0
 
 + 87 ranges:: versions of the names above (cxxman --list --header algorithm)
 
-82 of 202 names have cards                             cxxman -H algorithm --web
+83 of 202 names have cards                             cxxman -H algorithm --web

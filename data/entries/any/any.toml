@@ -1,0 +1,94 @@
+id         = "any"
+name       = "std::any"
+kind       = "class"
+header     = "any"
+since      = "C++17"
+summary    = "Holds one value of any copyable type, or nothing. Type-checked access."
+aliases    = ["any_cast", "make_any"]
+tags       = ["any type", "type erasure", "dynamic type", "object", "void pointer", "boxed value", "heterogeneous"]
+url        = "utility/any"
+verified   = 2026-12-11
+see_also   = ["variant", "optional", "function"]
+
+[[signature]]
+text = "any"
+
+[[signature]]
+text = "any_cast<T>(a) -> T"
+note = "throws bad_any_cast on a wrong T"
+
+[[signature]]
+text = "any_cast<T>(&a) -> T*"
+note = "nullptr on a wrong T"
+
+[[member_group]]
+title   = "Check"
+members = ["has_value", "type"]
+
+[[member_group]]
+title   = "Modify"
+members = ["emplace", "reset", "swap", "operator="]
+
+[[member_group]]
+title   = "Access"
+members = ["any_cast", "make_any"]
+
+[[example]]
+code    = "std::any a = 42;"
+comment = "holds an int"
+
+[[example]]
+code    = "int n = std::any_cast<int>(a);"
+comment = "throws if not int"
+
+[[example]]
+code    = "if (auto p = std::any_cast<int>(&a)) use(*p);"
+comment = "no throw"
+
+[[gotcha]]
+level = "warn"
+text  = "the type must match exactly: any_cast<long> of an int throws"
+
+[[gotcha]]
+level = "warn"
+text  = "std::any a = \"hi\" holds a const char*, not a std::string"
+
+[[gotcha]]
+level = "perf"
+text  = "big or throwing-move types go on the heap: a closed set fits variant"
+
+[test]
+chain    = true
+includes = ["any"]
+global   = "void use(int) {}"
+
+[page]
+description = """
+Holds one value of any copy-constructible type, stored as that type,
+or nothing. any_cast<T> gets it back: by value or reference it throws
+std::bad_any_cast on a wrong T, by pointer it returns nullptr. type()
+gives the typeid of the value, typeid(void) when empty."""
+notes       = [
+  "Small types with a noexcept move may be stored without allocating",
+]
+
+[program]
+code   = """
+#include <any>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::any a = 1;
+    std::cout << std::any_cast<int>(a) << ' ';
+    a = std::string("two");
+    std::cout << std::any_cast<std::string&>(a) << ' ';
+    try {
+        std::cout << std::any_cast<int>(a);
+    } catch (const std::bad_any_cast&) {
+        std::cout << "bad_any_cast\\n";
+    }
+}"""
+output = """
+1 two bad_any_cast
+"""

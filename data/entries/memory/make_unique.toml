@@ -1,0 +1,91 @@
+id         = "make_unique"
+name       = "std::make_unique"
+kind       = "function"
+header     = "memory"
+since      = "C++14"
+badges     = ["constexpr C++23"]
+summary    = "Create a heap object owned by a new unique_ptr. No naked new."
+tags       = ["new", "allocate", "create object", "heap", "construct", "factory", "owning new"]
+url        = "memory/unique_ptr/make_unique"
+verified   = 2026-12-11
+see_also   = ["unique_ptr", "make_shared"]
+
+[[signature]]
+text = "make_unique<T>(args...) -> unique_ptr<T>"
+note = "args go to T's constructor"
+
+[[signature]]
+text = "make_unique<T[]>(n) -> unique_ptr<T[]>"
+note = "n value-initialized elements"
+
+[[example]]
+code    = "auto p = std::make_unique<Widget>(1, 2);"
+comment = "Widget(1, 2)"
+
+[[example]]
+code    = "auto a = std::make_unique<int[]>(n);"
+comment = "n zeros"
+
+[[example]]
+code    = "v.push_back(std::make_unique<Widget>(3, 4));"
+comment = "into a container"
+
+[[gotcha]]
+level = "warn"
+text  = "an aggregate needs C++20 for make_unique<P>(1, 2); before, add a ctor"
+
+[[gotcha]]
+level = "warn"
+text  = "no custom deleter: write unique_ptr<T, D>(new T, d) for that"
+
+[[gotcha]]
+level = "perf"
+text  = "make_unique<T[]>(n) zero-fills: make_unique_for_overwrite skips it"
+
+[test]
+includes = ["cstddef", "memory", "vector"]
+global   = "struct Widget { Widget(int, int) {} };"
+prelude  = """
+std::size_t n = 4;
+std::vector<std::unique_ptr<Widget>> v;"""
+
+[page]
+description = """
+(1) creates a T from args with new and returns a unique_ptr that owns
+it. (2) creates an array of n value-initialized T. (3) is deleted:
+there is no make_unique for T[N]. Nothing leaks when a constructor
+throws, unlike a new expression passed to another call."""
+returns     = ["(1-2) a unique_ptr that owns the new object or array"]
+throws      = ["std::bad_alloc, or what T's constructor throws; nothing leaks"]
+
+[[page.param]]
+name = "args"
+text = "(1) forwarded to T's constructor"
+
+[[page.param]]
+name = "n"
+text = "(2) the number of elements"
+
+[[page.history]]
+std  = "C++20"
+text = "make_unique_for_overwrite: no value-initialization"
+
+[[page.history]]
+std  = "C++23"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <memory>
+#include <string>
+
+int main() {
+    auto s = std::make_unique<std::string>(3, 'z');
+    auto a = std::make_unique<int[]>(4);
+    a[1] = 5;
+    std::cout << *s << ' ' << a[0] << a[1] << '\\n';
+}"""
+output = """
+zzz 05
+"""

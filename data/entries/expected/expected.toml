@@ -1,0 +1,100 @@
+id         = "expected"
+name       = "std::expected"
+kind       = "class"
+header     = "expected"
+since      = "C++23"
+badges     = ["constexpr"]
+summary    = "A value or an error, never neither. Errors without exceptions."
+tags       = ["result", "either", "error handling", "error code", "outcome", "try", "fallible"]
+url        = "utility/expected"
+verified   = 2026-12-11
+see_also   = ["optional", "variant", "error_code"]
+
+[[signature]]
+text = "expected<T, E>"
+
+[[signature]]
+text = "return std::unexpected(err);"
+note = "how a function returns the error"
+
+[[member_group]]
+title   = "Check"
+members = ["has_value", "operator bool"]
+
+[[member_group]]
+title   = "Access"
+members = ["value", "error", "value_or", "error_or", "operator*", "operator->"]
+
+[[member_group]]
+title   = "Monadic"
+members = ["and_then", "transform", "or_else", "transform_error"]
+
+[[example]]
+code    = "std::expected<int, std::string> r = parse(s);"
+comment = "value or error"
+
+[[example]]
+code    = "if (r) use(*r); else log(r.error());"
+comment = "check first"
+
+[[example]]
+code    = "int n = r.value_or(0);"
+comment = "fallback"
+
+[[gotcha]]
+level = "ub"
+text  = "*r or r->m with an error inside is undefined; r.value() throws"
+
+[[gotcha]]
+level = "warn"
+text  = "value() throws bad_expected_access<E>, not E itself"
+
+[[gotcha]]
+level = "warn"
+text  = "an error must be wrapped: return std::unexpected(e), not e"
+
+[test]
+chain    = true
+includes = ["expected", "string"]
+global   = """
+std::expected<int, std::string> parse(const std::string& s) {
+    if (s.empty()) return std::unexpected("empty");
+    return static_cast<int>(s.size());
+}
+void use(int) {}
+void log(const std::string&) {}"""
+prelude  = "std::string s = \"42\";"
+
+[page]
+description = """
+Holds either a T (the expected value) or an E (the error), stored in
+the object itself; it is never empty. Build the error side with
+std::unexpected(e). In a condition it is true when it holds a T.
+expected<void, E> holds only an error or nothing."""
+notes       = [
+  "T cannot be a reference, a function, or an unexpected<...>",
+  "and_then and or_else must return an expected of the same E or T",
+]
+
+[program]
+code   = """
+#include <expected>
+#include <iostream>
+#include <string>
+
+std::expected<int, std::string> half(int n) {
+    if (n % 2 != 0) return std::unexpected("odd");
+    return n / 2;
+}
+
+int main() {
+    auto a = half(8), b = half(3);
+    std::cout << *a << ' ' << b.error() << ' ' << b.value_or(-1);
+    std::cout << '\\n';
+    auto c = half(12).and_then(half);
+    std::cout << c.value() << '\\n';
+}"""
+output = """
+4 odd -1
+3
+"""

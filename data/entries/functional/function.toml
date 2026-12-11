@@ -1,0 +1,91 @@
+id         = "function"
+name       = "std::function"
+kind       = "class"
+header     = "functional"
+since      = "C++11"
+summary    = "Store any callable with a given signature: lambda, function, functor."
+tags       = ["callback", "delegate", "function pointer", "closure", "lambda type", "type erasure", "handler"]
+url        = "utility/functional/function"
+verified   = 2026-12-11
+see_also   = ["invoke", "bind", "any"]
+
+[[signature]]
+text = "function<R(Args...)>"
+
+[[signature]]
+text = "f(args...) -> R"
+note = "throws bad_function_call if empty"
+
+[[member_group]]
+title   = "Call"
+members = ["operator()", "operator bool"]
+
+[[member_group]]
+title   = "Modify"
+members = ["operator=", "swap"]
+
+[[member_group]]
+title   = "Target"
+members = ["target", "target_type"]
+
+[[example]]
+code    = "std::function<int(int)> f = [](int x) { return x * 2; };"
+comment = "store a lambda"
+
+[[example]]
+code    = "if (f) std::cout << f(21);"
+comment = "call if set"
+
+[[example]]
+code    = "std::vector<std::function<void()>> tasks;"
+comment = "callbacks"
+
+[[gotcha]]
+level = "warn"
+text  = "calling an empty function throws std::bad_function_call: test if (f)"
+
+[[gotcha]]
+level = "perf"
+text  = "it may allocate and calls through a pointer: use a template in hot code"
+
+[[gotcha]]
+level = "warn"
+text  = "the target must be copyable: a lambda holding a unique_ptr fails"
+
+[test]
+chain    = true
+includes = ["functional", "iostream", "vector"]
+
+[page]
+description = """
+Holds a copy of any callable that can be called with Args... and
+returns something convertible to R: a lambda, a function pointer, a
+functor or a member pointer. Copying the function copies the target.
+An empty function is false in a condition."""
+notes       = [
+  "Small targets may be stored without allocating (implementation choice)",
+  "For move-only targets use std::move_only_function (C++23)",
+]
+
+[[page.history]]
+std  = "C++17"
+text = "the allocator-taking constructors and assign are removed"
+
+[program]
+code   = """
+#include <functional>
+#include <iostream>
+#include <vector>
+
+int twice(int x) { return 2 * x; }
+
+int main() {
+    std::function<int(int)> inc = [](int x) { return x + 1; };
+    std::vector<std::function<int(int)>> ops{twice, inc};
+    for (auto& f : ops) std::cout << f(10) << ',';
+    std::function<void()> none;
+    std::cout << static_cast<bool>(none) << '\\n';
+}"""
+output = """
+20,11,0
+"""

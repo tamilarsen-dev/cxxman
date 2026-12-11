@@ -1,0 +1,104 @@
+id         = "shared_ptr"
+name       = "std::shared_ptr"
+kind       = "class"
+header     = "memory"
+since      = "C++11"
+badges     = ["constexpr C++26"]
+summary    = "Shared owner of a heap object; the last owner deletes it."
+aliases    = ["weak_ptr"]
+tags       = ["smart pointer", "reference counting", "refcount", "shared ownership", "rc", "arc", "gc"]
+url        = "memory/shared_ptr"
+verified   = 2026-12-11
+see_also   = ["make_shared", "unique_ptr", "enable_shared_from_this"]
+
+[[signature]]
+text = "shared_ptr<T>"
+
+[[signature]]
+text = "weak_ptr<T>"
+note = "observes; lock() gives a shared_ptr or null"
+
+[[member_group]]
+title   = "Access"
+members = ["get", "operator*", "operator->", "operator bool", "operator[]"]
+
+[[member_group]]
+title   = "Ownership"
+members = ["use_count", "reset", "swap", "owner_before"]
+
+[[member_group]]
+title   = "weak_ptr"
+members = ["lock", "expired"]
+
+[[example]]
+code    = "auto sp = std::make_shared<Widget>(1, 2);"
+comment = "count 1"
+
+[[example]]
+code    = "auto sp2 = sp;"
+comment = "count 2"
+
+[[example]]
+code    = "std::weak_ptr<Widget> w = sp;"
+comment = "watch, no ownership"
+
+[[gotcha]]
+level = "warn"
+text  = "two objects that own each other never free: make one link a weak_ptr"
+
+[[gotcha]]
+level = "ub"
+text  = "two shared_ptrs from one raw pointer (or this) delete it twice"
+
+[[gotcha]]
+level = "perf"
+text  = "each copy bumps an atomic count: pass const& or T& if not sharing"
+
+[test]
+chain    = true
+includes = ["memory"]
+global   = "struct Widget { Widget(int, int) {} };"
+
+[page]
+description = """
+Several shared_ptrs own one object through a control block that counts
+them; the last one destroyed or reset deletes the object. Copies share
+ownership, moves transfer it. weak_ptr points to it without owning it,
+so it can break cycles; lock() returns a shared_ptr, empty if gone."""
+notes       = [
+  "Separate shared_ptr objects are safe in many threads; one object is not",
+  "For one shared_ptr used by many threads, use std::atomic<shared_ptr>",
+  "Get a shared_ptr to this from enable_shared_from_this, never from this",
+]
+
+[[page.history]]
+std  = "C++17"
+text = "arrays: shared_ptr<T[]> and operator[]"
+
+[[page.history]]
+std  = "C++20"
+text = "make_shared for arrays; std::atomic<shared_ptr>"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <memory>
+
+int main() {
+    auto a = std::make_shared<int>(7);
+    std::weak_ptr<int> w = a;
+    {
+        auto b = a;
+        std::cout << a.use_count() << ' ';
+    }
+    std::cout << a.use_count() << ' ';
+    a.reset();
+    std::cout << w.expired() << '\\n';
+}"""
+output = """
+2 1 1
+"""

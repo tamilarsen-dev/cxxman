@@ -15,11 +15,16 @@ Each with its man-style page and a program built and run in CI.
   partial_sort, nth_element, fill, replace, equal, clamp, shuffle,
   partition, rotate, generate, is_sorted, merge (each with its `_if`,
   `ranges::` and sibling names as aliases)
+- `<any>`: any (+ any_cast, make_any)
 - `<array>`: array
 - `<deque>`: deque
+- `<expected>`: expected
+- `<functional>`: function
 - `<list>`: list
 - `<map>`: map, map::operator[], map::find, map::insert, map::try_emplace,
   map::erase
+- `<memory>`: unique_ptr, shared_ptr (+ weak_ptr), make_unique,
+  make_shared
 - `<numeric>`: accumulate, reduce (+ transform_reduce), iota,
   partial_sum, gcd (+ lcm)
 - `<set>`: set
@@ -29,7 +34,8 @@ Each with its man-style page and a program built and run in CI.
 - `<tuple>`: tuple
 - `<unordered_map>`: unordered_map
 - `<unordered_set>`: unordered_set
-- `<utility>`: pair
+- `<utility>`: pair, move, forward
+- `<variant>`: variant (+ visit, holds_alternative, get_if)
 - `<vector>`: vector::push_back, vector::emplace_back, vector::reserve,
   vector::insert, vector::resize
 
