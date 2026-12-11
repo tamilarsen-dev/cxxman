@@ -65,6 +65,10 @@ void use(int) {}
 void log(const std::string&) {}"""
 prelude  = "std::string s = \"42\";"
 
+[[test.skip]]
+compiler = "clang"
+reason   = "clang 18 with libstdc++ 13 in CI has no std::expected"
+
 [page]
 description = """
 Holds either a T (the expected value) or an E (the error), stored in
