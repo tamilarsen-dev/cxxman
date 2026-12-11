@@ -295,7 +295,11 @@ def _since_from_page(fetch: up.Fetcher, item: Listed, header_since: str) -> tupl
 
 def _matches(row_name: str, listed: Listed) -> bool:
     n = row_name
-    return n in (listed.name, listed.qualified) or n.endswith("::" + listed.name)
+    if n in (listed.name, listed.qualified):
+        return True
+    # `basic_string::stoi` is a legacy spelling of `stoi`; `pmr::string` is
+    # its own name, listed next to `string`.
+    return n.endswith("::" + listed.name) and _qualifier(n) not in NAMESPACES
 
 
 def sync(fetch: up.Fetcher, only: set[str] | None = None, prune: bool = False,
