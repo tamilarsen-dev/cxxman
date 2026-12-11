@@ -1,0 +1,98 @@
+id         = "equal"
+name       = "std::equal"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Check if two ranges hold equal elements in the same order."
+aliases    = ["ranges::equal"]
+tags       = ["compare ranges", "same elements", "equals", "is equal", "palindrome", "starts with"]
+complexity = "at most min(n1, n2) comparisons; none if sizes differ"
+url        = "algorithm/equal"
+verified   = 2026-12-11
+see_also   = ["mismatch", "lexicographical_compare", "is_permutation", "find"]
+
+[[signature]]
+text = "equal(first1, last1, first2, last2, p = ==) -> bool"
+note = "C++14; checks the sizes too"
+
+[[signature]]
+text = "equal(first1, last1, first2, p = ==) -> bool"
+note = "second range must be at least as long"
+
+[[signature]]
+text  = "ranges::equal(r1, r2, p = {}, proj1 = {}, proj2 = {})"
+since = "C++20"
+
+[[example]]
+code    = "bool same = std::equal(a.begin(), a.end(), b.begin(), b.end());"
+comment = "same size, same items"
+
+[[example]]
+code    = "bool pal = std::equal(s.begin(), s.end(), s.rbegin());"
+comment = "palindrome"
+
+[[example]]
+code    = "bool same = std::ranges::equal(a, l);"
+comment = "vector vs list"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "the 3-iterator form reads past a shorter second range: pass last2"
+
+[[gotcha]]
+level = "warn"
+text  = "unordered containers keep no order: compare them with =="
+
+[test]
+includes = ["algorithm", "list", "string", "vector"]
+prelude  = """
+std::vector<int> a{1, 2, 3}, b{1, 2, 3};
+std::list<int> l{1, 2, 3};
+std::string s = "level";"""
+
+[page]
+description = """
+Compares two ranges pair by pair with == or p. (1-2) take only first2
+and assume the second range is long enough; (3-4) take last2 and give
+false when the lengths differ. (5-8) take an execution policy."""
+returns     = ["true if the lengths match and every pair is equal, else false"]
+throws      = ["what == or p throw; with a policy: bad_alloc, else terminate"]
+requires    = ["(1-2, 5-6) the second range has at least last1 - first1 elements"]
+
+[[page.param]]
+name = "first1, last1"
+text = "the first range; input iterators (forward with a policy)"
+
+[[page.param]]
+name = "first2, last2"
+text = "the second range; last2 only in (3-4, 7-8)"
+
+[[page.history]]
+std  = "C++14"
+text = "overloads with last2 (3-4) that check the lengths"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (5-8)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::equal"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> a{1, 2, 3}, b{1, 2, 3, 4};
+    auto e = a.end();
+    std::cout << std::equal(a.begin(), e, b.begin()) << ' '
+              << std::equal(a.begin(), e, b.begin(), b.end()) << '\\n';
+}"""
+output = """
+1 0
+"""

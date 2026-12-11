@@ -1,0 +1,97 @@
+id         = "shuffle"
+name       = "std::shuffle"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+summary    = "Put the elements of a range in a random order, using a given engine."
+aliases    = ["ranges::shuffle"]
+tags       = ["random order", "randomize", "permute", "shuffle deck", "random_shuffle", "mix"]
+complexity = "exactly n - 1 swaps"
+url        = "algorithm/random_shuffle"
+verified   = 2026-12-11
+see_also   = ["sample", "random_device", "iota"]
+
+[[signature]]
+text = "shuffle(first, last, gen)"
+note = "gen: a random engine, e.g. std::mt19937"
+
+[[signature]]
+text  = "ranges::shuffle(r, gen) -> iterator"
+since = "C++20"
+
+[[example]]
+code    = "std::shuffle(v.begin(), v.end(), gen);"
+comment = "random order"
+
+[[example]]
+code    = "std::shuffle(v.begin(), v.end(), std::mt19937{42});"
+comment = "repeatable on one lib"
+
+[[example]]
+code    = "std::ranges::shuffle(v, gen);"
+comment = "whole range"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "random_shuffle was removed in C++17: use shuffle with an engine"
+
+[[gotcha]]
+level = "warn"
+text  = "a fixed seed gives a different order on GCC, Clang and MSVC"
+
+[[gotcha]]
+level = "perf"
+text  = "a new random_device or engine per call is slow: create the engine once"
+
+[test]
+includes = ["algorithm", "random", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4};
+std::mt19937 gen{std::random_device{}()};"""
+
+[page]
+description = """
+Reorders [first, last) so each permutation is equally likely, taking
+its random numbers from gen. (1) takes iterators, (2-3) are the
+ranges forms. The engine is passed by reference and advances, so two
+calls with one engine give different orders."""
+returns     = ["(1) nothing; (2-3) an iterator to the end of the range"]
+throws      = ["what gen or a swap throws"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; random-access iterators"
+
+[[page.param]]
+name = "gen"
+text = "a random bit generator, such as std::mt19937"
+
+[[page.history]]
+std  = "C++17"
+text = "random_shuffle removed (deprecated in C++14)"
+
+[[page.history]]
+std  = "C++20"
+text = "the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <random>
+#include <vector>
+
+int main() {
+    std::vector<int> deck(52);
+    std::iota(deck.begin(), deck.end(), 0);
+    auto before = deck;
+    std::shuffle(deck.begin(), deck.end(), std::mt19937{7});
+    std::cout << std::is_permutation(deck.begin(), deck.end(),
+                                     before.begin())
+              << ' ' << (deck != before) << '\\n';
+}"""
+output = """
+1 1
+"""

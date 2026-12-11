@@ -1,0 +1,103 @@
+id         = "lower_bound"
+name       = "std::lower_bound"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Find the first element not less than value in a sorted range."
+aliases    = ["upper_bound", "ranges::lower_bound", "ranges::upper_bound"]
+tags       = ["binary search", "bisect", "insert position", "sorted insert", "first not less", "first greater", "bisect_left", "bisect_right"]
+complexity = "at most log2(n) + O(1) comparisons"
+url        = "algorithm/lower_bound"
+verified   = 2026-12-11
+see_also   = ["binary_search", "equal_range", "map::find", "sort"]
+
+[[signature]]
+text = "lower_bound(first, last, value, comp = less) -> iterator"
+note = "first element >= value; last if none"
+
+[[signature]]
+text = "upper_bound(first, last, value, comp = less) -> iterator"
+note = "first element > value"
+
+[[signature]]
+text  = "ranges::lower_bound(r, value, comp = {}, proj = {})"
+since = "C++20"
+note  = "also ranges::upper_bound"
+
+[[example]]
+code    = "auto it = std::lower_bound(v.begin(), v.end(), 4);"
+comment = "first >= 4"
+
+[[example]]
+code    = "v.insert(std::upper_bound(v.begin(), v.end(), 5), 5);"
+comment = "keep sorted"
+
+[[example]]
+code    = "auto it = std::ranges::upper_bound(v, 4);"
+comment = "first > 4"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "an unsorted range (or one sorted by another comp) is undefined"
+
+[[gotcha]]
+level = "warn"
+text  = "a hit is not a match: check it != last && !(value < *it)"
+
+[[gotcha]]
+level = "perf"
+text  = "on map or set iterators it walks O(n): use m.lower_bound(key)"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{1, 3, 4, 7};"""
+
+[page]
+description = """
+Binary search in a range sorted by < or comp. (1-2) lower_bound gives
+the first element not before value, (3-4) upper_bound the first one
+after it, so [lower, upper) holds the elements equal to value, and
+either one is a place to insert value. (5-6): ranges, proj first."""
+returns     = ["an iterator to that element, or last if there is none"]
+throws      = ["what comp, < or proj throw"]
+requires    = ["[first, last) is sorted (partitioned) by the same comp"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "value"
+text = "the value to compare with; need not be the element type"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "T defaults to the element type: value may be {a, b}"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 3, 3, 3, 7};
+    auto lo = std::lower_bound(v.begin(), v.end(), 3);
+    auto hi = std::upper_bound(v.begin(), v.end(), 3);
+    std::cout << (lo - v.begin()) << ' ' << (hi - v.begin()) << ' '
+              << (hi - lo) << " threes\\n";
+}"""
+output = """
+1 4 3 threes
+"""

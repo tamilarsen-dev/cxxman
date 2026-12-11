@@ -11,8 +11,9 @@ the section of the running version.
 Each with its man-style page and a program built and run in CI.
 
 - `<algorithm>`: find, count, all_of, for_each, copy, transform, remove,
-  reverse, min_element, max (each with its `_if`, `ranges::` and sibling
-  names as aliases)
+  reverse, min_element, max, binary_search, lower_bound, stable_sort,
+  partial_sort, nth_element, fill, replace, equal, clamp, shuffle (each
+  with its `_if`, `ranges::` and sibling names as aliases)
 - `<array>`: array
 - `<deque>`: deque
 - `<list>`: list

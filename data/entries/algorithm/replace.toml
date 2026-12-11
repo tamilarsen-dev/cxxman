@@ -1,0 +1,108 @@
+id         = "replace"
+name       = "std::replace"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Overwrite every element equal to a value (or passing a test) in place."
+aliases    = ["replace_if", "ranges::replace", "ranges::replace_if"]
+tags       = ["substitute", "swap value", "change all", "replace char", "replace all", "clamp negatives"]
+complexity = "exactly n comparisons or calls of p"
+url        = "algorithm/replace"
+verified   = 2026-12-11
+see_also   = ["transform", "fill", "remove", "string::find"]
+
+[[signature]]
+text = "replace(first, last, old_value, new_value)"
+
+[[signature]]
+text = "replace_if(first, last, p, new_value)"
+note = "p(x) -> bool"
+
+[[signature]]
+text  = "ranges::replace(r, old_value, new_value, proj = {})"
+since = "C++20"
+note  = "also ranges::replace_if(r, p, new_value)"
+
+[[example]]
+code    = "std::replace(s.begin(), s.end(), '\\\\', '/');"
+comment = "fix path separators"
+
+[[example]]
+code    = "std::replace_if(v.begin(), v.end(), is_neg, 0);"
+comment = "negatives to 0"
+
+[[example]]
+code    = "std::ranges::replace(s, ' ', '_');"
+comment = "whole string"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "it swaps single elements: for a substring use s.find + s.replace"
+
+[[gotcha]]
+level = "warn"
+text  = "old_value is a reference: passing v[0] stops matching once v[0] changes"
+
+[test]
+includes = ["algorithm", "string", "vector"]
+prelude  = """
+std::string s = "a\\\\b c";
+std::vector<int> v{-1, 2, -3};
+auto is_neg = [](int x) { return x < 0; };"""
+
+[page]
+description = """
+Assigns new_value to each element of [first, last) that matches:
+(1-2) replace uses == old_value, (3-4) replace_if wants p(x) true.
+The others are left as they are. The ranges forms ((5) and
+ranges::replace) apply proj first. (2, 4) take an execution policy."""
+returns     = ["(1-4) nothing; ranges forms: an iterator to the end of the range"]
+throws      = ["what ==, p, proj or = throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "old_value"
+text = "the value to replace; taken by reference"
+
+[[page.param]]
+name = "p"
+text = "p(x) -> bool: true to replace x"
+
+[[page.param]]
+name = "new_value"
+text = "what matching elements become; taken by reference"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (2, 4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "T defaults to the element type: value may be {a, b}"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::string s = "2026-12-11";
+    std::replace(s.begin(), s.end(), '-', '/');
+    std::vector<int> v{3, -1, 4, -5};
+    std::replace_if(v.begin(), v.end(), [](int x) { return x < 0; }, 0);
+    std::cout << s << ' ' << v[1] << v[3] << '\\n';
+}"""
+output = """
+2026/12/11 00
+"""

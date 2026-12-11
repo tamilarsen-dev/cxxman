@@ -1,0 +1,105 @@
+id         = "nth_element"
+name       = "std::nth_element"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Put the n-th element where sorting would; smaller ones before it."
+aliases    = ["ranges::nth_element"]
+tags       = ["median", "k-th smallest", "kth element", "percentile", "quickselect", "select", "partition around"]
+complexity = "O(n) comparisons on average"
+url        = "algorithm/nth_element"
+verified   = 2026-12-11
+see_also   = ["partial_sort", "sort", "partition"]
+
+[[signature]]
+text = "nth_element(first, nth, last, comp = less)"
+note = "random-access iterators"
+
+[[signature]]
+text  = "ranges::nth_element(r, nth, comp = {}, proj = {})"
+since = "C++20"
+note  = "returns iterator to end of r"
+
+[[example]]
+code    = "std::nth_element(v.begin(), mid, v.end());"
+comment = "median at *mid"
+
+[[example]]
+code    = "std::nth_element(b, b + 2, v.end(), desc);"
+comment = "3rd largest"
+
+[[example]]
+code    = "std::ranges::nth_element(v, v.begin() + 1);"
+comment = "2nd smallest"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "only *nth is sorted: the parts before and after are in any order"
+
+[[gotcha]]
+level = "ub"
+text  = "nth must be inside [first, last]: an index from size() + 1 is UB"
+
+[[gotcha]]
+level = "warn"
+text  = "even size: the median is two elements: run it twice or average"
+
+[test]
+includes = ["algorithm", "functional", "vector"]
+prelude  = """
+std::vector<int> v{5, 1, 4, 2, 3};
+auto mid = v.begin() + v.size() / 2;
+auto b = v.begin();
+auto desc = std::greater<>{};"""
+
+[page]
+description = """
+Rearranges [first, last) so *nth is the element a full sort by < (1)
+or comp (2) would put there; no element before it goes after it, and
+none after it goes before it. (5-8): ranges, proj applied first.
+(3-4, 7-8) take an execution policy."""
+returns     = ["(1-4) nothing; (5-8) an iterator to the end of the range"]
+throws      = ["what comp, proj or swap throw; with a policy: bad_alloc, else terminate"]
+requires    = ["nth is in [first, last]; comp is a strict weak ordering"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; random-access iterators"
+
+[[page.param]]
+name = "nth"
+text = "the position to fix; if nth == last, nothing happens"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (3-4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges forms with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{9, 2, 7, 4, 5, 1, 8};
+    auto mid = v.begin() + v.size() / 2;
+    std::nth_element(v.begin(), mid, v.end());
+    std::cout << "median " << *mid << '\\n';
+}"""
+output = """
+median 5
+"""

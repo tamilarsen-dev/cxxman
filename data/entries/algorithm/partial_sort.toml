@@ -1,0 +1,96 @@
+id         = "partial_sort"
+name       = "std::partial_sort"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Sort only the k smallest elements into the front. The rest: any order."
+aliases    = ["ranges::partial_sort"]
+tags       = ["top k", "top n", "k smallest", "k largest", "best n", "leaderboard", "heap select"]
+complexity = "about n log k comparisons (k = middle - first)"
+url        = "algorithm/partial_sort"
+verified   = 2026-12-11
+see_also   = ["nth_element", "sort", "stable_sort"]
+
+[[signature]]
+text = "partial_sort(first, middle, last, comp = less)"
+note = "sorts [first, middle) only"
+
+[[signature]]
+text  = "ranges::partial_sort(r, middle, comp = {}, proj = {})"
+since = "C++20"
+note  = "returns iterator to end of r"
+
+[[example]]
+code    = "std::partial_sort(b, b + 3, v.end());"
+comment = "3 smallest"
+
+[[example]]
+code    = "std::partial_sort(b, b + 3, v.end(), std::greater<>{});"
+comment = "top 3"
+
+[[example]]
+code    = "std::ranges::partial_sort(v, v.begin() + 2);"
+comment = "2 smallest"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "middle past last is undefined: use min(k, size) when k may be big"
+
+[[gotcha]]
+level = "perf"
+text  = "for a large k it loses to sort; for the k-th alone use nth_element"
+
+[test]
+includes = ["algorithm", "functional", "vector"]
+prelude  = """
+std::vector<int> v{5, 1, 4, 2, 3};
+auto b = v.begin();"""
+
+[page]
+description = """
+Puts the middle - first smallest elements of [first, last), sorted by
+< (1) or comp (2), into [first, middle). What is left in [middle,
+last) is in an unspecified order. (5-8) are the ranges forms, proj
+applied first. (3-4, 7-8) take an execution policy."""
+returns     = ["(1-4) nothing; (5-8) an iterator to the end of the range"]
+throws      = ["what comp, proj or swap throw; with a policy: bad_alloc, else terminate"]
+requires    = ["middle is in [first, last]; comp is a strict weak ordering"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; random-access iterators"
+
+[[page.param]]
+name = "middle"
+text = "end of the part to sort; k = middle - first"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (3-4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> score{40, 95, 70, 88, 15, 99};
+    auto b = score.begin();
+    std::partial_sort(b, b + 3, score.end(), std::greater<>{});
+    std::cout << b[0] << ',' << b[1] << ',' << b[2] << '\\n';
+}"""
+output = """
+99,95,88
+"""

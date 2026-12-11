@@ -1,4 +1,4 @@
- cxxman ❯                                                                                 172 / 172
+ cxxman ❯                                                                                 156 / 156
  Headers › <algorithm>  backspace: back                                                   sort: A–Z
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌adjacent_find         <algorithm> │ std::adjacent_find  <algorithm>                        C++98 │

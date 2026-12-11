@@ -1,0 +1,92 @@
+id         = "clamp"
+name       = "std::clamp"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++17"
+badges     = ["constexpr"]
+summary    = "Limit a value to the range [lo, hi]. Gives a reference."
+aliases    = ["ranges::clamp"]
+tags       = ["limit", "bound", "constrain", "saturate", "between", "min max", "range check"]
+complexity = "at most 2 comparisons"
+url        = "algorithm/clamp"
+verified   = 2026-12-11
+see_also   = ["min", "max"]
+
+[[signature]]
+text = "clamp(v, lo, hi, comp = less) -> const T&"
+note = "lo if v < lo, hi if hi < v, else v"
+
+[[signature]]
+text  = "ranges::clamp(v, lo, hi, comp = {}, proj = {})"
+since = "C++20"
+
+[[example]]
+code    = "int pct = std::clamp(n, 0, 100);"
+comment = "0..100"
+
+[[example]]
+code    = "double x = std::clamp(t, 0.0, 1.0);"
+comment = "same types"
+
+[[example]]
+code    = "auto c = std::ranges::clamp(n, 0, 100);"
+comment = "ranges form"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "lo > hi is undefined: check the order when the bounds come from input"
+
+[[gotcha]]
+level = "ub"
+text  = "const int& r = clamp(n, 0, 9) dangles if 0 or 9 is returned: copy it"
+
+[[gotcha]]
+level = "warn"
+text  = "all three must be one type: clamp(n, 0, 1.5) does not compile"
+
+[test]
+includes = ["algorithm"]
+prelude  = """
+int n = 120;
+double t = 1.5;"""
+
+[page]
+description = """
+Returns lo when v is before lo, hi when hi is before v, and v
+otherwise, comparing with < (1) or comp (2). A v equal to a bound
+gives v itself. (3) is the ranges form, proj applied first. The result
+is a reference to one of the three arguments."""
+returns     = ["a reference to v, lo or hi"]
+throws      = ["what comp, < or proj throw"]
+requires    = ["lo is not after hi (!comp(hi, lo))"]
+
+[[page.param]]
+name = "v"
+text = "the value to limit"
+
+[[page.param]]
+name = "lo, hi"
+text = "the bounds; the same type as v"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++20"
+text = "ranges::clamp"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+
+int main() {
+    for (int n : {-20, 42, 300})
+        std::cout << std::clamp(n, 0, 255) << ',';
+    std::cout << '\\n';
+}"""
+output = """
+0,42,255,
+"""

@@ -1,0 +1,100 @@
+id         = "binary_search"
+name       = "std::binary_search"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Check if a sorted range holds a value. Gives a bool, not a position."
+aliases    = ["ranges::binary_search"]
+tags       = ["contains", "exists", "sorted search", "bisect", "log search", "has value"]
+complexity = "at most log2(n) + O(1) comparisons"
+url        = "algorithm/binary_search"
+verified   = 2026-12-11
+see_also   = ["lower_bound", "find", "sort", "set"]
+
+[[signature]]
+text = "binary_search(first, last, value, comp = less) -> bool"
+note = "range sorted by the same comp"
+
+[[signature]]
+text  = "ranges::binary_search(r, value, comp = {}, proj = {})"
+since = "C++20"
+
+[[example]]
+code    = "bool has = std::binary_search(v.begin(), v.end(), 4);"
+comment = "v is sorted"
+
+[[example]]
+code    = "bool in = std::binary_search(d.begin(), d.end(), 4, desc);"
+comment = "descending"
+
+[[example]]
+code    = "bool has = std::ranges::binary_search(v, 4);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "an unsorted range (or one sorted by another comp) is undefined"
+
+[[gotcha]]
+level = "warn"
+text  = "it only answers yes or no: use lower_bound to get the element"
+
+[[gotcha]]
+level = "perf"
+text  = "on list or set iterators the steps are O(n): use set::find"
+
+[test]
+includes = ["algorithm", "functional", "vector"]
+prelude  = """
+std::vector<int> v{1, 3, 4, 7};
+std::vector<int> d{7, 4, 3, 1};
+auto desc = std::greater<>{};"""
+
+[page]
+description = """
+Tells whether [first, last) holds an element equivalent to value: one
+that is neither before nor after it. (1) compares with <, (2) with
+comp, (3) is the ranges form, proj applied first. The range only has
+to be partitioned around value; in practice it is sorted."""
+returns     = ["true if an equivalent element exists, else false"]
+throws      = ["what comp, < or proj throw"]
+requires    = ["[first, last) is sorted (partitioned) by the same comp"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "value"
+text = "the value to look for"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges form"
+
+[[page.history]]
+std  = "C++26"
+text = "T defaults to the element type: value may be {a, b}"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 3, 4, 7, 9};
+    auto b = v.begin(), e = v.end();
+    for (int x : {3, 5, 9})
+        std::cout << x << ':' << std::binary_search(b, e, x) << ',';
+    std::cout << '\\n';
+}"""
+output = """
+3:1,5:0,9:1,
+"""

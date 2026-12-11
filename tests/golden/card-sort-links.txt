@@ -18,4 +18,4 @@ Sort a range in ascending order. Not stable.
   \e[38;2;229;192;123m!\e[0m equal elements may change order: use stable_sort to keep it
 
 O(n log n) comparisons
-see: stable_sort partial_sort nth_element is_sorted            \e]8;;https://en.cppreference.com/cpp/algorithm/sort\e\\e[38;2;127;132;142mcxxman sort --web\e[0m\e]8;;\e\
+see: \e]8;;https://en.cppreference.com/cpp/algorithm/stable_sort\e\\e[1;4mstable_sort\e[0m\e]8;;\e\ \e]8;;https://en.cppreference.com/cpp/algorithm/partial_sort\e\\e[1;4mpartial_sort\e[0m\e]8;;\e\ \e]8;;https://en.cppreference.com/cpp/algorithm/nth_element\e\\e[1;4mnth_element\e[0m\e]8;;\e\ is_sorted            \e]8;;https://en.cppreference.com/cpp/algorithm/sort\e\\e[38;2;127;132;142mcxxman sort --web\e[0m\e]8;;\e\

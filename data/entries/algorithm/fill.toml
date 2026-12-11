@@ -1,0 +1,107 @@
+id         = "fill"
+name       = "std::fill"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Assign one value to every element of a range, or to the first n."
+aliases    = ["fill_n", "ranges::fill", "ranges::fill_n"]
+tags       = ["set all", "reset", "zero", "memset", "initialize", "assign value", "clear to"]
+complexity = "exactly n assignments"
+url        = "algorithm/fill"
+verified   = 2026-12-11
+see_also   = ["iota", "generate", "copy"]
+
+[[signature]]
+text = "fill(first, last, value)"
+
+[[signature]]
+text = "fill_n(first, n, value) -> iterator"
+note = "past the last written; nothing if n <= 0"
+
+[[signature]]
+text  = "ranges::fill(r, value) -> iterator"
+since = "C++20"
+note  = "also ranges::fill_n(first, n, value)"
+
+[[example]]
+code    = "std::fill(v.begin(), v.end(), 0);"
+comment = "zero all"
+
+[[example]]
+code    = "std::fill_n(std::back_inserter(v), 3, -1);"
+comment = "append 3 values"
+
+[[example]]
+code    = "std::ranges::fill(grid[0], '.');"
+comment = "one row"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "fill_n writes n elements: make room first, or use back_inserter"
+
+[[gotcha]]
+level = "warn"
+text  = "it assigns, never resizes: fill on an empty vector does nothing"
+
+[test]
+includes = ["algorithm", "array", "iterator", "vector"]
+prelude  = """
+std::vector<int> v(4);
+std::array<std::array<char, 3>, 2> grid{};"""
+
+[page]
+description = """
+(1-2) fill assigns value to each element of [first, last); (3-4)
+fill_n assigns it to the n elements that start at first, and does
+nothing when n <= 0. (5-10) are the ranges forms. (2, 4) and the
+C++26 ranges ones take an execution policy."""
+returns     = [
+  "(1-2) nothing; (3-4) the iterator past the last written",
+  "(5-10) an iterator past the last written",
+]
+throws      = ["what the assignment throws; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the target range; forward iterators"
+
+[[page.param]]
+name = "n"
+text = "how many to write; first is an output iterator"
+
+[[page.param]]
+name = "value"
+text = "the value to assign; it is not moved from"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (2, 4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "T defaults to the element type: value may be {a, b}"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <vector>
+
+int main() {
+    std::vector<int> v(5);
+    std::fill(v.begin(), v.end(), 7);
+    std::fill_n(v.begin(), 2, 0);
+    std::fill_n(std::back_inserter(v), 1, 9);
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+0,0,7,7,7,9,
+"""

@@ -1,0 +1,94 @@
+id         = "stable_sort"
+name       = "std::stable_sort"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++26", "parallel C++17"]
+summary    = "Sort a range and keep equal elements in their original order."
+aliases    = ["ranges::stable_sort"]
+tags       = ["stable", "sort", "keep order", "sort by key", "multi-key sort", "merge sort"]
+complexity = "O(n log² n) comparisons; O(n log n) with enough memory"
+url        = "algorithm/stable_sort"
+verified   = 2026-12-11
+see_also   = ["sort", "partial_sort", "is_sorted"]
+
+[[signature]]
+text = "stable_sort(first, last, comp = less)"
+note = "random-access iterators"
+
+[[signature]]
+text  = "ranges::stable_sort(r, comp = {}, proj = {})"
+since = "C++20"
+note  = "returns iterator to end of r"
+
+[[example]]
+code    = "std::stable_sort(v.begin(), v.end());"
+comment = "ascending, stable"
+
+[[example]]
+code    = "std::stable_sort(ps.begin(), ps.end(), by_age);"
+comment = "same age: old order"
+
+[[example]]
+code    = "std::ranges::stable_sort(ps, {}, &Person::age);"
+comment = "by member"
+std     = "C++20"
+
+[[gotcha]]
+level = "perf"
+text  = "it allocates a buffer of n elements: use sort if ties may reorder"
+
+[[gotcha]]
+level = "warn"
+text  = "no list support (needs random access): use list.sort(), also stable"
+
+[test]
+includes = ["algorithm", "string", "vector"]
+global   = "struct Person { std::string name; int age; };"
+prelude  = """
+std::vector<int> v{3, 1, 2};
+std::vector<Person> ps{{"al", 30}, {"bo", 25}};
+auto by_age = [](const Person& a, const Person& b) { return a.age < b.age; };"""
+
+[page]
+description = """
+Sorts [first, last) by < (1) or comp (2); elements that compare equal
+keep their order. To sort by two keys, stable_sort by the minor key,
+then by the major one. (5-8): ranges, proj first; (3-4, 7-8): policy."""
+returns     = ["(1-4) nothing; (5-8) an iterator to the end of the range"]
+throws      = ["what comp, proj or move throw; with a policy: bad_alloc, else terminate"]
+requires    = ["comp is a strict weak ordering (never <=)"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; random-access iterators"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++20"
+text = "the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr; ranges forms with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string_view>
+#include <vector>
+
+int main() {
+    std::vector<std::string_view> w{"pear", "fig", "kiwi", "yam"};
+    auto shorter = [](auto a, auto b) { return a.size() < b.size(); };
+    std::stable_sort(w.begin(), w.end(), shorter);
+    for (auto s : w) std::cout << s << ',';
+    std::cout << '\\n';
+}"""
+output = """
+fig,yam,pear,kiwi,
+"""
