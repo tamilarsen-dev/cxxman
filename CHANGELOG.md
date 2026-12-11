@@ -13,12 +13,14 @@ Each with its man-style page and a program built and run in CI.
 - `<algorithm>`: find, count, all_of, for_each, copy, transform, remove,
   reverse, min_element, max, binary_search, lower_bound, stable_sort,
   partial_sort, nth_element, fill, replace, equal, clamp, shuffle,
-  partition, rotate, generate, is_sorted, merge, set_intersection (each
-  with its `_if`, `ranges::` and sibling names as aliases)
+  partition, rotate, generate, is_sorted, merge, set_intersection,
+  minmax, mismatch, adjacent_find (each with its `_if`, `ranges::` and
+  sibling names as aliases)
 - `<any>`: any (+ any_cast, make_any)
 - `<array>`: array
 - `<atomic>`: atomic
 - `<bitset>`: bitset
+- `<cassert>`: assert
 - `<cctype>`: toupper (+ tolower), isalpha (+ isdigit, isspace, isalnum,
   isupper, islower, ispunct, isxdigit)
 - `<charconv>`: from_chars, to_chars
@@ -27,8 +29,9 @@ Each with its man-style page and a program built and run in CI.
   chrono::duration_cast, chrono::steady_clock, chrono::system_clock,
   chrono::time_point
 - `<condition_variable>`: condition_variable (+ condition_variable_any)
-- `<cstdlib>`: abs (+ labs)
+- `<cstdlib>`: abs (+ labs), exit (+ EXIT_SUCCESS, EXIT_FAILURE)
 - `<cstdio>`: printf (+ fprintf, snprintf)
+- `<cstring>`: memcpy (+ memmove), strlen
 - `<deque>`: deque
 - `<expected>`: expected
 - `<filesystem>`: filesystem::path, filesystem::exists (+ is_directory,
@@ -36,8 +39,9 @@ Each with its man-style page and a program built and run in CI.
   filesystem::create_directories
 - `<fstream>`: ifstream (+ fstream), ofstream
 - `<format>`: format (+ format_to, format_to_n, vformat)
-- `<functional>`: function, hash
+- `<functional>`: function, hash, invoke
 - `<future>`: async, future (+ promise, shared_future)
+- `<initializer_list>`: initializer_list
 - `<iomanip>`: setw (+ setprecision, setfill)
 - `<iostream>`: cout (+ cerr, clog), cin
 - `<iterator>`: distance (+ advance), next (+ prev), back_inserter
@@ -50,7 +54,7 @@ Each with its man-style page and a program built and run in CI.
   make_shared
 - `<mutex>`: mutex, lock_guard, scoped_lock, unique_lock
 - `<numeric>`: accumulate, reduce (+ transform_reduce), iota,
-  partial_sum, gcd (+ lcm)
+  partial_sum, gcd (+ lcm), inner_product
 - `<print>`: print (+ println)
 - `<queue>`: queue, priority_queue
 - `<random>`: mt19937 (+ mt19937_64), uniform_int_distribution,
@@ -72,7 +76,7 @@ Each with its man-style page and a program built and run in CI.
 - `<tuple>`: tuple
 - `<unordered_map>`: unordered_map
 - `<unordered_set>`: unordered_set
-- `<utility>`: pair, move, forward, swap
+- `<utility>`: pair, move, forward, swap, exchange
 - `<variant>`: variant (+ visit, holds_alternative, get_if)
 - `<vector>`: erase_if, vector::push_back, vector::emplace_back,
   vector::reserve, vector::insert, vector::resize

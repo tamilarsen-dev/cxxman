@@ -1,0 +1,81 @@
+id         = "initializer_list"
+name       = "std::initializer_list"
+kind       = "class"
+header     = "initializer_list"
+since      = "C++11"
+summary    = "The type of a braced list {a, b, c}: a light view of const elements."
+tags       = ["braced list", "brace init", "list initialization", "variadic", "{}"]
+url        = "utility/initializer_list"
+verified   = 2026-12-11
+see_also   = ["vector", "max", "span"]
+
+[[signature]]
+text = "f(std::initializer_list<T> xs)"
+note = "call as f({1, 2, 3})"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size"]
+
+[[example]]
+code    = "int s = sum({1, 2, 3});"
+comment = "pass a list"
+
+[[example]]
+code    = "for (int x : {1, 2, 3}) use(x);"
+comment = "loop over a list"
+
+[[example]]
+code    = "int m = std::max({4, 9, 2});"
+comment = "many arguments"
+
+[[gotcha]]
+level = "warn"
+text  = "vector<int>{3, 7} holds 3 and 7; vector<int>(3, 7) holds 7, 7, 7"
+
+[[gotcha]]
+level = "warn"
+text  = "its elements are const: they are copied out, never moved"
+
+[[gotcha]]
+level = "ub"
+text  = "returning one from a function leaves its array dangling"
+
+[test]
+includes = ["algorithm", "initializer_list"]
+global   = """
+int sum(std::initializer_list<int> xs) {
+    int s = 0;
+    for (int x : xs) s += x;
+    return s;
+}
+void use(int) {}"""
+
+[page]
+description = """
+A braced list {a, b, c} that initializes something taking an
+initializer_list<T> creates a hidden const array and passes a view of
+it. Copying the initializer_list does not copy the elements. When a
+class has such a constructor, braces prefer it over the others."""
+notes       = ["auto x = {1, 2} deduces std::initializer_list<int>"]
+
+[program]
+code   = """
+#include <initializer_list>
+#include <iostream>
+#include <vector>
+
+int sum(std::initializer_list<int> xs) {
+    int s = 0;
+    for (int x : xs) s += x;
+    return s;
+}
+
+int main() {
+    std::vector<int> a(3, 7), b{3, 7};
+    std::cout << sum({1, 2, 3}) << ' ' << a.size() << ' ' << b.size()
+              << '\\n';
+}"""
+output = """
+6 3 2
+"""

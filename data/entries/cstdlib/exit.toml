@@ -1,0 +1,69 @@
+id         = "exit"
+name       = "std::exit"
+kind       = "function"
+header     = "cstdlib"
+since      = "C++98"
+summary    = "End the program now with a status code. Local destructors do not run."
+aliases    = ["EXIT_SUCCESS", "EXIT_FAILURE"]
+tags       = ["quit", "terminate program", "exit code", "status code", "stop", "return from main"]
+url        = "utility/program/exit"
+verified   = 2026-12-11
+see_also   = ["assert", "runtime_error"]
+
+[[signature]]
+text = "[[noreturn]] exit(status)"
+note = "EXIT_SUCCESS, EXIT_FAILURE or 0"
+
+[[example]]
+code    = "std::exit(EXIT_FAILURE);"
+comment = "report an error"
+
+[[example]]
+code    = "return EXIT_SUCCESS;"
+comment = "from main: better"
+
+[[gotcha]]
+level = "warn"
+text  = "local objects are not destroyed: their files may not be flushed"
+
+[[gotcha]]
+level = "warn"
+text  = "prefer returning from main, or throwing to it, so destructors run"
+
+[test]
+includes = ["cstdlib"]
+
+[page]
+description = """
+Ends the program: destroys objects with static storage duration and
+calls atexit functions in reverse order, flushes and closes all C
+streams, removes tmpfile files, and returns status to the host. The
+stack is not unwound, so automatic objects are not destroyed."""
+returns     = ["never"]
+throws      = ["none"]
+
+[[page.param]]
+name = "status"
+text = "0 or EXIT_SUCCESS for success, EXIT_FAILURE for failure"
+
+[program]
+code   = """
+#include <cstdlib>
+#include <iostream>
+
+struct Note {
+    const char* msg;
+    ~Note() { std::cout << msg << '\\n'; }
+};
+
+Note global{"static: destroyed"};
+
+int main() {
+    Note local{"automatic: skipped"};
+    std::cout << "exiting\\n";
+    std::exit(EXIT_SUCCESS);
+}"""
+output = """
+exiting
+static: destroyed
+"""

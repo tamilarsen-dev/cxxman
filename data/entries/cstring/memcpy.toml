@@ -1,0 +1,86 @@
+id         = "memcpy"
+name       = "std::memcpy"
+kind       = "function"
+header     = "cstring"
+since      = "C++98"
+summary    = "Copy count bytes between buffers that do not overlap (memmove: may)."
+aliases    = ["memmove"]
+tags       = ["copy bytes", "copy memory", "raw copy", "buffer copy", "bit cast", "blit"]
+complexity = "O(count)"
+url        = "string/byte/memcpy"
+verified   = 2026-12-11
+see_also   = ["copy", "strlen"]
+
+[[signature]]
+text = "memcpy(dest, src, count) -> dest"
+note = "count is in bytes"
+
+[[signature]]
+text = "memmove(dest, src, count) -> dest"
+note = "safe when the buffers overlap"
+
+[[example]]
+code    = "std::memcpy(dst, src, sizeof src);"
+comment = "whole array"
+
+[[example]]
+code    = "std::memcpy(&bits, &f, sizeof bits);"
+comment = "float bits to int"
+
+[[example]]
+code    = "std::memmove(buf + 1, buf, 3);"
+comment = "shift right by one"
+
+[[gotcha]]
+level = "ub"
+text  = "overlapping buffers are undefined with memcpy: use memmove"
+
+[[gotcha]]
+level = "ub"
+text  = "only for trivially copyable types: a std::string copied so breaks"
+
+[[gotcha]]
+level = "warn"
+text  = "count is bytes, not elements: n * sizeof(T)"
+
+[test]
+includes = ["cstdint", "cstring"]
+prelude  = """
+int src[3] = {1, 2, 3}, dst[3] = {};
+float f = 1.0f;
+std::uint32_t bits = 0;
+char buf[8] = "abcd";"""
+
+[page]
+description = """
+(1) copies count bytes from src to dest, as unsigned chars; the two
+must not overlap. (2) memmove gives the same result even when they
+do, as if through a temporary buffer. In C++ both work only on
+trivially copyable objects; std::copy is the typed version."""
+returns     = ["dest"]
+throws      = ["none"]
+requires    = ["both pointers are valid for count bytes; (1) no overlap"]
+
+[[page.param]]
+name = "dest, src"
+text = "the target and source buffers"
+
+[[page.param]]
+name = "count"
+text = "how many bytes"
+
+[program]
+code   = """
+#include <cstring>
+#include <iostream>
+
+int main() {
+    int src[4] = {1, 2, 3, 4}, dst[4] = {};
+    std::memcpy(dst, src, sizeof src);
+    char s[] = "abcdef";
+    std::memmove(s + 2, s, 3);
+    std::cout << dst[3] << ' ' << s << '\\n';
+}"""
+output = """
+4 ababcf
+"""

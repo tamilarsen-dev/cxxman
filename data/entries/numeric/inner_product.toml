@@ -1,0 +1,83 @@
+id         = "inner_product"
+name       = "std::inner_product"
+kind       = "function"
+header     = "numeric"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Sum of products of two ranges, in order: the dot product."
+tags       = ["dot product", "scalar product", "sum of products", "weighted sum", "dot"]
+complexity = "exactly n multiplications and n additions"
+url        = "algorithm/inner_product"
+verified   = 2026-12-11
+see_also   = ["reduce", "accumulate", "transform"]
+
+[[signature]]
+text = "inner_product(f1, l1, f2, init) -> T"
+note = "init + a[0]*b[0] + a[1]*b[1] + ..."
+
+[[signature]]
+text = "inner_product(f1, l1, f2, init, op1, op2) -> T"
+note = "op1 sums, op2 pairs"
+
+[[example]]
+code    = "int dot = std::inner_product(a.begin(), a.end(), b.begin(), 0);"
+comment = "dot product"
+
+[[example]]
+code    = "auto s = std::inner_product(x.begin(), x.end(), w.begin(), 0.0);"
+comment = "weighted sum"
+
+[[gotcha]]
+level = "warn"
+text  = "init sets the type: 0 sums doubles as int; pass 0.0"
+
+[[gotcha]]
+level = "ub"
+text  = "the second range must be at least as long as the first"
+
+[test]
+includes = ["numeric", "vector"]
+prelude  = """
+std::vector<int> a{1, 2}, b{3, 4};
+std::vector<double> x{0.5, 1.5}, w{2, 2};"""
+
+[page]
+description = """
+Starts from init and, for each pair in order, adds a[i] * b[i] (1)
+or does init = op1(init, op2(a[i], b[i])) (2). The order is fixed,
+unlike transform_reduce, which may regroup the terms. Since C++20 the
+running value is moved into each step."""
+returns     = ["the final value, of init's type"]
+throws      = ["what the operations or copying T throw"]
+requires    = ["[f2, f2 + (l1 - f1)) is a valid range"]
+
+[[page.param]]
+name = "f1, l1"
+text = "the first range"
+
+[[page.param]]
+name = "f2"
+text = "the start of the second range"
+
+[[page.param]]
+name = "init"
+text = "the start value; its type is the result type"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the running value is moved"
+
+[program]
+code   = """
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+int main() {
+    std::vector<int> a{1, 2, 3}, b{4, 5, 6};
+    std::cout << std::inner_product(a.begin(), a.end(), b.begin(), 0)
+              << '\\n';
+}"""
+output = """
+32
+"""

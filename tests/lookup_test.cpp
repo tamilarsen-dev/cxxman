@@ -87,7 +87,7 @@ TEST_CASE("did you mean") {
   CHECK(resolve(cat, "zzzz").suggestions.empty());
   CHECK(card_for(cat, "std::unique") >= 0);
   CHECK(card_for(cat, "std::remove_if") >= 0);  // an alias
-  CHECK(card_for(cat, "adjacent_find") < 0);
+  CHECK(card_for(cat, "is_heap") < 0);
 }
 
 TEST_CASE("known names: index rows plus cards missing from the index") {

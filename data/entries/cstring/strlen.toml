@@ -1,0 +1,71 @@
+id         = "strlen"
+name       = "std::strlen"
+kind       = "function"
+header     = "cstring"
+since      = "C++98"
+summary    = "Length of a C string: the chars before the first '\\0'. O(n)."
+tags       = ["string length", "c string length", "char array length", "len", "size of string"]
+complexity = "O(n): it scans for the null"
+url        = "string/byte/strlen"
+verified   = 2026-12-11
+see_also   = ["string", "string_view", "memcpy"]
+
+[[signature]]
+text = "strlen(str) -> size_t"
+
+[[example]]
+code    = "std::size_t n = std::strlen(argv0);"
+comment = "chars before '\\0'"
+
+[[example]]
+code    = "std::string_view sv{cstr};"
+comment = "same scan, once"
+
+[[gotcha]]
+level = "ub"
+text  = "a char array without a '\\0' makes it read past the end"
+
+[[gotcha]]
+level = "perf"
+text  = "it scans every call: for (i < strlen(s)) is O(n^2); store it"
+
+[[gotcha]]
+level = "warn"
+text  = "sizeof buf is the array size, strlen(buf) the text length"
+
+[test]
+includes = ["cstddef", "cstring", "string_view"]
+prelude  = """
+const char* argv0 = "prog";
+const char* cstr = "text";"""
+
+[page]
+description = """
+Returns how many characters come before the first null character of
+the array that str points to. It has to walk the whole string, so
+keep the result instead of calling it again. std::string's size()
+is stored and O(1)."""
+returns     = ["the number of chars before the first '\\0'"]
+throws      = ["none"]
+requires    = ["str points to a null-terminated array"]
+
+[[page.param]]
+name = "str"
+text = "a pointer to a null-terminated string"
+
+[program]
+code   = """
+#include <cstring>
+#include <iostream>
+#include <string>
+
+int main() {
+    char buf[16] = "hi";
+    std::string s("a\\0b", 3);
+    std::cout << std::strlen("hello") << ' ' << std::strlen(buf) << ' '
+              << sizeof buf << ' ' << s.size() << ' '
+              << std::strlen(s.c_str()) << '\\n';
+}"""
+output = """
+5 2 16 3 1
+"""

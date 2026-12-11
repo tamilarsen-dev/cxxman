@@ -1,0 +1,90 @@
+id         = "minmax"
+name       = "std::minmax"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+badges     = ["constexpr C++14"]
+summary    = "Get the smaller and the larger value at once, as a pair."
+aliases    = ["ranges::minmax"]
+tags       = ["min and max", "range of values", "bounds", "lowest highest", "pair"]
+complexity = "1 comparison for two values; at most 3n/2 for a list"
+url        = "algorithm/minmax"
+verified   = 2026-12-11
+see_also   = ["max", "min_element", "clamp"]
+
+[[signature]]
+text = "minmax(a, b) -> pair<const T&, const T&>"
+note = "references: beware temporaries"
+
+[[signature]]
+text = "minmax({a, b, c}) -> pair<T, T>"
+note = "copies"
+
+[[example]]
+code    = "auto [lo, hi] = std::minmax({4, 9, 1, 7});"
+comment = "1 and 9"
+
+[[example]]
+code    = "auto p = std::minmax(a, b);"
+comment = "p.first <= p.second"
+
+[[example]]
+code    = "auto r = std::ranges::minmax(v);"
+comment = "r.min, r.max"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "minmax(a, f()) holds a reference to the temporary f(): it dangles"
+
+[[gotcha]]
+level = "warn"
+text  = "for iterators to the elements use minmax_element"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+int a = 5, b = 3;
+std::vector<int> v{3, 1, 2};"""
+
+[page]
+description = """
+(1-2) return {smaller, larger} of a and b, as references; if they are
+equal, {a, b}. (3-4) take a list and return copies of its smallest
+and largest elements, the first smallest and the last largest. (5-6)
+are the ranges forms, which take projections."""
+returns     = ["a pair: first the smallest, second the largest"]
+throws      = ["what comp or copying T throws"]
+requires    = ["(3-4) the list is not empty"]
+
+[[page.param]]
+name = "a, b"
+text = "two values of the same type"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++14"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++20"
+text = "the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+
+int main() {
+    auto [lo, hi] = std::minmax({4, 9, 1, 7});
+    int a = 5, b = 3;
+    auto p = std::minmax(a, b);
+    std::cout << lo << ' ' << hi << ' ';
+    std::cout << p.first << ' ' << p.second << '\\n';
+}"""
+output = """
+1 9 3 5
+"""

@@ -1,0 +1,86 @@
+id         = "invoke"
+name       = "std::invoke"
+kind       = "function"
+header     = "functional"
+since      = "C++17"
+badges     = ["constexpr C++20"]
+summary    = "Call anything callable the same way, member pointers included."
+tags       = ["call", "callable", "member function pointer", "apply", "generic call", "INVOKE"]
+url        = "utility/functional/invoke"
+verified   = 2026-12-11
+see_also   = ["function", "apply", "forward"]
+
+[[signature]]
+text = "invoke(f, args...) -> result"
+note = "f(args...) or (obj.*f)(args...)"
+
+[[example]]
+code    = "int r = std::invoke(f, 1, 2);"
+comment = "like f(1, 2)"
+
+[[example]]
+code    = "int a = std::invoke(&Box::area, box, 5);"
+comment = "member function"
+
+[[example]]
+code    = "int w = std::invoke(&Box::w, box);"
+comment = "data member"
+
+[[gotcha]]
+level = "warn"
+text  = "it is for generic code: write f(x) directly when you know f's kind"
+
+[[gotcha]]
+level = "warn"
+text  = "for a member, the object (or a pointer to it) comes first"
+
+[test]
+includes = ["functional"]
+global   = """
+struct Box { int w = 3; int area(int h) const { return w * h; } };
+int f(int a, int b) { return a + b; }"""
+prelude  = "Box box;"
+
+[page]
+description = """
+Calls f with args following one rule for every callable: a function,
+a lambda or a functor is called as f(args...); a pointer to a member
+function is called on the first argument (an object, a reference, a
+pointer or a reference_wrapper); a pointer to a data member reads it."""
+returns     = ["what the call returns"]
+throws      = ["what the call throws; noexcept if the call is"]
+
+[[page.param]]
+name = "f"
+text = "any callable, or a pointer to a member"
+
+[[page.param]]
+name = "args"
+text = "the arguments; for a member, the object first"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++23"
+text = "std::invoke_r: converts the result to R"
+
+[program]
+code   = """
+#include <functional>
+#include <iostream>
+
+struct Box { int w = 3; int area(int h) const { return w * h; } };
+
+int twice(int x) { return 2 * x; }
+
+int main() {
+    Box b;
+    std::cout << std::invoke(twice, 4) << ' '
+              << std::invoke(&Box::area, b, 5) << ' '
+              << std::invoke(&Box::w, b) << '\\n';
+}"""
+output = """
+8 15 3
+"""

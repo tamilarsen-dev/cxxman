@@ -1,12 +1,12 @@
 $ cxxman -s maybe value --width 100 --color never
 exit 0
-  optional       <optional>       A value that may or may not be present.
-  abs            <cstdlib>        Absolute value of a number. abs(INT_MIN) is undefined.
-  any            <any>            Holds one value of any copyable type, or nothing. Type-checked ac…
-  map            <map>            Sorted key-value map with unique keys. Iterates in key order.
-  fill           <algorithm>      Assign one value to every element of a range, or to the first n.
-  pair           <utility>        Two values of any types in one object: first and second.
-  future         <future>         The result of an async task: wait for it, then get() it once.
-  replace        <algorithm>      Overwrite every element equal to a value (or passing a test) in p…
-  binary_search  <algorithm>      Check if a sorted range holds a value. Gives a bool, not a positi…
-  unordered_map  <unordered_map>  Hash map with unique keys. Fast lookup, no order.
+  optional       <optional>   A value that may or may not be present.
+  abs            <cstdlib>    Absolute value of a number. abs(INT_MIN) is undefined.
+  any            <any>        Holds one value of any copyable type, or nothing. Type-checked access.
+  map            <map>        Sorted key-value map with unique keys. Iterates in key order.
+  fill           <algorithm>  Assign one value to every element of a range, or to the first n.
+  pair           <utility>    Two values of any types in one object: first and second.
+  future         <future>     The result of an async task: wait for it, then get() it once.
+  replace        <algorithm>  Overwrite every element equal to a value (or passing a test) in place.
+  exchange       <utility>    Give an object a new value and return its old one.
+  binary_search  <algorithm>  Check if a sorted range holds a value. Gives a bool, not a position.

@@ -1,6 +1,6 @@
 $ cxxman --new 17 --width 60 --color never
 exit 0
-C++17: 254 names across 27 headers (29 with cards)
+C++17: 254 names across 27 headers (30 with cards)
 
   <algorithm>        clamp  for_each_n  sample
   <any>              any  any_cast  bad_any_cast  make_any

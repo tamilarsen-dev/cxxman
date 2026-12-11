@@ -1,0 +1,68 @@
+id         = "assert"
+name       = "assert"
+kind       = "macro"
+header     = "cassert"
+since      = "C++98"
+summary    = "Abort with a message if a condition is false. Gone when NDEBUG is set."
+tags       = ["debug check", "sanity check", "precondition", "invariant", "abort", "NDEBUG"]
+url        = "error/assert"
+verified   = 2026-12-11
+see_also   = ["runtime_error", "expected"]
+
+[[signature]]
+text = "assert(condition);"
+note = "no std::: it is a macro"
+
+[[example]]
+code    = "assert(i < v.size());"
+comment = "check a bound"
+
+[[example]]
+code    = "assert(p != nullptr && \"p must be set\");"
+comment = "with a message"
+
+[[gotcha]]
+level = "warn"
+text  = "NDEBUG removes it with its side effects: assert(++n) skips the ++"
+
+[[gotcha]]
+level = "warn"
+text  = "release builds usually define NDEBUG: do not check user input with it"
+
+[[gotcha]]
+level = "warn"
+text  = "a comma in the argument needs extra parentheses before C++26"
+
+[test]
+includes = ["cassert", "cstddef", "vector"]
+prelude  = """
+std::vector<int> v{1};
+std::size_t i = 0;
+int* p = &v[0];"""
+
+[page]
+description = """
+(2) evaluates condition; if it is false, it writes a message with the
+condition text, file, line and function to stderr and calls
+std::abort(). (1) is what it expands to when NDEBUG is defined before
+<cassert> is included: nothing, and condition is not evaluated."""
+notes       = ["static_assert checks a constant condition at compile time"]
+
+[[page.history]]
+std  = "C++26"
+text = "takes __VA_ARGS__: commas in the condition are fine"
+
+[program]
+code   = """
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    assert(v.size() == 3 && "three elements");
+    std::cout << "checks passed\\n";
+}"""
+output = """
+checks passed
+"""

@@ -1,6 +1,6 @@
 $ cxxman --coverage --width 80 --color never
 exit 0
-272 of 2,702 names have cards (10.0%); 2,599 have declarations (96.1%)
+289 of 2,702 names have cards (10.6%); 2,599 have declarations (96.1%)
 
                            cards   decl
   <cmath>                3 / 263    263
@@ -8,18 +8,18 @@ exit 0
   <chrono>              11 / 153    153
   <type_traits>          0 / 129    129
   <ranges>              17 / 140    135
-  <algorithm>           87 / 202    176
+  <algorithm>           93 / 202    176
   <execution>            0 / 103     96
   <memory>               7 / 107    105
   <atomic>               1 /  98     95
   <iterator>             7 / 104     91
-  <functional>           2 /  82     80
+  <functional>           3 /  82     80
   <stdatomic.h>          0 /  77     75
   <cwchar>               0 /  63     63
   <cstdio>               4 /  53     53
   <filesystem>           8 /  54     52
-  <utility>              5 /  51     51
-  <cstdlib>              2 /  47     47
+  <utility>              6 /  51     51
+  <cstdlib>              5 /  47     47
   <regex>                1 /  43     40
   <valarray>             4 /  42     24
   <ios>                  0 /  37     37
@@ -28,10 +28,10 @@ exit 0
   <concepts>             0 /  32     28
   <format>               4 /  31     31
   <random>               6 /  33     32
-  <cstring>              0 /  25     25
   <iosfwd>               0 /  25     25
   <string>              20 /  44     39
   <cfenv>                0 /  22     21
+  <cstring>              3 /  25     25
   <ctime>                0 /  22     22
   <compare>              0 /  21     19
   <bit>                  0 /  20     14
@@ -48,12 +48,12 @@ exit 0
   <mutex>                5 /  19     19
   <array>                2 /  15     15
   <csignal>              0 /  12     12
-  <numeric>              8 /  20     20
   <optional>             2 /  14     14
   <ostream>              2 /  14     14
   <spanstream>           1 /  13     13
   <stop_token>           0 /  12     11
   <vector>               9 /  21     17
+  <numeric>              9 /  20     20
   <ratio>                0 /  11     11
   <clocale>              0 /  10     10
   <coroutine>            0 /  10     10
@@ -109,11 +109,11 @@ exit 0
   <typeindex>            0 /   2      2
   <any>                  4 /   5      5
   <barrier>              0 /   1      1
-  <cassert>              0 /   1      1
   <cerrno>               0 /   1      1
   <generator>            0 /   1      1
-  <initializer_list>     0 /   1      1
   <latch>                0 /   1      1
   <source_location>      0 /   1      1
+  <cassert>              1 /   1      1
+  <initializer_list>     1 /   1      1
 
                                             cxxman --coverage --missing <header>

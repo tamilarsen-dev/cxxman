@@ -1,17 +1,17 @@
- cxxman ❯                                                                                 145 / 145
+ cxxman ❯                                                                                 142 / 142
  Headers › <algorithm>  backspace: back                                                   sort: A–Z
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
-│▌adjacent_find         <algorithm> │ std::adjacent_find  <algorithm>                        C++98 │
-│ all_of                <algorithm> │   (1) template<class ForwardIt>              constexpr C++20 │
-│ binary_search         <algorithm> │       ForwardIt adjacent_find(ForwardIt first, ForwardIt     │
-│ binary_transform_re…  <algorithm> │           last);                                             │
-│ clamp                 <algorithm> │   (2) template<class ForwardIt, class BinaryPred>            │
-│ copy                  <algorithm> │       ForwardIt adjacent_find(ForwardIt first, ForwardIt     │
-│ copy_backward         <algorithm> │           last, BinaryPred p);                               │
-│ copy_n                <algorithm> │                                              constexpr C++20 │
-│ count                 <algorithm> │   (3) template<class ExecutionPolicy, class ForwardIt>       │
-│ equal                 <algorithm> │       ForwardIt adjacent_find(ExecutionPolicy&& policy,      │
-│ equal_range           <algorithm> │           ForwardIt first,                                   │
+│▌adjacent_find         <algorithm> │ std::adjacent_find  <algorithm>                              │
+│ all_of                <algorithm> │                     C++98 · constexpr C++20 · parallel C++17 │
+│ binary_search         <algorithm> │ Find the first two neighbours that are equal (or pass a      │
+│ binary_transform_re…  <algorithm> │ test).                                                       │
+│ clamp                 <algorithm> │                                                              │
+│ copy                  <algorithm> │   adjacent_find(first, last, p = ==) -> iterator             │
+│ copy_backward         <algorithm> │       the first of the pair; last if none                    │
+│ copy_n                <algorithm> │   ranges::adjacent_find(r, p = {}, proj = {})                │
+│ count                 <algorithm> │       C++20                                                  │
+│ equal                 <algorithm> │                                                              │
+│ equal_range           <algorithm> │   // first repeat                                            │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
  ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy  ^W web  ^S std
 ~

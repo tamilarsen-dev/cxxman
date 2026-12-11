@@ -1,0 +1,86 @@
+id         = "mismatch"
+name       = "std::mismatch"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Find the first place two ranges differ. Gives a pair of iterators."
+aliases    = ["ranges::mismatch"]
+tags       = ["first difference", "common prefix", "compare ranges", "diff", "where differ"]
+complexity = "at most min(n1, n2) comparisons"
+url        = "algorithm/mismatch"
+verified   = 2026-12-11
+see_also   = ["equal", "find", "lexicographical_compare"]
+
+[[signature]]
+text = "mismatch(f1, l1, f2, l2, p = ==) -> pair"
+note = "C++14; stops at the shorter end"
+
+[[signature]]
+text  = "ranges::mismatch(r1, r2, p = {})"
+since = "C++20"
+
+[[example]]
+code    = "auto [ia, ib] = std::mismatch(a.begin(), ae, b.begin(), be);"
+comment = "first difference"
+
+[[example]]
+code    = "auto r = std::ranges::mismatch(a, b);"
+comment = "r.in1, r.in2"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "the 3-iterator form reads past a shorter second range: pass l2"
+
+[[gotcha]]
+level = "warn"
+text  = "check the iterators against the ends before dereferencing them"
+
+[test]
+includes = ["algorithm", "string"]
+prelude  = """
+std::string a = "abc", b = "abd";
+auto ae = a.end(), be = b.end();"""
+
+[page]
+description = """
+Walks both ranges together and returns iterators to the first pair
+that is not equal by == or p. (1-2) assume the second range is long
+enough; (3-4) stop at the end of the shorter one. If no pair differs,
+the result holds the end of the shorter range. (5-8) take a policy."""
+returns     = ["a pair of iterators: where each range differs, or an end"]
+throws      = ["what == or p throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "f1, l1, f2, l2"
+text = "the two ranges; l2 only in (3-4, 7-8)"
+
+[[page.param]]
+name = "p"
+text = "p(a, b) -> bool: true if the pair counts as equal"
+
+[[page.history]]
+std  = "C++14"
+text = "overloads with l2 (3-4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::mismatch"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string a = "configure", b = "confirm";
+    auto [ia, ib] = std::mismatch(a.begin(), a.end(), b.begin(),
+                                  b.end());
+    std::cout << "common prefix: " << std::string(a.begin(), ia) << ' '
+              << *ia << *ib << '\\n';
+}"""
+output = """
+common prefix: confi gr
+"""
