@@ -1,0 +1,94 @@
+id         = "iota"
+name       = "std::iota"
+kind       = "algorithm"
+header     = "numeric"
+since      = "C++11"
+badges     = ["constexpr C++20"]
+summary    = "Fill a range with value, value + 1, value + 2, and so on."
+aliases    = ["ranges::iota"]
+tags       = ["sequence", "count up", "0..n", "numbers", "arange", "range of numbers", "indices", "seq"]
+complexity = "exactly n increments and assignments"
+url        = "algorithm/iota"
+verified   = 2026-12-11
+see_also   = ["views::iota", "fill", "generate", "accumulate"]
+
+[[signature]]
+text = "iota(first, last, value)"
+note = "value counts up with ++"
+
+[[signature]]
+text  = "ranges::iota(r, value)"
+since = "C++23"
+note  = "returns the end and the next value"
+
+[[example]]
+code    = "std::iota(v.begin(), v.end(), 0);"
+comment = "0, 1, 2, ..."
+
+[[example]]
+code    = "std::iota(s.begin(), s.end(), 'a');"
+comment = "abcd..."
+
+[[example]]
+code    = "std::iota(idx.begin(), idx.end(), std::size_t{0});"
+comment = "indices"
+
+[[gotcha]]
+level = "warn"
+text  = "it assigns, never resizes: size the vector first, v(n) not v.reserve(n)"
+
+[[gotcha]]
+level = "warn"
+text  = "it lives in <numeric>, not <algorithm>"
+
+[test]
+includes = ["cstddef", "numeric", "string", "vector"]
+prelude  = """
+std::vector<int> v(5);
+std::string s(4, ' ');
+std::vector<std::size_t> idx(3);"""
+
+[page]
+description = """
+Writes value to the first element, then ++value to the next, and so
+on up to last. value is a copy, so any type with ++ works: integers,
+chars, iterators. (2-3) ranges::iota also returns the end and the
+value after the last one written."""
+returns     = ["(1) nothing; (2-3) {the end of the range, the next value}"]
+throws      = ["what ++ or the assignment throws"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "value"
+text = "the first value; each next one is ++value"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++23"
+text = "ranges::iota"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+int main() {
+    std::vector<int> price{30, 10, 20};
+    std::vector<int> idx(price.size());
+    std::iota(idx.begin(), idx.end(), 0);
+    auto cheaper = [&](int a, int b) { return price[a] < price[b]; };
+    std::sort(idx.begin(), idx.end(), cheaper);
+    for (int i : idx) std::cout << i << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,2,0,
+"""

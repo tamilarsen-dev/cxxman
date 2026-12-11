@@ -1,0 +1,84 @@
+id         = "partial_sum"
+name       = "std::partial_sum"
+kind       = "function"
+header     = "numeric"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Write the running totals of a range: in[0], in[0] + in[1], ..."
+tags       = ["prefix sum", "running total", "cumulative sum", "cumsum", "scan", "running product"]
+complexity = "exactly n - 1 applications of + or op"
+url        = "algorithm/partial_sum"
+verified   = 2026-12-11
+see_also   = ["inclusive_scan", "accumulate", "adjacent_difference"]
+
+[[signature]]
+text = "partial_sum(first, last, d_first, op = plus) -> iterator"
+note = "past the last written"
+
+[[example]]
+code    = "std::partial_sum(v.begin(), v.end(), out.begin());"
+comment = "prefix sums"
+
+[[example]]
+code    = "std::partial_sum(v.begin(), v.end(), out.begin(), mul);"
+comment = "running product"
+
+[[example]]
+code    = "std::partial_sum(v.begin(), v.end(), std::back_inserter(w));"
+comment = "append"
+
+[[gotcha]]
+level = "ub"
+text  = "the sum is kept in the input's type: ints overflow even into long long"
+
+[[gotcha]]
+level = "ub"
+text  = "the output needs room for n elements: size it or use back_inserter"
+
+[test]
+includes = ["functional", "iterator", "numeric", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3}, out(3), w;
+auto mul = std::multiplies<>{};"""
+
+[page]
+description = """
+Writes to d_first the first element, then the previous result + the
+next element (1), or op(previous, next) (2), for every element. The
+running value is held in the input's element type. For a version that
+may run in parallel, see inclusive_scan."""
+returns     = ["an iterator past the last element written"]
+throws      = ["what +, op or the assignments throw"]
+requires    = ["op changes no element and invalidates no iterator"]
+
+[[page.param]]
+name = "first, last"
+text = "the input range; input iterators"
+
+[[page.param]]
+name = "d_first"
+text = "the output; room for last - first elements"
+
+[[page.param]]
+name = "op"
+text = "op(sum, x) -> the next sum"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+int main() {
+    std::vector<int> v{3, 1, 4, 1, 5}, sums(v.size());
+    std::partial_sum(v.begin(), v.end(), sums.begin());
+    for (int x : sums) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+3,4,8,9,14,
+"""

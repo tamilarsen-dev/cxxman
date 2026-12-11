@@ -1,14 +1,14 @@
 $ cxxman --coverage --width 80 --color never
 exit 0
-104 of 2,698 names have cards (3.8%); 2,599 have declarations (96.3%)
+126 of 2,698 names have cards (4.6%); 2,599 have declarations (96.3%)
 
                            cards   decl
   <cmath>                0 / 263    263
   <meta>                 0 / 249    249
   <chrono>               0 / 153    153
   <ranges>               0 / 140    135
-  <algorithm>           68 / 202    176
   <type_traits>          0 / 129    129
+  <algorithm>           82 / 202    176
   <memory>               0 / 107    105
   <iterator>             0 / 104     91
   <execution>            0 / 103     96
@@ -37,7 +37,6 @@ exit 0
   <compare>              0 /  21     19
   <variant>              0 /  21     21
   <bit>                  0 /  20     14
-  <numeric>              0 /  20     20
   <exception>            0 /  19     19
   <mutex>                0 /  19     19
   <simd>                 0 /  19     19
@@ -57,6 +56,7 @@ exit 0
   <spanstream>           0 /  13     13
   <sstream>              0 /  13     13
   <csignal>              0 /  12     12
+  <numeric>              8 /  20     20
   <queue>                0 /  12     12
   <stop_token>           0 /  12     11
   <forward_list>         0 /  11     11

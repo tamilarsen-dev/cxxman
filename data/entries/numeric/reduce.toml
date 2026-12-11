@@ -1,0 +1,99 @@
+id         = "reduce"
+name       = "std::reduce"
+kind       = "function"
+header     = "numeric"
+since      = "C++17"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Sum a range in any order, so it can run in parallel."
+aliases    = ["transform_reduce"]
+tags       = ["sum", "parallel sum", "fold", "dot product", "inner product", "map reduce", "total"]
+complexity = "O(n) applications of op"
+url        = "algorithm/reduce"
+verified   = 2026-12-11
+see_also   = ["accumulate", "inclusive_scan", "transform"]
+
+[[signature]]
+text = "reduce(first, last, init = T{}, op = plus) -> T"
+note = "op associative and commutative"
+
+[[signature]]
+text = "transform_reduce(first, last, init, op, f) -> T"
+note = "reduces f(x) for each x"
+
+[[signature]]
+text = "transform_reduce(first1, last1, first2, init) -> T"
+note = "sum of a[i] * b[i]"
+
+[[example]]
+code    = "auto sum = std::reduce(v.begin(), v.end());"
+comment = "sum"
+
+[[example]]
+code    = "int d = std::transform_reduce(a.begin(), a.end(), b.begin(), 0);"
+comment = "a dot b"
+
+[[example]]
+code    = "int ss = std::transform_reduce(v.begin(), v.end(), 0, plus, sq);"
+comment = "sum x*x"
+
+[[gotcha]]
+level = "warn"
+text  = "the order is unspecified: float sums may differ from accumulate's"
+
+[[gotcha]]
+level = "warn"
+text  = "op must be associative and commutative: minus gives any result"
+
+[[gotcha]]
+level = "ub"
+text  = "reduce(b, e) sums in the element type: pass 0LL to widen ints"
+
+[test]
+includes = ["functional", "numeric", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3};
+std::vector<int> a{1, 2}, b{3, 4};
+auto plus = std::plus<>{};
+auto sq = [](int x) { return x * x; };"""
+
+[page]
+description = """
+Like accumulate, but the elements may be grouped and reordered, so op
+must be associative and commutative. (1) sums from T{}, (2) adds init,
+(3) uses op. transform_reduce (7-12) applies f, or a pairwise product,
+first. (4-6, 10-12) take an execution policy."""
+returns     = ["the reduced value, of type T (the element type in (1, 4))"]
+throws      = ["what op or f throw; with a policy: bad_alloc, else terminate"]
+requires    = ["op and f change no element and invalidate no iterator"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; input iterators (forward with a policy)"
+
+[[page.param]]
+name = "init"
+text = "the start value; its type is the result type"
+
+[[page.param]]
+name = "op"
+text = "op(a, b) -> T; associative and commutative"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr (the overloads without a policy)"
+
+[program]
+code   = """
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+int main() {
+    std::vector<int> a{1, 2, 3}, b{4, 5, 6};
+    std::cout << std::reduce(a.begin(), a.end()) << ' '
+              << std::transform_reduce(a.begin(), a.end(), b.begin(), 0)
+              << '\\n';
+}"""
+output = """
+6 32
+"""

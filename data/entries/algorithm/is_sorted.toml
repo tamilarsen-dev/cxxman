@@ -1,0 +1,99 @@
+id         = "is_sorted"
+name       = "std::is_sorted"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Check if a range is sorted; is_sorted_until finds where it stops."
+aliases    = ["is_sorted_until", "ranges::is_sorted", "ranges::is_sorted_until"]
+tags       = ["sorted", "check order", "ascending", "monotonic", "in order", "assert sorted"]
+complexity = "O(n) comparisons"
+url        = "algorithm/is_sorted"
+verified   = 2026-12-11
+see_also   = ["sort", "binary_search", "adjacent_find"]
+
+[[signature]]
+text = "is_sorted(first, last, comp = less) -> bool"
+
+[[signature]]
+text = "is_sorted_until(first, last, comp = less) -> iterator"
+note = "first element out of order; last if none"
+
+[[signature]]
+text  = "ranges::is_sorted(r, comp = {}, proj = {})"
+since = "C++20"
+note  = "also ranges::is_sorted_until"
+
+[[example]]
+code    = "bool up = std::is_sorted(v.begin(), v.end());"
+comment = "ascending?"
+
+[[example]]
+code    = "bool down = std::is_sorted(v.begin(), v.end(), desc);"
+comment = "descending?"
+
+[[example]]
+code    = "auto it = std::is_sorted_until(v.begin(), v.end());"
+comment = "breaks at"
+
+[[gotcha]]
+level = "warn"
+text  = "equal neighbours count as sorted: it does not mean strictly rising"
+
+[[gotcha]]
+level = "perf"
+text  = "it is O(n): checking before each binary_search costs more than it"
+
+[test]
+includes = ["algorithm", "functional", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 2, 5};
+auto desc = std::greater<>{};"""
+
+[page]
+description = """
+(1-4) is_sorted tells whether [first, last) is in order by < or comp;
+empty and one-element ranges are. (5-8) is_sorted_until returns the
+first element that goes before the one ahead of it, or last.
+(9-16): ranges forms, proj first; (3-4, 7-8) take a policy."""
+returns     = [
+  "(1-4, 9-12) true if sorted, else false",
+  "(5-8, 13-16) the first element out of order, or last",
+]
+throws      = ["what comp or proj throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (3-4, 7-8)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges forms with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 2, 5, 3, 8};
+    auto it = std::is_sorted_until(v.begin(), v.end());
+    std::cout << std::is_sorted(v.begin(), v.end()) << ' '
+              << (it - v.begin()) << ' ' << *it << '\\n';
+}"""
+output = """
+0 4 3
+"""

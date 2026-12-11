@@ -1,0 +1,99 @@
+id         = "rotate"
+name       = "std::rotate"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Rotate a range left so that middle becomes the first element."
+aliases    = ["ranges::rotate"]
+tags       = ["shift", "circular shift", "rotate left", "rotate right", "move block", "cycle"]
+complexity = "at most n swaps"
+url        = "algorithm/rotate"
+verified   = 2026-12-11
+see_also   = ["reverse", "shift_left", "partition"]
+
+[[signature]]
+text = "rotate(first, middle, last) -> iterator"
+note = "where the old first element went"
+
+[[signature]]
+text  = "ranges::rotate(r, middle)"
+since = "C++20"
+note  = "returns that position and the end"
+
+[[example]]
+code    = "std::rotate(v.begin(), v.begin() + 1, v.end());"
+comment = "left by 1"
+
+[[example]]
+code    = "std::rotate(v.rbegin(), v.rbegin() + 1, v.rend());"
+comment = "right by 1"
+
+[[example]]
+code    = "std::ranges::rotate(v, v.begin() + k % v.size());"
+comment = "left by k"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "middle past last is undefined: take k % size() for big shifts"
+
+[[gotcha]]
+level = "warn"
+text  = "it returns where *first went, not middle"
+
+[test]
+includes = ["algorithm", "cstddef", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4};
+std::size_t k = 6;"""
+
+[page]
+description = """
+Swaps the blocks [first, middle) and [middle, last): middle becomes
+the first element, and the old first element moves to last - (middle
+- first). On a subrange it moves one element or a block to another
+place. (3-6): ranges forms; (2, 5-6) take an execution policy."""
+returns     = [
+  "(1-2) where the old first element is now (last if middle == first)",
+  "(3-6) that position and last, as a subrange",
+]
+throws      = ["what swap or move throw; with a policy: bad_alloc, else terminate"]
+requires    = ["middle is in [first, last]"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "middle"
+text = "the element that becomes the first one"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges forms with a policy (5-6)"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "abcdef";
+    std::rotate(s.begin(), s.begin() + 2, s.end());
+    std::cout << s << ' ';
+    std::rotate(s.rbegin(), s.rbegin() + 1, s.rend());
+    std::cout << s << '\\n';
+}"""
+output = """
+cdefab bcdefa
+"""

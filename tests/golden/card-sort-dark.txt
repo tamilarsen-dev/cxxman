@@ -18,4 +18,4 @@ Sort a range in ascending order. Not stable.
   \e[38;2;229;192;123m!\e[0m equal elements may change order: use stable_sort to keep it
 
 O(n log n) comparisons
-see: \e[1;4mstable_sort\e[0m \e[1;4mpartial_sort\e[0m \e[1;4mnth_element\e[0m is_sorted            \e[38;2;127;132;142mcxxman sort --web\e[0m
+see: \e[1;4mstable_sort\e[0m \e[1;4mpartial_sort\e[0m \e[1;4mnth_element\e[0m \e[1;4mis_sorted\e[0m            \e[38;2;127;132;142mcxxman sort --web\e[0m

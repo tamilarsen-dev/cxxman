@@ -1,0 +1,107 @@
+id         = "generate"
+name       = "std::generate"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Fill a range with the results of calling a function again and again."
+aliases    = ["generate_n", "ranges::generate", "ranges::generate_n"]
+tags       = ["fill with function", "random values", "fill random", "produce", "factory", "sequence"]
+complexity = "exactly n calls of gen and n assignments"
+url        = "algorithm/generate"
+verified   = 2026-12-11
+see_also   = ["fill", "iota", "transform"]
+
+[[signature]]
+text = "generate(first, last, gen)"
+note = "gen() is called once per element"
+
+[[signature]]
+text = "generate_n(first, n, gen) -> iterator"
+note = "past the last written"
+
+[[signature]]
+text  = "ranges::generate(r, gen) -> iterator"
+since = "C++20"
+note  = "also ranges::generate_n(first, n, gen)"
+
+[[example]]
+code    = "std::generate(v.begin(), v.end(), roll);"
+comment = "random dice"
+
+[[example]]
+code    = "std::generate_n(std::back_inserter(w), 5, next);"
+comment = "append 5"
+
+[[example]]
+code    = "std::ranges::generate(v, roll);"
+comment = "whole range"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "gen is copied: a mutable lambda's state is not updated after the call"
+
+[[gotcha]]
+level = "warn"
+text  = "for value, value + 1, ... use iota; for one value use fill"
+
+[test]
+includes = ["algorithm", "iterator", "random", "vector"]
+prelude  = """
+std::vector<int> v(4), w;
+std::mt19937 rng{1};
+std::uniform_int_distribution<int> d6{1, 6};
+auto roll = [&] { return d6(rng); };
+auto next = [n = 0]() mutable { return n++; };"""
+
+[page]
+description = """
+(1-2) generate assigns gen() to each element of [first, last), in
+order; (3-4) generate_n does it for the first n elements, and nothing
+when n <= 0. gen takes no arguments and is passed by value. (5-7):
+ranges forms. (2, 4) take an execution policy."""
+returns     = [
+  "(1-2) nothing; (3-4) an iterator past the last written",
+  "(5-7) an iterator past the last written",
+]
+throws      = ["what gen or = throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the target range; forward iterators"
+
+[[page.param]]
+name = "n"
+text = "how many to write; first is an output iterator"
+
+[[page.param]]
+name = "gen"
+text = "gen() -> value; copied, so its state does not come back"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (2, 4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <vector>
+
+int main() {
+    std::vector<int> v(4);
+    auto pow2 = [p = 1]() mutable { return p *= 2; };
+    std::generate(v.begin(), v.end(), pow2);
+    std::generate_n(std::back_inserter(v), 2, pow2);  // starts again
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+2,4,8,16,2,4,
+"""

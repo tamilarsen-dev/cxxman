@@ -1,0 +1,78 @@
+id         = "gcd"
+name       = "std::gcd"
+kind       = "function"
+header     = "numeric"
+since      = "C++17"
+badges     = ["constexpr"]
+summary    = "Greatest common divisor of two integers; lcm gives the least multiple."
+aliases    = ["lcm"]
+tags       = ["greatest common divisor", "gcf", "hcf", "least common multiple", "simplify fraction", "euclid"]
+url        = "numeric/gcd"
+verified   = 2026-12-11
+see_also   = ["abs", "accumulate"]
+
+[[signature]]
+text = "gcd(m, n) -> common type"
+note = "0 if both are 0"
+
+[[signature]]
+text = "lcm(m, n) -> common type"
+note = "0 if either is 0"
+
+[[example]]
+code    = "int g = std::gcd(12, 18);"
+comment = "6"
+
+[[example]]
+code    = "int l = std::lcm(4, 6);"
+comment = "12"
+
+[[example]]
+code    = "int g = std::gcd(num, den);"
+comment = "simplify num/den"
+
+[[gotcha]]
+level = "ub"
+text  = "an lcm that does not fit the type is undefined: compute in long long"
+
+[[gotcha]]
+level = "warn"
+text  = "signs are dropped: gcd(-4, 6) is 2"
+
+[[gotcha]]
+level = "warn"
+text  = "integers only: a double or bool argument does not compile"
+
+[test]
+includes = ["numeric"]
+prelude  = """
+int num = 42, den = 56;"""
+
+[page]
+description = """
+(1) gcd returns the greatest common divisor of |m| and |n|, or 0 when
+both are 0. (2) lcm returns their least common multiple, or 0 when
+either is 0. m and n may be different integer types (not bool); the
+result has their common type."""
+returns     = ["(1) the gcd, (2) the lcm, as std::common_type_t<M, N>"]
+throws      = ["none"]
+requires    = ["|m|, |n| and the lcm fit in the common type"]
+
+[[page.param]]
+name = "m, n"
+text = "two integers of any integer types except bool"
+
+[program]
+code   = """
+#include <iostream>
+#include <numeric>
+
+int main() {
+    int num = 42, den = 56;
+    int g = std::gcd(num, den);
+    std::cout << num / g << '/' << den / g << ' '
+              << std::lcm(4, 6) << '\\n';
+}"""
+output = """
+3/4 12
+"""

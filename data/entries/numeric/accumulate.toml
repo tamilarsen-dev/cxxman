@@ -1,0 +1,91 @@
+id         = "accumulate"
+name       = "std::accumulate"
+kind       = "function"
+header     = "numeric"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Fold a range into one value, left to right, starting from init."
+tags       = ["sum", "total", "fold", "foldl", "aggregate", "add up", "product", "join"]
+complexity = "exactly n applications of + or op"
+url        = "algorithm/accumulate"
+verified   = 2026-12-11
+see_also   = ["reduce", "partial_sum", "iota", "count"]
+
+[[signature]]
+text = "accumulate(first, last, init, op = plus) -> T"
+note = "T is init's type: 0 sums in int"
+
+[[example]]
+code    = "int sum = std::accumulate(v.begin(), v.end(), 0);"
+comment = "sum"
+
+[[example]]
+code    = "double t = std::accumulate(d.begin(), d.end(), 0.0);"
+comment = "0.0, not 0"
+
+[[example]]
+code    = "auto s = std::accumulate(w.begin(), w.end(), std::string{});"
+comment = "concatenate"
+
+[[gotcha]]
+level = "warn"
+text  = "init sets the type: accumulate(doubles, 0) drops every fraction"
+
+[[gotcha]]
+level = "ub"
+text  = "an int init sums in int and can overflow: start from 0LL"
+
+[[gotcha]]
+level = "warn"
+text  = "it lives in <numeric>, not <algorithm>"
+
+[test]
+includes = ["numeric", "string", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3};
+std::vector<double> d{0.5, 1.5};
+std::vector<std::string> w{"a", "b"};"""
+
+[page]
+description = """
+Sets acc = init, then does acc = acc + x (1) or acc = op(acc, x) (2)
+for each element in order, and returns acc. All the work is done in
+init's type T. Since C++20 acc is moved into each step. For a fold in
+any order, or in parallel, see reduce."""
+returns     = ["the final acc, of type T"]
+throws      = ["what +, op or copying T throws"]
+requires    = ["op changes no element and invalidates no iterator of the range"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; input iterators"
+
+[[page.param]]
+name = "init"
+text = "the start value; its type is the result type"
+
+[[page.param]]
+name = "op"
+text = "op(acc, x) -> T"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; acc is moved into + or op"
+
+[program]
+code   = """
+#include <functional>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+int main() {
+    std::vector<int> v{3, 4, 5, 6};
+    int sum = std::accumulate(v.begin(), v.end(), 0);
+    auto mul = std::multiplies<>{};
+    long long prod = std::accumulate(v.begin(), v.end(), 1LL, mul);
+    std::cout << sum << ' ' << prod << '\\n';
+}"""
+output = """
+18 360
+"""

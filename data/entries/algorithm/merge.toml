@@ -1,0 +1,91 @@
+id         = "merge"
+name       = "std::merge"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Merge two sorted ranges into one sorted output. Stable."
+aliases    = ["ranges::merge"]
+tags       = ["combine sorted", "join sorted", "merge lists", "merge sort", "union", "interleave"]
+complexity = "at most n1 + n2 - 1 comparisons"
+url        = "algorithm/merge"
+verified   = 2026-12-11
+see_also   = ["inplace_merge", "set_union", "sort"]
+
+[[signature]]
+text = "merge(first1, last1, first2, last2, d_first) -> iterator"
+note = "past the last written; comp may follow"
+
+[[signature]]
+text  = "ranges::merge(r1, r2, out, comp = {})"
+note  = "plus proj1 = {}, proj2 = {}"
+since = "C++20"
+
+[[example]]
+code    = "std::merge(a.begin(), a.end(), b.begin(), b.end(), out.begin());"
+comment = "out: n1 + n2"
+
+[[example]]
+code    = "std::ranges::merge(a, b, std::back_inserter(w));"
+comment = "append"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "both inputs must be sorted by the same comp, and out overlap neither"
+
+[[gotcha]]
+level = "ub"
+text  = "out needs room for n1 + n2 elements: size it or use back_inserter"
+
+[test]
+includes = ["algorithm", "iterator", "vector"]
+prelude  = """
+std::vector<int> a{1, 4}, b{2, 3}, out(4), w;"""
+
+[page]
+description = """
+Combines two ranges sorted by < (1) or comp (2) into one sorted range
+at d_first; equal elements keep their order, the first range's first.
+(3-4) take a policy; ranges::merge takes ranges and projections."""
+returns     = ["an iterator past the last element written"]
+throws      = ["what comp or = throw; with a policy: bad_alloc, else terminate"]
+requires    = ["both ranges are sorted by comp; the output overlaps neither"]
+
+[[page.param]]
+name = "first1, last1"
+text = "the first sorted range; input iterators"
+
+[[page.param]]
+name = "first2, last2"
+text = "the second sorted range"
+
+[[page.param]]
+name = "d_first"
+text = "the output; room for both ranges"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads (3-4)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::merge"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <vector>
+
+int main() {
+    std::vector<int> a{1, 4, 6}, b{2, 3, 7}, out;
+    std::merge(a.begin(), a.end(), b.begin(), b.end(),
+               std::back_inserter(out));
+    for (int x : out) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,2,3,4,6,7,
+"""
