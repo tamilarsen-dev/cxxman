@@ -87,6 +87,8 @@ Each with its man-style page and a program built and run in CI.
   `ranges::sort`.
 - `vector::erase`: SYNOPSIS shows the overloads as available since C++98
   (their current form dates from C++11).
+- Name index: the `<stdatomic.h>` names are C++23, the standard of that
+  header (they were listed as C++11).
 
 ### App
 

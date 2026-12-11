@@ -206,6 +206,11 @@ def parse_header_page(header: str, header_since: str, page_html: str) -> list[Li
                 continue
             qualified = name if name.startswith((ns_prefix, "views::")) else ns_prefix + name
             out.append(Listed(name, qualified, header, url, mark or header_since, kind, g, mark is not None))
+    # No name is older than its header: <stdatomic.h> (C++23) marks its
+    # names C++11, the year they came to <atomic>.
+    for item in out:
+        if header_since and up.std_key(item.since) < up.std_key(header_since):
+            item.since = header_since
     return out
 
 
@@ -272,8 +277,10 @@ def _typedef_row(tds, header: str, header_since: str, ns_prefix: str,
 def _since_from_page(fetch: up.Fetcher, item: Listed, header_since: str) -> tuple[str, bool]:
     """Header pages leave many marks out (std::make_shared shows none in
     <memory>), so an unmarked name takes the oldest of its own declarations,
-    when its page is in the cache (sync_synopsis fetches them all). Never
-    makes a request."""
+    when its page is in the cache (sync_synopsis fetches them all), but
+    never older than its header (<stdatomic.h> is C++23 while the
+    atomic/atomic page lists the C++11 <atomic> forms). Never makes a
+    request."""
     import sync_synopsis
     page = fetch.cached(up.PAGE_BASE + item.url)
     if page is None:
@@ -282,7 +289,8 @@ def _since_from_page(fetch: up.Fetcher, item: Listed, header_since: str) -> tupl
                                     header_since, "C++29")
     if not decls:
         return header_since, False
-    return min((d.since for d in decls), key=up.std_key), True
+    oldest = min((d.since for d in decls), key=up.std_key)
+    return max(oldest, header_since, key=up.std_key), True
 
 
 def _matches(row_name: str, listed: Listed) -> bool:
