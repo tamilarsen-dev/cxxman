@@ -8,7 +8,7 @@ complexity = "O(1) average find, insert, erase; O(n) worst case"
 summary    = "Hash map with unique keys. Fast lookup, no order."
 tags       = ["hashmap", "hash table", "dictionary", "dict", "associative array", "key value"]
 url        = "container/unordered_map"
-verified   = 2026-12-10
+verified   = 2026-12-11
 see_also   = ["map", "unordered_set", "unordered_multimap", "hash"]
 
 [[signature]]
@@ -53,7 +53,8 @@ comment = "insert or update"
 
 [[example]]
 code    = "if (auto it = m.find(\"a\"); it != m.end())\n    it->second += 10;"
-comment = "look up without insert"
+comment = "find, no insert"
+std     = "C++17"
 
 [[example]]
 code    = "m.reserve(1000);"

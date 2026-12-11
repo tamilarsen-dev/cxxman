@@ -40,7 +40,7 @@ text  = "gen() % n is biased: use uniform_int_distribution"
 
 [[gotcha]]
 level = "perf"
-text  = "its state is about 5 KB: create it once and pass it by reference"
+text  = "its state is 624 words: create it once and pass it by reference"
 
 [[gotcha]]
 level = "warn"

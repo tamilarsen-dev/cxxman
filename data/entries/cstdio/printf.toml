@@ -15,7 +15,8 @@ text = "printf(fmt, args...) -> int"
 note = "chars written, or negative"
 
 [[signature]]
-text = "snprintf(buf, size, fmt, args...) -> int"
+text  = "snprintf(buf, size, fmt, args...) -> int"
+since = "C++11"
 note = "never writes past size"
 
 [[example]]

@@ -28,7 +28,7 @@ level = "warn"
 text  = "only for T&& with a deduced T; for a plain T&& use std::move"
 
 [[gotcha]]
-level = "ub"
+level = "warn"
 text  = "forwarding one argument twice may move from it twice: forward it once"
 
 [[gotcha]]

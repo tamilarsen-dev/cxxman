@@ -11,7 +11,7 @@ see_also   = ["future", "thread", "jthread"]
 
 [[signature]]
 text = "async(f, args...) -> future<R>"
-note = "now or deferred: unspecified"
+note = "now or deferred: implementation-defined"
 
 [[signature]]
 text = "async(std::launch::async, f, args...)"
@@ -44,10 +44,11 @@ global   = "int work(int x) { return 2 * x; }"
 
 [page]
 description = """
-(1) runs f(args...) either on a new thread (launch::async) or lazily
-at the first wait (launch::deferred); which one is unspecified. (2)
-picks with policy. The future gives f's result or rethrows its
-exception. A future from async waits in its destructor for the task."""
+(1) runs f(args...) on a new thread (launch::async) or lazily at
+the first wait (launch::deferred): which is implementation-defined.
+(2) picks with policy. The future gives f's result or
+rethrows its exception. A future from async waits in its destructor
+for the task."""
 returns     = ["a future that will hold f's result"]
 throws      = ["std::system_error if no thread can be started; std::bad_alloc"]
 

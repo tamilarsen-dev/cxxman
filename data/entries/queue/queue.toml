@@ -3,6 +3,7 @@ name       = "std::queue"
 kind       = "class"
 header     = "queue"
 since      = "C++98"
+badges     = ["constexpr C++26"]
 summary    = "FIFO adapter: push at the back, pop at the front. Uses a deque."
 tags       = ["fifo", "first in first out", "bfs", "buffer", "job queue", "enqueue", "dequeue"]
 complexity = "push, pop, front: those of the container's ends"
@@ -62,6 +63,10 @@ container needs front(), back(), push_back() and pop_front(): deque
 [[page.history]]
 std  = "C++23"
 text = "push_range; construction from an iterator range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
 
 [program]
 code   = """

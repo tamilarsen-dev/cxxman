@@ -44,8 +44,8 @@ prelude  = "std::mt19937 gen{7};"
 [page]
 description = """
 Turns an engine's random bits into floating-point values spread evenly
-over the half-open range [a, b). The default range is [0, 1). For a
-closed range pass std::nextafter(b, inf) as the upper bound."""
+over the half-open range [a, b). The default range is [0, 1). A
+closed [a, b] is hard to get: nextafter(b, max) can fail from rounding."""
 notes       = ["Requires a <= b and b - a not larger than the type's max"]
 
 [program]

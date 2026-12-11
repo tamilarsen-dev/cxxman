@@ -39,7 +39,7 @@ int* p = nullptr;"""
 
 [page]
 description = """
-Moves new_value into obj and returns obj's previous value, moved out.
+Assigns new_value to obj and returns obj's previous value, moved out.
 The new value's type defaults to obj's, so std::exchange(v, {}) works.
 It is the usual way to write move constructors and move assignment:
 take the pointer and leave nullptr behind."""

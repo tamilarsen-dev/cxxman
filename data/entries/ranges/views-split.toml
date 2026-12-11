@@ -46,7 +46,8 @@ description = """
 Splits r at each delimiter, an element or a subrange, and yields the
 pieces as subranges of r; empty pieces between two delimiters are
 kept. For a string each piece is contiguous, so a string_view can
-be made from its begin() and end(). lazy_split takes input ranges."""
+be made from its begin() and end(). lazy_split takes input ranges;
+its pieces are not contiguous."""
 
 [[page.history]]
 std  = "C++23"

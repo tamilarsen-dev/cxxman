@@ -6,7 +6,7 @@ since      = "C++98"
 summary    = "Two values of any types in one object: first and second."
 tags       = ["tuple", "2-tuple", "key value", "two values", "return two values", "first second"]
 url        = "utility/pair"
-verified   = 2026-12-10
+verified   = 2026-12-11
 aliases    = ["make_pair"]
 see_also   = ["tuple", "map"]
 
@@ -36,10 +36,12 @@ comment = "pair<int, double>"
 [[example]]
 code    = "auto [key, value] = p;"
 comment = "unpack"
+std     = "C++17"
 
 [[example]]
 code    = "std::pair r{1, 'x'};"
 comment = "pair<int, char>"
+std     = "C++17"
 
 [[gotcha]]
 level = "perf"
@@ -83,6 +85,7 @@ std  = "C++23"
 text = "std::format support; common_type"
 
 [program]
+std    = "C++17"
 code   = """
 #include <algorithm>
 #include <iostream>

@@ -8,7 +8,7 @@ complexity = "O(1) index and at both ends, O(n) in the middle"
 summary    = "Double-ended queue: O(1) push and pop at both ends, indexable."
 tags       = ["double ended queue", "queue", "push front", "ring buffer", "fifo", "container"]
 url        = "container/deque"
-verified   = 2026-12-10
+verified   = 2026-12-11
 see_also   = ["vector", "list", "queue", "stack"]
 
 [[signature]]
@@ -82,7 +82,7 @@ moves elements and is O(n). (2) is the same deque with a
 std::pmr::polymorphic_allocator."""
 invalidates = """
 push or emplace at an end: all iterators, but references stay valid;
-pop: only the removed element. Insert in the middle: everything."""
+pop: the removed element and end(). Insert in the middle: everything."""
 notes       = [
   "std::queue and std::stack use a deque by default",
   "Growth never copies existing elements, unlike vector",

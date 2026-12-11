@@ -3,6 +3,7 @@ name       = "std::format"
 kind       = "function"
 header     = "format"
 since      = "C++20"
+badges     = ["constexpr C++26"]
 summary    = "Build a string from a format string with {} placeholders. Type-safe."
 aliases    = ["format_to", "format_to_n", "vformat"]
 tags       = ["sprintf", "printf", "string interpolation", "f-string", "fmt", "padding", "precision", "hex"]
@@ -77,6 +78,10 @@ text = "the values; each type needs a std::formatter"
 [[page.history]]
 std  = "C++23"
 text = "ranges, pairs and tuples; std::print"
+
+[[page.history]]
+std  = "C++26"
+text = "std::format is constexpr (not with a locale)"
 
 [program]
 code   = """

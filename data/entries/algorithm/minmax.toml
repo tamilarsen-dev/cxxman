@@ -20,6 +20,11 @@ note = "references: beware temporaries"
 text = "minmax({a, b, c}) -> pair<T, T>"
 note = "copies"
 
+[[signature]]
+text  = "ranges::minmax(r, comp = {}, proj = {})"
+since = "C++20"
+note  = "returns {min, max}"
+
 [[example]]
 code    = "auto [lo, hi] = std::minmax({4, 9, 1, 7});"
 comment = "1 and 9"

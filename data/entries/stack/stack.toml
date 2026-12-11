@@ -3,6 +3,7 @@ name       = "std::stack"
 kind       = "class"
 header     = "stack"
 since      = "C++98"
+badges     = ["constexpr C++26"]
 summary    = "LIFO adapter: push and pop at the top only. Uses a deque by default."
 tags       = ["lifo", "last in first out", "push pop", "undo", "call stack", "dfs"]
 complexity = "push, pop, top: those of the container's back operations"
@@ -64,6 +65,10 @@ protected member c is the container itself."""
 [[page.history]]
 std  = "C++23"
 text = "push_range; construction from an iterator range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
 
 [program]
 code   = """

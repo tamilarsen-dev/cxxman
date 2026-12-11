@@ -57,7 +57,7 @@ text = "two arithmetic values"
 
 [[page.history]]
 std  = "C++11"
-text = "pow(T, int) removed; any arithmetic mix computes in double"
+text = "pow(T, int) removed; mixed types use double or long double"
 
 [[page.history]]
 std  = "C++26"

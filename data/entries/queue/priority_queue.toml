@@ -3,6 +3,7 @@ name       = "std::priority_queue"
 kind       = "class"
 header     = "queue"
 since      = "C++98"
+badges     = ["constexpr C++26"]
 summary    = "A heap: top() is always the largest element (smallest with greater)."
 tags       = ["heap", "max heap", "min heap", "priority", "top k", "dijkstra", "scheduler"]
 complexity = "push and pop O(log n); top O(1)"
@@ -68,6 +69,10 @@ unspecified order."""
 [[page.history]]
 std  = "C++23"
 text = "push_range; construction from a range (from_range)"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
 
 [program]
 code   = """

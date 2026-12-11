@@ -56,8 +56,9 @@ auto is_neg = [](int x) { return x < 0; };"""
 description = """
 Assigns new_value to each element of [first, last) that matches:
 (1-2) replace uses == old_value, (3-4) replace_if wants p(x) true.
-The others are left as they are. The ranges forms ((5) and
-ranges::replace) apply proj first. (2, 4) take an execution policy."""
+The others are left as they are. The ranges forms (ranges::replace
+and (5) ranges::replace_if) apply proj first. (2, 4) take an
+execution policy."""
 returns     = ["(1-4) nothing; ranges forms: an iterator to the end of the range"]
 throws      = ["what ==, p, proj or = throw; with a policy: bad_alloc, else terminate"]
 

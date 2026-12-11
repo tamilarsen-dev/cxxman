@@ -54,7 +54,7 @@ description = """
 (1) creates a T from args with new and returns a unique_ptr that owns
 it. (2) creates an array of n value-initialized T. (3) is deleted:
 there is no make_unique for T[N]. Nothing leaks when a constructor
-throws, unlike a new expression passed to another call."""
+throws."""
 returns     = ["(1-2) a unique_ptr that owns the new object or array"]
 throws      = ["std::bad_alloc, or what T's constructor throws; nothing leaks"]
 

@@ -35,7 +35,7 @@ text  = "f runs on every dereference: costly f plus filter after it runs twice"
 
 [[gotcha]]
 level = "warn"
-text  = "f's result is a temporary: you cannot assign through the view"
+text  = "if f returns by value you cannot assign through the view"
 
 [test]
 includes = ["ranges", "string", "vector"]

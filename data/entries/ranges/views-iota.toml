@@ -49,7 +49,7 @@ prelude  = "std::vector<int> v{1, 2, 3};"
 
 [page]
 description = """
-(2) yields a, ++a, ... up to but not including b; (1) never stops.
+(3) yields a, ++a, ... up to but not including b; (2) never stops.
 The values are made on the fly, so the view takes no memory. a can be
 any incrementable type: integers, iterators. a and b must be
 comparable, so mixed signed and unsigned types do not compile."""

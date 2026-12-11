@@ -52,7 +52,7 @@ ends with it. x can be a string_view (or anything that converts
 to one), a single char, or a null-terminated char pointer. An empty x
 is a prefix and a suffix of every string."""
 returns     = ["true if the string starts (ends) with x"]
-throws      = ["none (noexcept)"]
+throws      = ["none; noexcept except the const char* forms"]
 
 [[page.param]]
 name = "x"

@@ -34,10 +34,6 @@ comment = "each value"
 level = "warn"
 text  = "keys of an unordered_map come in no particular order"
 
-[[gotcha]]
-level = "ub"
-text  = "a view of a temporary map dangles: keep the map in a variable"
-
 [test]
 includes = ["map", "ranges", "string"]
 global   = "void use(const std::string&) {}"

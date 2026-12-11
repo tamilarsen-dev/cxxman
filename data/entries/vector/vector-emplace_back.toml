@@ -9,7 +9,7 @@ summary    = "Construct an element in place at the end from constructor args."
 tags       = ["append", "construct in place", "emplace", "add element", "add to end"]
 complexity = "amortized O(1)"
 url        = "container/vector/emplace_back"
-verified   = 2026-12-10
+verified   = 2026-12-11
 see_also   = ["vector::push_back", "vector::reserve", "vector"]
 
 [[signature]]
@@ -26,7 +26,7 @@ comment = "use the new element"
 
 [[gotcha]]
 level = "warn"
-text  = "runs explicit ctors: on vector<vector<int>>, emplace_back(10) adds 10 0s"
+text  = "runs explicit ctors: on vector<vector<int>>, emplace_back(10) adds one"
 
 [[gotcha]]
 level = "warn"

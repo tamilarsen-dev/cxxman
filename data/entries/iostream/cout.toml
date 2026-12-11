@@ -56,7 +56,7 @@ output; clog is buffered. Stream state such as std::hex or
 setprecision stays set until changed."""
 notes       = [
   "They are synchronized with C stdio by default, which costs speed",
-  "Safe to use from many threads; output may interleave",
+  "Thread-safe unless sync_with_stdio(false); output may interleave",
 ]
 
 [program]

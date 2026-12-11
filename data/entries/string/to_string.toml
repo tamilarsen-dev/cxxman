@@ -3,6 +3,7 @@ name       = "std::to_string"
 kind       = "function"
 header     = "string"
 since      = "C++11"
+badges     = ["constexpr C++26"]
 summary    = "Convert a number to a std::string, in decimal."
 tags       = ["int to string", "number to string", "itoa", "str", "tostring", "stringify", "convert"]
 url        = "string/basic_string/to_string"
@@ -54,6 +55,10 @@ text = "the number to convert"
 [[page.history]]
 std  = "C++26"
 text = "formats like std::format(\"{}\"): shortest round-trip floats"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr for integers"
 
 [program]
 code   = """

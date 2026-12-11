@@ -6,7 +6,7 @@ since      = "C++11"
 summary    = "Fixed set of values of different types, read by index or type."
 tags       = ["multiple return values", "heterogeneous", "record", "n-tuple", "tie", "unpack"]
 url        = "utility/tuple"
-verified   = 2026-12-10
+verified   = 2026-12-11
 aliases    = ["make_tuple", "tie", "tuple_cat", "forward_as_tuple"]
 see_also   = ["pair", "apply"]
 
@@ -44,6 +44,7 @@ comment = "by index"
 [[example]]
 code    = "auto [id, text, score] = t;"
 comment = "unpack copies"
+std     = "C++17"
 
 [[example]]
 code    = "int n; double d;\nstd::tie(n, std::ignore, d) = t;"
@@ -96,6 +97,7 @@ std  = "C++23"
 text = "std::format support; common_type with tuple-like types"
 
 [program]
+std    = "C++17"
 code   = """
 #include <iostream>
 #include <string>
