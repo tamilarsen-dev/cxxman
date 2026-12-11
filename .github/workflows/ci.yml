@@ -11,6 +11,9 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    # A green job takes under 10 minutes. A hung snippet fails here, before
+    # it starves the runner and its log is lost.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
