@@ -9,6 +9,8 @@ in CI.
 Everything works offline: the reference data is compiled into the
 executable. cppreference is only opened when you ask for it (`--web`).
 
+![The card of vector::erase](docs/img/card.png)
+
 ## Status
 
 The C++ rewrite is in progress. **v0.9.0** is published as a pre-release;
@@ -56,6 +58,15 @@ cxxman -c map unordered_map # a compare
 cxxman -H algorithm         # the names of a header
 cxxman sort --web           # open cppreference
 ```
+
+`cxxman` alone opens the finder: type part of a name, see the card on the
+right, Enter opens it.
+
+![The finder, searching for sort](docs/img/finder.png)
+
+A compare puts two names that are easy to mix up side by side:
+
+![The compare of map and unordered_map](docs/img/compare.png)
 
 **[docs/GUIDE.md](docs/GUIDE.md) explains every feature**: the finder and
 its keys, pages and sections, search, recipes and compares, `--std`,
