@@ -64,6 +64,18 @@ display options, the config file, shell completion, exit codes.
 shows how to call it from Vim, Emacs and VS Code; [docs/JSON.md](docs/JSON.md)
 describes `--json`.
 
+## Why not cppreference or cppman?
+
+- **cppreference** is the complete reference, and cxxman does not try to
+  replace it: `--web` opens the page there. cxxman is for the quick
+  question while you code: a short card in the terminal, offline, with
+  the examples and pitfalls first. It covers far fewer names in full.
+- **cppman** shows cplusplus.com or cppreference.com pages as man pages,
+  downloading and caching them; it is a Python tool for Linux and macOS.
+  cxxman is one executable for Windows, Linux and macOS with its content
+  built in, written for a terminal instead of converted from a web page,
+  and it adds search by task, recipes and compares.
+
 ## Build from source
 
 Requirements: a C++20 compiler and CMake 3.25 or newer. The first configure
