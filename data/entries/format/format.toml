@@ -1,0 +1,95 @@
+id         = "format"
+name       = "std::format"
+kind       = "function"
+header     = "format"
+since      = "C++20"
+summary    = "Build a string from a format string with {} placeholders. Type-safe."
+aliases    = ["format_to", "format_to_n", "vformat"]
+tags       = ["sprintf", "printf", "string interpolation", "f-string", "fmt", "padding", "precision", "hex"]
+url        = "utility/format/format"
+verified   = 2026-12-11
+see_also   = ["print", "to_string", "to_chars"]
+
+[[signature]]
+text = "format(fmt, args...) -> string"
+note = "fmt is checked at compile time"
+
+[[signature]]
+text = "format_to(out, fmt, args...) -> out"
+note = "writes through an output iterator"
+
+[[signature]]
+text = "vformat(fmt, make_format_args(args...))"
+note = "fmt known only at run time"
+
+[[example]]
+code    = "auto s = std::format(\"{} is {}\", name, age);"
+comment = "in order"
+
+[[example]]
+code    = "auto t = std::format(\"{:>8.2f}\", x);"
+comment = "right, 2 decimals"
+
+[[example]]
+code    = "auto h = std::format(\"{:#x} {:08b}\", n, n);"
+comment = "hex, binary"
+
+[[gotcha]]
+level = "warn"
+text  = "fmt must be a constant: for one built at run time use std::vformat"
+
+[[gotcha]]
+level = "warn"
+text  = "a spec that does not fit the type fails to compile; vformat throws"
+
+[[gotcha]]
+level = "perf"
+text  = "each call makes a new string: format_to into a reused buffer"
+
+[test]
+includes = ["format", "string"]
+prelude  = """
+std::string name = "al";
+int age = 30, n = 5;
+double x = 3.14159;"""
+
+[page]
+description = """
+Replaces each {} in fmt with the next argument, as its spec says:
+{:>8} aligns right, {:.2f} sets the precision, {:x} prints hex, {0}
+picks an argument. (1-4) return a string, format_to (5-8) writes
+through out, format_to_n (9-12) stops after n characters, and vformat
+(13-16) takes a fmt that is known only at run time."""
+returns     = [
+  "(1-4, 13-16) the string; (5-8) out past the last character",
+  "(9-12) {out, the full size}",
+]
+throws      = ["std::bad_alloc; what a formatter throws (format_error in vformat)"]
+
+[[page.param]]
+name = "fmt"
+text = "text with {} fields; {{ and }} print braces"
+
+[[page.param]]
+name = "args"
+text = "the values; each type needs a std::formatter"
+
+[[page.history]]
+std  = "C++23"
+text = "ranges, pairs and tuples; std::print"
+
+[program]
+code   = """
+#include <format>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name = "pi";
+    double v = 3.14159;
+    std::string s = std::format("{:<4}|{:>8.3f}|{:#x}", name, v, 255);
+    std::cout << s << '\\n';
+}"""
+output = """
+pi  |   3.142|0xff
+"""

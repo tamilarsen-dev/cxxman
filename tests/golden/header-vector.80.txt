@@ -8,4 +8,4 @@ exit 0
          vector::insert  vector::pop_back  vector::push_back  vector::reserve
          vector::resize  vector<bool>
 
-7 of 21 names have cards                                  cxxman -H vector --web
+8 of 21 names have cards                                  cxxman -H vector --web

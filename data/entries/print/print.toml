@@ -1,0 +1,91 @@
+id         = "print"
+name       = "std::print"
+kind       = "function"
+header     = "print"
+since      = "C++23"
+summary    = "Print formatted text to stdout or a FILE*: std::format, then write."
+aliases    = ["println"]
+tags       = ["printf", "output", "print line", "console", "stdout", "write", "echo"]
+url        = "io/print"
+verified   = 2026-12-11
+see_also   = ["format", "cout"]
+
+[[signature]]
+text = "print(fmt, args...)"
+note = "to stdout"
+
+[[signature]]
+text = "println(fmt, args...)"
+note = "adds a newline"
+
+[[signature]]
+text = "print(stderr, fmt, args...)"
+note = "any FILE*"
+
+[[example]]
+code    = "std::print(\"{} + {} = {}\\n\", a, b, a + b);"
+comment = "like printf"
+
+[[example]]
+code    = "std::println(\"done\");"
+comment = "with newline"
+
+[[example]]
+code    = "std::println(stderr, \"error: {}\", a);"
+comment = "to stderr"
+
+[[gotcha]]
+level = "warn"
+text  = "to print to a std::ostream use std::print(os, ...) from <ostream>"
+
+[[gotcha]]
+level = "warn"
+text  = "fmt must be a constant, like std::format's"
+
+[test]
+includes = ["cstdio", "print"]
+prelude  = "int a = 1, b = 2;"
+
+[[test.skip]]
+compiler = "gcc"
+reason   = "libstdc++ 13 in CI has no <print>"
+
+[[test.skip]]
+compiler = "clang"
+reason   = "libstdc++ 13 in CI has no <print>"
+
+[page]
+description = """
+(1) formats args into fmt like std::format and writes the text to
+stdout, (2) to stream. println (3-4) adds a newline; (5-6) print only
+a newline. With a UTF-8 literal encoding it takes the Unicode path,
+so text shows correctly on a Windows console too."""
+returns     = ["nothing"]
+throws      = ["std::system_error if the write fails; std::bad_alloc; formatters"]
+
+[[page.param]]
+name = "stream"
+text = "(2, 4, 6) the FILE* to write to"
+
+[[page.param]]
+name = "fmt, args"
+text = "as for std::format"
+
+[[page.history]]
+std  = "C++26"
+text = "println() with no arguments (5-6)"
+
+[program]
+code   = """
+#include <print>
+
+int main() {
+    int a = 2, b = 3;
+    std::print("{} + {} = ", a, b);
+    std::println("{}", a + b);
+    std::println("{:*^9}", "mid");
+}"""
+output = """
+2 + 3 = 5
+***mid***
+"""

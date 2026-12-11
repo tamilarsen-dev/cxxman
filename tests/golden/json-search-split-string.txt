@@ -14,9 +14,23 @@ exit 0
     },
     {
       "target": "card",
+      "name": "getline",
+      "header": "string",
+      "summary": "Read one line, or up to a delimiter, from a stream into a string.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "string",
       "header": "string",
       "summary": "Owning, growable sequence of char, always '\\0'-terminated.",
+      "headers": 1
+    },
+    {
+      "target": "card",
+      "name": "to_string",
+      "header": "string",
+      "summary": "Convert a number to a std::string, in decimal.",
       "headers": 1
     },
     {
@@ -56,24 +70,10 @@ exit 0
     },
     {
       "target": "card",
-      "name": "reverse",
-      "header": "algorithm",
-      "summary": "Reverse the order of a range, in place.",
+      "name": "stoi",
+      "header": "string",
+      "summary": "Parse a number from a std::string. Throws on bad input.",
       "headers": 1
-    },
-    {
-      "target": "recipe",
-      "name": "read-file",
-      "header": null,
-      "summary": "Load a file's contents into one std::string.",
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "to_string",
-      "header": "stacktrace",
-      "summary": null,
-      "headers": 2
     }
   ]
 }

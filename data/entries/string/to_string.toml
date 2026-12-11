@@ -1,0 +1,69 @@
+id         = "to_string"
+name       = "std::to_string"
+kind       = "function"
+header     = "string"
+since      = "C++11"
+summary    = "Convert a number to a std::string, in decimal."
+tags       = ["int to string", "number to string", "itoa", "str", "tostring", "stringify", "convert"]
+url        = "string/basic_string/to_string"
+verified   = 2026-12-11
+see_also   = ["format", "to_chars", "stoi"]
+
+[[signature]]
+text = "to_string(value) -> string"
+note = "int, long, unsigned, double, ..."
+
+[[example]]
+code    = "std::string s = std::to_string(42);"
+comment = "\"42\""
+
+[[example]]
+code    = "std::string msg = \"n = \" + std::to_string(n);"
+comment = "build text"
+
+[[example]]
+code    = "std::string d = std::to_string(0.1);"
+comment = "\"0.100000\""
+
+[[gotcha]]
+level = "warn"
+text  = "doubles print as %f before C++26: 1e-9 gives \"0.000000\"; use format"
+
+[[gotcha]]
+level = "warn"
+text  = "decimal only: for hex, padding or precision use std::format"
+
+[test]
+includes = ["string"]
+prelude  = "int n = 7;"
+
+[page]
+description = """
+(1-6) write an integer in decimal, with a minus sign if negative.
+(7-9) write a floating-point value as printf's %f did: six digits
+after the point. Since C++26 all of them format like std::format("{}"),
+which gives the shortest text that reads back as the same value."""
+returns     = ["the number as a new std::string"]
+throws      = ["std::bad_alloc if the string cannot be allocated"]
+notes       = ["The float overloads read the C locale; the integer ones usually not"]
+
+[[page.param]]
+name = "value"
+text = "the number to convert"
+
+[[page.history]]
+std  = "C++26"
+text = "formats like std::format(\"{}\"): shortest round-trip floats"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = std::to_string(42) + "/" + std::to_string(-7);
+    std::cout << s << ' ' << std::to_string(1u) << '\\n';
+}"""
+output = """
+42/-7 1
+"""

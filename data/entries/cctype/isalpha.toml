@@ -1,0 +1,78 @@
+id         = "isalpha"
+name       = "std::isalpha"
+kind       = "function"
+header     = "cctype"
+since      = "C++98"
+summary    = "Test one char: letter, digit, space, and so on. Pass an unsigned char."
+aliases    = ["isdigit", "isspace", "isalnum", "isupper", "islower", "ispunct", "isxdigit"]
+tags       = ["is letter", "is digit", "is number", "is whitespace", "char class", "classify", "alphanumeric"]
+url        = "string/byte/isalpha"
+verified   = 2026-12-11
+see_also   = ["toupper", "count", "find"]
+
+[[signature]]
+text = "isalpha(ch) -> int"
+note = "nonzero if true; same shape for all"
+
+[[signature]]
+text = "isdigit, isspace, isalnum, isupper, ..."
+note = "ch: an unsigned char value or EOF"
+
+[[example]]
+code    = "bool letter = std::isalpha(u) != 0;"
+comment = "a-z, A-Z"
+
+[[example]]
+code    = "bool ws = std::isspace(u) != 0;"
+comment = "' ', \\\\t, \\\\n, ..."
+
+[[example]]
+code    = "bool dig = std::isdigit(static_cast<unsigned char>(c)) != 0;"
+comment = "from a char"
+
+[[gotcha]]
+level = "ub"
+text  = "a negative char (UTF-8, Latin-1) is undefined: cast to unsigned char"
+
+[[gotcha]]
+level = "warn"
+text  = "true is any nonzero int, not 1: test it, never compare with 1"
+
+[test]
+includes = ["cctype"]
+prelude  = """
+unsigned char u = 'x';
+char c = '7';"""
+
+[page]
+description = """
+Each returns nonzero if ch is in its class in the current C locale
+(by default ASCII): (1) letters, (2) 0-9, (3) whitespace (space, \\t,
+\\n, \\v, \\f, \\r), (4) letters or digits, (5-6) upper or lower case,
+(7) punctuation, (8) hex digits."""
+returns     = ["nonzero if ch is in the class, else 0"]
+throws      = ["none"]
+requires    = ["ch is EOF or a value of unsigned char"]
+
+[[page.param]]
+name = "ch"
+text = "the character, as an unsigned char value"
+
+[program]
+code   = """
+#include <cctype>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "a1 B2!";
+    int letters = 0, digits = 0;
+    for (unsigned char c : s) {
+        if (std::isalpha(c)) ++letters;
+        if (std::isdigit(c)) ++digits;
+    }
+    std::cout << letters << ' ' << digits << '\\n';
+}"""
+output = """
+2 2
+"""

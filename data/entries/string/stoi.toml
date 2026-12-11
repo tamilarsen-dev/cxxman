@@ -1,0 +1,93 @@
+id         = "stoi"
+name       = "std::stoi"
+kind       = "function"
+header     = "string"
+since      = "C++11"
+summary    = "Parse a number from a std::string. Throws on bad input."
+aliases    = ["stol", "stoll", "stoul", "stoull", "stof", "stod", "stold"]
+tags       = ["string to int", "parse int", "atoi", "parseInt", "string to number", "str to double", "convert"]
+url        = "string/basic_string/stol"
+verified   = 2026-12-11
+see_also   = ["from_chars", "to_string", "getline"]
+
+[[signature]]
+text = "stoi(s, pos = nullptr, base = 10) -> int"
+note = "also stol, stoll, stoul, stoull"
+
+[[signature]]
+text = "stod(s, pos = nullptr) -> double"
+note = "also stof, stold"
+
+[[example]]
+code    = "int n = std::stoi(\"42\");"
+comment = "42"
+
+[[example]]
+code    = "long x = std::stol(\"ff\", nullptr, 16);"
+comment = "hex"
+
+[[example]]
+code    = "double d = std::stod(s, &used);"
+comment = "used: chars read"
+
+[[gotcha]]
+level = "warn"
+text  = "\"12abc\" gives 12: check pos == s.size() to reject trailing junk"
+
+[[gotcha]]
+level = "warn"
+text  = "it throws invalid_argument or out_of_range: catch, or use from_chars"
+
+[[gotcha]]
+level = "warn"
+text  = "stoul(\"-1\") gives the largest unsigned long, not an error"
+
+[test]
+includes = ["cstddef", "string"]
+prelude  = """
+std::string s = "2.5kg";
+std::size_t used = 0;"""
+
+[page]
+description = """
+Skips leading whitespace, then reads as many characters as form a
+number: an integer in base, or a decimal or hex float for stof, stod
+and stold. If pos is not null, it gets how many characters were used.
+They call strtol, strtoul, strtod and their siblings."""
+returns     = ["the number read"]
+throws      = ["std::invalid_argument if nothing parses; std::out_of_range if too big"]
+
+[[page.param]]
+name = "s"
+text = "the string to parse"
+
+[[page.param]]
+name = "pos"
+text = "out: the index of the first unused character; may be null"
+
+[[page.param]]
+name = "base"
+text = "2 to 36, or 0 to detect 0x (hex) and 0 (octal)"
+
+[program]
+code   = """
+#include <cstddef>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    std::size_t pos = 0;
+    int n = std::stoi("  42px", &pos);
+    std::cout << n << ' ' << pos << ' ';
+    std::cout << std::stoi("ff", nullptr, 16) << '\\n';
+    try {
+        n = std::stoi("px");
+    } catch (const std::invalid_argument&) {
+        std::cout << "invalid_argument\\n";
+    }
+}"""
+output = """
+42 4 255
+invalid_argument
+"""

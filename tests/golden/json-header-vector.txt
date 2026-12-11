@@ -69,7 +69,7 @@ exit 0
     },
     {
       "name": "swap",
-      "card": false,
+      "card": true,
       "kind": "function",
       "since": "C++98"
     },

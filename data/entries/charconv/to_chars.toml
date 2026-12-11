@@ -1,0 +1,82 @@
+id         = "to_chars"
+name       = "std::to_chars"
+kind       = "function"
+header     = "charconv"
+since      = "C++17"
+badges     = ["constexpr C++23"]
+summary    = "Write a number into a char buffer: no allocation, no locale."
+tags       = ["int to string", "itoa", "number to text", "fast format", "hex", "shortest float"]
+url        = "utility/to_chars"
+verified   = 2026-12-11
+see_also   = ["from_chars", "to_string", "format"]
+
+[[signature]]
+text = "to_chars(first, last, value, base = 10) -> {ptr, ec}"
+note = "ptr: past the last written"
+
+[[signature]]
+text = "to_chars(first, last, d, fmt, precision) -> {ptr, ec}"
+note = "floating point; shortest if no fmt"
+
+[[example]]
+code    = "auto r = std::to_chars(buf, buf + sizeof buf, 255, 16);"
+comment = "\"ff\""
+
+[[example]]
+code    = "std::string_view text(buf, r.ptr - buf);"
+comment = "the result"
+
+[[gotcha]]
+level = "warn"
+text  = "no '\\\\0' is written: the text ends at r.ptr"
+
+[[gotcha]]
+level = "warn"
+text  = "a short buffer gives errc::value_too_large and garbage in it"
+
+[test]
+chain    = true
+includes = ["charconv", "string_view"]
+prelude  = "char buf[16];"
+
+[page]
+description = """
+Writes value into [first, last): an integer in base (1), or a floating
+point value (3-5) in the shortest form that reads back the same, or in
+fmt and precision. Only the digits are written, no null. (2) deletes
+bool: cast it to int for "0" or "1"."""
+returns     = ["to_chars_result {ptr, ec}: past the last written, or value_too_large"]
+throws      = ["none"]
+
+[[page.param]]
+name = "first, last"
+text = "the buffer to write into"
+
+[[page.param]]
+name = "base"
+text = "2 to 36; digits above 9 are lowercase letters"
+
+[[page.param]]
+name = "fmt, precision"
+text = "chars_format scientific, fixed, hex or general; digits"
+
+[[page.history]]
+std  = "C++23"
+text = "constexpr for integers (1)"
+
+[program]
+code   = """
+#include <charconv>
+#include <iostream>
+#include <string_view>
+
+int main() {
+    char buf[16];
+    auto r = std::to_chars(buf, buf + sizeof buf, 255, 16);
+    std::cout << std::string_view(buf, r.ptr - buf) << ' ';
+    r = std::to_chars(buf, buf + sizeof buf, 0.1);
+    std::cout << std::string_view(buf, r.ptr - buf) << '\\n';
+}"""
+output = """
+ff 0.1
+"""

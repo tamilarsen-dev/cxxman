@@ -106,7 +106,7 @@ const std::vector<Case> cases = {
     // Known names without a card.
     {"index-istringstream", {"istringstream"}, {80}},
     {"index-erase", {"erase"}, {60, 80}},
-    {"index-swap", {"swap"}, {100}},
+    {"index-from_stream", {"chrono::from_stream"}, {100}},
     // A bare member of one class; a miss; an ambiguity (fixture).
     {"member-push_back", {"push_back"}, {80}},
     {"miss-srot", {"srot"}, {80}},

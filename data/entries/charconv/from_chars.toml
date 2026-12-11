@@ -1,0 +1,94 @@
+id         = "from_chars"
+name       = "std::from_chars"
+kind       = "function"
+header     = "charconv"
+since      = "C++17"
+badges     = ["constexpr C++23"]
+summary    = "Parse a number from chars: no throw, no locale, no allocation."
+tags       = ["parse int", "string to int", "fast parse", "atoi", "strtol", "string to number", "no exceptions"]
+url        = "utility/from_chars"
+verified   = 2026-12-11
+see_also   = ["to_chars", "stoi"]
+
+[[signature]]
+text = "from_chars(first, last, value, base = 10) -> {ptr, ec}"
+note = "value is set only on success"
+
+[[signature]]
+text = "from_chars(first, last, d, fmt = general) -> {ptr, ec}"
+note = "floating point"
+
+[[example]]
+code    = "auto r = std::from_chars(s.data(), s.data() + s.size(), n);"
+comment = "parse an int"
+
+[[example]]
+code    = "if (r.ec == std::errc{}) use(n);"
+comment = "check success"
+
+[[example]]
+code    = "bool all = r.ptr == s.data() + s.size();"
+comment = "nothing left?"
+
+[[gotcha]]
+level = "warn"
+text  = "no leading whitespace and no '+' sign: trim the input first"
+
+[[gotcha]]
+level = "warn"
+text  = "\"12abc\" succeeds with 12: compare r.ptr with the end to reject it"
+
+[test]
+chain    = true
+includes = ["charconv", "string_view", "system_error"]
+global   = "void use(int) {}"
+prelude  = """
+std::string_view s = "42";
+int n = 0;"""
+
+[page]
+description = """
+Parses [first, last) as an integer in base (1) or a floating-point
+number in fmt (2), with the C locale's syntax but no whitespace and no
+plus sign. On success it sets value and ptr points past the number;
+otherwise value is unchanged and ec is invalid_argument or
+result_out_of_range."""
+returns     = ["from_chars_result {ptr, ec}: where parsing stopped, and the error"]
+throws      = ["none"]
+
+[[page.param]]
+name = "first, last"
+text = "the characters; need not end with a null"
+
+[[page.param]]
+name = "value"
+text = "written only on success"
+
+[[page.param]]
+name = "base"
+text = "2 to 36; no 0x prefix is accepted"
+
+[[page.history]]
+std  = "C++23"
+text = "constexpr for integers (1)"
+
+[[page.history]]
+std  = "C++26"
+text = "the result converts to bool: true on success"
+
+[program]
+code   = """
+#include <charconv>
+#include <iostream>
+#include <string_view>
+#include <system_error>
+
+int main() {
+    std::string_view s = "1234abc";
+    int n = 0;
+    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), n);
+    std::cout << n << ' ' << (ec == std::errc{}) << ' ' << ptr << '\\n';
+}"""
+output = """
+1234 1 abc
+"""

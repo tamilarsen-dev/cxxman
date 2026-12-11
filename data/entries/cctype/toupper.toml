@@ -1,0 +1,75 @@
+id         = "toupper"
+name       = "std::toupper"
+kind       = "function"
+header     = "cctype"
+since      = "C++98"
+summary    = "Convert one char to upper (tolower: lower) case. Pass an unsigned char."
+aliases    = ["tolower"]
+tags       = ["uppercase", "lowercase", "upper case", "lower case", "case convert", "capitalize"]
+url        = "string/byte/toupper"
+verified   = 2026-12-11
+see_also   = ["isalpha", "transform"]
+
+[[signature]]
+text = "toupper(ch) -> int"
+note = "ch: an unsigned char value or EOF"
+
+[[signature]]
+text = "tolower(ch) -> int"
+
+[[example]]
+code    = "int u = std::toupper(static_cast<unsigned char>(c));"
+comment = "one char"
+
+[[example]]
+code    = "char l = static_cast<char>(std::tolower('Q'));"
+comment = "'q'"
+
+[[gotcha]]
+level = "ub"
+text  = "a negative char (UTF-8, Latin-1) is undefined: cast to unsigned char"
+
+[[gotcha]]
+level = "warn"
+text  = "it returns int: cast back to char before putting it in a string"
+
+[[gotcha]]
+level = "warn"
+text  = "one byte at a time, C locale: no UTF-8 or Unicode case rules"
+
+[test]
+includes = ["cctype"]
+prelude  = "char c = 'a';"
+
+[page]
+description = """
+(1) toupper returns the uppercase form of ch if it is a lowercase
+letter in the current C locale (by default only a-z), else ch
+unchanged. (2) tolower does the opposite. To change a whole string,
+loop over it, casting each char to unsigned char."""
+returns     = ["the converted character as int, or ch unchanged"]
+throws      = ["none"]
+requires    = ["ch is EOF or a value of unsigned char"]
+notes       = ["<locale> has toupper(c, loc) for a given std::locale"]
+
+[[page.param]]
+name = "ch"
+text = "the character, as an unsigned char value"
+
+[program]
+code   = """
+#include <cctype>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "Hello, World 42";
+    for (char& c : s) {
+        unsigned char u = static_cast<unsigned char>(c);
+        c = static_cast<char>(std::toupper(u));
+    }
+    std::cout << s << '\\n';
+}"""
+output = """
+HELLO, WORLD 42
+"""

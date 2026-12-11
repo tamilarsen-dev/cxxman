@@ -1,0 +1,82 @@
+id         = "getline"
+name       = "std::getline"
+kind       = "function"
+header     = "string"
+since      = "C++98"
+summary    = "Read one line, or up to a delimiter, from a stream into a string."
+tags       = ["read line", "readline", "input line", "read file", "split", "csv", "read until"]
+url        = "string/basic_string/getline"
+verified   = 2026-12-11
+see_also   = ["stoi", "string"]
+
+[[signature]]
+text = "getline(in, str, delim = '\\\\n') -> in"
+note = "delim is read but not stored"
+
+[[example]]
+code    = "while (std::getline(in, line)) use(line);"
+comment = "every line"
+
+[[example]]
+code    = "std::getline(row, cell, ',');"
+comment = "up to a comma"
+
+[[example]]
+code    = "std::getline(std::cin >> std::ws, name);"
+comment = "after cin >> n"
+
+[[gotcha]]
+level = "warn"
+text  = "after std::cin >> n the newline is left: getline reads \"\"; use std::ws"
+
+[[gotcha]]
+level = "warn"
+text  = "a CRLF file read on Linux keeps the '\\\\r' at the end of each line"
+
+[test]
+includes = ["iostream", "sstream", "string"]
+global   = "void use(const std::string&) {}"
+prelude  = """
+std::istringstream in("a\\\\nb"), row("x,y");
+std::string line, cell, name;"""
+
+[page]
+description = """
+(1-2) clear str, then read characters into it until delim, which is
+read and dropped, or the end of input. (3-4) stop at '\\n'. If nothing
+at all was read it sets failbit, so while (getline(...)) ends at the
+end of input. The overloads differ only in taking in by & or &&."""
+returns     = ["in; it tests false once a read failed"]
+throws      = ["std::ios_base::failure only if in.exceptions() asks for it"]
+
+[[page.param]]
+name = "in"
+text = "the input stream"
+
+[[page.param]]
+name = "str"
+text = "cleared, then filled with the line"
+
+[[page.param]]
+name = "delim"
+text = "where to stop; '\\n' by default"
+
+[[page.history]]
+std  = "C++11"
+text = "overloads for an rvalue stream (2, 4)"
+
+[program]
+code   = """
+#include <iostream>
+#include <sstream>
+#include <string>
+
+int main() {
+    std::istringstream in("one two\\nthree\\n");
+    std::string line;
+    while (std::getline(in, line)) std::cout << '[' << line << ']';
+    std::cout << '\\n';
+}"""
+output = """
+[one two][three]
+"""

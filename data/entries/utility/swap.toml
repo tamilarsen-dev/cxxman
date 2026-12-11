@@ -1,0 +1,83 @@
+id         = "swap"
+name       = "std::swap"
+kind       = "function"
+header     = "utility"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Exchange the values of two objects, by moves when it can."
+tags       = ["exchange", "swap values", "trade", "switch two", "copy and swap"]
+url        = "algorithm/swap"
+verified   = 2026-12-11
+see_also   = ["move", "iter_swap", "exchange"]
+
+[[signature]]
+text = "std::swap(a, b)"
+
+[[signature]]
+text = "using std::swap; swap(a, b);"
+note = "generic code: finds a type's own swap"
+
+[[example]]
+code    = "std::swap(a, b);"
+comment = "a <-> b"
+
+[[example]]
+code    = "std::swap(v[0], v.back());"
+comment = "two elements"
+
+[[example]]
+code    = "using std::swap; swap(x, y);"
+comment = "in templates"
+
+[[gotcha]]
+level = "warn"
+text  = "in templates write using std::swap; swap(a, b) so a custom swap is used"
+
+[[gotcha]]
+level = "perf"
+text  = "containers swap in O(1), but std::array swaps every element"
+
+[test]
+includes = ["string", "utility", "vector"]
+prelude  = """
+int a = 1, b = 2;
+std::vector<int> v{1, 2, 3};
+std::string x = "x", y = "y";"""
+
+[page]
+description = """
+(1) exchanges a and b with one move construction and two move
+assignments. (2) swaps two arrays element by element. (3-4) swap two
+pairs. Containers, strings and smart pointers have their own swap
+that only exchanges internal pointers."""
+returns     = ["nothing"]
+throws      = ["what T's move throws; noexcept when T's moves are"]
+
+[[page.param]]
+name = "a, b"
+text = "two objects of one type that can be moved"
+
+[[page.history]]
+std  = "C++11"
+text = "moved from <algorithm> to <utility>; uses moves"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <utility>
+
+int main() {
+    std::string a = "left", b = "right";
+    std::swap(a, b);
+    int x[2] = {1, 2}, y[2] = {3, 4};
+    std::swap(x, y);
+    std::cout << a << ' ' << b << ' ' << x[0] << y[0] << '\\n';
+}"""
+output = """
+right left 31
+"""

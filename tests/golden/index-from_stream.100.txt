@@ -1,0 +1,13 @@
+$ cxxman chrono::from_stream --width 100 --color never
+exit 0
+std::chrono::from_stream  in 13 places
+No card yet. Full reference:
+  <chrono>  https://en.cppreference.com/cpp/chrono/day/from_stream
+  <chrono>  https://en.cppreference.com/cpp/chrono/file_clock/from_stream
+  <chrono>  https://en.cppreference.com/cpp/chrono/gps_clock/from_stream
+  <chrono>  https://en.cppreference.com/cpp/chrono/local_t/from_stream
+  <chrono>  https://en.cppreference.com/cpp/chrono/month/from_stream
+  <chrono>  https://en.cppreference.com/cpp/chrono/month_day/from_stream
+  <chrono>  https://en.cppreference.com/cpp/chrono/system_clock/from_stream
+  <chrono>  https://en.cppreference.com/cpp/chrono/tai_clock/from_stream
+  … 5 more

@@ -17,8 +17,12 @@ Each with its man-style page and a program built and run in CI.
   `ranges::` and sibling names as aliases)
 - `<any>`: any (+ any_cast, make_any)
 - `<array>`: array
+- `<cctype>`: toupper (+ tolower), isalpha (+ isdigit, isspace, isalnum,
+  isupper, islower, ispunct, isxdigit)
+- `<charconv>`: from_chars, to_chars
 - `<deque>`: deque
 - `<expected>`: expected
+- `<format>`: format (+ format_to, format_to_n, vformat)
 - `<functional>`: function
 - `<list>`: list
 - `<map>`: map, map::operator[], map::find, map::insert, map::try_emplace,
@@ -27,14 +31,16 @@ Each with its man-style page and a program built and run in CI.
   make_shared
 - `<numeric>`: accumulate, reduce (+ transform_reduce), iota,
   partial_sum, gcd (+ lcm)
+- `<print>`: print (+ println)
 - `<set>`: set
 - `<span>`: span
-- `<string>`: string, string::find, string::substr
+- `<string>`: string, string::find, string::substr, to_string, stoi (+ stol,
+  stod, …), getline
 - `<string_view>`: string_view
 - `<tuple>`: tuple
 - `<unordered_map>`: unordered_map
 - `<unordered_set>`: unordered_set
-- `<utility>`: pair, move, forward
+- `<utility>`: pair, move, forward, swap
 - `<variant>`: variant (+ visit, holds_alternative, get_if)
 - `<vector>`: vector::push_back, vector::emplace_back, vector::reserve,
   vector::insert, vector::resize
