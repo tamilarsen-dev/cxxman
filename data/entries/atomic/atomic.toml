@@ -1,0 +1,100 @@
+id         = "atomic"
+name       = "std::atomic"
+kind       = "class"
+header     = "atomic"
+since      = "C++11"
+summary    = "A value that threads can read and change without a data race."
+tags       = ["atomic counter", "lock free", "thread safe counter", "cas", "compare and swap", "memory order"]
+url        = "atomic/atomic"
+verified   = 2026-12-11
+see_also   = ["mutex", "thread", "shared_ptr"]
+
+[[signature]]
+text = "atomic<T>"
+note = "T trivially copyable"
+
+[[member_group]]
+title   = "Access"
+members = ["load", "store", "exchange", "operator="]
+
+[[member_group]]
+title   = "Arithmetic"
+members = ["fetch_add", "fetch_sub", "operator++", "operator+="]
+
+[[member_group]]
+title   = "Compare and swap"
+members = ["compare_exchange_weak", "compare_exchange_strong"]
+
+[[member_group]]
+title   = "Wait"
+members = ["wait", "notify_one", "notify_all"]
+since   = "C++20"
+
+[[example]]
+code    = "std::atomic<int> hits{0};"
+comment = "shared counter"
+
+[[example]]
+code    = "++hits;"
+comment = "one atomic step"
+
+[[example]]
+code    = "int seen = hits.load();"
+comment = "read"
+
+[[gotcha]]
+level = "warn"
+text  = "x = x + 1 is a load and a store: use ++x or fetch_add"
+
+[[gotcha]]
+level = "warn"
+text  = "two atomics do not change together: use a mutex to keep both in sync"
+
+[[gotcha]]
+level = "perf"
+text  = "a big T may use a hidden lock: check is_lock_free()"
+
+[test]
+chain    = true
+includes = ["atomic"]
+
+[page]
+description = """
+Each operation on an atomic<T> is indivisible, so threads may share it
+without a mutex. Operations are sequentially consistent unless given a
+std::memory_order. The integer and pointer forms add fetch_add and the
+other arithmetic; C++20 adds wait and notify."""
+notes       = ["Not copyable or movable; it is constructed from a T"]
+
+[[page.history]]
+std  = "C++17"
+text = "is_always_lock_free"
+
+[[page.history]]
+std  = "C++20"
+text = "wait and notify; float arithmetic; atomic<shared_ptr>"
+
+[[page.history]]
+std  = "C++26"
+text = "fetch_max and fetch_min"
+
+[program]
+code   = """
+#include <atomic>
+#include <iostream>
+#include <thread>
+#include <vector>
+
+int main() {
+    std::atomic<long> count{0};
+    std::vector<std::thread> ts;
+    for (int i = 0; i < 4; ++i)
+        ts.emplace_back([&] {
+            for (int k = 0; k < 1000; ++k) ++count;
+        });
+    for (auto& t : ts) t.join();
+    std::cout << count << '\\n';
+}"""
+output = """
+4000
+"""

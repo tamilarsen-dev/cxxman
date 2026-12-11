@@ -1,0 +1,80 @@
+id         = "async"
+name       = "std::async"
+kind       = "function"
+header     = "future"
+since      = "C++11"
+summary    = "Run a function, maybe on another thread; get a future for its result."
+tags       = ["background task", "run in parallel", "promise", "task", "await", "concurrent", "spawn"]
+url        = "thread/async"
+verified   = 2026-12-11
+see_also   = ["future", "thread", "jthread"]
+
+[[signature]]
+text = "async(f, args...) -> future<R>"
+note = "now or deferred: unspecified"
+
+[[signature]]
+text = "async(std::launch::async, f, args...)"
+note = "always on a new thread"
+
+[[example]]
+code    = "auto fut = std::async(std::launch::async, work, 21);"
+comment = "start now"
+
+[[example]]
+code    = "int r = fut.get();"
+comment = "wait for the result"
+
+[[gotcha]]
+level = "warn"
+text  = "without launch::async it may run lazily inside get(): pass it"
+
+[[gotcha]]
+level = "perf"
+text  = "a dropped future blocks in its destructor: std::async(f); waits there"
+
+[[gotcha]]
+level = "warn"
+text  = "get() works once, and rethrows any exception f threw"
+
+[test]
+chain    = true
+includes = ["future"]
+global   = "int work(int x) { return 2 * x; }"
+
+[page]
+description = """
+(1) runs f(args...) either on a new thread (launch::async) or lazily
+at the first wait (launch::deferred); which one is unspecified. (2)
+picks with policy. The future gives f's result or rethrows its
+exception. A future from async waits in its destructor for the task."""
+returns     = ["a future that will hold f's result"]
+throws      = ["std::system_error if no thread can be started; std::bad_alloc"]
+
+[[page.param]]
+name = "policy"
+text = "launch::async, launch::deferred, or both (the default)"
+
+[[page.param]]
+name = "f, args"
+text = "the callable and its arguments; both are copied"
+
+[program]
+code   = """
+#include <future>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+int main() {
+    std::vector<int> v(1000, 1);
+    auto mid = v.begin() + 500;
+    auto left = std::async(std::launch::async, [&] {
+        return std::accumulate(v.begin(), mid, 0);
+    });
+    int right = std::accumulate(mid, v.end(), 0);
+    std::cout << left.get() + right << '\\n';
+}"""
+output = """
+1000
+"""

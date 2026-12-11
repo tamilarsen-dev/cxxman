@@ -1,0 +1,93 @@
+id         = "unique_lock"
+name       = "std::unique_lock"
+kind       = "class"
+header     = "mutex"
+since      = "C++11"
+summary    = "A movable lock that can unlock early, relock or defer. wait() needs it."
+tags       = ["lock", "deferred lock", "try lock", "movable lock", "condition variable lock", "unlock early"]
+url        = "thread/unique_lock"
+verified   = 2026-12-11
+see_also   = ["lock_guard", "condition_variable", "mutex"]
+
+[[signature]]
+text = "unique_lock lk(m);"
+note = "locked"
+
+[[signature]]
+text = "unique_lock lk(m, std::defer_lock);"
+note = "not locked yet; also try_to_lock"
+
+[[member_group]]
+title   = "Lock"
+members = ["lock", "try_lock", "unlock", "try_lock_for"]
+
+[[member_group]]
+title   = "Query"
+members = ["owns_lock", "operator bool", "mutex"]
+
+[[member_group]]
+title   = "Modify"
+members = ["release", "swap"]
+
+[[example]]
+code    = "std::unique_lock lk(m);"
+comment = "locked"
+
+[[example]]
+code    = "lk.unlock();"
+comment = "release early"
+
+[[example]]
+code    = "cv.wait(lk, [&] { return ready; });"
+comment = "for a condition_variable"
+
+[[gotcha]]
+level = "warn"
+text  = "lock() when it already owns the lock throws std::system_error"
+
+[[gotcha]]
+level = "warn"
+text  = "release() drops ownership without unlocking: the mutex stays locked"
+
+[[gotcha]]
+level = "perf"
+text  = "it is heavier than lock_guard: use it only to unlock, defer or wait"
+
+[test]
+chain    = true
+includes = ["condition_variable", "mutex"]
+prelude  = """
+std::mutex m;
+std::condition_variable cv;
+bool ready = true;"""
+
+[page]
+description = """
+Owns a lock on a mutex, or nothing. Unlike lock_guard it can start
+unlocked (defer_lock), try (try_to_lock), adopt, unlock and relock,
+and move to another scope. Its destructor unlocks only if it owns the
+lock. condition_variable::wait takes a unique_lock<mutex>."""
+notes       = ["lock() throws system_error if there is no mutex or it is owned"]
+
+[[page.history]]
+std  = "C++17"
+text = "class template argument deduction: unique_lock lk(m)"
+
+[program]
+code   = """
+#include <iostream>
+#include <mutex>
+
+int main() {
+    std::mutex m;
+    std::unique_lock lk(m, std::defer_lock);
+    std::cout << lk.owns_lock();
+    lk.lock();
+    std::cout << lk.owns_lock();
+    lk.unlock();
+    std::cout << lk.owns_lock() << m.try_lock() << '\\n';
+    m.unlock();
+}"""
+output = """
+0101
+"""

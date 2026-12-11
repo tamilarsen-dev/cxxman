@@ -1,0 +1,75 @@
+id         = "lock_guard"
+name       = "std::lock_guard"
+kind       = "class"
+header     = "mutex"
+since      = "C++11"
+summary    = "Lock a mutex for the rest of the scope; unlock on every exit."
+tags       = ["raii lock", "scoped lock", "auto unlock", "lock mutex", "critical section", "synchronized"]
+url        = "thread/lock_guard"
+verified   = 2026-12-11
+see_also   = ["scoped_lock", "unique_lock", "mutex"]
+
+[[signature]]
+text = "lock_guard lock(m);"
+note = "C++17 deduces the mutex type"
+
+[[signature]]
+text = "lock_guard lock(m, std::adopt_lock);"
+note = "m is already locked"
+
+[[member_group]]
+title   = "Members"
+members = ["(constructor)", "(destructor)", "mutex_type"]
+
+[[example]]
+code    = "std::lock_guard lock(m);"
+comment = "C++17"
+
+[[example]]
+code    = "std::lock_guard<std::mutex> lock(m);"
+comment = "C++11 spelling"
+
+[[gotcha]]
+level = "warn"
+text  = "an unnamed std::lock_guard{m}; unlocks at once: give it a name"
+
+[[gotcha]]
+level = "warn"
+text  = "no early unlock and no moving: use unique_lock for those"
+
+[test]
+includes = ["mutex"]
+prelude  = "std::mutex m;"
+
+[page]
+description = """
+Locks m in its constructor and unlocks it in its destructor, so the
+mutex is released on return, break or exception. With adopt_lock it
+takes over a mutex the thread already locked. It is neither copyable
+nor movable. For two or more mutexes use scoped_lock."""
+
+[[page.history]]
+std  = "C++17"
+text = "class template argument deduction: lock_guard lock(m)"
+
+[program]
+code   = """
+#include <iostream>
+#include <mutex>
+#include <stdexcept>
+
+std::mutex m;
+
+void risky() {
+    std::lock_guard lock(m);
+    throw std::runtime_error("boom");
+}
+
+int main() {
+    try { risky(); } catch (const std::exception&) {}
+    std::cout << "unlocked after throw: " << m.try_lock() << '\\n';
+    m.unlock();
+}"""
+output = """
+unlocked after throw: 1
+"""

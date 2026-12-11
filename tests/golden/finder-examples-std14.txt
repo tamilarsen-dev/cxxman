@@ -1,10 +1,10 @@
- cxxman ❯ unique                                                                 C++14 · 11 / 2,611
+ cxxman ❯ unique                                                                 C++14 · 11 / 2,608
  [All]  Names  Headers  Recipes  Compares                                           sort: relevance
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌unique                <algorithm> │ std::unique  <algorithm>           C++98 · ⚑ constexpr C++20 │
 │ unique_ptr            <memory>    │                                                              │
-│ unique_copy           <algorithm> │   // drop adjacent dups                                      │
-│ unique_lock           <mutex>     │   v.erase(std::unique(v.begin(), v.end()), v.end());         │
+│ unique_lock           <mutex>     │   // drop adjacent dups                                      │
+│ unique_copy           <algorithm> │   v.erase(std::unique(v.begin(), v.end()), v.end());         │
 │ ranges::unique_copy   <algorithm> │   // drop all dups                                           │
 │ hash<std::unique_pt…  <memory>    │   std::sort(v.begin(), v.end());                             │
 │ make_unique           <memory>    │   v.erase(std::unique(v.begin(), v.end()), v.end());         │

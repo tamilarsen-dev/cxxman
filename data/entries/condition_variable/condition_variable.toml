@@ -1,0 +1,99 @@
+id         = "condition_variable"
+name       = "std::condition_variable"
+kind       = "class"
+header     = "condition_variable"
+since      = "C++11"
+summary    = "Let threads sleep until another thread signals a condition holds."
+aliases    = ["condition_variable_any"]
+tags       = ["wait", "notify", "signal", "producer consumer", "event", "cond var", "blocking queue"]
+url        = "thread/condition_variable"
+verified   = 2026-12-11
+see_also   = ["unique_lock", "mutex", "jthread"]
+
+[[signature]]
+text = "cv.wait(lk, pred)"
+note = "lk: a unique_lock; pred rechecked"
+
+[[signature]]
+text = "cv.notify_one(), cv.notify_all()"
+
+[[member_group]]
+title   = "Wait"
+members = ["wait", "wait_for", "wait_until"]
+
+[[member_group]]
+title   = "Notify"
+members = ["notify_one", "notify_all"]
+
+[[example]]
+code    = "cv.wait(lk, [&] { return ready; });"
+comment = "sleep until ready"
+
+[[example]]
+code    = """
+{ std::lock_guard g(m); ready = true; }
+cv.notify_one();"""
+comment = "signal"
+
+[[example]]
+code    = "bool ok = cv.wait_for(lk, 100ms, [&] { return ready; });"
+comment = "with a timeout"
+
+[[gotcha]]
+level = "warn"
+text  = "wait without a predicate wakes spuriously and misses early notifies"
+
+[[gotcha]]
+level = "warn"
+text  = "change the condition while holding the mutex, or a waiter misses it"
+
+[[gotcha]]
+level = "perf"
+text  = "notify after unlocking: else the woken thread blocks on the mutex"
+
+[test]
+includes = ["chrono", "condition_variable", "mutex"]
+prelude  = """
+using namespace std::chrono_literals;
+std::mutex m;
+std::condition_variable cv;
+bool ready = false;
+std::unique_lock lk(m, std::defer_lock);"""
+
+[page]
+description = """
+wait(lk) unlocks lk's mutex and sleeps; when notified, or spuriously,
+it locks again and returns. wait(lk, pred) loops until pred() is true,
+which covers spurious wakeups and notifies sent before the wait.
+notify_one wakes one waiter, notify_all all of them."""
+notes       = ["condition_variable_any works with any lock type, at some cost"]
+
+[[page.history]]
+std  = "C++20"
+text = "condition_variable_any waits that take a stop_token"
+
+[program]
+code   = """
+#include <condition_variable>
+#include <iostream>
+#include <mutex>
+#include <thread>
+
+int main() {
+    std::mutex m;
+    std::condition_variable cv;
+    int value = 0;
+    bool ready = false;
+    std::thread producer([&] {
+        { std::lock_guard g(m); value = 42; ready = true; }
+        cv.notify_one();
+    });
+    std::unique_lock lk(m);
+    cv.wait(lk, [&] { return ready; });
+    std::cout << value << '\\n';
+    lk.unlock();
+    producer.join();
+}"""
+output = """
+42
+"""

@@ -1,0 +1,83 @@
+id         = "jthread"
+name       = "std::jthread"
+kind       = "class"
+header     = "thread"
+since      = "C++20"
+summary    = "A thread that joins itself on destruction and can be asked to stop."
+tags       = ["thread", "joining thread", "cancel", "stop token", "cancellation", "raii thread"]
+url        = "thread/jthread"
+verified   = 2026-12-11
+see_also   = ["thread", "async", "condition_variable"]
+
+[[signature]]
+text = "jthread t(f, args...);"
+note = "f may take a std::stop_token first"
+
+[[member_group]]
+title   = "Manage"
+members = ["join", "detach", "joinable"]
+
+[[member_group]]
+title   = "Stop"
+members = ["request_stop", "get_stop_token", "get_stop_source"]
+
+[[example]]
+code    = "std::jthread t(work);"
+comment = "joined at scope end"
+
+[[example]]
+code    = """
+std::jthread w([](std::stop_token st) {
+    while (!st.stop_requested()) { /* work */ }
+});"""
+comment = "loop until asked"
+
+[[example]]
+code    = "w.request_stop();"
+comment = "ask it to stop"
+
+[[gotcha]]
+level = "warn"
+text  = "it only asks: the function must check its stop_token and return"
+
+[[gotcha]]
+level = "warn"
+text  = "the destructor waits: a thread that ignores the token blocks there"
+
+[test]
+chain    = true
+includes = ["stop_token", "thread"]
+global   = "void work() {}"
+
+[page]
+description = """
+Like std::thread, but its destructor calls request_stop() and then
+join(), so it never terminates the program. If f's first parameter
+is a std::stop_token, it gets one tied to this jthread and can see
+the stop request; ignoring it is allowed but then the join waits."""
+notes       = ["condition_variable_any::wait can take the stop_token too"]
+
+[program]
+code   = """
+#include <atomic>
+#include <chrono>
+#include <iostream>
+#include <thread>
+
+int main() {
+    using namespace std::chrono_literals;
+    std::atomic<int> ticks{0};
+    {
+        std::jthread w([&](std::stop_token st) {
+            do {
+                ++ticks;
+                std::this_thread::sleep_for(1ms);
+            } while (!st.stop_requested());
+        });
+        std::this_thread::sleep_for(20ms);
+    }
+    std::cout << "stopped and joined: " << (ticks > 0) << '\\n';
+}"""
+output = """
+stopped and joined: 1
+"""

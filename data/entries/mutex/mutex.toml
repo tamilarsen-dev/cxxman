@@ -1,0 +1,87 @@
+id         = "mutex"
+name       = "std::mutex"
+kind       = "class"
+header     = "mutex"
+since      = "C++11"
+summary    = "A lock that lets one thread at a time into a critical section."
+tags       = ["lock", "critical section", "synchronization", "thread safe", "mutual exclusion", "data race"]
+url        = "thread/mutex"
+verified   = 2026-12-11
+see_also   = ["lock_guard", "scoped_lock", "unique_lock", "atomic"]
+
+[[signature]]
+text = "mutex m;"
+
+[[signature]]
+text = "m.lock(), m.try_lock(), m.unlock()"
+note = "prefer lock_guard or scoped_lock"
+
+[[member_group]]
+title   = "Lock"
+members = ["lock", "try_lock", "unlock"]
+
+[[member_group]]
+title   = "Other"
+members = ["native_handle"]
+
+[[example]]
+code    = "std::lock_guard lock(m);"
+comment = "until scope end"
+
+[[example]]
+code    = "if (m.try_lock()) { ++n; m.unlock(); }"
+comment = "no waiting"
+
+[[gotcha]]
+level = "ub"
+text  = "locking it again in the owning thread is UB (often deadlock)"
+
+[[gotcha]]
+level = "warn"
+text  = "manual lock()/unlock() stays locked after a throw: use lock_guard"
+
+[[gotcha]]
+level = "ub"
+text  = "destroying a mutex that is still locked is undefined"
+
+[test]
+includes = ["mutex"]
+prelude  = """
+std::mutex m;
+int n = 0;"""
+
+[page]
+description = """
+Exclusive, non-recursive ownership: lock() blocks until no other
+thread holds it, try_lock() returns false instead of blocking, and
+unlock() releases it. It is neither copyable nor movable. Use it
+through lock_guard, scoped_lock or unique_lock so it always unlocks."""
+notes       = [
+  "recursive_mutex lets the owner lock again; timed_mutex adds timeouts",
+  "try_lock may fail even when the mutex is free",
+]
+
+[program]
+code   = """
+#include <iostream>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+int main() {
+    std::mutex m;
+    long count = 0;
+    std::vector<std::thread> ts;
+    for (int i = 0; i < 4; ++i)
+        ts.emplace_back([&] {
+            for (int k = 0; k < 1000; ++k) {
+                std::lock_guard lock(m);
+                ++count;
+            }
+        });
+    for (auto& t : ts) t.join();
+    std::cout << count << '\\n';
+}"""
+output = """
+4000
+"""

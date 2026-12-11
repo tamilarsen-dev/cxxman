@@ -1,0 +1,75 @@
+id         = "scoped_lock"
+name       = "std::scoped_lock"
+kind       = "class"
+header     = "mutex"
+since      = "C++17"
+summary    = "Lock one or more mutexes at once without deadlock; unlock at scope end."
+tags       = ["lock two mutexes", "deadlock", "raii lock", "multiple locks", "std::lock", "lock order"]
+url        = "thread/scoped_lock"
+verified   = 2026-12-11
+see_also   = ["lock_guard", "unique_lock", "mutex"]
+
+[[signature]]
+text = "scoped_lock lock(m1, m2, ...);"
+note = "deadlock-free order"
+
+[[signature]]
+text = "scoped_lock lock(std::adopt_lock, m1, m2);"
+note = "already locked"
+
+[[member_group]]
+title   = "Members"
+members = ["(constructor)", "(destructor)", "mutex_type"]
+
+[[example]]
+code    = "std::scoped_lock lock(m1, m2);"
+comment = "both, no deadlock"
+
+[[example]]
+code    = "std::scoped_lock lock(m1);"
+comment = "like lock_guard"
+
+[[gotcha]]
+level = "warn"
+text  = "an unnamed std::scoped_lock{m}; unlocks at once: give it a name"
+
+[[gotcha]]
+level = "warn"
+text  = "std::scoped_lock lock; with no mutex compiles and locks nothing"
+
+[test]
+includes = ["mutex"]
+prelude  = "std::mutex m1, m2;"
+
+[page]
+description = """
+Locks all the given mutexes with std::lock's deadlock-avoidance, so
+two threads that lock the same pair in opposite orders cannot block
+each other, and unlocks them in its destructor. With one mutex it acts
+like lock_guard; with adopt_lock first it takes over locked mutexes."""
+
+[program]
+code   = """
+#include <functional>
+#include <iostream>
+#include <mutex>
+#include <thread>
+
+struct Account { std::mutex m; int balance = 100; };
+void move_many(Account& from, Account& to, int n) {
+    for (int i = 0; i < 50; ++i) {
+        std::scoped_lock lock(from.m, to.m);
+        from.balance -= n; to.balance += n;
+    }
+}
+
+int main() {
+    Account a, b;
+    std::thread t1(move_many, std::ref(a), std::ref(b), 1);
+    std::thread t2(move_many, std::ref(b), std::ref(a), 2);
+    t1.join(); t2.join();
+    std::cout << a.balance << ' ' << b.balance << '\\n';
+}"""
+output = """
+150 50
+"""

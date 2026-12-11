@@ -1,0 +1,79 @@
+id         = "future"
+name       = "std::future"
+kind       = "class"
+header     = "future"
+since      = "C++11"
+summary    = "The result of an async task: wait for it, then get() it once."
+aliases    = ["promise", "shared_future"]
+tags       = ["promise", "result", "await", "task result", "async result", "deferred value"]
+url        = "thread/future"
+verified   = 2026-12-11
+see_also   = ["async", "thread"]
+
+[[signature]]
+text = "future<T>"
+
+[[signature]]
+text = "promise<T> p; auto f = p.get_future();"
+note = "the producer side"
+
+[[member_group]]
+title   = "Get"
+members = ["get", "valid", "share"]
+
+[[member_group]]
+title   = "Wait"
+members = ["wait", "wait_for", "wait_until"]
+
+[[example]]
+code    = "int v = fut.get();"
+comment = "wait, then take it"
+
+[[example]]
+code    = "auto st = fut.wait_for(std::chrono::seconds(1));"
+comment = "ready or timeout"
+
+[[example]]
+code    = "p.set_value(42);"
+comment = "fill a promise"
+
+[[gotcha]]
+level = "ub"
+text  = "get() a second time is undefined: call it once, or use shared_future"
+
+[[gotcha]]
+level = "warn"
+text  = "wait_for on a deferred async task returns future_status::deferred"
+
+[test]
+includes = ["chrono", "future"]
+prelude  = """
+std::promise<int> p;
+std::future<int> fut = std::async([] { return 1; });"""
+
+[page]
+description = """
+The receiving end of a shared state that a promise, packaged_task or
+async fills in. get() waits until the value or exception is there and
+returns or throws it; after that valid() is false. shared_future can
+be copied and read many times; promise is the side that sets it."""
+notes       = [
+  "A future from async waits in its destructor; others never do",
+]
+
+[program]
+code   = """
+#include <future>
+#include <iostream>
+#include <thread>
+
+int main() {
+    std::promise<int> p;
+    std::future<int> f = p.get_future();
+    std::thread t([&p] { p.set_value(7); });
+    std::cout << f.get() << ' ' << f.valid() << '\\n';
+    t.join();
+}"""
+output = """
+7 0
+"""

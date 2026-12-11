@@ -1,0 +1,85 @@
+id         = "thread"
+name       = "std::thread"
+kind       = "class"
+header     = "thread"
+since      = "C++11"
+summary    = "Run a function on a new OS thread. Join or detach it before it dies."
+tags       = ["thread", "concurrency", "parallel", "pthread", "spawn", "background", "worker"]
+url        = "thread/thread"
+verified   = 2026-12-11
+see_also   = ["jthread", "async", "mutex", "atomic"]
+
+[[signature]]
+text = "thread t(f, args...);"
+note = "args are copied; std::ref for references"
+
+[[member_group]]
+title   = "Manage"
+members = ["join", "detach", "joinable"]
+
+[[member_group]]
+title   = "Info"
+members = ["get_id", "native_handle", "hardware_concurrency"]
+
+[[example]]
+code    = "std::thread t(work, 42);"
+comment = "run work(42)"
+
+[[example]]
+code    = "t.join();"
+comment = "wait for it"
+
+[[example]]
+code    = "unsigned n = std::thread::hardware_concurrency();"
+comment = "cores; may be 0"
+
+[[gotcha]]
+level = "warn"
+text  = "destroying a joinable thread calls std::terminate: join or detach first"
+
+[[gotcha]]
+level = "warn"
+text  = "args are copied into the thread: pass std::ref(x) for a reference"
+
+[[gotcha]]
+level = "ub"
+text  = "a detached thread that outlives the data it uses reads freed memory"
+
+[test]
+chain    = true
+includes = ["thread"]
+global   = "void work(int) {}"
+
+[page]
+description = """
+Starts a thread of execution that runs f(args...) with copies of the
+arguments. Before the thread object is destroyed or assigned to, call
+join() to wait for it or detach() to let it run on its own. f's return
+value is dropped: use std::async or a std::promise to get a result."""
+notes       = [
+  "An exception that escapes f calls std::terminate",
+  "hardware_concurrency() is only a hint and may be 0",
+]
+
+[[page.history]]
+std  = "C++20"
+text = "std::jthread: joins on destruction, stop tokens"
+
+[program]
+code   = """
+#include <iostream>
+#include <thread>
+#include <vector>
+
+int main() {
+    std::vector<int> part(4);
+    std::vector<std::thread> pool;
+    for (int i = 0; i < 4; ++i)
+        pool.emplace_back([&part, i] { part[i] = i * i; });
+    for (auto& t : pool) t.join();
+    for (int x : part) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+0,1,4,9,
+"""

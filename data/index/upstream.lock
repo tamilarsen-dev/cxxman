@@ -31,6 +31,7 @@ algorithm/stable_sort	rev:189156	2026-12-11	agent
 algorithm/swap	rev:188855	2026-12-11	agent
 algorithm/transform	rev:189055	2026-12-10	agent
 algorithm/unique	rev:189043	2026-12-04	agent
+atomic/atomic	rev:190254	2026-12-11	agent
 chrono/duration	rev:179838	2026-12-11	agent
 chrono/duration/duration_cast	rev:175306	2026-12-11	agent
 chrono/steady_clock	rev:161628	2026-12-11	agent
@@ -75,7 +76,16 @@ string/basic_string/to_string	rev:191220	2026-12-11	agent
 string/basic_string_view	rev:185233	2026-12-10	agent
 string/byte/isalpha	rev:172928	2026-12-11	agent
 string/byte/toupper	rev:178559	2026-12-11	agent
+thread/async	rev:177317	2026-12-11	agent
+thread/condition_variable	rev:170070	2026-12-11	agent
+thread/future	rev:183048	2026-12-11	agent
+thread/jthread	rev:189849	2026-12-11	agent
+thread/lock_guard	rev:186752	2026-12-11	agent
+thread/mutex	rev:170085	2026-12-11	agent
+thread/scoped_lock	rev:182622	2026-12-11	agent
 thread/sleep_for	rev:161242	2026-12-11	agent
+thread/thread	rev:189846	2026-12-11	agent
+thread/unique_lock	rev:169985	2026-12-11	agent
 utility/any	rev:182562	2026-12-11	agent
 utility/expected	rev:191195	2026-12-11	agent
 utility/format/format	rev:190944	2026-12-11	agent

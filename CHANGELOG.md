@@ -17,12 +17,14 @@ Each with its man-style page and a program built and run in CI.
   `ranges::` and sibling names as aliases)
 - `<any>`: any (+ any_cast, make_any)
 - `<array>`: array
+- `<atomic>`: atomic
 - `<cctype>`: toupper (+ tolower), isalpha (+ isdigit, isspace, isalnum,
   isupper, islower, ispunct, isxdigit)
 - `<charconv>`: from_chars, to_chars
 - `<chrono>`: chrono::duration (+ seconds, milliseconds, …),
   chrono::duration_cast, chrono::steady_clock, chrono::system_clock,
   chrono::time_point
+- `<condition_variable>`: condition_variable (+ condition_variable_any)
 - `<deque>`: deque
 - `<expected>`: expected
 - `<filesystem>`: filesystem::path, filesystem::exists (+ is_directory,
@@ -30,11 +32,13 @@ Each with its man-style page and a program built and run in CI.
   filesystem::create_directories
 - `<format>`: format (+ format_to, format_to_n, vformat)
 - `<functional>`: function
+- `<future>`: async, future (+ promise, shared_future)
 - `<list>`: list
 - `<map>`: map, map::operator[], map::find, map::insert, map::try_emplace,
   map::erase
 - `<memory>`: unique_ptr, shared_ptr (+ weak_ptr), make_unique,
   make_shared
+- `<mutex>`: mutex, lock_guard, scoped_lock, unique_lock
 - `<numeric>`: accumulate, reduce (+ transform_reduce), iota,
   partial_sum, gcd (+ lcm)
 - `<print>`: print (+ println)
@@ -43,7 +47,7 @@ Each with its man-style page and a program built and run in CI.
 - `<string>`: string, string::find, string::substr, to_string, stoi (+ stol,
   stod, …), getline
 - `<string_view>`: string_view
-- `<thread>`: this_thread::sleep_for (+ sleep_until)
+- `<thread>`: thread, jthread, this_thread::sleep_for (+ sleep_until)
 - `<tuple>`: tuple
 - `<unordered_map>`: unordered_map
 - `<unordered_set>`: unordered_set
