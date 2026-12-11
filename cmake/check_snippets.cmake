@@ -37,7 +37,14 @@ if(rc)
   message(FATAL_ERROR "configuring the snippet project failed")
 endif()
 
-set(build --build ${CXXMAN_SNIPPET_BUILD} --parallel)
+# A bare --parallel is "make -j" with no limit under Makefile generators: one
+# compiler per snippet at once, which runs a small CI runner out of memory.
+# Use one job per logical core unless CMAKE_BUILD_PARALLEL_LEVEL says otherwise.
+set(build --build ${CXXMAN_SNIPPET_BUILD})
+if(NOT DEFINED ENV{CMAKE_BUILD_PARALLEL_LEVEL})
+  cmake_host_system_information(RESULT cores QUERY NUMBER_OF_LOGICAL_CORES)
+  list(APPEND build --parallel ${cores})
+endif()
 if(CXXMAN_CONFIG)
   list(APPEND build --config ${CXXMAN_CONFIG})
 endif()
