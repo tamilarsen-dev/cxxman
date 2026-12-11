@@ -25,7 +25,9 @@ code    = "auto dt = std::chrono::steady_clock::now() - t0;"
 comment = "elapsed"
 
 [[example]]
-code    = "auto n = std::chrono::duration_cast<ms>(dt).count();"
+code    = """
+using ms = std::chrono::milliseconds;
+auto n = std::chrono::duration_cast<ms>(dt).count();"""
 comment = "in ms"
 
 [[gotcha]]
@@ -39,7 +41,6 @@ text  = "high_resolution_clock may be system_clock and jump: time with steady"
 [test]
 chain    = true
 includes = ["chrono"]
-prelude  = "using ms = std::chrono::milliseconds;"
 
 [page]
 description = """
