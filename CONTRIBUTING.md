@@ -38,12 +38,12 @@ page layer, self-update and releases, upstream tracking, and browsing
 | Milestone | What |
 |---|---|
 | M9 | Tier A content: about 150 cards with full pages (containers, the top algorithms, `optional`/`variant`/`expected`, smart pointers, strings, chrono, filesystem, format, threads, ranges, I/O basics) |
-| M10 | v1.0.0: README screenshots, the upgrade test from v0.3.1, a lookup score of at least 80 %, the first stable ("Latest") release |
+| M10 | v1.0.0: README screenshots, the first stable ("Latest") release, the upgrade test from v0.3.1 |
 | M10.5 | topic and language pages (format specifiers, iterator invalidation, lambdas, …) |
-| M11–M12 | the principal names of every header, then everything else |
+| M11–M12 | the principal names of every header (and a lookup score of at least 80 %), then everything else |
 
-Until 1.0.0 every release is a GitHub pre-release, so v0.3.1 users are
-not moved to a version with fewer pages than they have (PLAN §14).
+Versions 0.x were GitHub pre-releases; from 1.0.0 a release is
+"Latest", and v0.3.1's updater moves to it (PLAN §14).
 
 The order of content is driven by real lookups: `docs/LOOKUPS.md` logs
 what a C++ developer actually looks up, and cards that log asks for come

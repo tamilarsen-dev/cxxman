@@ -4,7 +4,10 @@ One section per version, newest first, with the subsections New cards,
 Updated cards, New recipes/compares and App. `cxxman --changelog` prints
 the section of the running version.
 
-## 0.10.0 (not released yet)
+## 1.0.0 2026-12-11
+
+The first stable release of the C++ rewrite. An installed v0.3.1 moves
+to it with `cxxman self-update`.
 
 ### New cards
 

@@ -1351,9 +1351,9 @@ fills `[support]` for C++17+ entities.
 install; usage; why not cppreference/cppman; contributing), CONTRIBUTING.md
 (written early, 2026-12-05, with `docs/GUIDE.md`: M10 brings them up to date),
 the v0.3.1 upgrade test, and the `v1.0.0` tag.
-*Done when:* the README shows the screenshots, the v0.3.1 upgrade test
-passes, the lookup score (§12.3) is ≥ 80 % over a log of at least 100
-lines, and `v1.0.0` is released as "Latest".
+*Done when:* the README shows the screenshots, `v1.0.0` is released as
+"Latest", and the v0.3.1 upgrade test passes against it. The lookup
+score moved to M11 (§14).
 
 **M10.5 — Topic and language pages.** `kind = topic` for what is looked
 up like a name but is not one: `printf` format specifiers, the
@@ -1370,7 +1370,8 @@ finder find them.
 gaps show up).** Work header by header in the §12.2 order, one header
 per commit, with minor releases as batches land.
 *Done when:* every header in the index has a header file and its Tier B
-cards.
+cards, and the lookup score (§12.3) is ≥ 80 % over a log of at least 100
+lines.
 
 **M12 — Tier C: full coverage.** The remaining names, with shared cards
 via aliases. This is ongoing, driven by `--coverage` and the weekly
@@ -1419,7 +1420,7 @@ question, the section that should answer it) and the agents' check
 results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 
 - **Score:** `ok / lines` over the last 100 lines. Target ≥ 80 % for
-  v1.0.0 (M10); report it in every content milestone's
+  M11; report it in every content milestone's
   "Mark … done" commit.
 - **Priority:** within a tier, write first the cards, sections, topics,
   recipes and compares that log lines ask for; a name that appears in
@@ -1577,3 +1578,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-10 | `sync_synopsis.py`: a declaration's `since` is never older than the name's own `since` in names.tsv (nor the header's standard) | A page can leave a mark out (`copy`'s box shows `copy_if` unmarked, so it came out as C++98 while the algorithm list says C++11); no overload can be older than its name |
 | 2026-12-11 | `sync_index.py`: a name's `since` is never older than its header's standard, whether it comes from a mark on the header page or from the name's own page | `<stdatomic.h>` (C++23) marks `atomic_int` and the rest C++11, the year they came to `<atomic>`; 76 rows said C++11 |
 | 2026-12-11 | The lookup score (≥ 80 % over 100 lines) is a "Done when" of M10, not M9; M9 closes on its content, CI and the owner's spot-check | 100 real lookups take weeks to log, and the score asks whether the tool is "useful like `man`": a question for v1.0.0, not for one content batch. The owner's call |
+| 2026-12-11 | v1.0.0 is released before the lookup log exists; the score (≥ 80 % over 100 lines) becomes a "Done when" of M11, and M10 closes on the release and the v0.3.1 upgrade test | The owner's call: the release comes first, the log is kept from 1.0.0 on |

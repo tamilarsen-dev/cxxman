@@ -13,8 +13,8 @@ executable. cppreference is only opened when you ask for it (`--web`).
 
 ## Status
 
-The C++ rewrite is in progress. **v0.9.0** is published as a pre-release;
-the stable release is still the older Python v0.3.1 until v1.0.0.
+**v1.0.0** is the first stable release of the C++ rewrite; it replaces
+the Python v0.3.1.
 
 What is there today:
 
@@ -38,8 +38,8 @@ More cards come milestone by milestone (`docs/PLAN.md` §12).
 ## Install
 
 Download the archive or the Windows setup for your platform from the
-[releases page](https://github.com/tamilarsen-dev/cxxman/releases)
-(v0.9.0 is under "Pre-release"): the Windows setup, a portable Windows
+[releases page](https://github.com/tamilarsen-dev/cxxman/releases):
+the Windows setup, a portable Windows
 zip, or a Linux/macOS archive with `install.sh`. An installed cxxman
 updates itself with `cxxman update` (`cxxman update --pre` for
 pre-releases). Step by step, including the macOS first-run note:

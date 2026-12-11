@@ -30,8 +30,8 @@ updates by itself and sends nothing anywhere.
 
 Releases are on the
 [releases page](https://github.com/tamilarsen-dev/cxxman/releases).
-Versions 0.x are pre-releases (look under "Pre-release"); the first
-stable C++ version will be 1.0.0.
+1.0.0 is the first stable C++ version; the 0.x versions before it are
+pre-releases.
 
 | Platform | Download | Install |
 |---|---|---|
@@ -55,7 +55,7 @@ all, if you want to check a download by hand.
 ```sh
 cxxman update --check   # is there a newer version?
 cxxman update           # download, verify the SHA-256, install
-cxxman update --pre     # include pre-releases (needed for 0.x)
+cxxman update --pre     # include pre-releases
 ```
 
 The update checks the checksum before it changes anything. The Windows
@@ -292,5 +292,5 @@ is so you can delete it; it never deletes it itself. The old commands
 ## 12. What's new and what's next
 
 `cxxman --changelog` shows what changed in your version. The plan for
-the next versions (more cards, then 1.0.0) is in
+the next versions (topic and language pages, then more cards) is in
 [CONTRIBUTING.md](../CONTRIBUTING.md#goals-and-direction).
