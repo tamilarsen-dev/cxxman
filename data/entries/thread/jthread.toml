@@ -49,6 +49,10 @@ chain    = true
 includes = ["stop_token", "thread"]
 global   = "void work() {}"
 
+[[test.skip]]
+compiler = "clang"
+reason   = "Apple libc++ in CI (macos-15) has no std::jthread or std::stop_token"
+
 [page]
 description = """
 Like std::thread, but its destructor calls request_stop() and then
