@@ -31,14 +31,13 @@ grows by tier).
 
 Work goes milestone by milestone (PLAN §12.1). Done: the data pipeline,
 rendering, search, output modes, the finder, recipes and compares, the
-page layer, self-update and releases, upstream tracking, and browsing
-(card ↔ page in the pager, finder scopes and sorting, the miss log)
-(M0–M8.5). Next:
+page layer, self-update and releases, upstream tracking, browsing
+(card ↔ page in the pager, finder scopes and sorting, the miss log),
+the Tier A content (about 150 cards with full pages) and the v1.0.0
+release (M0–M10). Next:
 
 | Milestone | What |
 |---|---|
-| M9 | Tier A content: about 150 cards with full pages (containers, the top algorithms, `optional`/`variant`/`expected`, smart pointers, strings, chrono, filesystem, format, threads, ranges, I/O basics) |
-| M10 | v1.0.0: README screenshots, the first stable ("Latest") release, the upgrade test from v0.3.1 |
 | M10.5 | topic and language pages (format specifiers, iterator invalidation, lambdas, …) |
 | M11–M12 | the principal names of every header (and a lookup score of at least 80 %), then everything else |
 
