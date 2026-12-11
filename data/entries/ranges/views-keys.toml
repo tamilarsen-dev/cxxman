@@ -1,0 +1,71 @@
+id         = "views::keys"
+name       = "std::views::keys"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A view of the first members of pairs: a map's keys (values: second)."
+aliases    = ["views::values"]
+tags       = ["map keys", "map values", "dict keys", "first", "second", "get<N>", "pairs"]
+url        = "ranges/keys_view"
+verified   = 2026-12-11
+see_also   = ["map", "unordered_map", "views::transform"]
+
+[[signature]]
+text = "m | views::keys"
+note = "get<0> of each element"
+
+[[signature]]
+text = "m | views::values"
+note = "get<1>; elements<N> for any N"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "for (const auto& k : m | std::views::keys) use(k);"
+comment = "each key"
+
+[[example]]
+code    = "for (int n : m | std::views::values) total += n;"
+comment = "each value"
+
+[[gotcha]]
+level = "warn"
+text  = "keys of an unordered_map come in no particular order"
+
+[[gotcha]]
+level = "ub"
+text  = "a view of a temporary map dangles: keep the map in a variable"
+
+[test]
+includes = ["map", "ranges", "string"]
+global   = "void use(const std::string&) {}"
+prelude  = """
+std::map<std::string, int> m{{"a", 1}, {"b", 2}};
+int total = 0;"""
+
+[page]
+description = """
+keys is elements<0> and values is elements<1>: a view of get<N>(x)
+for each x of a range of pairs or tuples, such as a map. The elements
+are references into the original range, so assigning through values
+changes the map."""
+
+[program]
+code   = """
+#include <iostream>
+#include <map>
+#include <ranges>
+#include <string>
+
+int main() {
+    std::map<std::string, int> stock{{"apple", 3}, {"fig", 7}};
+    for (const auto& k : stock | std::views::keys)
+        std::cout << k << ',';
+    for (int& n : stock | std::views::values) n *= 10;
+    std::cout << stock["fig"] << '\\n';
+}"""
+output = """
+apple,fig,70
+"""

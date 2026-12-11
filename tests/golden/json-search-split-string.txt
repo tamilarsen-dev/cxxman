@@ -49,6 +49,13 @@ exit 0
     },
     {
       "target": "card",
+      "name": "views::split",
+      "header": "ranges",
+      "summary": "A lazy view of the pieces of a range between delimiters.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "string::substr",
       "header": "string",
       "summary": "Copy count chars starting at pos into a new string. Clamps count.",
@@ -66,13 +73,6 @@ exit 0
       "name": "string-vs-string_view",
       "header": null,
       "summary": "string vs string_view",
-      "headers": 1
-    },
-    {
-      "target": "card",
-      "name": "stoi",
-      "header": "string",
-      "summary": "Parse a number from a std::string. Throws on bad input.",
       "headers": 1
     }
   ]

@@ -67,6 +67,16 @@ memory/shared_ptr/make_shared	rev:190482	2026-12-11	agent
 memory/unique_ptr	rev:182561	2026-12-11	agent
 memory/unique_ptr/make_unique	rev:160470	2026-12-11	agent
 numeric/gcd	rev:162783	2026-12-11	agent
+ranges/drop_view	rev:185685	2026-12-11	agent
+ranges/filter_view	rev:189029	2026-12-11	agent
+ranges/iota_view	rev:187021	2026-12-11	agent
+ranges/join_view	rev:189082	2026-12-11	agent
+ranges/keys_view	rev:160902	2026-12-11	agent
+ranges/reverse_view	rev:189087	2026-12-11	agent
+ranges/split_view	rev:189034	2026-12-11	agent
+ranges/take_view	rev:183849	2026-12-11	agent
+ranges/to	rev:185783	2026-12-11	agent
+ranges/transform_view	rev:185680	2026-12-11	agent
 string/basic_string	rev:186925	2026-12-10	agent
 string/basic_string/find	rev:172135	2026-12-10	agent
 string/basic_string/getline	rev:171694	2026-12-11	agent

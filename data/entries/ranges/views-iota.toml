@@ -1,0 +1,68 @@
+id         = "views::iota"
+name       = "std::views::iota"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A lazy range of counting values: iota(a, b) is a, a+1, ..., b-1."
+aliases    = ["ranges::iota_view"]
+tags       = ["range", "range(n)", "count", "for i in range", "sequence", "numbers", "indices"]
+url        = "ranges/iota_view"
+verified   = 2026-12-11
+see_also   = ["iota", "views::take", "views::transform"]
+
+[[signature]]
+text = "views::iota(a, b)"
+note = "a to b - 1"
+
+[[signature]]
+text = "views::iota(a)"
+note = "a, a + 1, ... without end"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "empty"]
+
+[[example]]
+code    = "for (int i : std::views::iota(0, 5)) use(i);"
+comment = "0 to 4"
+
+[[example]]
+code    = "for (auto i : std::views::iota(0u, v.size())) use(v[i]);"
+comment = "indices"
+
+[[example]]
+code    = "auto first5 = std::views::iota(0) | std::views::take(5);"
+comment = "endless, cut"
+
+[[gotcha]]
+level = "warn"
+text  = "iota(0, v.size()) mixes int and size_t: write 0u or std::size_t{0}"
+
+[[gotcha]]
+level = "warn"
+text  = "iota(a) never ends: cut it with take or take_while before a loop"
+
+[test]
+includes = ["ranges", "vector"]
+global   = "void use(int) {}"
+prelude  = "std::vector<int> v{1, 2, 3};"
+
+[page]
+description = """
+(2) yields a, ++a, ... up to but not including b; (1) never stops.
+The values are made on the fly, so the view takes no memory. a can be
+any incrementable type: integers, iterators. a and b must be
+comparable, so mixed signed and unsigned types do not compile."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+
+int main() {
+    for (int i : std::views::iota(1, 6)) std::cout << i * i << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,4,9,16,25,
+"""

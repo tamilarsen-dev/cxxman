@@ -1,0 +1,61 @@
+id         = "views::reverse"
+name       = "std::views::reverse"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A view of a range back to front. Nothing is moved or copied."
+tags       = ["backwards", "reversed", "rbegin", "iterate backwards", "last to first"]
+url        = "ranges/reverse_view"
+verified   = 2026-12-11
+see_also   = ["reverse", "views::take"]
+
+[[signature]]
+text = "r | views::reverse"
+note = "r must be bidirectional"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "for (int x : v | std::views::reverse) use(x);"
+comment = "last to first"
+
+[[example]]
+code    = "auto last3 = v | std::views::reverse | std::views::take(3);"
+comment = "last 3, reversed"
+
+[[gotcha]]
+level = "warn"
+text  = "it does not change v: call std::reverse to reorder the elements"
+
+[[gotcha]]
+level = "warn"
+text  = "a forward-only range (forward_list) cannot be reversed: no --"
+
+[test]
+includes = ["ranges", "vector"]
+global   = "void use(int) {}"
+prelude  = "std::vector<int> v{1, 2, 3, 4};"
+
+[page]
+description = """
+A view of r in reverse order, made with reverse iterators; r must be
+bidirectional. Reversing a reversed view gives back the original
+view, and reversing a reverse_iterator range unwraps it, so no layers
+pile up."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+
+int main() {
+    std::string s = "stressed";
+    for (char c : s | std::views::reverse) std::cout << c;
+    std::cout << ' ' << s << '\\n';
+}"""
+output = """
+desserts stressed
+"""

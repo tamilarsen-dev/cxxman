@@ -1,0 +1,72 @@
+id         = "views::transform"
+name       = "std::views::transform"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A lazy view of f(x) for each element. Nothing is stored."
+aliases    = ["ranges::transform_view"]
+tags       = ["map", "select", "project", "lazy", "pipeline", "convert each", "linq"]
+url        = "ranges/transform_view"
+verified   = 2026-12-11
+see_also   = ["views::filter", "transform", "ranges::to"]
+
+[[signature]]
+text = "r | views::transform(f)"
+note = "f(x) -> anything"
+
+[[signature]]
+text = "views::transform(r, f)"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "for (int y : v | std::views::transform(sq)) use(y);"
+comment = "squares"
+
+[[example]]
+code    = "auto names = ps | std::views::transform(&Person::name);"
+comment = "one member"
+
+[[gotcha]]
+level = "perf"
+text  = "f runs on every dereference: costly f plus filter after it runs twice"
+
+[[gotcha]]
+level = "warn"
+text  = "f's result is a temporary: you cannot assign through the view"
+
+[test]
+includes = ["ranges", "string", "vector"]
+global   = """
+struct Person { std::string name; int age; };
+void use(int) {}"""
+prelude  = """
+std::vector<int> v{1, 2, 3};
+std::vector<Person> ps{{"al", 30}};
+auto sq = [](int x) { return x * x; };"""
+
+[page]
+description = """
+A view whose elements are f applied to the elements of r, computed
+when you read them. It keeps r's size and, for random-access r, its
+random access. f may return any type, including a member of x (pass
+a member pointer)."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> w{"a", "bb", "ccc"};
+    auto len = [](const std::string& s) { return s.size(); };
+    for (auto n : w | std::views::transform(len)) std::cout << n << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,2,3,
+"""

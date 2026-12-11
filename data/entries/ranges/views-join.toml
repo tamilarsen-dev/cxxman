@@ -1,0 +1,64 @@
+id         = "views::join"
+name       = "std::views::join"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A flat view of a range of ranges: all inner elements in order."
+tags       = ["flatten", "flat", "concat", "chain", "flat_map", "nested", "merge lists"]
+url        = "ranges/join_view"
+verified   = 2026-12-11
+see_also   = ["views::split", "views::transform"]
+
+[[signature]]
+text = "rr | views::join"
+note = "rr: a range of ranges"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "base"]
+
+[[example]]
+code    = "for (int x : grid | std::views::join) use(x);"
+comment = "row by row"
+
+[[example]]
+code    = "auto chars = words | std::views::join;"
+comment = "all letters"
+
+[[gotcha]]
+level = "warn"
+text  = "no separator is added: join_with (C++23) puts one between parts"
+
+[[gotcha]]
+level = "warn"
+text  = "it is lazy: collect into a container to keep the flat result"
+
+[test]
+includes = ["ranges", "string", "vector"]
+global   = "void use(int) {}"
+prelude  = """
+std::vector<std::vector<int>> grid{{1, 2}, {3}};
+std::vector<std::string> words{"ab", "c"};"""
+
+[page]
+description = """
+Yields the elements of each inner range of rr one after another, as
+one flat range; empty inner ranges add nothing. It also works when
+the inner ranges are made on the fly (by a transform), in which case
+each one is stored while it is being read."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> parts{"con", "", "cat"};
+    for (char c : parts | std::views::join) std::cout << c;
+    std::cout << '\\n';
+}"""
+output = """
+concat
+"""

@@ -1,0 +1,73 @@
+id         = "views::filter"
+name       = "std::views::filter"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A lazy view of the elements that pass a test. Nothing is copied."
+aliases    = ["ranges::filter_view"]
+tags       = ["filter", "where", "select", "keep if", "lazy", "pipeline", "linq"]
+url        = "ranges/filter_view"
+verified   = 2026-12-11
+see_also   = ["views::transform", "remove", "copy"]
+
+[[signature]]
+text = "r | views::filter(pred)"
+note = "pred(x) -> bool"
+
+[[signature]]
+text = "views::filter(r, pred)"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "base", "pred"]
+
+[[example]]
+code    = "for (int x : v | std::views::filter(is_even)) use(x);"
+comment = "evens only"
+
+[[example]]
+code    = "auto evens = v | std::views::filter(is_even);"
+comment = "nothing runs yet"
+
+[[gotcha]]
+level = "ub"
+text  = "changing an element so pred's answer flips, while viewing, is UB"
+
+[[gotcha]]
+level = "warn"
+text  = "begin() caches its result: a const filter_view cannot be iterated"
+
+[[gotcha]]
+level = "ub"
+text  = "the view refers to v: it dangles if v dies first"
+
+[test]
+includes = ["ranges", "vector"]
+global   = "void use(int) {}"
+prelude  = """
+std::vector<int> v{1, 2, 3, 4};
+auto is_even = [](int x) { return x % 2 == 0; };"""
+
+[page]
+description = """
+A view over r that skips the elements for which pred is false. It is
+lazy: pred runs while you iterate, and nothing is stored. begin()
+finds the first match once and caches it, so iterating needs a
+non-const view."""
+notes       = ["pred must give the same answer every time for an element"]
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4, 5, 6};
+    auto odd = [](int x) { return x % 2 != 0; };
+    for (int x : v | std::views::filter(odd)) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,3,5,
+"""

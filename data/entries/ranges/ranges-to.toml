@@ -1,0 +1,86 @@
+id         = "ranges::to"
+name       = "std::ranges::to"
+kind       = "function"
+header     = "ranges"
+since      = "C++23"
+summary    = "Collect a range into a new container: vector, string, map, ..."
+tags       = ["collect", "to vector", "materialize", "tolist", "list(...)", "into container", "convert range"]
+url        = "ranges/to"
+verified   = 2026-12-11
+see_also   = ["views::filter", "views::transform", "copy"]
+
+[[signature]]
+text = "r | ranges::to<std::vector>()"
+note = "element type deduced"
+
+[[signature]]
+text = "ranges::to<C>(r, args...)"
+note = "args go to C's constructor"
+
+[[example]]
+code    = """
+auto evens = v | std::views::filter(is_even)
+               | std::ranges::to<std::vector>();"""
+comment = "collect"
+
+[[example]]
+code    = "auto s = std::ranges::to<std::string>(chars);"
+comment = "to a string"
+
+[[gotcha]]
+level = "warn"
+text  = "in a pipe it needs the parentheses: | std::ranges::to<std::vector>()"
+
+[[gotcha]]
+level = "perf"
+text  = "it reserves only when r knows its size: filter results grow as added"
+
+[test]
+includes = ["ranges", "string", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4};
+std::vector<char> chars{'h', 'i'};
+auto is_even = [](int x) { return x % 2 == 0; };"""
+
+[[test.skip]]
+compiler = "gcc"
+reason   = "libstdc++ 13 in CI has no ranges::to"
+
+[[test.skip]]
+compiler = "clang"
+reason   = "libstdc++ 13 in CI has no ranges::to"
+
+[page]
+description = """
+Builds a new non-view container C from the elements of r: through a
+constructor taking the range, one tagged std::from_range, an iterator
+pair, or else by inserting each element (after reserve() when the
+size is known). (2, 4) deduce C's element type from r. Nested ranges
+are converted level by level."""
+returns     = ["the new container"]
+throws      = ["what C's constructor or insertion throws"]
+
+[[page.param]]
+name = "C"
+text = "the container, like std::vector<int> or just std::vector"
+
+[[page.param]]
+name = "args"
+text = "extra constructor arguments, such as an allocator"
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    auto sq = [](int x) { return x * x; };
+    auto v = std::views::iota(1, 5) | std::views::transform(sq)
+           | std::ranges::to<std::vector>();
+    for (int x : v) std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+1,4,9,16,
+"""

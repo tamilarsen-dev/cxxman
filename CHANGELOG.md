@@ -42,6 +42,9 @@ Each with its man-style page and a program built and run in CI.
 - `<numeric>`: accumulate, reduce (+ transform_reduce), iota,
   partial_sum, gcd (+ lcm)
 - `<print>`: print (+ println)
+- `<ranges>`: views::filter, views::transform, views::iota, views::take
+  (+ take_while), views::drop (+ drop_while), views::reverse, views::split
+  (+ lazy_split), views::keys (+ values), views::join, ranges::to
 - `<set>`: set
 - `<span>`: span
 - `<string>`: string, string::find, string::substr, to_string, stoi (+ stol,

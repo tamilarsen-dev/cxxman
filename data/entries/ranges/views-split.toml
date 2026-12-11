@@ -1,0 +1,71 @@
+id         = "views::split"
+name       = "std::views::split"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A lazy view of the pieces of a range between delimiters."
+aliases    = ["views::lazy_split"]
+tags       = ["tokenize", "split by", "explode", "delimiter", "csv", "strtok"]
+url        = "ranges/split_view"
+verified   = 2026-12-11
+see_also   = ["getline", "views::join", "string_view"]
+
+[[signature]]
+text = "r | views::split(delim)"
+note = "delim: one element or a range"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "base"]
+
+[[example]]
+code    = """
+for (auto part : s | std::views::split(','))
+    use(std::string_view(part.begin(), part.end()));"""
+comment = "each field"
+
+[[example]]
+code    = "auto words = s | std::views::split(std::string_view(\", \"));"
+comment = "string delimiter"
+
+[[gotcha]]
+level = "warn"
+text  = "split(\", \") with a char array includes the '\\\\0': pass a string_view"
+
+[[gotcha]]
+level = "warn"
+text  = "parts are subranges, not strings: build a string_view from each"
+
+[test]
+includes = ["ranges", "string", "string_view"]
+global   = "void use(std::string_view) {}"
+prelude  = "std::string s = \"a,b,,c\";"
+
+[page]
+description = """
+Splits r at each delimiter, an element or a subrange, and yields the
+pieces as subranges of r; empty pieces between two delimiters are
+kept. For a string each piece is contiguous, so a string_view can
+be made from its begin() and end(). lazy_split takes input ranges."""
+
+[[page.history]]
+std  = "C++23"
+text = "string_view(part) builds from the subrange directly"
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string_view>
+
+int main() {
+    std::string_view csv = "red,green,,blue";
+    for (auto part : csv | std::views::split(',')) {
+        std::string_view w(part.begin(), part.end());
+        std::cout << '[' << w << ']';
+    }
+    std::cout << '\\n';
+}"""
+output = """
+[red][green][][blue]
+"""
