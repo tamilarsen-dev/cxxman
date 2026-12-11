@@ -1345,7 +1345,7 @@ and `--help` describe all of it.
 `verified` set and is accepted into `upstream.lock`; `sync_support.py`
 fills `[support]` for C++17+ entities.
 *Done when:* everything passes and the owner has spot-checked at least
-1 in 5 cards with STYLE.md §6. The lookup score moved to M10 (§14).
+1 in 5 cards with STYLE.md §6. The lookup score moved to M11 (§14).
 
 **M10 — v1.0.0.** README (screenshots of the card, finder and compare;
 install; usage; why not cppreference/cppman; contributing), CONTRIBUTING.md

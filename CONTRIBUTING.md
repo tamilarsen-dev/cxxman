@@ -105,7 +105,8 @@ ctest --preset dev
 - Configure with `-DCXXMAN_CHECK_SNIPPETS=ON` whenever you touch `data/`:
   every example is compiled at its standard and every `[program]` is run
   and its output compared. The snippets build with one job per logical
-  core; set `CMAKE_BUILD_PARALLEL_LEVEL` to use fewer.
+  core; set `CMAKE_BUILD_PARALLEL_LEVEL` to use fewer. A failing build
+  names every broken snippet, not only the first.
 - **Goldens** (`tests/golden/*.txt`) are the exact output of commands at
   60/80/100 columns. When output changes on purpose, rewrite them with
   `CXXMAN_UPDATE_GOLDEN=1 ctest --preset dev -R unit` and **read every
