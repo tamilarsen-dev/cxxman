@@ -28,7 +28,7 @@ comment = "the result"
 
 [[gotcha]]
 level = "warn"
-text  = "no '\\\\0' is written: the text ends at r.ptr"
+text  = "no '\\0' is written: the text ends at r.ptr"
 
 [[gotcha]]
 level = "warn"

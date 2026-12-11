@@ -24,7 +24,7 @@ comment = "a-z, A-Z"
 
 [[example]]
 code    = "bool ws = std::isspace(u) != 0;"
-comment = "' ', \\\\t, \\\\n, ..."
+comment = "' ', \\t, \\n, ..."
 
 [[example]]
 code    = "bool dig = std::isdigit(static_cast<unsigned char>(c)) != 0;"

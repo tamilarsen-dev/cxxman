@@ -51,10 +51,10 @@ TEST_CASE("cards by id, alias and any case") {
 
 TEST_CASE("an index name without a card") {
   const auto cat = Catalog::builtin();
-  auto r = resolve(cat, "istringstream");
+  auto r = resolve(cat, "osyncstream");
   REQUIRE(r.what == What::Index);
   REQUIRE(r.rows.size() == 1);
-  CHECK(cat.index[static_cast<std::size_t>(r.rows[0])].header == "sstream");
+  CHECK(cat.index[static_cast<std::size_t>(r.rows[0])].header == "syncstream");
 
   // std::erase lives in several headers; map::erase and vector::erase are member cards.
   r = resolve(cat, "erase");

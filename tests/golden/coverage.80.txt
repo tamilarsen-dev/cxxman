@@ -1,6 +1,6 @@
 $ cxxman --coverage --width 80 --color never
 exit 0
-222 of 2,698 names have cards (8.2%); 2,599 have declarations (96.3%)
+238 of 2,699 names have cards (8.8%); 2,599 have declarations (96.2%)
 
                            cards   decl
   <cmath>                0 / 263    263
@@ -26,8 +26,8 @@ exit 0
   <ios>                  0 /  37     37
   <locale>              10 /  45     45
   <concepts>             0 /  32     28
-  <random>               0 /  32     32
   <format>               4 /  31     31
+  <random>               6 /  33     32
   <cstring>              0 /  25     25
   <iosfwd>               0 /  25     25
   <string>              16 /  41     39
@@ -49,12 +49,10 @@ exit 0
   <array>                2 /  15     15
   <vector>               8 /  21     17
   <csignal>              0 /  12     12
-  <fstream>              1 /  13     13
   <numeric>              8 /  20     20
   <optional>             2 /  14     14
   <ostream>              2 /  14     14
   <spanstream>           1 /  13     13
-  <sstream>              1 /  13     13
   <stop_token>           0 /  12     11
   <iomanip>              0 /  11     11
   <queue>                1 /  12     12
@@ -68,14 +66,15 @@ exit 0
   <deque>                2 /  11     11
   <flat_map>             0 /   9      7
   <flat_set>             0 /   9      9
+  <fstream>              4 /  13     13
   <list>                 2 /  11     11
   <map>                  7 /  16     11
   <set>                  2 /  11     11
+  <sstream>              4 /  13     13
   <stack>                1 /  10     10
   <cstddef>              0 /   8      8
   <cuchar>               0 /   8      8
   <future>               5 /  13     13
-  <iostream>             0 /   8      8
   <istream>              0 /   8      8
   <bitset>               0 /   7      7
   <cfloat>               0 /   6      6
@@ -88,6 +87,7 @@ exit 0
   <codecvt>              0 /   4      4
   <expected>             1 /   5      5
   <hive>                 1 /   5      5
+  <iostream>             4 /   8      8
   <print>                2 /   6      6
   <strstream>            0 /   4      4
   <unordered_map>        2 /   6      6

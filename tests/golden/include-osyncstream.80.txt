@@ -1,0 +1,3 @@
+$ cxxman osyncstream --include --width 80 --color never
+exit 0
+#include <syncstream>

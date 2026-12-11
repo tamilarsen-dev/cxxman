@@ -1,0 +1,86 @@
+id         = "ifstream"
+name       = "std::ifstream"
+kind       = "class"
+header     = "fstream"
+since      = "C++98"
+summary    = "Read a file as a stream: >> for values, getline for lines."
+aliases    = ["fstream"]
+tags       = ["read file", "open file", "file input", "fopen", "load file", "file stream"]
+url        = "io/basic_ifstream"
+verified   = 2026-12-11
+see_also   = ["ofstream", "getline", "filesystem::exists"]
+
+[[signature]]
+text = "ifstream in{path};"
+note = "test with if (in) or in.is_open()"
+
+[[signature]]
+text = "ifstream in{path, std::ios::binary};"
+note = "no newline translation"
+
+[[member_group]]
+title   = "File"
+members = ["open", "is_open", "close"]
+
+[[member_group]]
+title   = "Read"
+members = ["operator>>", "getline", "read", "gcount"]
+
+[[example]]
+code    = "std::ifstream in{\"data.txt\"};"
+comment = "open"
+
+[[example]]
+code    = "if (!in) std::cerr << \"cannot open\\n\";"
+comment = "check it opened"
+
+[[example]]
+code    = "while (std::getline(in, line)) use(line);"
+comment = "every line"
+
+[[gotcha]]
+level = "warn"
+text  = "a relative path is relative to the working dir, not the exe"
+
+[[gotcha]]
+level = "warn"
+text  = "while (!in.eof()) runs once too often: loop on the read itself"
+
+[test]
+chain    = true
+includes = ["fstream", "iostream", "string"]
+global   = "void use(const std::string&) {}"
+prelude  = "std::string line;"
+
+[page]
+description = """
+An input stream reading from a file. The constructor or open() opens
+it; if that fails the stream starts in the failed state, so test it
+before use. The destructor closes the file. fstream reads and writes
+the same file."""
+notes       = ["Text mode turns \\r\\n into \\n on Windows; ios::binary does not"]
+
+[[page.history]]
+std  = "C++17"
+text = "constructors take a std::filesystem::path"
+
+[program]
+code   = """
+#include <cstdio>
+#include <fstream>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::ofstream("demo_in.txt") << "first line\\nsecond\\n";
+    std::ifstream in{"demo_in.txt"};
+    std::string line;
+    int n = 0;
+    while (std::getline(in, line)) ++n;
+    std::cout << n << " lines\\n";
+    in.close();
+    std::remove("demo_in.txt");
+}"""
+output = """
+2 lines
+"""

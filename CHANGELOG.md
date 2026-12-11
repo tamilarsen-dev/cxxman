@@ -30,9 +30,11 @@ Each with its man-style page and a program built and run in CI.
 - `<filesystem>`: filesystem::path, filesystem::exists (+ is_directory,
   is_regular_file), filesystem::directory_iterator,
   filesystem::create_directories
+- `<fstream>`: ifstream (+ fstream), ofstream
 - `<format>`: format (+ format_to, format_to_n, vformat)
 - `<functional>`: function
 - `<future>`: async, future (+ promise, shared_future)
+- `<iostream>`: cout (+ cerr, clog), cin
 - `<list>`: list
 - `<map>`: map, map::operator[], map::find, map::insert, map::try_emplace,
   map::erase
@@ -42,11 +44,14 @@ Each with its man-style page and a program built and run in CI.
 - `<numeric>`: accumulate, reduce (+ transform_reduce), iota,
   partial_sum, gcd (+ lcm)
 - `<print>`: print (+ println)
+- `<random>`: mt19937 (+ mt19937_64), uniform_int_distribution,
+  uniform_real_distribution, random_device, normal_distribution
 - `<ranges>`: views::filter, views::transform, views::iota, views::take
   (+ take_while), views::drop (+ drop_while), views::reverse, views::split
   (+ lazy_split), views::keys (+ values), views::join, ranges::to
 - `<set>`: set
 - `<span>`: span
+- `<sstream>`: stringstream (+ istringstream, ostringstream)
 - `<string>`: string, string::find, string::substr, to_string, stoi (+ stol,
   stod, …), getline
 - `<string_view>`: string_view

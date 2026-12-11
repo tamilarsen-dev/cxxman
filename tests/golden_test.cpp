@@ -104,7 +104,7 @@ const std::vector<Case> cases = {
      {{"COLORTERM", "truecolor"}}},
     {"card-sort-ascii", {"sort", "--ascii", "--width", "80"}, {}},
     // Known names without a card.
-    {"index-istringstream", {"istringstream"}, {80}},
+    {"index-osyncstream", {"osyncstream"}, {80}},
     {"index-erase", {"erase"}, {60, 80}},
     {"index-from_stream", {"chrono::from_stream"}, {100}},
     // A bare member of one class; a miss; an ambiguity (fixture).
@@ -138,10 +138,10 @@ const std::vector<Case> cases = {
     {"brief-vector-ascii", {"vector", "--brief", "--ascii", "--width", "60"}, {}},
     {"include-sort", {"sort", "--include"}, {80}},
     {"url-vector-erase", {"vector::erase", "--url"}, {80}},
-    {"include-istringstream", {"istringstream", "--include"}, {80}},
-    {"url-istringstream", {"istringstream", "--url"}, {80}},
+    {"include-osyncstream", {"osyncstream", "--include"}, {80}},
+    {"url-osyncstream", {"osyncstream", "--url"}, {80}},
     {"url-erase", {"erase", "--url"}, {80}},
-    {"examples-istringstream", {"istringstream", "-e"}, {80}},
+    {"examples-osyncstream", {"osyncstream", "-e"}, {80}},
     {"support-sort", {"sort", "--support"}, {80}},
     {"support-fixture", {"vector", "--support"}, {60, 80}, {}, true},
     {"support-fixture-std20", {"vector", "--std", "20"}, {80}, {}, true},
@@ -149,13 +149,13 @@ const std::vector<Case> cases = {
     {"help", {"--help"}, {}},
     // --web and --copy: what run() asks main() to do.
     {"web-sort", {"sort", "--web"}, {80}},
-    {"web-istringstream", {"istringstream", "--web"}, {80}},
+    {"web-osyncstream", {"osyncstream", "--web"}, {80}},
     {"web-erase", {"erase", "--web"}, {80}},
     {"web-header-algorithm", {"-H", "algorithm", "--web"}, {80}},
     {"copy-sort", {"sort", "--copy"}, {80}},
     {"copy-unique-2", {"unique", "--copy", "2"}, {80}},
     {"copy-sort-9", {"sort", "--copy=9"}, {80}},
-    {"copy-istringstream", {"istringstream", "--copy"}, {80}},
+    {"copy-osyncstream", {"osyncstream", "--copy"}, {80}},
     // OSC 8 links in a terminal known to show them (PLAN §4.7).
     {"card-sort-links", {"sort", "--color", "always", "--width", "80"}, {},
      {{"COLORTERM", "truecolor"}, {"WT_SESSION", "1"}}, false, true},
@@ -164,7 +164,7 @@ const std::vector<Case> cases = {
     // --json (docs/JSON.md): every name result, search, -H.
     {"json-sort", {"sort", "--json"}, {}},
     {"json-vector", {"vector", "--json"}, {}},
-    {"json-istringstream", {"istringstream", "--json"}, {}},
+    {"json-osyncstream", {"osyncstream", "--json"}, {}},
     {"json-erase", {"erase", "--json"}, {}},
     {"json-ambiguous-size", {"size", "--json"}, {}, {}, true},
     {"json-support-fixture", {"vector", "--json"}, {}, {}, true},

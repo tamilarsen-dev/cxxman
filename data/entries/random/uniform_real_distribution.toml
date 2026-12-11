@@ -1,0 +1,68 @@
+id         = "uniform_real_distribution"
+name       = "std::uniform_real_distribution"
+kind       = "class"
+header     = "random"
+since      = "C++11"
+summary    = "Random floating-point numbers in [a, b): b itself is excluded."
+tags       = ["random double", "random float", "random real", "uniform", "probability", "rand"]
+url        = "numeric/random/uniform_real_distribution"
+verified   = 2026-12-11
+see_also   = ["uniform_int_distribution", "normal_distribution", "mt19937"]
+
+[[signature]]
+text = "uniform_real_distribution<double> d{a, b};"
+note = "a <= x < b"
+
+[[signature]]
+text = "d(gen) -> double"
+
+[[member_group]]
+title   = "Members"
+members = ["operator()", "a", "b", "param", "reset", "min", "max"]
+
+[[example]]
+code    = "std::uniform_real_distribution<double> unit{0.0, 1.0};"
+comment = "0 <= x < 1"
+
+[[example]]
+code    = "bool hit = unit(gen) < 0.25;"
+comment = "25% chance"
+
+[[gotcha]]
+level = "warn"
+text  = "b is excluded, unlike uniform_int_distribution's closed [a, b]"
+
+[[gotcha]]
+level = "warn"
+text  = "only float, double or long double: an int type is undefined"
+
+[test]
+chain    = true
+includes = ["random"]
+prelude  = "std::mt19937 gen{7};"
+
+[page]
+description = """
+Turns an engine's random bits into floating-point values spread evenly
+over the half-open range [a, b). The default range is [0, 1). For a
+closed range pass std::nextafter(b, inf) as the upper bound."""
+notes       = ["Requires a <= b and b - a not larger than the type's max"]
+
+[program]
+code   = """
+#include <iostream>
+#include <random>
+
+int main() {
+    std::mt19937 gen{2026};
+    std::uniform_real_distribution<double> d{2.0, 3.0};
+    bool inside = true;
+    for (int i = 0; i < 1000; ++i) {
+        double x = d(gen);
+        inside = inside && x >= 2.0 && x < 3.0;
+    }
+    std::cout << "all in [2, 3): " << inside << '\\n';
+}"""
+output = """
+all in [2, 3): 1
+"""

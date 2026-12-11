@@ -46,7 +46,7 @@ text  = "std::cout << p prints it in quotes: print p.string()"
 
 [[gotcha]]
 level = "warn"
-text  = "string() uses \\\\ on Windows: generic_string() always uses /"
+text  = "string() uses \\ on Windows: generic_string() always uses /"
 
 [[gotcha]]
 level = "warn"

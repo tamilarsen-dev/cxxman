@@ -1,0 +1,67 @@
+id         = "normal_distribution"
+name       = "std::normal_distribution"
+kind       = "class"
+header     = "random"
+since      = "C++11"
+summary    = "Random numbers on a bell curve with a given mean and std deviation."
+tags       = ["gaussian", "bell curve", "normal", "randn", "noise", "standard deviation", "mean"]
+url        = "numeric/random/normal_distribution"
+verified   = 2026-12-11
+see_also   = ["uniform_real_distribution", "mt19937"]
+
+[[signature]]
+text = "normal_distribution<double> d{mean, stddev};"
+
+[[signature]]
+text = "d(gen) -> double"
+
+[[member_group]]
+title   = "Members"
+members = ["operator()", "mean", "stddev", "param", "reset"]
+
+[[example]]
+code    = "std::normal_distribution<double> noise{0.0, 0.1};"
+comment = "small noise"
+
+[[example]]
+code    = "double x = noise(gen);"
+comment = "one sample"
+
+[[gotcha]]
+level = "warn"
+text  = "the second argument is the std deviation, not the variance"
+
+[[gotcha]]
+level = "warn"
+text  = "it may cache a value: call reset() after reseeding the engine"
+
+[test]
+chain    = true
+includes = ["random"]
+prelude  = "std::mt19937 gen{7};"
+
+[page]
+description = """
+Produces values distributed by the normal (Gaussian) law with the
+given mean and standard deviation; the defaults are 0 and 1. Values
+are unbounded: any value can come out, rarely far from the mean.
+stddev must be greater than zero."""
+notes       = ["The exact values differ between libraries even with one seed"]
+
+[program]
+code   = """
+#include <cmath>
+#include <iostream>
+#include <random>
+
+int main() {
+    std::mt19937 gen{2026};
+    std::normal_distribution<double> d{10.0, 2.0};
+    double sum = 0;
+    for (int i = 0; i < 10000; ++i) sum += d(gen);
+    std::cout << "mean near 10: " << (std::abs(sum / 10000 - 10) < 0.2)
+              << '\\n';
+}"""
+output = """
+mean near 10: 1
+"""

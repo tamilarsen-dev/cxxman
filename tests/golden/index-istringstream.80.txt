@@ -1,9 +1,0 @@
-$ cxxman istringstream --width 80 --color never
-exit 0
-std::istringstream  <sstream>                                              C++98
-  template<class CharT, class Traits = std::char_traits<CharT>,
-           class Allocator = std::allocator<CharT>>
-  class basic_istringstream : public basic_istream<CharT, Traits>;
-
-No card yet. Full reference:
-https://en.cppreference.com/cpp/io/basic_istringstream

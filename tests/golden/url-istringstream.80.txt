@@ -1,3 +1,0 @@
-$ cxxman istringstream --url --width 80 --color never
-exit 0
-https://en.cppreference.com/cpp/io/basic_istringstream

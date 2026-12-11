@@ -422,7 +422,7 @@ TEST_CASE("session: failures and things without examples or pages") {
 
 TEST_CASE("finder text and url follow the selection and Ctrl-E") {
   auto f = finder();
-  type(f, "istringstream");
+  type(f, "osyncstream");
   CHECK(f.url().starts_with("https://en.cppreference.com/cpp/"));
   CHECK(f.example().first.empty());  // an index name has no examples
   f.handle(ctrl('u'), {24, 100});
@@ -454,7 +454,7 @@ TEST_CASE("Ctrl-G switches the preview and Enter/Ctrl-O text to the page (PLAN 3
   CHECK_FALSE(f.examples());
   CHECK(f.text(80) == page);
   f.handle(ctrl('u'), {24, 100});
-  type(f, "istringstream");
+  type(f, "osyncstream");
   CHECK(f.text(80).find("No page yet.") != std::string::npos);  // an index name's page
   f.handle(ctrl('g'), {24, 100});
   CHECK(f.text(80).find("No card yet.") != std::string::npos);

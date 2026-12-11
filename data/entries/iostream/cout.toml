@@ -1,0 +1,74 @@
+id         = "cout"
+name       = "std::cout"
+kind       = "object"
+header     = "iostream"
+since      = "C++98"
+summary    = "The standard output stream (cerr: errors, unbuffered; clog: logs)."
+aliases    = ["cerr", "clog"]
+tags       = ["print", "output", "console", "stdout", "stderr", "write", "printf", "echo"]
+url        = "io/cout"
+verified   = 2026-12-11
+see_also   = ["print", "format", "cin"]
+
+[[signature]]
+text = "std::cout << x << '\\n';"
+
+[[signature]]
+text = "std::cerr << \"error\\n\";"
+note = "stderr, flushed after each <<"
+
+[[example]]
+code    = "std::cout << \"n = \" << n << '\\n';"
+comment = "print values"
+
+[[example]]
+code    = "std::cerr << \"bad input\\n\";"
+comment = "to stderr"
+
+[[example]]
+code    = "std::cout << std::format(\"{:.2f}\\n\", x);"
+comment = "formatted"
+std     = "C++20"
+
+[[gotcha]]
+level = "perf"
+text  = "std::endl flushes every time: write '\\n' in loops"
+
+[[gotcha]]
+level = "warn"
+text  = "char values print as characters: cast to int to see the number"
+
+[[gotcha]]
+level = "perf"
+text  = "for big outputs call std::ios::sync_with_stdio(false) first"
+
+[test]
+includes = ["format", "iostream"]
+prelude  = """
+int n = 3;
+double x = 1.5;"""
+
+[page]
+description = """
+cout writes to the C stdout, cerr and clog to stderr. cout is
+buffered and is flushed before cin reads; cerr flushes after every
+output; clog is buffered. Stream state such as std::hex or
+setprecision stays set until changed."""
+notes       = [
+  "They are synchronized with C stdio by default, which costs speed",
+  "Safe to use from many threads; output may interleave",
+]
+
+[program]
+code   = """
+#include <iostream>
+
+int main() {
+    char c = 'A';
+    std::cout << c << ' ' << static_cast<int>(c) << ' ';
+    std::cout << std::hex << 255 << ' ' << 16 << std::dec << ' ' << 16;
+    std::cout << '\\n';
+}"""
+output = """
+A 65 ff 10 16
+"""

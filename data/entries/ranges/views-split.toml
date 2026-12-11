@@ -30,7 +30,7 @@ comment = "string delimiter"
 
 [[gotcha]]
 level = "warn"
-text  = "split(\", \") with a char array includes the '\\\\0': pass a string_view"
+text  = "split(\", \") with a char array includes the '\\0': pass a string_view"
 
 [[gotcha]]
 level = "warn"

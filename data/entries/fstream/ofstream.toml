@@ -1,0 +1,85 @@
+id         = "ofstream"
+name       = "std::ofstream"
+kind       = "class"
+header     = "fstream"
+since      = "C++98"
+summary    = "Write a file as a stream. Opening empties the file unless you append."
+tags       = ["write file", "save file", "file output", "create file", "append to file", "fopen"]
+url        = "io/basic_ofstream"
+verified   = 2026-12-11
+see_also   = ["ifstream", "format", "filesystem::create_directories"]
+
+[[signature]]
+text = "ofstream out{path};"
+note = "creates or empties the file"
+
+[[signature]]
+text = "ofstream out{path, std::ios::app};"
+note = "appends instead"
+
+[[member_group]]
+title   = "File"
+members = ["open", "is_open", "close"]
+
+[[member_group]]
+title   = "Write"
+members = ["operator<<", "write", "put", "flush"]
+
+[[example]]
+code    = "std::ofstream out{\"log.txt\", std::ios::app};"
+comment = "append"
+
+[[example]]
+code    = "out << \"done \" << n << '\\n';"
+comment = "write text"
+
+[[gotcha]]
+level = "warn"
+text  = "the default mode empties an existing file: pass std::ios::app to add"
+
+[[gotcha]]
+level = "warn"
+text  = "a missing directory makes the open fail: create it first"
+
+[[gotcha]]
+level = "warn"
+text  = "errors show up only in the stream state: check out after writing"
+
+[test]
+chain    = true
+includes = ["fstream"]
+prelude  = "int n = 1;"
+
+[page]
+description = """
+An output stream writing to a file. By default it creates the file or
+empties it; std::ios::app appends, std::ios::binary writes bytes as
+they are. Output is buffered and written at flush(), close() or
+destruction. If the open fails the stream is in the failed state."""
+
+[[page.history]]
+std  = "C++17"
+text = "constructors take a std::filesystem::path"
+
+[program]
+code   = """
+#include <cstdio>
+#include <fstream>
+#include <iostream>
+#include <string>
+
+int main() {
+    { std::ofstream out{"demo_out.txt"}; out << "one\\n"; }
+    std::ofstream add{"demo_out.txt", std::ios::app};
+    add << "two\\n";
+    add.close();
+    std::ifstream in{"demo_out.txt"};
+    std::string a, b;
+    in >> a >> b;
+    std::cout << a << ' ' << b << '\\n';
+    in.close();
+    std::remove("demo_out.txt");
+}"""
+output = """
+one two
+"""

@@ -1,0 +1,63 @@
+id         = "random_device"
+name       = "std::random_device"
+kind       = "class"
+header     = "random"
+since      = "C++11"
+summary    = "Non-deterministic random numbers from the OS. Use it to seed an engine."
+tags       = ["seed", "entropy", "true random", "urandom", "random seed", "srand", "time seed"]
+url        = "numeric/random/random_device"
+verified   = 2026-12-11
+see_also   = ["mt19937", "uniform_int_distribution"]
+
+[[signature]]
+text = "random_device rd; rd() -> unsigned"
+
+[[member_group]]
+title   = "Members"
+members = ["operator()", "entropy", "min", "max"]
+
+[[example]]
+code    = "std::mt19937 gen{std::random_device{}()};"
+comment = "seed an engine"
+
+[[example]]
+code    = """
+std::random_device rd;
+std::seed_seq seq{rd(), rd(), rd(), rd()};"""
+comment = "more seed bits"
+
+[[gotcha]]
+level = "warn"
+text  = "it may be a fixed pseudo-random engine where no device exists"
+
+[[gotcha]]
+level = "perf"
+text  = "each call can be a system call: seed an engine once, not per number"
+
+[test]
+includes = ["random"]
+
+[page]
+description = """
+Each call returns a random unsigned int from a non-deterministic
+source, such as the OS's /dev/urandom or a hardware generator. Where
+no such source exists it may fall back to a pseudo-random engine, and
+entropy() then usually returns 0."""
+notes       = ["entropy() is an estimate; some libraries return 0 even when it is fine"]
+
+[program]
+code   = """
+#include <iostream>
+#include <limits>
+#include <random>
+
+int main() {
+    std::random_device rd;
+    std::mt19937 gen{rd()};
+    unsigned x = gen();
+    bool fits = x <= std::numeric_limits<unsigned>::max();
+    std::cout << "seeded: " << fits << '\\n';
+}"""
+output = """
+seeded: 1
+"""

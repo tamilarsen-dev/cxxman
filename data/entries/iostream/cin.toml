@@ -1,0 +1,74 @@
+id         = "cin"
+name       = "std::cin"
+kind       = "object"
+header     = "iostream"
+since      = "C++98"
+summary    = "The standard input stream: read words and numbers with >>."
+tags       = ["input", "read", "scanf", "stdin", "keyboard", "read number", "read word"]
+url        = "io/cin"
+verified   = 2026-12-11
+see_also   = ["getline", "cout", "stoi"]
+
+[[signature]]
+text = "std::cin >> x"
+note = "skips whitespace; reads one word or number"
+
+[[example]]
+code    = "if (std::cin >> n) use(n);"
+comment = "read a number"
+
+[[example]]
+code    = "while (std::cin >> word) use(word);"
+comment = "every word"
+
+[[example]]
+code    = "std::cin.clear(); std::cin.ignore(1000, '\\n');"
+comment = "recover from bad input"
+
+[[gotcha]]
+level = "warn"
+text  = "on bad input the stream fails and later reads do nothing: clear()"
+
+[[gotcha]]
+level = "warn"
+text  = ">> leaves the newline: a getline right after reads \"\"; use std::ws"
+
+[[gotcha]]
+level = "warn"
+text  = ">> into a string stops at the first space: use getline for a line"
+
+[test]
+includes = ["iostream", "string"]
+global   = """
+void use(int) {}
+void use(const std::string&) {}"""
+prelude  = """
+int n = 0;
+std::string word;"""
+
+[page]
+description = """
+Reads from the C stdin. >> skips leading whitespace and then reads one
+value; on failure it sets failbit, stores 0 for numbers (C++11), and
+every later read does nothing until clear(). A stream tests true while
+nothing has failed. cin is tied to cout, so prompts show before reads."""
+notes       = ["std::istringstream behaves the same and is easy to test with"]
+
+[program]
+code   = """
+#include <iostream>
+#include <sstream>
+
+int main() {
+    std::istringstream in("12 x 7");  // reads like std::cin
+    int a = 0, b = 0;
+    in >> a >> b;
+    std::cout << a << ' ' << b << ' ' << in.fail() << ' ';
+    in.clear();
+    in.ignore(1);  // skip the x
+    in >> b;
+    std::cout << b << '\\n';
+}"""
+output = """
+12 0 1 7
+"""

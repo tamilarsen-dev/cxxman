@@ -10,7 +10,7 @@ verified   = 2026-12-11
 see_also   = ["stoi", "string"]
 
 [[signature]]
-text = "getline(in, str, delim = '\\\\n') -> in"
+text = "getline(in, str, delim = '\\n') -> in"
 note = "delim is read but not stored"
 
 [[example]]
@@ -31,13 +31,13 @@ text  = "after std::cin >> n the newline is left: getline reads \"\"; use std::w
 
 [[gotcha]]
 level = "warn"
-text  = "a CRLF file read on Linux keeps the '\\\\r' at the end of each line"
+text  = "a CRLF file read on Linux keeps the '\\r' at the end of each line"
 
 [test]
 includes = ["iostream", "sstream", "string"]
 global   = "void use(const std::string&) {}"
 prelude  = """
-std::istringstream in("a\\\\nb"), row("x,y");
+std::istringstream in("a\\nb"), row("x,y");
 std::string line, cell, name;"""
 
 [page]

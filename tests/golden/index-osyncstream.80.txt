@@ -1,0 +1,9 @@
+$ cxxman osyncstream --width 80 --color never
+exit 0
+std::osyncstream  <syncstream>                                             C++20
+  template<class CharT, class Traits = std::char_traits<CharT>,
+           class Allocator = std::allocator<CharT>>
+  class basic_osyncstream : public std::basic_ostream<CharT, Traits>
+
+No card yet. Full reference:
+https://en.cppreference.com/cpp/io/basic_osyncstream

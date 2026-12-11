@@ -1,0 +1,86 @@
+id         = "stringstream"
+name       = "std::stringstream"
+kind       = "class"
+header     = "sstream"
+since      = "C++98"
+summary    = "A stream over a string: parse text with >>, build text with <<."
+aliases    = ["istringstream", "ostringstream"]
+tags       = ["string stream", "parse string", "build string", "string builder", "sscanf", "tokenize"]
+url        = "io/basic_stringstream"
+verified   = 2026-12-11
+see_also   = ["format", "getline", "stoi"]
+
+[[signature]]
+text = "istringstream in{text};"
+note = "read with >> or getline"
+
+[[signature]]
+text = "ostringstream out; out.str()"
+note = "build, then take the string"
+
+[[member_group]]
+title   = "String"
+members = ["str", "view"]
+
+[[member_group]]
+title   = "Stream"
+members = ["operator>>", "operator<<", "clear"]
+
+[[example]]
+code    = "std::istringstream in{\"3 4.5 hi\"};"
+comment = "text to parse"
+
+[[example]]
+code    = "in >> n >> x >> w;"
+comment = "3, 4.5, \"hi\""
+
+[[example]]
+code    = "std::ostringstream out; out << n << '/' << x;"
+comment = "build \"3/4.5\""
+
+[[gotcha]]
+level = "warn"
+text  = "str(\"new\") does not clear the error flags: call clear() as well"
+
+[[gotcha]]
+level = "perf"
+text  = "making one per value is slow: from_chars or format are faster"
+
+[test]
+chain    = true
+includes = ["sstream", "string"]
+prelude  = """
+int n = 0;
+double x = 0;
+std::string w;"""
+
+[page]
+description = """
+A stream whose buffer is a std::string. istringstream reads from a
+copy of the text, ostringstream writes into one, stringstream does
+both. str() returns a copy of the buffer and str(s) replaces it;
+view() (C++20) returns a string_view without copying."""
+
+[[page.history]]
+std  = "C++20"
+text = "view() and str() that can move the buffer out"
+
+[program]
+code   = """
+#include <iostream>
+#include <sstream>
+#include <string>
+
+int main() {
+    std::istringstream in{"7 apples 2.5"};
+    int n = 0;
+    std::string what;
+    double kg = 0;
+    in >> n >> what >> kg;
+    std::ostringstream out;
+    out << what << ':' << n * 2 << ':' << kg;
+    std::cout << out.str() << '\\n';
+}"""
+output = """
+apples:14:2.5
+"""

@@ -1,0 +1,73 @@
+id         = "mt19937"
+name       = "std::mt19937"
+kind       = "class"
+header     = "random"
+since      = "C++11"
+summary    = "The Mersenne Twister engine: fast, good-quality pseudo-random bits."
+aliases    = ["mt19937_64", "mersenne_twister_engine"]
+tags       = ["random", "rng", "prng", "random engine", "seed", "rand", "mersenne twister"]
+url        = "numeric/random/mersenne_twister_engine"
+verified   = 2026-12-11
+see_also   = ["uniform_int_distribution", "random_device", "shuffle"]
+
+[[signature]]
+text = "mt19937 gen{seed};"
+note = "32-bit values; mt19937_64: 64-bit"
+
+[[signature]]
+text = "gen() -> uint_fast32_t"
+note = "use a distribution for a range"
+
+[[member_group]]
+title   = "Members"
+members = ["operator()", "seed", "discard", "min", "max"]
+
+[[example]]
+code    = "std::mt19937 gen{std::random_device{}()};"
+comment = "seeded once"
+
+[[example]]
+code    = "std::mt19937 fixed{42};"
+comment = "repeatable runs"
+
+[[example]]
+code    = "int roll = std::uniform_int_distribution<int>{1, 6}(gen);"
+comment = "1 to 6"
+
+[[gotcha]]
+level = "warn"
+text  = "gen() % n is biased: use uniform_int_distribution"
+
+[[gotcha]]
+level = "perf"
+text  = "its state is about 5 KB: create it once and pass it by reference"
+
+[[gotcha]]
+level = "warn"
+text  = "not secure: its output can be predicted; never use it for keys"
+
+[test]
+chain    = true
+includes = ["random"]
+
+[page]
+description = """
+A pseudo-random engine with a period of 2^19937 - 1. The same seed
+gives the same sequence on every implementation: the algorithm and
+parameters are fixed by the standard. Default-constructed it uses the
+seed 5489. Feed it to a distribution to get numbers in a range."""
+notes       = ["The 10000th value of a default-constructed mt19937 is 4123659995"]
+
+[program]
+code   = """
+#include <iostream>
+#include <random>
+
+int main() {
+    std::mt19937 gen;
+    gen.discard(9999);
+    std::cout << gen() << '\\n';
+}"""
+output = """
+4123659995
+"""

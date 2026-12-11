@@ -1,0 +1,80 @@
+id         = "uniform_int_distribution"
+name       = "std::uniform_int_distribution"
+kind       = "class"
+header     = "random"
+since      = "C++11"
+summary    = "Random integers in [a, b], both ends included, all equally likely."
+tags       = ["random int", "random number", "dice", "randint", "random range", "rand", "between"]
+url        = "numeric/random/uniform_int_distribution"
+verified   = 2026-12-11
+see_also   = ["mt19937", "uniform_real_distribution", "random_device"]
+
+[[signature]]
+text = "uniform_int_distribution<int> d{a, b};"
+note = "a to b inclusive"
+
+[[signature]]
+text = "d(gen) -> int"
+
+[[member_group]]
+title   = "Members"
+members = ["operator()", "a", "b", "param", "reset", "min", "max"]
+
+[[example]]
+code    = "std::uniform_int_distribution<int> die{1, 6};"
+comment = "1 to 6"
+
+[[example]]
+code    = "int roll = die(gen);"
+comment = "one roll"
+
+[[example]]
+code    = "std::uniform_int_distribution<std::size_t> i{0, v.size() - 1};"
+comment = "an index"
+
+[[gotcha]]
+level = "warn"
+text  = "b is included: for an index into v use {0, v.size() - 1}"
+
+[[gotcha]]
+level = "warn"
+text  = "char or bool as the type is not allowed: use int and cast"
+
+[[gotcha]]
+level = "warn"
+text  = "same seed, other library, other numbers: the algorithm is not fixed"
+
+[test]
+chain    = true
+includes = ["cstddef", "random", "vector"]
+prelude  = """
+std::mt19937 gen{7};
+std::vector<int> v{1, 2, 3};"""
+
+[page]
+description = """
+Turns an engine's random bits into integers spread evenly over the
+closed range [a, b]. It is cheap to create; making one per call is
+fine. The engine supplies the randomness, so keep one engine and pass
+it in. The default range is [0, max of IntType]."""
+notes       = ["IntType must be short, int, long or long long, signed or not"]
+
+[program]
+code   = """
+#include <iostream>
+#include <random>
+
+int main() {
+    std::mt19937 gen{2026};
+    std::uniform_int_distribution<int> die{1, 6};
+    int lo = 6, hi = 1;
+    for (int i = 0; i < 1000; ++i) {
+        int r = die(gen);
+        lo = r < lo ? r : lo;
+        hi = r > hi ? r : hi;
+    }
+    std::cout << lo << ' ' << hi << '\\n';
+}"""
+output = """
+1 6
+"""
