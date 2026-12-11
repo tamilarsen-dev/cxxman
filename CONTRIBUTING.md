@@ -38,7 +38,7 @@ page layer, self-update and releases, upstream tracking, and browsing
 | Milestone | What |
 |---|---|
 | M9 | Tier A content: about 150 cards with full pages (containers, the top algorithms, `optional`/`variant`/`expected`, smart pointers, strings, chrono, filesystem, format, threads, ranges, I/O basics) |
-| M10 | v1.0.0: README screenshots, the upgrade test from v0.3.1, the first stable ("Latest") release |
+| M10 | v1.0.0: README screenshots, the upgrade test from v0.3.1, a lookup score of at least 80 %, the first stable ("Latest") release |
 | M10.5 | topic and language pages (format specifiers, iterator invalidation, lambdas, …) |
 | M11–M12 | the principal names of every header, then everything else |
 
