@@ -1,0 +1,10 @@
+header  = "unordered_set"
+summary = "Hash sets: unordered_set with unique keys, unordered_multiset without."
+
+[[group]]
+title = "Classes"
+names = ["unordered_set", "unordered_multiset"]
+
+[[group]]
+title = "Non-members"
+names = ["erase_if", "swap"]

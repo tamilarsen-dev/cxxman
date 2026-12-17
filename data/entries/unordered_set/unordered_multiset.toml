@@ -1,0 +1,115 @@
+id         = "unordered_multiset"
+name       = "std::unordered_multiset"
+kind       = "class"
+header     = "unordered_set"
+since      = "C++11"
+badges     = ["constexpr C++26"]
+complexity = "O(1) average find, insert, erase; O(n) worst case"
+summary    = "Hash set where a value may repeat. Equal values sit together."
+tags       = ["hash multiset", "bag", "duplicate values", "count occurrences", "hash table", "container"]
+url        = "container/unordered_multiset"
+verified   = 2026-12-17
+see_also   = ["unordered_set", "multiset", "unordered_multimap"]
+
+[[signature]]
+text = "unordered_multiset<Key>"
+
+[[signature]]
+text = "unordered_multiset<Key, Hash>"
+note = "custom key: give a hash or specialize std::hash"
+
+[[signature]]
+text  = "pmr::unordered_multiset<Key>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Lookup"
+members = ["find", "contains", "count", "equal_range"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["insert", "emplace", "erase", "extract", "merge", "clear"]
+
+[[member_group]]
+title   = "Buckets"
+members = ["reserve", "rehash", "load_factor", "max_load_factor", "bucket_count"]
+
+[[example]]
+code    = "std::unordered_multiset<int> s{1, 1, 2};"
+comment = "1 is there twice"
+
+[[example]]
+code    = "s.insert(1);"
+comment = "always inserts"
+
+[[example]]
+code    = "auto n = s.count(1);"
+comment = "how many 1s"
+
+[[example]]
+code    = "if (auto it = s.find(1); it != s.end())\n    s.erase(it);"
+comment = "remove one 1"
+
+[[gotcha]]
+level = "warn"
+text  = "erase(x) removes every x; to drop one, erase(find(x)) after != end()"
+
+[[gotcha]]
+level = "warn"
+text  = "iteration order is unspecified and changes after a rehash"
+
+[[gotcha]]
+level = "warn"
+text  = "insert may rehash: iterators die, but refs and pointers stay valid"
+
+[test]
+chain    = true
+includes = ["unordered_set"]
+
+[page]
+description = """
+Values grouped into buckets by their hash, where equal values may
+appear many times. Equal values are always next to each other when
+iterating, and equal_range returns that run; beyond that there is no
+order. insert always succeeds. Elements are const. A key type needs
+std::hash and == (or a Hash and KeyEqual you pass). (2) is the same
+container with a std::pmr::polymorphic_allocator."""
+invalidates = """
+insert, emplace: all iterators if they rehash, else none; erase: only
+the erased elements. References survive rehashing."""
+notes       = [
+  "count(x) is O(1) on average plus the number of matches",
+  "Equal keys must give equal hashes, or lookups silently fail",
+]
+
+[[page.history]]
+std  = "C++17"
+text = "extract, merge; pmr::unordered_multiset (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "contains; heterogeneous lookup; std::erase_if"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <unordered_set>
+
+int main() {
+    std::unordered_multiset<int> s{3, 1, 3, 2, 3};
+    s.erase(s.find(3));  // one 3 only; s.erase(3) would drop all
+    std::cout << s.count(3) << ' ' << s.count(1) << ' ' << s.size();
+    std::cout << '\\n';
+}"""
+output = """
+2 1 4
+"""

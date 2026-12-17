@@ -53,12 +53,16 @@ container/map/find	rev:128814	2026-12-10	agent
 container/map/insert	rev:180856	2026-12-10	agent
 container/map/operator_at	rev:135923	2026-12-10	agent
 container/map/try_emplace	rev:135736	2026-12-10	agent
+container/multimap	rev:188718	2026-12-17	agent
+container/multiset	rev:188999	2026-12-17	agent
 container/priority_queue	rev:188724	2026-12-11	agent
 container/queue	rev:188723	2026-12-11	agent
 container/set	rev:188715	2026-12-10	agent
 container/span	rev:182834	2026-12-10	agent
 container/stack	rev:188722	2026-12-11	agent
 container/unordered_map	rev:191363	2026-12-11	agent
+container/unordered_multimap	rev:188721	2026-12-17	agent
+container/unordered_multiset	rev:188720	2026-12-17	agent
 container/unordered_set	rev:188719	2026-12-10	agent
 container/vector	rev:188710	2026-12-04	agent
 container/vector/clear	rev:121675	2026-12-17	agent

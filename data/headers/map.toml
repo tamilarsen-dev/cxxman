@@ -1,0 +1,14 @@
+header  = "map"
+summary = "Sorted key-value containers: map with unique keys, multimap without."
+
+[[group]]
+title = "Classes"
+names = ["map", "multimap"]
+
+[[group]]
+title = "map members"
+names = ["map::find", "map::operator[]", "map::insert", "map::try_emplace", "map::erase"]
+
+[[group]]
+title = "Non-members"
+names = ["erase_if", "swap"]

@@ -1,0 +1,120 @@
+id         = "unordered_multimap"
+name       = "std::unordered_multimap"
+kind       = "class"
+header     = "unordered_map"
+since      = "C++11"
+badges     = ["constexpr C++26"]
+complexity = "O(1) average find, insert, erase; O(n) worst case"
+summary    = "Hash map where a key may repeat. Equal keys sit together; no order."
+tags       = ["hash multimap", "duplicate keys", "one to many", "multi dictionary", "hash table", "container"]
+url        = "container/unordered_multimap"
+verified   = 2026-12-17
+see_also   = ["unordered_map", "multimap", "unordered_multiset"]
+
+[[signature]]
+text = "unordered_multimap<Key, T>"
+
+[[signature]]
+text = "unordered_multimap<Key, T, Hash>"
+note = "custom key: give a hash or specialize std::hash"
+
+[[signature]]
+text  = "pmr::unordered_multimap<Key, T>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Lookup"
+members = ["find", "contains", "count", "equal_range"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["insert", "emplace", "erase", "extract", "merge", "clear"]
+
+[[member_group]]
+title   = "Buckets"
+members = ["reserve", "rehash", "load_factor", "max_load_factor", "bucket_count"]
+
+[[example]]
+code    = "std::unordered_multimap<std::string, int> m;"
+comment = "empty"
+
+[[example]]
+code    = "m.insert({\"tag\", 1});\nm.insert({\"tag\", 2});"
+comment = "both are kept"
+
+[[example]]
+code    = "auto [lo, hi] = m.equal_range(\"tag\");"
+comment = "every value of tag"
+
+[[example]]
+code    = "auto n = m.count(\"tag\");"
+comment = "how many"
+
+[[gotcha]]
+level = "warn"
+text  = "no operator[] or at(): use equal_range, find or insert"
+
+[[gotcha]]
+level = "warn"
+text  = "no order, even among equal keys: only their grouping is kept"
+
+[[gotcha]]
+level = "warn"
+text  = "erase(key) erases every match; erase(it) erases one"
+
+[[gotcha]]
+level = "warn"
+text  = "insert may rehash: iterators die, but refs and pointers stay valid"
+
+[test]
+chain    = true
+includes = ["string", "unordered_map"]
+
+[page]
+description = """
+Key-value pairs grouped into buckets by the hash of the key, where a
+key may appear many times. Elements with equal keys are always next to
+each other when iterating, and equal_range returns that run; beyond
+that there is no order. insert always succeeds and returns the new
+element's iterator. There is no operator[]. (2) is the same container
+with a std::pmr::polymorphic_allocator."""
+invalidates = """
+insert, emplace: all iterators if they rehash, else none; erase: only
+the erased elements. References survive rehashing."""
+notes       = ["Equal keys must give equal hashes, or lookups silently fail"]
+
+[[page.history]]
+std  = "C++17"
+text = "extract, merge; pmr::unordered_multimap (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "contains; heterogeneous lookup; std::erase_if"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+int main() {
+    std::unordered_multimap<std::string, int> m{{"x", 1}, {"y", 2}};
+    m.insert({"x", 3});
+    m.insert({"x", 1});
+    auto [lo, hi] = m.equal_range("x");
+    int sum = 0;
+    for (auto it = lo; it != hi; ++it) sum += it->second;  // any order
+    std::cout << m.count("x") << ' ' << sum << ' ' << m.size() << '\\n';
+}"""
+output = """
+3 5 4
+"""

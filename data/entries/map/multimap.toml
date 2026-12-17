@@ -1,0 +1,135 @@
+id         = "multimap"
+name       = "std::multimap"
+kind       = "class"
+header     = "map"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+complexity = "O(log n) find, insert and erase; count adds the matches"
+summary    = "Sorted key-value pairs where a key may repeat. No operator[]."
+tags       = ["multi map", "duplicate keys", "one to many", "sorted pairs", "group by key", "container"]
+url        = "container/multimap"
+verified   = 2026-12-17
+see_also   = ["map", "unordered_multimap", "multiset"]
+
+[[signature]]
+text = "multimap<Key, T>"
+
+[[signature]]
+text = "multimap<Key, T, Compare>"
+note = "custom order, e.g. std::greater<>"
+
+[[signature]]
+text  = "pmr::multimap<Key, T>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Lookup"
+members = ["find", "contains", "count", "equal_range", "lower_bound", "upper_bound"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["insert", "emplace", "erase", "extract", "merge", "clear"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[member_group]]
+title   = "Non-members"
+members = ["std::erase_if"]
+since   = "C++20"
+
+[[example]]
+code    = "std::multimap<std::string, int> m{{\"a\", 1}, {\"a\", 2}};"
+comment = "two values for a"
+
+[[example]]
+code    = "m.insert({\"b\", 3});"
+comment = "always inserts"
+
+[[example]]
+code    = "auto [lo, hi] = m.equal_range(\"a\");\nfor (auto it = lo; it != hi; ++it) { /* ... */ }"
+comment = "every value of a"
+
+[[example]]
+code    = "m.erase(\"a\");"
+comment = "all with key a"
+
+[[gotcha]]
+level = "warn"
+text  = "no operator[] or at(): use find, equal_range or insert"
+
+[[gotcha]]
+level = "warn"
+text  = "erase(key) erases every match; erase(it) erases one"
+
+[[gotcha]]
+level = "warn"
+text  = "find(key) may return any of the equal keys: lower_bound is the first"
+
+[[gotcha]]
+level = "perf"
+text  = "a node per element: a sorted vector of pairs is often faster"
+
+[test]
+chain    = true
+includes = ["map", "string"]
+
+[page]
+description = """
+Key-value pairs kept sorted by Compare on the key (std::less<Key> by
+default), where a key may appear many times; usually a red-black tree.
+insert always succeeds and returns the new element's iterator. Equal
+keys stay in insertion order and form one run that equal_range reaches.
+There is no operator[]. (2) is the same multimap with a
+std::pmr::polymorphic_allocator."""
+invalidates = """
+insert and emplace: nothing; erase: only the erased elements. Nodes
+stay put, so iterators and references live until their element goes."""
+notes       = [
+  "count(key) is O(log n) plus the number of matches",
+  "Each element is a std::pair<const Key, T>: the key cannot change",
+  "Compare must be a strict weak ordering: never <=",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "equal keys keep insertion order; emplace"
+
+[[page.history]]
+std  = "C++14"
+text = "heterogeneous lookup with a transparent Compare"
+
+[[page.history]]
+std  = "C++17"
+text = "extract, merge; pmr::multimap (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "contains; std::erase_if; <=> replaces <"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::multimap<std::string, int> m{{"ann", 7}, {"bob", 5}};
+    m.insert({"ann", 9});  // a second "ann": always inserted
+    auto [lo, hi] = m.equal_range("ann");
+    for (auto it = lo; it != hi; ++it) std::cout << it->second << ' ';
+    std::cout << "| " << m.count("ann") << ' ' << m.size() << '\\n';
+}"""
+output = """
+7 9 | 2 3
+"""

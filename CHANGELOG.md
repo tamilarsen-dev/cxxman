@@ -10,12 +10,16 @@ the section of the running version.
 
 - `<array>`: to_array
 - `<forward_list>`: forward_list
+- `<map>`: multimap
+- `<set>`: multiset
+- `<unordered_map>`: unordered_multimap
+- `<unordered_set>`: unordered_multiset
 - `<vector>`: vector::clear, vector::pop_back, vector<bool>
 
 ### App
 
-- `cxxman -H` lists the names of `<array>`, `<forward_list>` and
-  `<vector>` in groups.
+- `cxxman -H` lists the names of `<array>`, `<forward_list>`, `<map>`,
+  `<set>`, `<unordered_map>`, `<unordered_set>` and `<vector>` in groups.
 
 ## 1.0.0 2026-12-11
 

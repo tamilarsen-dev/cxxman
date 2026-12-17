@@ -1,0 +1,133 @@
+id         = "multiset"
+name       = "std::multiset"
+kind       = "class"
+header     = "set"
+since      = "C++98"
+badges     = ["constexpr C++26"]
+complexity = "O(log n) find, insert and erase; count adds the matches"
+summary    = "Sorted collection where a value may repeat. Iterates in order."
+tags       = ["bag", "multi set", "sorted with duplicates", "duplicate values", "ordered multiset", "container"]
+url        = "container/multiset"
+verified   = 2026-12-17
+see_also   = ["set", "unordered_multiset", "multimap"]
+
+[[signature]]
+text = "multiset<Key>"
+
+[[signature]]
+text = "multiset<Key, Compare>"
+note = "custom order, e.g. std::greater<>"
+
+[[signature]]
+text  = "pmr::multiset<Key>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Lookup"
+members = ["find", "contains", "count", "lower_bound", "upper_bound", "equal_range"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["insert", "emplace", "erase", "extract", "merge", "clear"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "size"]
+
+[[member_group]]
+title   = "Non-members"
+members = ["std::erase_if"]
+since   = "C++20"
+
+[[example]]
+code    = "std::multiset<int> s{3, 1, 3, 2};"
+comment = "{1, 2, 3, 3}"
+
+[[example]]
+code    = "s.insert(3);"
+comment = "always inserts"
+
+[[example]]
+code    = "auto n = s.count(3);"
+comment = "how many 3s"
+
+[[example]]
+code    = "if (auto it = s.find(3); it != s.end())\n    s.erase(it);"
+comment = "remove one 3"
+
+[[gotcha]]
+level = "warn"
+text  = "erase(x) removes every x; to drop one, erase(find(x)) after != end()"
+
+[[gotcha]]
+level = "warn"
+text  = "elements are const: erase and re-insert to change one"
+
+[[gotcha]]
+level = "perf"
+text  = "count(x) walks every match: contains(x) stops at the first"
+
+[[gotcha]]
+level = "perf"
+text  = "a node per element: a sorted vector is often faster"
+
+[test]
+chain    = true
+includes = ["set"]
+
+[page]
+description = """
+Keys kept sorted by Compare (std::less<Key> by default), where equal
+keys may appear many times; usually a red-black tree. insert always
+succeeds and returns an iterator to the new element. Equal keys stay in
+insertion order and form one run that equal_range, lower_bound and
+upper_bound reach. (2) is the same multiset with a
+std::pmr::polymorphic_allocator."""
+invalidates = """
+insert and emplace: nothing; erase: only the erased elements. Nodes
+stay put, so iterators and references live until their element goes."""
+notes       = [
+  "count(x) is O(log n) plus the number of matches",
+  "Compare must be a strict weak ordering: never <=",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "equal keys keep insertion order; emplace"
+
+[[page.history]]
+std  = "C++14"
+text = "heterogeneous lookup with a transparent Compare"
+
+[[page.history]]
+std  = "C++17"
+text = "extract, merge; pmr::multiset (2)"
+
+[[page.history]]
+std  = "C++20"
+text = "contains; std::erase_if; <=> replaces <"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <set>
+
+int main() {
+    std::multiset<int> s{5, 1, 4, 1, 5};
+    s.insert(4);
+    s.erase(s.find(5));  // one 5 only; s.erase(5) would drop both
+    for (int x : s) std::cout << x << ' ';
+    std::cout << "| " << s.count(1) << ' ' << s.size() << '\\n';
+}"""
+output = """
+1 1 4 4 5 | 2 5
+"""

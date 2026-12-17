@@ -35,6 +35,13 @@ exit 0
     },
     {
       "target": "card",
+      "name": "multiset",
+      "header": "set",
+      "summary": "Sorted collection where a value may repeat. Iterates in order.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "map::erase",
       "header": "map",
       "summary": "Remove by key or by iterator. Returns a count or the next iterator.",
@@ -67,13 +74,6 @@ exit 0
       "header": "vector",
       "summary": "Remove the last element. Returns nothing; UB on an empty vector.",
       "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "remove_cv",
-      "header": "meta",
-      "summary": null,
-      "headers": 2
     }
   ]
 }
