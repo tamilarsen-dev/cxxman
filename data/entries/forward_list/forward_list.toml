@@ -1,0 +1,124 @@
+id         = "forward_list"
+name       = "std::forward_list"
+kind       = "class"
+header     = "forward_list"
+since      = "C++11"
+badges     = ["constexpr C++26"]
+complexity = "O(1) insert and erase after a known position; no indexing"
+summary    = "Singly linked list: small nodes, no size(), inserts after a position."
+tags       = ["singly linked list", "linked list", "slist", "insert after", "node", "container"]
+url        = "container/forward_list"
+verified   = 2026-12-17
+see_also   = ["list", "vector", "deque"]
+
+[[signature]]
+text = "forward_list<T>"
+
+[[signature]]
+text  = "pmr::forward_list<T>"
+since = "C++17"
+note  = "uses a polymorphic allocator"
+
+[[member_group]]
+title   = "Access"
+members = ["front", "before_begin", "begin", "end"]
+
+[[member_group]]
+title   = "Modifiers"
+members = ["push_front", "emplace_front", "pop_front", "insert_after", "emplace_after", "erase_after", "clear", "resize"]
+
+[[member_group]]
+title   = "List operations"
+members = ["splice_after", "merge", "sort", "unique", "remove", "remove_if", "reverse"]
+
+[[member_group]]
+title   = "Capacity"
+members = ["empty", "max_size"]
+
+[[example]]
+code    = "std::forward_list<int> fl{3, 1, 2};"
+comment = "init list"
+
+[[example]]
+code    = "fl.insert_after(fl.before_begin(), 0);"
+comment = "insert at the front"
+
+[[example]]
+code    = "fl.sort();\nfl.remove(2);"
+comment = "members, not std::"
+
+[[example]]
+code    = "auto n = std::distance(fl.begin(), fl.end());"
+comment = "no size(): O(n)"
+
+[[gotcha]]
+level = "warn"
+text  = "there is no size(): std::distance(begin(), end()) walks the list"
+
+[[gotcha]]
+level = "warn"
+text  = "insert and erase work after a position; before_begin() is the front"
+
+[[gotcha]]
+level = "ub"
+text  = "front() or pop_front() on an empty list is UB: check empty() first"
+
+[[gotcha]]
+level = "perf"
+text  = "one allocation per element and poor cache use: try vector first"
+
+[test]
+chain    = true
+includes = ["forward_list", "iterator"]
+
+[page]
+description = """
+A sequence of T in singly linked nodes: each node points only to the
+next, so it is one pointer smaller than in std::list. An iterator
+cannot step back, so inserting and erasing take the position before:
+insert_after, erase_after and splice_after, with before_begin() for
+the front. There is no size() and no push_back; sort, merge, unique
+and remove are members that relink nodes."""
+invalidates = """
+only iterators and references to the erased elements; splice_after
+keeps moved elements valid, now pointing into this list"""
+notes       = [
+  "fl.sort() is stable and keeps every iterator valid",
+  "remove and remove_if really erase; std::remove only moves elements",
+  "std::list is the doubly linked variant, with size() and push_back",
+]
+
+[[page.history]]
+std  = "C++17"
+text = "pmr::forward_list (2); incomplete element types allowed"
+
+[[page.history]]
+std  = "C++20"
+text = "std::erase, std::erase_if; remove, unique return counts"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range_after, prepend_range, assign_range"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <forward_list>
+#include <iostream>
+#include <iterator>
+
+int main() {
+    std::forward_list<int> fl{5, 1, 4};
+    fl.push_front(0);
+    fl.insert_after(fl.begin(), 2);     // after the front: 0 2 5 1 4
+    fl.erase_after(fl.before_begin());  // the front itself: 2 5 1 4
+    fl.sort();
+    for (int x : fl) std::cout << x << ' ';
+    std::cout << "| " << std::distance(fl.begin(), fl.end()) << '\\n';
+}"""
+output = """
+1 2 4 5 | 4
+"""

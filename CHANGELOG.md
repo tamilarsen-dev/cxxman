@@ -8,11 +8,14 @@ the section of the running version.
 
 ### New cards
 
+- `<array>`: to_array
+- `<forward_list>`: forward_list
 - `<vector>`: vector::clear, vector::pop_back, vector<bool>
 
 ### App
 
-- `cxxman -H vector` lists the names of `<vector>` in groups.
+- `cxxman -H` lists the names of `<array>`, `<forward_list>` and
+  `<vector>` in groups.
 
 ## 1.0.0 2026-12-11
 

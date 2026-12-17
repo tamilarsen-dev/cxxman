@@ -43,7 +43,9 @@ chrono/steady_clock	rev:161628	2026-12-11	agent
 chrono/system_clock	rev:154231	2026-12-11	agent
 chrono/time_point	rev:182528	2026-12-11	agent
 container/array	rev:191239	2026-12-10	agent
+container/array/to_array	rev:187470	2026-12-17	agent
 container/deque	rev:188712	2026-12-11	agent
+container/forward_list	rev:188713	2026-12-17	agent
 container/list	rev:188714	2026-12-10	agent
 container/map	rev:188717	2026-12-10	agent
 container/map/erase	rev:134934	2026-12-10	agent

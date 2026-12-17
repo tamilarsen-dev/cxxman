@@ -1,0 +1,10 @@
+header  = "forward_list"
+summary = "Singly linked list, and its erase helpers."
+
+[[group]]
+title = "Class"
+names = ["forward_list"]
+
+[[group]]
+title = "Non-members"
+names = ["erase_if", "erase", "swap"]

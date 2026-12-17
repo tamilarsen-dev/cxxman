@@ -1,0 +1,18 @@
+header  = "array"
+summary = "Fixed-size array with value semantics, and helpers to make one."
+
+[[group]]
+title = "Class"
+names = ["array"]
+
+[[group]]
+title = "Make one"
+names = ["to_array"]
+
+[[group]]
+title = "Tuple interface"
+names = ["get", "tuple_size", "tuple_element"]
+
+[[group]]
+title = "Non-members"
+names = ["swap"]

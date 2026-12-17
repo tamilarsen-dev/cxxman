@@ -1,0 +1,94 @@
+id         = "to_array"
+name       = "std::to_array"
+kind       = "function"
+header     = "array"
+since      = "C++20"
+badges     = ["constexpr"]
+summary    = "Make a std::array from a built-in array or a braced list; N is deduced."
+tags       = ["c array to std::array", "convert array", "array from list", "deduce size", "string literal to array"]
+complexity = "O(N): one copy or move per element"
+url        = "container/array/to_array"
+verified   = 2026-12-17
+see_also   = ["array", "span"]
+
+[[signature]]
+text = "to_array(a) -> array<T, N>"
+note = "copies each element"
+
+[[signature]]
+text = "to_array(std::move(a))"
+note = "moves each element"
+
+[[signature]]
+text = "to_array<T>({x, y, ...})"
+note = "names T, deduces N"
+
+[[example]]
+code    = "auto a = std::to_array({1, 2, 3});"
+comment = "array<int, 3>"
+
+[[example]]
+code    = "auto l = std::to_array<long>({3, 4});"
+comment = "convert, deduce N"
+
+[[example]]
+code    = "auto s = std::to_array(\"hi\");"
+comment = "array<char, 3>"
+
+[[example]]
+code    = "int raw[] = {4, 5};\nauto b = std::to_array(raw);"
+comment = "from a C array"
+
+[[gotcha]]
+level = "warn"
+text  = "std::array{\"foo\"} holds one const char*; to_array(\"foo\") the chars"
+
+[[gotcha]]
+level = "warn"
+text  = "a string literal keeps its '\\0': to_array(\"hi\").size() is 3"
+
+[[gotcha]]
+level = "warn"
+text  = "only one dimension: a built-in array of arrays is ill-formed"
+
+[test]
+includes = ["array"]
+
+[page]
+description = """
+Builds a std::array with the elements of the one-dimensional built-in
+array a: (1) copy-initializes each element from a[i], (2) moves each
+from std::move(a[i]), which also takes a braced list. N comes from a;
+the element type is T without const or volatile. Unlike std::array's
+deduction (CTAD) it lets you name T alone, and it copies a string
+literal character by character."""
+returns     = [
+  "(1) an array<T, N> holding copies of a[0] .. a[N-1]",
+  "(2) the same, built by moving each element",
+]
+throws      = ["what T's copy (1) or move (2) constructor throws"]
+requires    = [
+  "T is not itself an array: ill-formed",
+  "(1) T constructible from T&; (2) T move-constructible",
+]
+
+[[page.param]]
+name = "a"
+text = "a built-in array; (2) also a braced list"
+
+[program]
+code   = """
+#include <array>
+#include <iostream>
+
+int main() {
+    auto nums = std::to_array<long>({3, 4, 5});
+    auto word = std::to_array("hey");  // copies the '\\0' too
+    int raw[] = {7, 8};
+    auto copy = std::to_array(raw);
+    std::cout << nums.size() << ' ' << word.size() << ' ' << copy[1];
+    std::cout << '\\n';
+}"""
+output = """
+3 4 8
+"""
