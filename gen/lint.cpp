@@ -157,8 +157,9 @@ class Linter {
     code(t.global, "test.global", 0, false);
     code(t.prelude, "test.prelude", 0, false);
     for (const auto& s : t.skip) {
-      if (s.compiler != "gcc" && s.compiler != "clang" && s.compiler != "msvc")
-        d_.error(s.loc, "skip compiler must be gcc, clang or msvc, not " + q(s.compiler));
+      if (s.compiler != "gcc" && s.compiler != "clang" && s.compiler != "apple_clang" &&
+          s.compiler != "msvc")
+        d_.error(s.loc, "skip compiler must be gcc, clang, apple_clang or msvc, not " + q(s.compiler));
       if (s.reason.empty()) d_.error(s.loc, "skip needs a reason");
     }
   }

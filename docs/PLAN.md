@@ -676,7 +676,8 @@ int main() {
 - Flags: GCC/Clang `-Wall -Wextra -Werror -Wno-unused-variable
   -Wno-unused-but-set-variable`; MSVC `/W4 /WX /wd4189 /permissive-`.
 - `skip = [{ compiler = "msvc", reason = "..." }]` is for real toolchain
-  gaps only. C++26 features without compiler support use the reason
+  gaps only. Compilers: `gcc`, `clang` (every Clang, AppleClang too),
+  `apple_clang` (only AppleClang with its libc++), `msvc`. C++26 features without compiler support use the reason
   `no compiler support as of <date>`. CI prints every skip in its
   summary so skips get revisited.
 - Snippets must not rely on undefined behavior. They are compiled, not
@@ -1586,3 +1587,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-11 | v1.0.0 is released before the lookup log exists; the score (≥ 80 % over 100 lines) becomes a "Done when" of M11, and M10 closes on the release and the v0.3.1 upgrade test | The owner's call: the release comes first, the log is kept from 1.0.0 on |
 | 2026-12-11 | M9 and M10 are marked done without the owner's 1-in-5 spot-check and without the v0.3.1 upgrade test | The owner's call: 150 cards pass CI on all five jobs with their programs, and v1.0.0 is released as Latest with assets matching §11.3 |
 | 2026-12-17 | M10.5 moves after M11 (the name stays); it moves ahead again if the lookup log shows topic or language misses. Its design is settled for later: topic/language are `Entry` kinds with a two-column `[[row]]` table, not a separate content type and not prose only | The owner's call: M11 (cards for every header) is the core of cxxman, and the log has no lines yet to show topics are needed; the M10.5 change only adds kinds and a field, so no M11 card has to be rewritten |
+| 2026-12-17 | `[test].skip` accepts `apple_clang`, which skips only AppleClang; `clang` still skips every Clang | C++23 views and algorithms (zip family, chunk, slide, stride, enumerate, fold) are in libstdc++ 13 but missing from the libc++ that AppleClang ships; a `clang` skip would also drop the Linux clang job that can compile them |
