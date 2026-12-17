@@ -1,0 +1,91 @@
+id         = "string::compare"
+name       = "std::string::compare"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Three-way compare with other text: negative, zero or positive."
+tags       = ["strcmp", "compare strings", "string order", "lexicographic", "three way compare", "compareTo"]
+url        = "string/basic_string/compare"
+verified   = 2026-12-17
+see_also   = ["string::starts_with", "lexicographical_compare", "string::find"]
+
+[[signature]]
+text = "compare(str) -> int"
+note = "str: string, string_view, const char*"
+
+[[signature]]
+text = "compare(pos, count, str) -> int"
+note = "only s.substr(pos, count) is compared"
+
+[[signature]]
+text = "compare(pos, count, str, pos2, count2) -> int"
+
+[[example]]
+code    = "if (a.compare(b) < 0) { /* a sorts first */ }"
+comment = "order"
+
+[[example]]
+code    = "bool v1 = a.compare(0, 2, \"v1\") == 0;"
+comment = "prefix test"
+
+[[gotcha]]
+level = "warn"
+text  = "the result is any negative or positive int: test < 0, never == -1"
+
+[[gotcha]]
+level = "warn"
+text  = "for equality, == reads better and can stop early on the size"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string a = "v1.2", b = "v1.10";"""
+
+[page]
+description = """
+Compares this string (1) or its part [pos, pos + count) (2-3) with
+str or a part of it, char by char with the traits' compare, then by
+length. A count past the end is clamped. It is the strcmp of
+std::string: comparison operators use it underneath."""
+returns     = ["< 0 if this sorts first, 0 if equal, > 0 if it sorts after"]
+throws      = ["std::out_of_range if pos > size() or pos2 > str.size()"]
+
+[[page.param]]
+name = "str"
+text = "the other text"
+
+[[page.param]]
+name = "pos, count"
+text = "the part of this string to compare"
+
+[[page.param]]
+name = "pos2, count2"
+text = "the part of str to compare"
+
+[[page.history]]
+std  = "C++11"
+text = "(1) with a string is noexcept"
+
+[[page.history]]
+std  = "C++17"
+text = "overloads taking a string_view-like type"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string a = "apple", b = "apricot";
+    int r = a.compare(b);
+    std::cout << (r < 0) << ' ' << a.compare(0, 2, b, 0, 2) << '\\n';
+}"""
+output = """
+1 0
+"""

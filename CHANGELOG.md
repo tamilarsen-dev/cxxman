@@ -39,6 +39,12 @@ the section of the running version.
   ranges::range_value_t (+ the other range type aliases)
 - `<set>`: multiset
 - `<span>`: as_bytes (+ as_writable_bytes), dynamic_extent
+- `<string>`: string::append (+ operator+=), string::insert,
+  string::erase, string::compare, string::rfind, string::find_first_of
+  (+ find_last_of, find_first_not_of, find_last_not_of),
+  string::contains, string::resize (+ resize_and_overwrite),
+  string::reserve (+ shrink_to_fit, capacity), string::at
+  (+ operator[]), string::npos, operator""s
 - `<unordered_map>`: unordered_multimap
 - `<unordered_set>`: unordered_multiset
 - `<vector>`: vector::clear, vector::pop_back, vector<bool>
@@ -47,6 +53,7 @@ the section of the running version.
 
 - `<ranges>`: the views:: cards also answer to their class names
   (`ranges::take_view`, `ranges::split_view`, ...)
+- `<string>`: to_string also answers to to_wstring
 
 ### App
 

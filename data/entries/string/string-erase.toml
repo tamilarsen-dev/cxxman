@@ -1,0 +1,88 @@
+id         = "string::erase"
+name       = "std::string::erase"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Remove chars by index and count, or by iterator; the rest moves left."
+tags       = ["remove characters", "delete chars", "cut", "remove substring", "strip", "pop"]
+url        = "string/basic_string/erase"
+verified   = 2026-12-17
+see_also   = ["string::insert", "string::replace", "remove_if"]
+
+[[signature]]
+text = "erase(index = 0, count = npos) -> string&"
+note = "count is clamped to the end"
+
+[[signature]]
+text = "erase(pos) -> iterator"
+note = "one char; pos is an iterator"
+
+[[signature]]
+text = "erase(first, last) -> iterator"
+
+[[example]]
+code    = "s.erase(0, 4);"
+comment = "drop the first 4"
+
+[[example]]
+code    = "s.erase(s.find(' '));"
+comment = "cut from first space"
+
+[[example]]
+code    = "std::erase(s, ' ');"
+comment = "every space"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "erase(5) with an int erases from 5 to the end, not the 5th char"
+
+[[gotcha]]
+level = "warn"
+text  = "s.erase(s.find(c)) is safe on a miss: npos means erase nothing"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "key: some value";"""
+
+[page]
+description = """
+(1) removes count characters starting at index, or up to the end if
+fewer remain; with no arguments it clears the string. (2) removes
+the character at the iterator pos and (3) the range [first, last).
+The characters after the gap move left. To drop every match of a
+char, use the free std::erase(s, ch) (C++20)."""
+returns     = ["(1) *this; (2-3) the iterator after the removed part"]
+throws      = ["(1) std::out_of_range if index > size(); (2-3) none"]
+invalidates = """
+Iterators, pointers and references at or after the removed part."""
+
+[[page.param]]
+name = "index, count"
+text = "where to start and how many to remove"
+
+[[page.param]]
+name = "pos, first, last"
+text = "iterators into this string"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "path/to/file.txt";
+    s.erase(s.rfind('.'));           // drop the extension
+    s.erase(0, s.find('/') + 1);     // drop the first part
+    std::cout << s << '\\n';
+}"""
+output = """
+to/file
+"""

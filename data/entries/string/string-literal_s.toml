@@ -1,0 +1,73 @@
+id         = "operator\"\"s"
+name       = "std::operator\"\"s"
+kind       = "function"
+header     = "string"
+since      = "C++14"
+badges     = ["constexpr C++20"]
+summary    = "\"text\"s makes a std::string literal, embedded '\\0' included."
+tags       = ["string literal", "s suffix", "std::string literal", "literal operator", "using namespace std::literals"]
+url        = "string/basic_string/operator\"\"s"
+verified   = 2026-12-17
+see_also   = ["string", "string_view", "to_string"]
+
+[[signature]]
+text = "\"text\"s -> std::string"
+note = "u8\"\"s, u\"\"s, U\"\"s, L\"\"s for the others"
+
+[[signature]]
+text = "using namespace std::string_literals;"
+note = "or std::literals; needed to use it"
+
+[[example]]
+code    = "auto s = \"hello\"s;"
+comment = "std::string, not char*"
+
+[[example]]
+code    = "auto z = \"a\\0b\"s;"
+comment = "size 3: keeps '\\0'"
+
+[[gotcha]]
+level = "warn"
+text  = "it needs using namespace std::string_literals (or std::literals)"
+
+[[gotcha]]
+level = "warn"
+text  = "10s in <chrono> is seconds; only a quoted \"10\"s is a string"
+
+[test]
+includes = ["string"]
+global   = "using namespace std::string_literals;"
+
+[page]
+description = """
+A literal suffix: "abc"s builds a std::string from the characters
+of the literal, using its known length, so embedded '\\0' stay. The
+u8, u, U and L prefixes give u8string, u16string, u32string and
+wstring. It lives in std::literals::string_literals."""
+returns     = ["a std::string (or the matching string type)"]
+throws      = ["what the string constructor throws"]
+
+[[page.param]]
+name = "str, len"
+text = "the literal and its length, given by the compiler"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; u8\"\"s gives std::u8string"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+using namespace std::string_literals;
+
+int main() {
+    auto a = "ab\\0cd"s;
+    std::string b = "ab\\0cd";
+    std::cout << a.size() << ' ' << b.size() << ' '
+              << ("x"s + "y") << '\\n';
+}"""
+output = """
+5 2 xy
+"""

@@ -70,9 +70,9 @@ exit 0
     },
     {
       "target": "card",
-      "name": "vector::clear",
-      "header": "vector",
-      "summary": "Erase every element. The capacity stays: no memory is freed.",
+      "name": "string::erase",
+      "header": "string",
+      "summary": "Remove chars by index and count, or by iterator; the rest moves left.",
       "headers": 1
     }
   ]

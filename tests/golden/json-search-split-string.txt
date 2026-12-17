@@ -35,6 +35,13 @@ exit 0
     },
     {
       "target": "card",
+      "name": "string::at",
+      "header": "string",
+      "summary": "Get the char at an index with a bounds check; [] does not check.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "string_view",
       "header": "string_view",
       "summary": "Read-only view of characters owned elsewhere. Copying never allocates.",
@@ -49,6 +56,13 @@ exit 0
     },
     {
       "target": "card",
+      "name": "string::npos",
+      "header": "string",
+      "summary": "The largest size_t: \"not found\" from find, \"to the end\" as a count.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "views::split",
       "header": "ranges",
       "summary": "A lazy view of the pieces of a range between delimiters.",
@@ -59,20 +73,6 @@ exit 0
       "name": "string::c_str",
       "header": "string",
       "summary": "Get a null-terminated const char* to the characters, for C APIs.",
-      "headers": 1
-    },
-    {
-      "target": "card",
-      "name": "string::substr",
-      "header": "string",
-      "summary": "Copy count chars starting at pos into a new string. Clamps count.",
-      "headers": 1
-    },
-    {
-      "target": "card",
-      "name": "string::replace",
-      "header": "string",
-      "summary": "Replace a part of a string (pos, count) with other text. Not a search.",
       "headers": 1
     }
   ]

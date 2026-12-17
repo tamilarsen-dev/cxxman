@@ -1,0 +1,91 @@
+id         = "string::find_first_of"
+name       = "std::string::find_first_of"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Find the first char that is (or is not) one of a set of chars."
+aliases    = ["string::find_last_of", "string::find_first_not_of", "string::find_last_not_of"]
+tags       = ["strpbrk", "strspn", "any of chars", "first non space", "trim", "find delimiter", "char set"]
+url        = "string/basic_string/find_first_of"
+verified   = 2026-12-17
+see_also   = ["string::find", "string::rfind", "isspace"]
+
+[[signature]]
+text = "find_first_of(chars, pos = 0) -> size_type"
+note = "first char that is in chars"
+
+[[signature]]
+text = "find_first_not_of(chars, pos = 0) -> size_type"
+note = "first char that is not in chars"
+
+[[signature]]
+text = "find_last_of(chars), find_last_not_of(chars)"
+note = "the same, from the back; pos = npos"
+
+[[example]]
+code    = "auto b = s.find_first_not_of(\" \\t\");"
+comment = "first non-blank"
+
+[[example]]
+code    = "auto e = s.find_last_not_of(\" \\t\");"
+comment = "last non-blank"
+
+[[example]]
+code    = "auto sep = s.find_first_of(\",;\");"
+comment = "first , or ;"
+
+[[gotcha]]
+level = "warn"
+text  = "chars is a set, not a word: find_first_of(\"ab\") finds a or b"
+
+[[gotcha]]
+level = "warn"
+text  = "an all-blank string gives npos: check before substr(b, e - b + 1)"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "  a,b; c  ";"""
+
+[page]
+description = """
+find_first_of returns the index of the first character that appears
+anywhere in chars; find_first_not_of the first that does not. The
+_last_ forms search from the back, from pos down. chars is a string,
+string_view, C string or one char. They are the building blocks of
+trim and of splitting on several delimiters."""
+returns     = ["the index found, or npos if there is none"]
+throws      = ["none for a string or char; else what converting chars throws"]
+
+[[page.param]]
+name = "chars"
+text = "the set of characters"
+
+[[page.param]]
+name = "pos"
+text = "where the search starts"
+
+[[page.history]]
+std  = "C++17"
+text = "overloads taking a string_view-like type"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "  \\t trim me \\n";
+    auto b = s.find_first_not_of(" \\t\\n");
+    auto e = s.find_last_not_of(" \\t\\n");
+    std::cout << '[' << s.substr(b, e - b + 1) << "]\\n";
+}"""
+output = """
+[trim me]
+"""

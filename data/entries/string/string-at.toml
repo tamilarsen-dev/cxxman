@@ -1,0 +1,85 @@
+id         = "string::at"
+name       = "std::string::at"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Get the char at an index with a bounds check; [] does not check."
+aliases    = ["string::operator[]"]
+tags       = ["char at", "charAt", "index string", "bounds check", "out_of_range", "subscript"]
+complexity = "constant"
+url        = "string/basic_string/at"
+verified   = 2026-12-17
+see_also   = ["string::substr", "string::find", "string_view"]
+
+[[signature]]
+text = "at(i) -> char&"
+note = "throws std::out_of_range if i >= size()"
+
+[[signature]]
+text = "s[i] -> char&"
+note = "no check; s[size()] is '\\0'"
+
+[[example]]
+code    = "c = s.at(1);"
+comment = "'e'"
+
+[[example]]
+code    = "try { c = s.at(99); } catch (const std::out_of_range&) {}"
+comment = "bad index"
+
+[[gotcha]]
+level = "ub"
+text  = "s[i] with i > size() is undefined: use at() where i may be wrong"
+
+[[gotcha]]
+level = "ub"
+text  = "s[s.size()] may be read ('\\0') but writing other than '\\0' is UB"
+
+[test]
+includes = ["stdexcept", "string"]
+prelude  = """
+std::string s = "hello";
+char c = 0;"""
+
+[page]
+description = """
+Returns a reference to the character at index i. at checks i against
+size() and throws; operator[] does not check, but allows i == size(),
+which gives the terminating '\\0'. Both have a const form returning a
+const reference."""
+returns     = ["a reference to the character"]
+throws      = ["at: std::out_of_range if i >= size(); []: none"]
+requires    = ["for []: i <= size()"]
+
+[[page.param]]
+name = "i"
+text = "the index, from 0"
+
+[[page.history]]
+std  = "C++11"
+text = "s[size()] is valid for non-const strings too"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    std::string s = "abc";
+    s.at(0) = 'A';
+    try {
+        std::cout << s.at(3);
+    } catch (const std::out_of_range&) {
+        std::cout << s << " out_of_range\\n";
+    }
+}"""
+output = """
+Abc out_of_range
+"""

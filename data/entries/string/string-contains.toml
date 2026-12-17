@@ -1,0 +1,62 @@
+id         = "string::contains"
+name       = "std::string::contains"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++23"
+badges     = ["constexpr"]
+summary    = "Test whether a string holds a substring or a char; returns bool."
+tags       = ["contains", "includes", "has substring", "in string", "strstr", "substring exists"]
+url        = "string/basic_string/contains"
+verified   = 2026-12-17
+see_also   = ["string::find", "string::starts_with", "ranges::contains"]
+
+[[signature]]
+text = "contains(str) -> bool"
+note = "str: string_view or const char*"
+
+[[signature]]
+text = "contains(ch) -> bool"
+
+[[example]]
+code    = "if (s.contains(\"err\")) { /* ... */ }"
+comment = "substring"
+
+[[example]]
+code    = "bool spaced = s.contains(' ');"
+comment = "a char"
+
+[[gotcha]]
+level = "warn"
+text  = "before C++23 write s.find(x) != std::string::npos"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "an error here";"""
+
+[page]
+description = """
+Says whether str or ch occurs anywhere in the string: the same as
+find(x) != npos, as a question. The string_view and char forms are
+noexcept. string_view has the same member."""
+returns     = ["true if found, else false"]
+throws      = ["none: the string_view and char forms are noexcept"]
+
+[[page.param]]
+name = "str, ch"
+text = "the text or char to look for"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string log = "2026-12-17 WARN disk 91%";
+    std::cout << log.contains("WARN") << log.contains('%')
+              << log.contains("ERROR") << '\\n';
+}"""
+output = """
+110
+"""

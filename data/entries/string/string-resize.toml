@@ -1,0 +1,90 @@
+id         = "string::resize"
+name       = "std::string::resize"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Set the length: cut the end, or pad with '\\0' (or a given char)."
+aliases    = ["string::resize_and_overwrite"]
+tags       = ["set length", "truncate", "pad string", "fill", "buffer for C api", "shrink string"]
+url        = "string/basic_string/resize"
+verified   = 2026-12-17
+see_also   = ["string::reserve", "string::erase", "string::append"]
+
+[[signature]]
+text = "resize(n), resize(n, ch)"
+note = "pads with '\\0' or ch"
+
+[[signature]]
+text  = "resize_and_overwrite(n, op)"
+since = "C++23"
+note  = "op(char* p, n) writes, returns the length"
+
+[[example]]
+code    = "s.resize(3);"
+comment = "keep the first 3"
+
+[[example]]
+code    = "s.resize(8, '.');"
+comment = "pad with dots"
+
+[[gotcha]]
+level = "warn"
+text  = "resize(n) pads with '\\0' chars that count in size() and print"
+
+[[gotcha]]
+level = "ub"
+text  = "resize_and_overwrite: op must not throw and must return <= n"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "hello";"""
+
+[page]
+description = """
+(1) makes the string n characters long: longer strings lose their
+end, shorter ones get '\\0' or ch appended. resize_and_overwrite
+grows the buffer to n without filling it, lets op write into it and
+keeps the first r characters op says it wrote; use it for buffers a
+C API fills."""
+returns     = ["nothing"]
+throws      = ["std::length_error if n > max_size(); what the allocator throws"]
+invalidates = """
+All iterators, pointers and references if the capacity changes;
+resize_and_overwrite always."""
+
+[[page.param]]
+name = "n"
+text = "the new length"
+
+[[page.param]]
+name = "ch"
+text = "the char that pads; '\\0' if not given"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++23"
+text = "resize_and_overwrite"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "abcdef";
+    s.resize(3);
+    std::cout << s << ' ';
+    s.resize(6, '*');
+    std::cout << s << ' ';
+    s.resize(7);
+    std::cout << s.size() << (s.back() == '\\0') << '\\n';
+}"""
+output = """
+abc abc*** 71
+"""

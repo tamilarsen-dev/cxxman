@@ -1,0 +1,84 @@
+id         = "string::rfind"
+name       = "std::string::rfind"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Find the last occurrence of a substring or char; npos if absent."
+tags       = ["find last", "last occurrence", "search backwards", "lastIndexOf", "strrchr", "file extension"]
+url        = "string/basic_string/rfind"
+verified   = 2026-12-17
+see_also   = ["string::find", "string::find_first_of", "ranges::find_last"]
+
+[[signature]]
+text = "rfind(str, pos = npos) -> size_type"
+note = "a match starting at pos or before"
+
+[[signature]]
+text = "rfind(ch, pos = npos) -> size_type"
+
+[[example]]
+code    = "auto dot = s.rfind('.');"
+comment = "start of the extension"
+
+[[example]]
+code    = "auto prev = s.rfind('/', dot);"
+comment = "last / before dot"
+
+[[gotcha]]
+level = "warn"
+text  = "pos is the last start allowed, not where the match ends"
+
+[[gotcha]]
+level = "warn"
+text  = "the index counts from the front, like find, not from the back"
+
+[test]
+includes = ["string"]
+chain    = true
+prelude  = """
+std::string s = "a/b/c.tar.gz";"""
+
+[page]
+description = """
+Searches backward for the last place where str (a string, string_view
+or C string) or the char ch appears, considering only matches that
+start at pos or earlier. The result is an index from the start of the
+string. An empty str is found at min(pos, size())."""
+returns     = ["the index where the last match starts, or npos"]
+throws      = ["a string or a char: none; a string_view-like: what converting throws"]
+
+[[page.param]]
+name = "str, ch"
+text = "what to look for"
+
+[[page.param]]
+name = "pos"
+text = "the latest index a match may start at"
+
+[[page.history]]
+std  = "C++11"
+text = "noexcept overloads"
+
+[[page.history]]
+std  = "C++17"
+text = "overload taking a string_view-like type"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string f = "archive.tar.gz";
+    std::cout << f.substr(f.rfind('.') + 1) << ' '
+              << f.substr(0, f.find('.')) << '\\n';
+}"""
+output = """
+gz archive
+"""

@@ -60,7 +60,7 @@ TEST_CASE("an index name without a card") {
   r = resolve(cat, "erase");
   REQUIRE(r.what == What::Index);
   CHECK(r.rows.size() == 7);
-  CHECK(r.also == std::vector<std::string_view>{"map::erase", "vector::erase"});
+  CHECK(r.also == std::vector<std::string_view>{"map::erase", "string::erase", "vector::erase"});
 }
 
 TEST_CASE("a bare member name") {

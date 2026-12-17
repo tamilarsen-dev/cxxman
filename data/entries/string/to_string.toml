@@ -5,6 +5,7 @@ header     = "string"
 since      = "C++11"
 badges     = ["constexpr C++26"]
 summary    = "Convert a number to a std::string, in decimal."
+aliases    = ["to_wstring"]
 tags       = ["int to string", "number to string", "itoa", "str", "tostring", "stringify", "convert"]
 url        = "string/basic_string/to_string"
 verified   = 2026-12-11
@@ -12,7 +13,7 @@ see_also   = ["format", "to_chars", "stoi"]
 
 [[signature]]
 text = "to_string(value) -> string"
-note = "int, long, unsigned, double, ..."
+note = "int, long, double, ...; to_wstring: wstring"
 
 [[example]]
 code    = "std::string s = std::to_string(42);"

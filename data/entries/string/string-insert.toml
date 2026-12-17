@@ -1,0 +1,90 @@
+id         = "string::insert"
+name       = "std::string::insert"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Insert text at an index or before an iterator; the rest moves right."
+tags       = ["insert string", "insert at", "prepend", "add in middle", "splice"]
+url        = "string/basic_string/insert"
+verified   = 2026-12-17
+see_also   = ["string::append", "string::erase", "string::replace"]
+
+[[signature]]
+text = "insert(index, str) -> string&"
+note = "str: string, string_view, const char*"
+
+[[signature]]
+text = "insert(index, count, ch) -> string&"
+
+[[signature]]
+text = "insert(pos, ch) -> iterator"
+note = "pos: iterator; also (pos, first, last)"
+
+[[example]]
+code    = "s.insert(0, \"Mr. \");"
+comment = "prepend"
+
+[[example]]
+code    = "s.insert(s.begin() + 2, '-');"
+comment = "by iterator"
+
+[[gotcha]]
+level = "ub"
+text  = "a pos iterator from another string is undefined; a bad index throws"
+
+[[gotcha]]
+level = "perf"
+text  = "it shifts the tail on every call: build the text in order if you can"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "Smith";"""
+
+[page]
+description = """
+Puts new characters before position index (an int) or before the
+iterator pos. The text can be a string, string_view, C string, part
+of a string, count copies of ch, or an iterator range. Characters
+after the insertion point move right. index == size() appends."""
+returns     = ["index forms: *this; iterator forms: the first inserted char"]
+throws      = ["std::out_of_range if index > size(); std::length_error if too long"]
+invalidates = """
+All iterators, pointers and references to the characters."""
+
+[[page.param]]
+name = "index"
+text = "where to insert, 0 to size()"
+
+[[page.param]]
+name = "pos"
+text = "an iterator into this string"
+
+[[page.history]]
+std  = "C++11"
+text = "iterator forms take const_iterator and return an iterator"
+
+[[page.history]]
+std  = "C++17"
+text = "overloads taking a string_view-like type"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string d = "20261217";
+    d.insert(6, 1, '-');
+    d.insert(4, "-");
+    std::cout << d << '\\n';
+}"""
+output = """
+2026-12-17
+"""

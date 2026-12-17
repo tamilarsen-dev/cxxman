@@ -1,0 +1,55 @@
+id         = "string::npos"
+name       = "std::string::npos"
+kind       = "constant"
+header     = "string"
+since      = "C++98"
+summary    = "The largest size_t: \"not found\" from find, \"to the end\" as a count."
+tags       = ["not found", "npos", "-1", "end of string", "find failed", "string::npos"]
+url        = "string/basic_string/npos"
+verified   = 2026-12-17
+see_also   = ["string::find", "string::substr", "string_view"]
+
+[[signature]]
+text = "std::string::npos"
+note = "size_type(-1)"
+
+[[example]]
+code    = "if (s.find('x') == std::string::npos) { /* none */ }"
+comment = "miss test"
+
+[[example]]
+code    = "auto tail = s.substr(3, std::string::npos);"
+comment = "to the end"
+
+[[gotcha]]
+level = "warn"
+text  = "it is unsigned: int i = s.find(x) turns a miss into -1 by accident"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "hello";"""
+
+[page]
+description = """
+A static constant of size_type holding its largest value, written as
+-1 converted to unsigned. find-style members return it when nothing
+is found; members that take a count read it as "up to the end".
+string_view::npos is the same value."""
+
+[program]
+code   = """
+#include <iostream>
+#include <limits>
+#include <string>
+
+int main() {
+    std::string s = "abc";
+    std::cout << (s.find('z') == std::string::npos)
+              << (std::string::npos ==
+                  std::numeric_limits<std::string::size_type>::max())
+              << s.substr(1, std::string::npos) << '\\n';
+}"""
+output = """
+11bc
+"""

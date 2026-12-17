@@ -1,0 +1,83 @@
+id         = "string::reserve"
+name       = "std::string::reserve"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Make room for n chars ahead of time; does not change the length."
+aliases    = ["string::shrink_to_fit", "string::capacity"]
+tags       = ["preallocate", "capacity", "avoid reallocation", "shrink", "free memory", "buffer size"]
+complexity = "at most linear in size()"
+url        = "string/basic_string/reserve"
+verified   = 2026-12-17
+see_also   = ["string::resize", "string::append", "vector::reserve"]
+
+[[signature]]
+text = "reserve(n)"
+note = "capacity() >= n afterwards"
+
+[[signature]]
+text = "shrink_to_fit(), capacity() -> size_type"
+note = "a non-binding request to free spare room"
+
+[[example]]
+code    = "s.reserve(1024);"
+comment = "before many appends"
+
+[[example]]
+code    = "s.clear();\ns.shrink_to_fit();"
+comment = "give memory back"
+
+[[gotcha]]
+level = "warn"
+text  = "since C++20 reserve never shrinks: call shrink_to_fit for that"
+
+[[gotcha]]
+level = "ub"
+text  = "reserve adds no chars: s[i] past size() is still out of range"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "x";"""
+
+[page]
+description = """
+Asks for storage for at least n characters, so appends up to that
+length do not reallocate. The length and the text stay the same.
+A smaller n does nothing (before C++20 it could shrink).
+shrink_to_fit asks to drop the spare room; it may be ignored."""
+returns     = ["nothing; capacity() returns the room in chars"]
+throws      = ["std::length_error if n > max_size(); what the allocator throws"]
+invalidates = """
+All iterators, pointers and references if the capacity changes."""
+
+[[page.param]]
+name = "n"
+text = "the capacity wanted, in chars"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; never shrinks; reserve() without n deprecated"
+
+[[page.history]]
+std  = "C++26"
+text = "reserve() without n removed"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s;
+    s.reserve(100);
+    auto cap = s.capacity();
+    for (int i = 0; i < 100; ++i) s += 'x';
+    std::cout << (cap >= 100) << (s.capacity() == cap) << s.size()
+              << '\\n';
+}"""
+output = """
+11100
+"""

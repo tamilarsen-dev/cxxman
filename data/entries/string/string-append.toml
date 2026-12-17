@@ -1,0 +1,96 @@
+id         = "string::append"
+name       = "std::string::append"
+kind       = "member"
+parent     = "string"
+header     = "string"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Add text to the end of a string; += is the short form."
+aliases    = ["string::operator+="]
+tags       = ["concatenate", "append string", "add to string", "strcat", "join", "plus equals"]
+url        = "string/basic_string/append"
+verified   = 2026-12-17
+see_also   = ["string::insert", "format", "string::reserve"]
+
+[[signature]]
+text = "append(str) -> string&"
+note = "str: string, string_view, const char*"
+
+[[signature]]
+text = "append(str, pos, count = npos) -> string&"
+note = "a substring of str"
+
+[[signature]]
+text = "append(count, ch), append(first, last)"
+
+[[signature]]
+text = "s += str, s += ch, s.push_back(ch)"
+
+[[example]]
+code    = "s += \", world\";"
+comment = "the usual way"
+
+[[example]]
+code    = "s.append(3, '!');"
+comment = "three !"
+
+[[example]]
+code    = "s.append(t, 0, 2);"
+comment = "first 2 chars of t"
+
+[[gotcha]]
+level = "warn"
+text  = "s += 65 appends the char 'A', not \"65\": use std::to_string"
+
+[[gotcha]]
+level = "perf"
+text  = "many small appends may reallocate: reserve the final size first"
+
+[test]
+includes = ["string"]
+prelude  = """
+std::string s = "hello", t = "abc";"""
+
+[page]
+description = """
+Adds characters to the end: a whole string, string_view or C string
+(1), a part of one from pos (2), count copies of ch or an iterator
+range (3). operator+= and push_back are the short forms. The string
+grows and may reallocate; the existing text is unchanged."""
+returns     = ["*this, so calls chain; push_back returns nothing"]
+throws      = ["std::out_of_range if pos > str.size(); std::length_error if too long"]
+invalidates = """
+All iterators, pointers and references if the capacity grows; else
+only end()."""
+
+[[page.param]]
+name = "str"
+text = "the text to add"
+
+[[page.param]]
+name = "pos, count"
+text = "start and length of the part of str"
+
+[[page.history]]
+std  = "C++17"
+text = "overloads taking a string_view-like type"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "id";
+    s += '=';
+    s.append(std::to_string(42)).append(2, ';');
+    s.append("xyz", 1, 1);
+    std::cout << s << '\\n';
+}"""
+output = """
+id=42;;y
+"""

@@ -9,4 +9,4 @@ exit 0
   map::erase     <map>        Remove by key or by iterator. Returns a count or the next iterator.
   unique_copy    <algorithm>  Copy a range, keeping one element of each run of equal neighbours.
   adjacent_find  <algorithm>  Find the first two neighbours that are equal (or pass a test).
-  vector::clear  <vector>     Erase every element. The capacity stays: no memory is freed.
+  string::erase  <string>     Remove chars by index and count, or by iterator; the rest moves left.
