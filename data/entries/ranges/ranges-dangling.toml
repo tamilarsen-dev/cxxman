@@ -1,0 +1,57 @@
+id         = "ranges::dangling"
+name       = "std::ranges::dangling"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "What a range algorithm returns instead of an iterator into a temporary."
+tags       = ["dangling", "no match for operator", "dangling iterator", "temporary range", "rvalue range"]
+url        = "ranges/dangling"
+verified   = 2026-12-17
+see_also   = ["ranges::range_value_t", "ranges::range", "views::all"]
+
+[[signature]]
+text = "ranges::find(make_vec(), x) -> ranges::dangling"
+note = "an rvalue container: no iterator comes back"
+
+[[member_group]]
+title   = "Members"
+members = ["dangling"]
+
+[[example]]
+code    = "auto v = make_vec();\nauto it = std::ranges::find(v, 2);"
+comment = "keep the range alive"
+
+[[gotcha]]
+level = "warn"
+text  = "\"no operator*\" on dangling: name the container in a variable first"
+
+[test]
+includes = ["algorithm", "ranges", "vector"]
+global   = "std::vector<int> make_vec() { return {1, 2, 3}; }"
+
+[page]
+description = """
+When a range algorithm that returns an iterator or a subrange is
+given an rvalue range that is not borrowed, such as a temporary
+vector, it returns ranges::dangling instead: an empty type with no
+operations. Using it as an iterator then fails to compile, which
+turns a dangling-iterator bug into a compile error."""
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <ranges>
+#include <type_traits>
+#include <vector>
+
+std::vector<int> make() { return {1, 2, 3}; }
+
+int main() {
+    auto r = std::ranges::find(make(), 2);
+    std::cout << std::is_same_v<decltype(r), std::ranges::dangling>
+              << '\\n';
+}"""
+output = """
+1
+"""

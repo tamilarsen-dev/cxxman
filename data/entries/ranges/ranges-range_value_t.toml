@@ -1,0 +1,64 @@
+id         = "ranges::range_value_t"
+name       = "std::ranges::range_value_t"
+kind       = "alias"
+header     = "ranges"
+since      = "C++20"
+summary    = "Name the element, reference, iterator or size type of a range type R."
+aliases    = ["ranges::range_reference_t", "ranges::range_difference_t", "ranges::range_size_t", "ranges::range_rvalue_reference_t", "ranges::range_common_reference_t", "ranges::iterator_t", "ranges::sentinel_t", "ranges::borrowed_iterator_t", "ranges::borrowed_subrange_t"]
+tags       = ["element type", "value_type of range", "iterator type", "range traits", "type of elements"]
+url        = "ranges/iterator_t"
+verified   = 2026-12-17
+see_also   = ["ranges::range", "ranges::dangling", "ranges::begin"]
+
+[[signature]]
+text = "range_value_t<R>, range_reference_t<R>"
+note = "element type; what *it gives"
+
+[[signature]]
+text = "range_difference_t<R>, range_size_t<R>"
+
+[[signature]]
+text = "iterator_t<R>, sentinel_t<R>"
+note = "borrowed_*_t: dangling for rvalues"
+
+[[example]]
+code    = "using T = std::ranges::range_value_t<std::vector<int>>;"
+comment = "int"
+
+[[example]]
+code    = "using It = std::ranges::iterator_t<const std::string>;"
+comment = "const_iterator"
+
+[[gotcha]]
+level = "warn"
+text  = "range_value_t of a view of a map is a pair: the key is const"
+
+[test]
+includes = ["ranges", "string", "vector"]
+
+[page]
+description = """
+Aliases for the types around a range type R. range_value_t is the
+element type without references; range_reference_t what *it gives,
+often T&. iterator_t and sentinel_t are the types of begin and end.
+borrowed_iterator_t and borrowed_subrange_t are those types for a
+borrowed R and ranges::dangling otherwise."""
+
+[program]
+code   = """
+#include <iostream>
+#include <map>
+#include <ranges>
+#include <string>
+#include <type_traits>
+
+int main() {
+    using M = std::map<std::string, int>;
+    using V = std::ranges::range_value_t<M>;
+    using R = std::ranges::range_reference_t<const M>;
+    std::cout << std::is_same_v<V, std::pair<const std::string, int>>
+              << std::is_same_v<R, const V&> << '\\n';
+}"""
+output = """
+11
+"""

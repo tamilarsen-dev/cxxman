@@ -33,7 +33,10 @@ the section of the running version.
   views::join_with, views::cartesian_product, views::as_const,
   views::as_rvalue, views::repeat, views::elements, views::common,
   views::all (+ all_t, ref_view, owning_view), views::single,
-  views::empty, views::istream, views::counted
+  views::empty, views::istream, views::counted; ranges::subrange,
+  ranges::view_interface, ranges::dangling; ranges::range (+ the other
+  range concepts), ranges::begin (+ end, size, ssize, empty, data, ...),
+  ranges::range_value_t (+ the other range type aliases)
 - `<set>`: multiset
 - `<span>`: as_bytes (+ as_writable_bytes), dynamic_extent
 - `<unordered_map>`: unordered_multimap
@@ -48,7 +51,7 @@ the section of the running version.
 ### App
 
 - `cxxman -H` lists the names of every container header (`<vector>`,
-  `<map>`, `<span>`, `<queue>`, …) in groups.
+  `<map>`, `<span>`, `<queue>`, …) and of `<ranges>` in groups.
 
 ## 1.0.0 2026-12-11
 

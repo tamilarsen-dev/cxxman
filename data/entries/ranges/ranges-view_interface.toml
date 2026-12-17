@@ -1,0 +1,61 @@
+id         = "ranges::view_interface"
+name       = "std::ranges::view_interface"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "CRTP base that gives your view empty, size, front, back and [] for free."
+tags       = ["custom view", "write a view", "crtp", "make my own range", "view base class"]
+url        = "ranges/view_interface"
+verified   = 2026-12-17
+see_also   = ["ranges::subrange", "ranges::range", "views::all"]
+
+[[signature]]
+text = "struct V : ranges::view_interface<V>"
+note = "define begin() and end(); the rest follows"
+
+[[member_group]]
+title   = "Members"
+members = ["empty", "operator bool", "data", "size", "front", "back", "operator[]", "cbegin", "cend"]
+
+[[example]]
+code    = "Digits d;\nbool any = !d.empty();"
+comment = "empty() from the base"
+
+[[gotcha]]
+level = "warn"
+text  = "a member exists only if the iterators allow it: [] needs random access"
+
+[test]
+includes = ["ranges"]
+global   = """
+struct Digits : std::ranges::view_interface<Digits> {
+    const char* s = "0123";
+    const char* begin() const { return s; }
+    const char* end() const { return s + 4; }
+};"""
+
+[page]
+description = """
+A view type derives from view_interface<itself> and defines begin()
+and end(). The base then adds empty, operator bool, size, front,
+back, operator[] and data, each only when the iterator category
+allows it. Deriving also marks the type as a view."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+
+struct Digits : std::ranges::view_interface<Digits> {
+    const char* s = "0123456789";
+    const char* begin() const { return s; }
+    const char* end() const { return s + 10; }
+};
+
+int main() {
+    Digits d;
+    std::cout << d.size() << d.front() << d.back() << d[4] << '\\n';
+}"""
+output = """
+10094
+"""

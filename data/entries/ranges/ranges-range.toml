@@ -1,0 +1,70 @@
+id         = "ranges::range"
+name       = "std::ranges::range"
+kind       = "concept"
+header     = "ranges"
+since      = "C++20"
+summary    = "Concepts that sort ranges by what they allow: input up to contiguous."
+aliases    = ["ranges::input_range", "ranges::output_range", "ranges::forward_range", "ranges::bidirectional_range", "ranges::random_access_range", "ranges::contiguous_range", "ranges::sized_range", "ranges::common_range", "ranges::view", "ranges::viewable_range", "ranges::borrowed_range"]
+tags       = ["range concept", "constrain template", "requires range", "iterator category", "range requirements"]
+url        = "ranges/range"
+verified   = 2026-12-17
+see_also   = ["ranges::subrange", "views::all", "ranges::begin"]
+
+[[signature]]
+text = "ranges::range<R>"
+note = "has ranges::begin and ranges::end"
+
+[[signature]]
+text = "input_range < forward_ < bidirectional_ < random_access_"
+note = "then contiguous_range; each adds to the last"
+
+[[signature]]
+text = "sized_range, common_range, view, borrowed_range"
+note = "size in O(1); one end type; cheap; no dangling"
+
+[[example]]
+code    = "static_assert(std::ranges::contiguous_range<Vec>);"
+comment = "vector: all of them"
+
+[[example]]
+code    = "static_assert(!std::ranges::random_access_range<List>);"
+comment = "list: bidirectional"
+
+[[gotcha]]
+level = "warn"
+text  = "a container is a range but not a view: views must be cheap to copy"
+
+[test]
+includes = ["list", "ranges", "vector"]
+global   = """
+using Vec = std::vector<int>;
+using List = std::list<int>;"""
+
+[page]
+description = """
+range needs only ranges::begin and ranges::end. input_range through
+contiguous_range follow the iterator category of its iterator, each
+one asking more. sized_range gives size in constant time,
+common_range has one type for begin and end, view is cheap to copy
+and move, and borrowed_range iterators outlive the range object."""
+
+[program]
+code   = """
+#include <iostream>
+#include <list>
+#include <ranges>
+#include <vector>
+
+template <std::ranges::random_access_range R>
+auto middle(R&& r) { return r[std::ranges::size(r) / 2]; }
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    std::list<int> l{1, 2, 3};
+    std::cout << middle(v) << ' '
+              << std::ranges::bidirectional_range<decltype(l)> << '\\n';
+    // middle(l) would not compile: a list is not random-access
+}"""
+output = """
+2 1
+"""

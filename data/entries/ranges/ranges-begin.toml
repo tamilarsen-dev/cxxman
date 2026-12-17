@@ -1,0 +1,71 @@
+id         = "ranges::begin"
+name       = "std::ranges::begin"
+kind       = "object"
+header     = "ranges"
+since      = "C++20"
+summary    = "Get the begin, end, size or data of any range, arrays included."
+aliases    = ["ranges::end", "ranges::cbegin", "ranges::cend", "ranges::rbegin", "ranges::rend", "ranges::crbegin", "ranges::crend", "ranges::size", "ranges::ssize", "ranges::empty", "ranges::data", "ranges::cdata"]
+tags       = ["begin", "end", "size of array", "length", "ssize", "signed size", "range access"]
+url        = "ranges/begin"
+verified   = 2026-12-17
+see_also   = ["ranges::range", "distance", "size"]
+
+[[signature]]
+text = "ranges::begin(r), ranges::end(r)"
+note = "also cbegin, rbegin, crend, ..."
+
+[[signature]]
+text = "ranges::size(r), ranges::ssize(r)"
+note = "O(1); ssize is signed"
+
+[[signature]]
+text = "ranges::empty(r), ranges::data(r)"
+
+[[example]]
+code    = "auto n = std::ranges::size(arr);"
+comment = "3, a C array too"
+
+[[example]]
+code    = "for (auto i = 0; i < std::ranges::ssize(v); ++i) use(v[i]);"
+comment = "signed: no warning"
+
+[[gotcha]]
+level = "warn"
+text  = "begin of a temporary container does not compile: it would dangle"
+
+[[gotcha]]
+level = "warn"
+text  = "size gives an unsigned value: compare with signed ints via ssize"
+
+[test]
+includes = ["ranges", "vector"]
+global   = "void use(int) {}"
+prelude  = """
+int arr[3] = {1, 2, 3};
+std::vector<int> v{1, 2};"""
+
+[page]
+description = """
+Function objects that find a range's begin, end, size, data or
+emptiness, whether through members, free functions found by ADL, or
+built-in arrays. Unlike std::begin they reject rvalue ranges that
+are not borrowed. size works only in constant time (sized_range);
+ssize converts the size to a signed type."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    int arr[] = {3, 1, 4, 1, 5};
+    std::vector<int> v;
+    std::cout << std::ranges::size(arr) << ' '
+              << *std::ranges::begin(arr) << ' '
+              << std::ranges::empty(v) << ' '
+              << std::ranges::ssize(arr) - 6 << '\\n';
+}"""
+output = """
+5 3 1 -1
+"""

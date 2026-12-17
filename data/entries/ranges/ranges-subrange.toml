@@ -1,0 +1,65 @@
+id         = "ranges::subrange"
+name       = "std::ranges::subrange"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A view made of an iterator and a sentinel: a range from two ends."
+aliases    = ["ranges::subrange_kind"]
+tags       = ["iterator pair", "range from iterators", "slice", "part of range", "begin end pair", "sub range"]
+url        = "ranges/subrange"
+verified   = 2026-12-17
+see_also   = ["span", "views::counted", "views::all"]
+
+[[signature]]
+text = "ranges::subrange(first, last)"
+note = "a view of [first, last)"
+
+[[signature]]
+text = "auto [first, last] = sub;"
+note = "it splits into its two ends"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "empty", "advance", "next", "prev"]
+
+[[example]]
+code    = "auto mid = std::ranges::subrange(v.begin() + 1, v.end() - 1);"
+comment = "all but the ends"
+
+[[example]]
+code    = "auto [lo, hi] = std::ranges::equal_range(v, 2);"
+comment = "algorithms return it"
+
+[[gotcha]]
+level = "ub"
+text  = "it does not own the elements: it dangles when the container goes"
+
+[test]
+includes = ["algorithm", "ranges", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 2, 3};"""
+
+[page]
+description = """
+Pairs an iterator with a sentinel and makes them a view, so an old
+iterator pair can go through views and range algorithms. Range
+algorithms that find a part of a range (equal_range, search, remove)
+return one. It is sized when the sentinel can be subtracted from the
+iterator; it splits into its ends with a structured binding."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4, 5};
+    std::ranges::subrange mid(v.begin() + 1, v.end() - 1);
+    for (int& x : mid) x = 0;
+    for (int x : v) std::cout << x;
+    std::cout << ' ' << mid.size() << '\\n';
+}"""
+output = """
+10005 3
+"""
