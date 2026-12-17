@@ -1,0 +1,94 @@
+id         = "partition_copy"
+name       = "std::partition_copy"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy each element to one of two outputs, by a test."
+aliases    = ["ranges::partition_copy"]
+tags       = ["split into two", "two lists", "separate", "bucket", "divide by predicate", "filter both"]
+complexity = "exactly n calls of pred"
+url        = "algorithm/partition_copy"
+verified   = 2026-12-17
+see_also   = ["partition", "copy", "remove_copy", "stable_partition"]
+
+[[signature]]
+text = "partition_copy(first, last, out_true, out_false, pred)"
+note = "-> pair of the two output ends"
+
+[[signature]]
+text  = "ranges::partition_copy(r, out_true, out_false, pred)"
+since = "C++20"
+note  = "-> {in, out1, out2}; proj = {} may follow"
+
+[[example]]
+code    = "std::partition_copy(v.begin(), v.end(), ev, od, is_even);"
+comment = "evens / odds"
+
+[[example]]
+code    = "std::ranges::partition_copy(v, ev, od, is_even);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "the outputs must have room (or be inserters) and not overlap"
+
+[test]
+includes = ["algorithm", "iterator", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4}, evens, odds;
+auto ev = std::back_inserter(evens);
+auto od = std::back_inserter(odds);
+auto is_even = [](int x) { return x % 2 == 0; };"""
+
+[page]
+description = """
+Walks [first, last) once and copies each element to out_true if pred
+is true for it, else to out_false. Both outputs keep the source
+order, and the source is not changed. It is the one-pass way to
+split a list in two, instead of a copy_if and a remove_copy_if."""
+returns     = ["pair{end of the true output, end of the false output}"]
+throws      = ["what pred or the copies throw; a policy: bad_alloc, terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; input iterators"
+
+[[page.param]]
+name = "out_true"
+text = "where the elements with pred true go"
+
+[[page.param]]
+name = "out_false"
+text = "where the rest go"
+
+[[page.param]]
+name = "pred"
+text = "pred(x) -> bool"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::partition_copy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <string>
+
+int main() {
+    std::string s = "a1b2c3", letters, digits;
+    std::partition_copy(s.begin(), s.end(), std::back_inserter(letters),
+                        std::back_inserter(digits),
+                        [](char c) { return c >= 'a'; });
+    std::cout << letters << ' ' << digits << '\\n';
+}"""
+output = """
+abc 123
+"""

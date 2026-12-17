@@ -1,0 +1,91 @@
+id         = "swap_ranges"
+name       = "std::swap_ranges"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Swap two ranges element by element, as far as the first one goes."
+aliases    = ["ranges::swap_ranges"]
+tags       = ["swap elements", "exchange ranges", "swap halves", "swap rows", "swap arrays"]
+complexity = "exactly n swaps"
+url        = "algorithm/swap_ranges"
+verified   = 2026-12-17
+see_also   = ["swap", "iter_swap", "rotate", "reverse"]
+
+[[signature]]
+text = "swap_ranges(first1, last1, first2) -> it2"
+note = "the second range needs at least as many"
+
+[[signature]]
+text  = "ranges::swap_ranges(r1, r2)"
+since = "C++20"
+note  = "stops at the shorter; -> {in1, in2}"
+
+[[example]]
+code    = "std::swap_ranges(a.begin(), a.begin() + 2, b.begin());"
+comment = "first two of each"
+
+[[example]]
+code    = "std::swap_ranges(v.begin(), v.begin() + h, v.begin() + h);"
+comment = "swap the halves"
+
+[[example]]
+code    = "std::ranges::swap_ranges(a, b);"
+comment = "up to the shorter"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "the ranges must not overlap; the second must be long enough"
+
+[[gotcha]]
+level = "warn"
+text  = "two whole containers: a.swap(b) or std::swap is O(1)"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> a{1, 2, 3}, b{7, 8, 9, 10}, v{1, 2, 3, 4};
+auto h = static_cast<std::ptrdiff_t>(v.size() / 2);"""
+
+[page]
+description = """
+Swaps each element of [first1, last1) with the element at the same
+position in the range that starts at first2. The iterator form
+trusts the second range to be long enough; the ranges form takes
+both ranges and stops at the shorter. To exchange two containers
+of the same type, swap them instead: that moves no elements."""
+returns     = ["the end of the swapped part of the second range"]
+throws      = ["what the element swaps throw; a policy: bad_alloc, terminate"]
+requires    = ["the ranges do not overlap"]
+
+[[page.param]]
+name = "first1, last1"
+text = "the first range; forward iterators"
+
+[[page.param]]
+name = "first2"
+text = "start of the second range"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::swap_ranges"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string a = "abcd", b = "WXYZ";
+    std::swap_ranges(a.begin() + 1, a.begin() + 3, b.begin() + 1);
+    std::cout << a << ' ' << b << '\\n';
+}"""
+output = """
+aXYd WbcZ
+"""

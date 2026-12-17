@@ -14,8 +14,10 @@ the section of the running version.
   is_permutation, lexicographical_compare,
   lexicographical_compare_three_way; copy_n, copy_backward,
   move_backward, remove_copy (+ remove_copy_if), replace_copy
-  (+ replace_copy_if), reverse_copy, rotate_copy, unique_copy (each with
-  its `ranges::` form where there is one)
+  (+ replace_copy_if), reverse_copy, rotate_copy, unique_copy;
+  stable_partition, partition_copy, partition_point, is_partitioned,
+  partial_sort_copy, minmax_element, inplace_merge, swap_ranges,
+  iter_swap (each with its `ranges::` form where there is one)
 - `<array>`: to_array
 - `<forward_list>`: forward_list
 - `<map>`: multimap

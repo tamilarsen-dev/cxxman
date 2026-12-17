@@ -1,0 +1,89 @@
+id         = "minmax_element"
+name       = "std::minmax_element"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+badges     = ["constexpr C++17", "parallel C++17"]
+summary    = "Find the smallest and the largest element in one pass."
+aliases    = ["ranges::minmax_element"]
+tags       = ["min and max", "range of values", "extremes", "lowest highest", "bounds", "spread"]
+complexity = "at most 3/2 * (n - 1) comparisons"
+url        = "algorithm/minmax_element"
+verified   = 2026-12-17
+see_also   = ["min_element", "minmax", "max", "clamp"]
+
+[[signature]]
+text = "minmax_element(first, last, comp = less) -> pair<it, it>"
+note = "{first smallest, last largest}"
+
+[[signature]]
+text  = "ranges::minmax_element(r, comp = {}, proj = {})"
+since = "C++20"
+note  = "-> {min, max}"
+
+[[example]]
+code    = "auto [lo, hi] = std::minmax_element(v.begin(), v.end());"
+comment = "two iterators"
+
+[[example]]
+code    = "auto r = std::ranges::minmax_element(people, {}, &P::age);"
+comment = "youngest, oldest"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "on an empty range both are last: check before *lo"
+
+[[gotcha]]
+level = "warn"
+text  = "max is the LAST largest, unlike max_element, which gives the first"
+
+[test]
+includes = ["algorithm", "vector"]
+global   = """
+struct P { int age; };"""
+prelude  = """
+std::vector<int> v{3, 9, 1, 9};
+std::vector<P> people{{30}, {25}, {41}};"""
+
+[page]
+description = """
+Walks [first, last) once and returns iterators to the smallest and the
+largest element (by comp), with about 1.5 comparisons per element
+instead of the 2 of min_element plus max_element. Ties: the first
+smallest and the last largest. For values, not iterators, use minmax
+on two values or an initializer list."""
+returns     = ["pair{smallest, largest}; {last, last} if the range is empty"]
+throws      = ["what comp or < throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++17"
+text = "constexpr; execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "ranges::minmax_element"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{4, 9, 1, 9, 1};
+    auto [lo, hi] = std::minmax_element(v.begin(), v.end());
+    std::cout << *lo << " at " << (lo - v.begin()) << ", "
+              << *hi << " at " << (hi - v.begin()) << '\\n';
+}"""
+output = """
+1 at 2, 9 at 3
+"""

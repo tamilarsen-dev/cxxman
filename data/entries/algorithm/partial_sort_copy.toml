@@ -1,0 +1,94 @@
+id         = "partial_sort_copy"
+name       = "std::partial_sort_copy"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy the k smallest elements, sorted, into a smaller destination."
+aliases    = ["ranges::partial_sort_copy"]
+tags       = ["top k", "k smallest", "first n sorted", "best n", "leaderboard", "sorted copy"]
+complexity = "about n log min(n, k) comparisons"
+url        = "algorithm/partial_sort_copy"
+verified   = 2026-12-17
+see_also   = ["partial_sort", "nth_element", "sort", "make_heap"]
+
+[[signature]]
+text = "partial_sort_copy(first, last, d_first, d_last, comp = less)"
+note = "k = d_last - d_first; -> end of what it wrote"
+
+[[signature]]
+text  = "ranges::partial_sort_copy(r, d_r, comp = {})"
+since = "C++20"
+note  = "-> {in, out}; proj1, proj2 may follow"
+
+[[example]]
+code    = "std::partial_sort_copy(v.begin(), v.end(), top.begin(), te);"
+comment = "3 smallest"
+
+[[example]]
+code    = "std::ranges::partial_sort_copy(v, top, std::greater{});"
+comment = "3 largest"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "the size of the destination is k: an empty one copies nothing"
+
+[[gotcha]]
+level = "warn"
+text  = "the source stays unsorted; only the destination is sorted"
+
+[test]
+includes = ["algorithm", "functional", "vector"]
+prelude  = """
+std::vector<int> v{5, 1, 4, 2, 3}, top(3);
+auto te = top.end();"""
+
+[page]
+description = """
+Fills the random-access range [d_first, d_last) with the k smallest
+elements of [first, last) (by comp), in sorted order, where k is the
+smaller of the two sizes. The source is read only, so it works on
+input iterators and const containers. Pass greater{} for the k
+largest."""
+returns     = ["one past the last element written (d_first if none)"]
+throws      = ["what comp or the copies throw; a policy: bad_alloc, terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; input iterators"
+
+[[page.param]]
+name = "d_first, d_last"
+text = "the destination; its size is k; random-access"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::partial_sort_copy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <vector>
+
+int main() {
+    const std::vector<int> scores{70, 95, 60, 88, 99, 75};
+    std::vector<int> best(3);
+    std::partial_sort_copy(scores.begin(), scores.end(), best.begin(),
+                           best.end(), std::greater{});
+    for (int s : best) std::cout << s << ',';
+    std::cout << '\\n';
+}"""
+output = """
+99,95,88,
+"""

@@ -1,0 +1,92 @@
+id         = "stable_partition"
+name       = "std::stable_partition"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++26", "parallel C++17"]
+summary    = "Move the elements a test picks to the front, keeping both orders."
+aliases    = ["ranges::stable_partition"]
+tags       = ["stable split", "group by predicate", "move to front", "keep order", "filter in place"]
+complexity = "n calls of pred; O(n) swaps with spare memory, else n log n"
+url        = "algorithm/stable_partition"
+verified   = 2026-12-17
+see_also   = ["partition", "partition_copy", "stable_sort", "remove"]
+
+[[signature]]
+text = "stable_partition(first, last, pred) -> it"
+note = "it: the first element where pred is false"
+
+[[signature]]
+text  = "ranges::stable_partition(r, pred, proj = {})"
+since = "C++20"
+note  = "-> subrange of the false group"
+
+[[example]]
+code    = "auto mid = std::stable_partition(v.begin(), v.end(), is_even);"
+comment = "evens first, in order"
+
+[[example]]
+code    = "auto tail = std::ranges::stable_partition(v, is_even);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "perf"
+text  = "it allocates a buffer: without spare memory it drops to n log n"
+
+[[gotcha]]
+level = "warn"
+text  = "to keep only one group, remove_if + erase is simpler"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4, 5, 6};
+auto is_even = [](int x) { return x % 2 == 0; };"""
+
+[page]
+description = """
+Reorders [first, last) so every element for which pred is true comes
+before every element for which it is false, and, unlike partition,
+each group keeps its original relative order. The return value splits
+the two groups. Typical use: move selected rows to the top of a list
+without shuffling them."""
+returns     = ["the first element of the false group (last if none)"]
+throws      = ["what pred or the moves throw; a policy: bad_alloc, terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; bidirectional iterators"
+
+[[page.param]]
+name = "pred"
+text = "pred(x) -> bool: true goes to the front"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload"
+
+[[page.history]]
+std  = "C++20"
+text = "ranges::stable_partition"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{5, 2, 8, 1, 6, 3};
+    auto mid = std::stable_partition(v.begin(), v.end(),
+                                     [](int x) { return x > 4; });
+    for (int x : v) std::cout << x;
+    std::cout << " | " << (mid - v.begin()) << " big\\n";
+}"""
+output = """
+586213 | 3 big
+"""

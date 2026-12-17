@@ -1,0 +1,96 @@
+id         = "inplace_merge"
+name       = "std::inplace_merge"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++26", "parallel C++17"]
+summary    = "Merge two sorted halves of one range in place. Stable."
+aliases    = ["ranges::inplace_merge"]
+tags       = ["merge halves", "merge sort", "combine sorted", "append sorted", "in place merge"]
+complexity = "n - 1 comparisons with spare memory, else O(n log n)"
+url        = "algorithm/inplace_merge"
+verified   = 2026-12-17
+see_also   = ["merge", "sort", "stable_sort"]
+
+[[signature]]
+text = "inplace_merge(first, middle, last, comp = less)"
+note = "[first, middle) and [middle, last) sorted"
+
+[[signature]]
+text  = "ranges::inplace_merge(r, middle, comp = {}, proj = {})"
+since = "C++20"
+note  = "-> last"
+
+[[example]]
+code    = "std::inplace_merge(v.begin(), v.begin() + 3, v.end());"
+comment = "two halves"
+
+[[example]]
+code    = "v.insert(v.end(), w.begin(), w.end());\nstd::inplace_merge(v.begin(), v.end() - w.size(), v.end());"
+comment = "sorted batch"
+
+[[gotcha]]
+level = "ub"
+text  = "both halves must already be sorted by the same comp"
+
+[[gotcha]]
+level = "perf"
+text  = "it allocates a buffer: without spare memory it drops to n log n"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{1, 4, 7, 2, 3, 9}, w{5, 6};"""
+
+[page]
+description = """
+Takes a range made of two sorted parts, [first, middle) and [middle,
+last), and rearranges it into one sorted range. It is stable: equal
+elements keep their order, and those from the first part come first.
+The common use is adding a sorted batch to the end of a sorted vector
+and merging it in."""
+returns     = ["nothing; the ranges form returns last"]
+throws      = ["what comp or the moves throw; a policy: bad_alloc, terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; bidirectional iterators"
+
+[[page.param]]
+name = "middle"
+text = "where the second sorted part starts"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "ranges::inplace_merge"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{2, 5, 8};
+    std::vector<int> batch{1, 6, 9};
+    auto old = v.size();
+    v.insert(v.end(), batch.begin(), batch.end());
+    std::inplace_merge(v.begin(), v.begin() + old, v.end());
+    for (int x : v) std::cout << x;
+    std::cout << '\\n';
+}"""
+output = """
+125689
+"""

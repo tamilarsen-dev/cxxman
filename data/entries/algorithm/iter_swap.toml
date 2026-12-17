@@ -1,0 +1,70 @@
+id         = "iter_swap"
+name       = "std::iter_swap"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Swap the two elements two iterators point to."
+tags       = ["swap elements", "swap through iterators", "swap pointed", "exchange two"]
+complexity = "constant"
+url        = "algorithm/iter_swap"
+verified   = 2026-12-17
+see_also   = ["swap", "swap_ranges", "reverse"]
+
+[[signature]]
+text = "iter_swap(a, b)"
+note = "swap(*a, *b), with ADL swap found"
+
+[[example]]
+code    = "std::iter_swap(v.begin(), v.end() - 1);"
+comment = "first <-> last"
+
+[[example]]
+code    = "std::iter_swap(std::min_element(v.begin(), v.end()), v.begin());"
+comment = "min to the front"
+
+[[gotcha]]
+level = "ub"
+text  = "both iterators must point at elements: never end() or a past one"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{4, 2, 1, 3};"""
+
+[page]
+description = """
+Exchanges *a and *b. It calls swap unqualified with std::swap in
+scope, so a type's own swap is found by ADL, as in the swap idiom.
+Generic code uses it to swap through iterators without naming the
+element type; selection sort and reverse are its textbook users.
+The two iterators may have different types."""
+returns     = ["nothing"]
+throws      = ["what the swap of the elements throws"]
+requires    = ["a and b are dereferenceable"]
+notes       = ["ranges code uses std::ranges::iter_swap, from <iterator>"]
+
+[[page.param]]
+name = "a, b"
+text = "forward iterators to the two elements"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{5, 3, 4, 1, 2};
+    for (auto it = v.begin(); it != v.end(); ++it)     // selection sort
+        std::iter_swap(it, std::min_element(it, v.end()));
+    for (int x : v) std::cout << x;
+    std::cout << '\\n';
+}"""
+output = """
+12345
+"""

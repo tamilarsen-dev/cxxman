@@ -1,0 +1,84 @@
+id         = "partition_point"
+name       = "std::partition_point"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+badges     = ["constexpr C++20"]
+summary    = "Binary-search where a partitioned range switches from true to false."
+aliases    = ["ranges::partition_point"]
+tags       = ["binary search predicate", "first false", "split point", "boundary", "bisect", "threshold"]
+complexity = "O(log n) calls of pred"
+url        = "algorithm/partition_point"
+verified   = 2026-12-17
+see_also   = ["lower_bound", "partition", "is_partitioned"]
+
+[[signature]]
+text = "partition_point(first, last, pred) -> it"
+note = "the first element where pred is false"
+
+[[signature]]
+text  = "ranges::partition_point(r, pred, proj = {})"
+since = "C++20"
+
+[[example]]
+code    = "auto it = std::partition_point(v.begin(), v.end(), small);"
+comment = "first x >= 10"
+
+[[example]]
+code    = "auto it = std::ranges::partition_point(v, small);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "the range must already be partitioned by pred: all true, then false"
+
+[[gotcha]]
+level = "perf"
+text  = "on non-random-access iterators the steps are still O(n)"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{1, 4, 9, 12, 30};
+auto small = [](int x) { return x < 10; };"""
+
+[page]
+description = """
+Given a range that is already split, with every element for which
+pred is true before every element for which it is false, finds the
+split by binary search. It is lower_bound with a predicate instead
+of a value: handy when the key is computed, such as the first record
+after a time or the first score below a threshold."""
+returns     = ["the first element where pred is false; last if none"]
+throws      = ["what pred throws"]
+requires    = ["[first, last) is partitioned by pred"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "pred"
+text = "pred(x) -> bool: true for the front part"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::partition_point"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> ages{12, 15, 17, 18, 21, 40};   // sorted
+    auto adult = std::partition_point(ages.begin(), ages.end(),
+                                      [](int a) { return a < 18; });
+    std::cout << (adult - ages.begin()) << " minors, first adult "
+              << *adult << '\\n';
+}"""
+output = """
+3 minors, first adult 18
+"""

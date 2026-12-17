@@ -1,4 +1,4 @@
- cxxman ❯ sort                                                                          174 / 2,545
+ cxxman ❯ sort                                                                          173 / 2,537
  [All]  Names  Headers  Recipes  Compares                                           sort: relevance
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌sort                  <algorithm> │ std::sort  <algorithm>                                       │
@@ -14,8 +14,8 @@
 │ qsort                 <cstdlib>   │           comp);                                             │
 │ partial_sort          <algorithm> │   (3) template<class ExecutionPolicy, class RandomIt>  C++17 │
 │ partial_sort_copy     <algorithm> │       void sort(ExecutionPolicy&& policy, RandomIt first,    │
-│ ranges::partial_sor…  <algorithm> │           RandomIt last);                                    │
-│ atomic_short          <atomic>    │   (4) template<class ExecutionPolicy, class RandomIt, class  │
+│ atomic_short          <atomic>    │           RandomIt last);                                    │
+│ is_invocable_r_type   <meta>      │   (4) template<class ExecutionPolicy, class RandomIt, class  │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
  ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy  ^W web  ^S std
 ~
