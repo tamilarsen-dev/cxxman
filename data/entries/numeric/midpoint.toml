@@ -1,0 +1,81 @@
+id         = "midpoint"
+name       = "std::midpoint"
+kind       = "function"
+header     = "numeric"
+since      = "C++20"
+badges     = ["constexpr"]
+summary    = "Halfway between two numbers or pointers, without (a + b) / 2 overflow."
+tags       = ["average of two", "middle", "mid", "binary search middle", "overflow safe average", "mean of two"]
+complexity = "constant"
+url        = "numeric/midpoint"
+verified   = 2026-12-17
+see_also   = ["lerp", "binary_search", "lower_bound"]
+
+[[signature]]
+text = "midpoint(a, b) -> T"
+note = "integers round toward a"
+
+[[signature]]
+text = "midpoint(p, q) -> T*"
+note = "pointers into one array"
+
+[[example]]
+code    = "int mid = std::midpoint(lo, hi);"
+comment = "no overflow"
+
+[[example]]
+code    = "int* m = std::midpoint(v.data(), v.data() + v.size());"
+comment = "middle element"
+
+[[gotcha]]
+level = "warn"
+text  = "ints round toward a: midpoint(1, 4) is 2, midpoint(4, 1) is 3"
+
+[[gotcha]]
+level = "warn"
+text  = "a and b must have one type: midpoint(1, 2.0) fails, cast one"
+
+[[gotcha]]
+level = "ub"
+text  = "pointers into two different arrays are undefined"
+
+[test]
+includes = ["climits", "numeric", "vector"]
+prelude  = """
+int lo = INT_MAX - 2, hi = INT_MAX;
+std::vector<int> v{1, 2, 3};"""
+
+[page]
+description = """
+(1) returns half of a + b, computed so that the sum cannot overflow.
+For integers an odd sum rounds toward a; for floating point at most
+one rounding step happens. bool is not accepted. (2) returns the
+pointer to x[i + (j - i) / 2] for p = &x[i] and q = &x[j], rounding
+toward zero."""
+returns     = ["the midpoint, of the same type as a and b"]
+throws      = ["none; (1) is noexcept"]
+requires    = ["(2) p and q point into the same array"]
+
+[[page.param]]
+name = "a, b"
+text = "two arithmetic values of one type"
+
+[[page.param]]
+name = "p, q"
+text = "pointers to elements of one array"
+
+[program]
+code   = """
+#include <climits>
+#include <iostream>
+#include <numeric>
+
+int main() {
+    int lo = INT_MAX - 3, hi = INT_MAX;   // lo + hi would overflow
+    std::cout << std::midpoint(lo, hi) << '\\n'
+              << std::midpoint(hi, lo) << '\\n';
+}"""
+output = """
+2147483645
+2147483646
+"""

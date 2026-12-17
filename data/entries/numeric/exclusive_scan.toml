@@ -1,0 +1,89 @@
+id         = "exclusive_scan"
+name       = "std::exclusive_scan"
+kind       = "function"
+header     = "numeric"
+since      = "C++17"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Write running totals that leave out element i; out[0] is init."
+aliases    = ["transform_exclusive_scan"]
+tags       = ["exclusive prefix sum", "offsets from sizes", "start positions", "scan", "running total before"]
+complexity = "O(n) calls of op"
+url        = "algorithm/exclusive_scan"
+verified   = 2026-12-17
+see_also   = ["inclusive_scan", "partial_sum", "reduce"]
+
+[[signature]]
+text = "exclusive_scan(first, last, out, init, op = plus)"
+note = "-> out_end; init comes before op"
+
+[[signature]]
+text = "transform_exclusive_scan(first, last, out, init, op, f)"
+note = "scans f(x)"
+
+[[example]]
+code    = "std::exclusive_scan(v.begin(), v.end(), out.begin(), 0);"
+comment = "offsets: 0 3 4"
+
+[[example]]
+code    = "std::exclusive_scan(v.begin(), v.end(), out.begin(), 1, mul);"
+comment = "product before i"
+
+[[gotcha]]
+level = "warn"
+text  = "the last element is never added in: the total is out.back() + last"
+
+[[gotcha]]
+level = "warn"
+text  = "the sums take init's type: 0 truncates doubles, pass 0.0"
+
+[[gotcha]]
+level = "warn"
+text  = "init comes before op here, after op in inclusive_scan"
+
+[test]
+includes = ["functional", "numeric", "vector"]
+prelude  = """
+std::vector<int> v{3, 1, 4}, out(3);
+auto mul = std::multiplies<>{};"""
+
+[page]
+description = """
+Writes to out, for each i, init op-summed with the elements before
+i: out[0] is init and the last element is in no output. The sums
+are held in init's type. op may be applied in any grouping, which
+lets the policy forms (3-4) run in parallel. transform_exclusive_scan
+(5-6) scans f(x) instead of x."""
+returns     = ["one past the last element written"]
+throws      = ["what op or f throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; input iterators"
+
+[[page.param]]
+name = "out"
+text = "destination with room for last - first"
+
+[[page.param]]
+name = "init, op"
+text = "the start value; an associative op(a, b)"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr (1-2, 5)"
+
+[program]
+code   = """
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+int main() {
+    std::vector<int> sizes{3, 5, 2}, offsets(3);
+    std::exclusive_scan(sizes.begin(), sizes.end(), offsets.begin(), 0);
+    for (int x : offsets) std::cout << x << ',';
+    std::cout << " total " << offsets.back() + sizes.back() << '\\n';
+}"""
+output = """
+0,3,8, total 10
+"""

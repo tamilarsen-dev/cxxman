@@ -24,6 +24,9 @@ the section of the running version.
 - `<array>`: to_array
 - `<forward_list>`: forward_list
 - `<map>`: multimap
+- `<numeric>`: inclusive_scan (+ transform_inclusive_scan),
+  exclusive_scan (+ transform_exclusive_scan), adjacent_difference,
+  midpoint
 - `<set>`: multiset
 - `<span>`: as_bytes (+ as_writable_bytes), dynamic_extent
 - `<unordered_map>`: unordered_multimap

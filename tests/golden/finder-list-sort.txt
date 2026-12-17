@@ -1,4 +1,4 @@
- cxxman ❯ sort                        170 / 2,524
+ cxxman ❯ sort                        170 / 2,522
  [All]  Names  Headers  Recipes  Compares
 ▌sort               <algorithm>
  sortable           <iterator>

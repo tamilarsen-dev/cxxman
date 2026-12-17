@@ -1,5 +1,6 @@
 url	rev_or_hash	checked	verified_by
 algorithm/accumulate	rev:189457	2026-12-11	agent
+algorithm/adjacent_difference	rev:189458	2026-12-17	agent
 algorithm/adjacent_find	rev:188754	2026-12-11	agent
 algorithm/all_any_none_of	rev:188768	2026-12-10	agent
 algorithm/binary_search	rev:187770	2026-12-11	agent
@@ -10,6 +11,7 @@ algorithm/copy_n	rev:188782	2026-12-17	agent
 algorithm/count	rev:188857	2026-12-10	agent
 algorithm/equal	rev:188763	2026-12-11	agent
 algorithm/equal_range	rev:187768	2026-12-17	agent
+algorithm/exclusive_scan	rev:189436	2026-12-17	agent
 algorithm/fill	rev:189015	2026-12-11	agent
 algorithm/find	rev:188769	2026-12-11	agent
 algorithm/find_end	rev:188750	2026-12-17	agent
@@ -18,6 +20,7 @@ algorithm/for_each	rev:188732	2026-12-10	agent
 algorithm/for_each_n	rev:190539	2026-12-17	agent
 algorithm/generate	rev:189019	2026-12-11	agent
 algorithm/includes	rev:189177	2026-12-17	agent
+algorithm/inclusive_scan	rev:189472	2026-12-17	agent
 algorithm/inner_product	rev:189442	2026-12-11	agent
 algorithm/inplace_merge	rev:189191	2026-12-17	agent
 algorithm/iota	rev:188424	2026-12-11	agent
@@ -137,6 +140,7 @@ numeric/gcd	rev:162783	2026-12-11	agent
 numeric/math/abs	rev:191197	2026-12-11	agent
 numeric/math/pow	rev:191203	2026-12-11	agent
 numeric/math/sqrt	rev:160742	2026-12-11	agent
+numeric/midpoint	rev:191237	2026-12-17	agent
 numeric/random/mersenne_twister_engine	rev:187236	2026-12-11	agent
 numeric/random/normal_distribution	rev:179823	2026-12-11	agent
 numeric/random/random_device	rev:187252	2026-12-11	agent
