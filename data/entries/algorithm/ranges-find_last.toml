@@ -1,0 +1,90 @@
+id         = "ranges::find_last"
+name       = "std::ranges::find_last"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++23"
+badges     = ["constexpr", "parallel C++26"]
+summary    = "Find the last match; returns a subrange from it to the end."
+aliases    = ["ranges::find_last_if", "ranges::find_last_if_not"]
+tags       = ["find last", "last occurrence", "search backwards", "rfind", "reverse find", "lastIndexOf", "rindex"]
+complexity = "at most n comparisons (or calls of pred)"
+url        = "algorithm/ranges/find_last"
+verified   = 2026-12-17
+see_also   = ["find", "find_end", "string::find"]
+
+[[signature]]
+text = "ranges::find_last(r, value, proj = {}) -> subrange"
+note = "{last match, end}; empty if none"
+
+[[signature]]
+text = "ranges::find_last_if(r, pred, proj = {}) -> subrange"
+note = "also find_last_if_not"
+
+[[example]]
+code    = "auto it = std::ranges::find_last(v, 3).begin();"
+comment = "last 3, or end"
+
+[[example]]
+code    = "auto tail = std::ranges::find_last_if(v, odd);"
+comment = "from the last odd on"
+
+[[example]]
+code    = "bool none = std::ranges::find_last(v, 9).empty();"
+comment = "no 9 at all"
+
+[[gotcha]]
+level = "warn"
+text  = "it returns a subrange, not an iterator: take .begin() for the match"
+
+[[gotcha]]
+level = "perf"
+text  = "on a forward-only range (forward_list) it must scan the whole range"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{3, 1, 3, 4};
+auto odd = [](int x) { return x % 2 != 0; };"""
+
+[page]
+description = """
+Finds the last element of r that equals value (find_last), makes
+pred true (find_last_if) or makes it false (find_last_if_not), after
+proj. The result runs from that element to the end of r, so begin()
+is the match; with no match it is the empty range at the end. All
+also take an iterator and sentinel pair; C++26 adds policy forms."""
+returns     = ["subrange {last match, end}, or {end, end} if none"]
+throws      = ["what pred or proj throw; with a policy: bad_alloc, else terminate"]
+notes       = ["before C++23: find over views::reverse, or find_end with one element"]
+
+[[page.param]]
+name = "r"
+text = "a forward range, or first, last"
+
+[[page.param]]
+name = "value"
+text = "what to look for (find_last)"
+
+[[page.param]]
+name = "pred"
+text = "pred(x) -> bool (find_last_if, _if_not)"
+
+[[page.history]]
+std  = "C++26"
+text = "policy overloads; value may be a braced list"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string_view>
+
+int main() {
+    std::string_view path = "src/term/raw.cpp";
+    auto tail = std::ranges::find_last(path, '/');
+    std::string_view file(tail.begin() + 1, tail.end());
+    std::cout << (tail.begin() - path.begin()) << ' ' << file << '\\n';
+}"""
+output = """
+8 raw.cpp
+"""

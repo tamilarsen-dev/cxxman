@@ -17,7 +17,10 @@ the section of the running version.
   (+ replace_copy_if), reverse_copy, rotate_copy, unique_copy;
   stable_partition, partition_copy, partition_point, is_partitioned,
   partial_sort_copy, minmax_element, inplace_merge, swap_ranges,
-  iter_swap (each with its `ranges::` form where there is one)
+  iter_swap; sample, shift_left (+ shift_right), for_each_n,
+  ranges::contains (+ contains_subrange), ranges::find_last (+ _if,
+  _if_not), ranges::fold_left (+ the other folds) (each with its
+  `ranges::` form where there is one)
 - `<array>`: to_array
 - `<forward_list>`: forward_list
 - `<map>`: multimap

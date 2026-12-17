@@ -4,16 +4,19 @@ exit 0
 
   Search               find  find_if  find_first_of  count  count_if  search
                        search_n  find_end  any_of  all_of  none_of
+                       ranges::contains  ranges::find_last
   Sorted ranges        binary_search  lower_bound  upper_bound  equal_range
                        includes
   Sort                 sort  stable_sort  partial_sort  partial_sort_copy
                        nth_element  is_sorted  inplace_merge
   Modify               copy  copy_if  transform  fill  replace  remove
                        remove_if  unique  reverse  rotate  shuffle  swap_ranges
-                       iter_swap
+                       iter_swap  shift_left  shift_right
   Copy variants        copy_n  copy_backward  move_backward  remove_copy
                        remove_copy_if  replace_copy  replace_copy_if
-                       reverse_copy  rotate_copy  unique_copy
+                       reverse_copy  rotate_copy  unique_copy  sample
+  Visit and fold       for_each  for_each_n  ranges::fold_left
+                       ranges::fold_right
   Min / max            min  max  minmax  min_element  max_element
                        minmax_element  clamp
   Partition            partition  stable_partition  partition_copy
@@ -24,24 +27,20 @@ exit 0
                        lexicographical_compare_three_way  is_permutation
                        next_permutation  prev_permutation
   Other                adjacent_find  binary_transform_result  fill_n
-                       find_if_not  for_each  for_each_n  generate  generate_n
-                       is_sorted_until  merge  move  random_shuffle
-                       ranges::contains  ranges::contains_subrange
-                       ranges::ends_with  ranges::find_last
-                       ranges::find_last_if  ranges::find_last_if_not
-                       ranges::fold_left  ranges::fold_left_first
+                       find_if_not  generate  generate_n  is_sorted_until  merge
+                       move  random_shuffle  ranges::contains_subrange
+                       ranges::ends_with  ranges::find_last_if
+                       ranges::find_last_if_not  ranges::fold_left_first
                        ranges::fold_left_first_with_iter
-                       ranges::fold_left_with_iter  ranges::fold_right
-                       ranges::fold_right_last  ranges::in_found_result
-                       ranges::in_fun_result  ranges::in_in_out_result
-                       ranges::in_in_result  ranges::in_out_out_result
-                       ranges::in_out_result  ranges::in_value_result
-                       ranges::min_max_result  ranges::out_value_result
-                       ranges::starts_with  remove_all  replace_if  sample
-                       set_difference  set_intersection
-                       set_symmetric_difference  set_union  shift_left
-                       shift_right  swap
+                       ranges::fold_left_with_iter  ranges::fold_right_last
+                       ranges::in_found_result  ranges::in_fun_result
+                       ranges::in_in_out_result  ranges::in_in_result
+                       ranges::in_out_out_result  ranges::in_out_result
+                       ranges::in_value_result  ranges::min_max_result
+                       ranges::out_value_result  ranges::starts_with  remove_all
+                       replace_if  set_difference  set_intersection
+                       set_symmetric_difference  set_union  swap
 
 + 87 ranges:: versions of the names above (cxxman --list --header algorithm)
 
-163 of 202 names have cards                            cxxman -H algorithm --web
+182 of 202 names have cards                            cxxman -H algorithm --web

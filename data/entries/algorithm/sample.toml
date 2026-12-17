@@ -1,0 +1,93 @@
+id         = "sample"
+name       = "std::sample"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++17"
+summary    = "Copy n randomly chosen elements of a range; each subset equally likely."
+aliases    = ["ranges::sample"]
+tags       = ["random subset", "pick random", "random selection", "reservoir sampling", "choose k", "random.sample"]
+complexity = "linear in the size of the source"
+url        = "algorithm/sample"
+verified   = 2026-12-17
+see_also   = ["shuffle", "copy_n", "random_device"]
+
+[[signature]]
+text = "sample(first, last, out, n, gen) -> out_end"
+note = "copies min(n, size) elements"
+
+[[signature]]
+text  = "ranges::sample(r, out, n, gen) -> out_end"
+since = "C++20"
+
+[[example]]
+code    = "std::sample(v.begin(), v.end(), out, 3, gen);"
+comment = "3 at random"
+
+[[example]]
+code    = "std::ranges::sample(v, out, 2, gen);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "one seed picks differently on GCC, Clang and MSVC: don't test on it"
+
+[[gotcha]]
+level = "warn"
+text  = "a new engine per call repeats the picks: create one, pass it each time"
+
+[[gotcha]]
+level = "ub"
+text  = "a single-pass source (a stream) needs a random-access out"
+
+[test]
+includes = ["algorithm", "iterator", "random", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4, 5}, w;
+auto out = std::back_inserter(w);
+std::mt19937 gen{std::random_device{}()};"""
+
+[page]
+description = """
+Copies n distinct elements of [first, last), picked at random with
+gen, to out; each subset of that size is equally likely, and all of
+the source is copied if n exceeds it. From a forward range the picks
+keep their order; from a single-pass input they do not."""
+returns     = ["one past the last element written"]
+throws      = ["what gen or the copies throw"]
+requires    = ["out does not point into [first, last)"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; input iterators"
+
+[[page.param]]
+name = "out"
+text = "destination with room for min(n, size)"
+
+[[page.param]]
+name = "n, gen"
+text = "how many to pick; a random engine"
+
+[[page.history]]
+std  = "C++20"
+text = "ranges::sample"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <random>
+#include <string>
+
+int main() {
+    std::string s = "abcdefgh", three, all;
+    std::mt19937 gen{7};
+    std::sample(s.begin(), s.end(), std::back_inserter(three), 3, gen);
+    std::sample(s.begin(), s.end(), std::back_inserter(all), 99, gen);
+    std::cout << three.size() << ' ' << all << '\\n';
+}"""
+output = """
+3 abcdefgh
+"""

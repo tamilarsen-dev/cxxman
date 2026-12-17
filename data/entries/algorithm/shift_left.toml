@@ -1,0 +1,95 @@
+id         = "shift_left"
+name       = "std::shift_left"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++20"
+badges     = ["constexpr", "parallel C++20"]
+summary    = "Move elements n places toward the front (or back) inside a range."
+aliases    = ["shift_right", "ranges::shift_left", "ranges::shift_right"]
+tags       = ["shift elements", "shift array", "move left", "move right", "drop first n", "make room", "slide"]
+complexity = "at most size - n moves (or swaps)"
+url        = "algorithm/shift"
+verified   = 2026-12-17
+see_also   = ["rotate", "copy_backward", "move_backward"]
+
+[[signature]]
+text = "shift_left(first, last, n) -> new_end"
+note = "end of the kept elements"
+
+[[signature]]
+text = "shift_right(first, last, n) -> new_begin"
+note = "start of the kept elements"
+
+[[signature]]
+text  = "ranges::shift_left(r, n) -> subrange"
+since = "C++23"
+note  = "also shift_right; the kept part"
+
+[[example]]
+code    = "v.erase(std::shift_left(v.begin(), v.end(), 2), v.end());"
+comment = "drop the first 2"
+
+[[example]]
+code    = "auto b = std::shift_right(v.begin(), v.end(), 1);"
+comment = "front slot is free"
+
+[[gotcha]]
+level = "warn"
+text  = "the freed slots hold moved-from values: erase or overwrite them"
+
+[[gotcha]]
+level = "warn"
+text  = "n >= size does nothing at all: the range is not cleared"
+
+[[gotcha]]
+level = "ub"
+text  = "a negative n is undefined: it does not shift the other way"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4, 5};"""
+
+[page]
+description = """
+(1-2) shift_left moves each element n places toward first; the last
+n slots are left moved-from. (3-4) shift_right moves them n places
+toward last and leaves the first n slots moved-from. Unlike rotate,
+the elements pushed out are lost. If n >= size nothing moves.
+(5-12) are the ranges forms; they return the kept part."""
+returns     = ["(1-2) end of the kept part; (3-4) its start", "(5-12) the kept part as a subrange"]
+throws      = ["what the moves throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "n"
+text = "how many places to shift"
+
+[[page.history]]
+std  = "C++23"
+text = "ranges::shift_left and ranges::shift_right"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges forms with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4, 5, 6}, w{1, 2, 3, 4};
+    v.erase(std::shift_left(v.begin(), v.end(), 2), v.end());
+    std::fill(w.begin(), std::shift_right(w.begin(), w.end(), 1), 0);
+    for (int x : v) std::cout << x;
+    for (int x : w) std::cout << ' ' << x;
+    std::cout << '\\n';
+}"""
+output = """
+3456 0 1 2 3
+"""

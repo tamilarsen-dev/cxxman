@@ -15,6 +15,7 @@ algorithm/find	rev:188769	2026-12-11	agent
 algorithm/find_end	rev:188750	2026-12-17	agent
 algorithm/find_first_of	rev:188752	2026-12-17	agent
 algorithm/for_each	rev:188732	2026-12-10	agent
+algorithm/for_each_n	rev:190539	2026-12-17	agent
 algorithm/generate	rev:189019	2026-12-11	agent
 algorithm/includes	rev:189177	2026-12-17	agent
 algorithm/inner_product	rev:189442	2026-12-11	agent
@@ -45,6 +46,9 @@ algorithm/partition	rev:189068	2026-12-11	agent
 algorithm/partition_copy	rev:189071	2026-12-17	agent
 algorithm/partition_point	rev:187527	2026-12-17	agent
 algorithm/random_shuffle	rev:187489	2026-12-11	agent
+algorithm/ranges/contains	rev:188740	2026-12-17	agent
+algorithm/ranges/find_last	rev:188743	2026-12-17	agent
+algorithm/ranges/fold_left	rev:188777	2026-12-17	agent
 algorithm/reduce	rev:189451	2026-12-11	agent
 algorithm/remove	rev:189039	2026-12-10	agent
 algorithm/remove_copy	rev:189041	2026-12-17	agent
@@ -54,9 +58,11 @@ algorithm/reverse	rev:189050	2026-12-10	agent
 algorithm/reverse_copy	rev:189053	2026-12-17	agent
 algorithm/rotate	rev:189056	2026-12-11	agent
 algorithm/rotate_copy	rev:189058	2026-12-17	agent
+algorithm/sample	rev:187483	2026-12-17	agent
 algorithm/search	rev:188765	2026-12-17	agent
 algorithm/search_n	rev:188767	2026-12-17	agent
 algorithm/set_intersection	rev:189182	2026-12-11	agent
+algorithm/shift	rev:189061	2026-12-17	agent
 algorithm/sort	rev:189154	2026-12-04	agent
 algorithm/stable_partition	rev:189073	2026-12-17	agent
 algorithm/stable_sort	rev:189156	2026-12-11	agent

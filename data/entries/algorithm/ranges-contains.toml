@@ -1,0 +1,95 @@
+id         = "ranges::contains"
+name       = "std::ranges::contains"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++23"
+badges     = ["constexpr", "parallel C++26"]
+summary    = "Test whether a range holds a value (or a subrange); returns bool."
+aliases    = ["ranges::contains_subrange"]
+tags       = ["contains", "includes value", "has element", "is in", "in operator", "exists", "has substring"]
+complexity = "linear; contains_subrange O(n * m)"
+url        = "algorithm/ranges/contains"
+verified   = 2026-12-17
+see_also   = ["find", "search", "any_of"]
+
+[[signature]]
+text = "ranges::contains(r, value, proj = {}) -> bool"
+
+[[signature]]
+text = "ranges::contains_subrange(r1, r2) -> bool"
+note = "pred = {}, proj1 = {}, proj2 = {} may follow"
+
+[[example]]
+code    = "bool has = std::ranges::contains(v, 3);"
+comment = "is 3 in v?"
+
+[[example]]
+code    = "bool sub = std::ranges::contains_subrange(s, w);"
+comment = "is \"lo\" in s?"
+
+[[example]]
+code    = "bool any = std::ranges::contains(ps, 42, &P::id);"
+comment = "by member"
+
+[[gotcha]]
+level = "warn"
+text  = "a string literal needle counts its '\\0': pass a string_view"
+
+[[gotcha]]
+level = "perf"
+text  = "on a set or map this scans all: use the member contains (C++20)"
+
+[test]
+includes = ["algorithm", "string", "string_view", "vector"]
+global   = """
+struct P { int id; };"""
+prelude  = """
+std::vector<int> v{1, 2, 3};
+std::string s = "hello";
+std::string_view w = "lo";
+std::vector<P> ps{{7}, {42}};"""
+
+[page]
+description = """
+contains tells whether some element of r equals value, after proj:
+ranges::find(r, value, proj) != end as a question. contains_subrange
+tells whether r2 appears in r1 as a contiguous run; an empty r2 is
+always found. Both also take first, last, and in C++26 a policy."""
+returns     = ["true if found, else false"]
+throws      = ["what pred or proj throw; with a policy: bad_alloc, else terminate"]
+notes       = ["before C++23: ranges::find(r, x) != ranges::end(r)"]
+
+[[page.param]]
+name = "r, value"
+text = "an input range; the value to look for"
+
+[[page.param]]
+name = "r1, r2"
+text = "forward ranges: where to look, what to find"
+
+[[page.param]]
+name = "proj"
+text = "applied to each element before comparing"
+
+[[page.history]]
+std  = "C++26"
+text = "policy overloads; value may be a braced list"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string_view>
+#include <vector>
+
+int main() {
+    std::vector<int> primes{2, 3, 5, 7, 11};
+    std::string_view text = "the quick brown fox", own = "own";
+    std::cout << std::ranges::contains(primes, 9)
+              << std::ranges::contains(primes, 7)
+              << std::ranges::contains_subrange(text, own)
+              << '\\n';
+}"""
+output = """
+011
+"""

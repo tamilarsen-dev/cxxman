@@ -1,0 +1,104 @@
+id         = "ranges::fold_left"
+name       = "std::ranges::fold_left"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++23"
+badges     = ["constexpr"]
+summary    = "Fold a range into one value with f; the result type follows f, not init."
+aliases    = ["ranges::fold_left_first", "ranges::fold_right", "ranges::fold_right_last", "ranges::fold_left_with_iter", "ranges::fold_left_first_with_iter"]
+tags       = ["fold", "reduce", "aggregate", "sum range", "inject", "foldl", "foldr", "combine all"]
+complexity = "exactly n calls of f"
+url        = "algorithm/ranges/fold_left"
+verified   = 2026-12-17
+see_also   = ["accumulate", "reduce", "partial_sum"]
+
+[[signature]]
+text = "ranges::fold_left(r, init, f)"
+note = "f(f(f(init, x1), x2), ...)"
+
+[[signature]]
+text = "ranges::fold_right(r, init, f)"
+note = "f(x1, f(x2, ... f(xn, init)))"
+
+[[signature]]
+text = "ranges::fold_left_first(r, f) -> optional"
+note = "starts from x1; also fold_right_last"
+
+[[signature]]
+text = "ranges::fold_left_with_iter(r, init, f)"
+note = "-> {in, value}: end and result"
+
+[[example]]
+code    = "auto sum = std::ranges::fold_left(v, 0, std::plus{});"
+comment = "sum"
+
+[[example]]
+code    = "double t = std::ranges::fold_left(d, 0, std::plus{});"
+comment = "int 0, double sum"
+
+[[example]]
+code    = "auto csv = std::ranges::fold_left(w, std::string{}, join);"
+comment = "join strings"
+
+[[gotcha]]
+level = "warn"
+text  = "fold_right calls f(x, acc), not f(acc, x): the order flips"
+
+[[gotcha]]
+level = "warn"
+text  = "there is no proj parameter: fold over views::transform instead"
+
+[test]
+includes = ["algorithm", "functional", "string", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3};
+std::vector<double> d{1.5, 2.25};
+std::vector<std::string> w{"a", "b"};
+auto join = [](std::string a, const std::string& b) {
+    return a.empty() ? b : a + ',' + b;
+};"""
+
+[page]
+description = """
+fold_left feeds init and r's elements, front to back, through f;
+fold_right goes back to front, element first. The _first/_last
+forms start from an end element and return an optional, empty for
+an empty r; _with_iter also returns the end. The result has f's
+type: 0 as init still sums doubles."""
+returns     = ["the folded value (init if r is empty); see above for the others"]
+throws      = ["what f throws"]
+
+[[page.param]]
+name = "r"
+text = "an input range (fold_right: bidirectional)"
+
+[[page.param]]
+name = "init"
+text = "the starting value"
+
+[[page.param]]
+name = "f"
+text = "f(acc, x) -> new acc; fold_right: f(x, acc)"
+
+[[page.history]]
+std  = "C++26"
+text = "init may be a braced list"
+
+[program]
+code   = """
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<double> prices{1.5, 2.25, 3.0};
+    std::vector<std::string> tags{"io", "net", "ui"};
+    auto total = std::ranges::fold_left(prices, 0, std::plus{});
+    auto all = std::ranges::fold_left(tags, std::string{}, std::plus{});
+    std::cout << total << ' ' << all << '\\n';
+}"""
+output = """
+6.75 ionetui
+"""

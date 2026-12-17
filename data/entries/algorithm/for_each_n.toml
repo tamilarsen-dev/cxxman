@@ -1,0 +1,96 @@
+id         = "for_each_n"
+name       = "std::for_each_n"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++17"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Call f on the first n elements from a start; returns where it stopped."
+aliases    = ["ranges::for_each_n"]
+tags       = ["for each first n", "loop n times", "apply to first n", "iterate count", "foreach n"]
+complexity = "exactly n calls of f"
+url        = "algorithm/for_each_n"
+verified   = 2026-12-17
+see_also   = ["for_each", "copy_n", "transform"]
+
+[[signature]]
+text = "for_each_n(first, n, f) -> first + n"
+note = "whatever f returns is ignored"
+
+[[signature]]
+text  = "ranges::for_each_n(first, n, f, proj = {})"
+since = "C++20"
+note  = "returns {in, fun}"
+
+[[example]]
+code    = "std::for_each_n(v.begin(), 3, [](int& x) { x = 0; });"
+comment = "zero the first 3"
+
+[[example]]
+code    = "auto it = std::for_each_n(v.begin(), 2, print);"
+comment = "it: the 3rd element"
+
+[[example]]
+code    = "std::ranges::for_each_n(v.begin(), 2, print);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "the range must hold n elements: nothing checks for an end"
+
+[[gotcha]]
+level = "warn"
+text  = "unlike for_each it returns first + n, not f: keep state outside f"
+
+[test]
+includes = ["algorithm", "iostream", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4, 5};
+auto print = [](int x) { std::cout << x; };"""
+
+[page]
+description = """
+Calls f on *first and the n - 1 elements after it, in order, and
+returns the iterator just past them. It takes a count instead of an
+end, like copy_n. f may change the elements through a reference.
+With a policy (2, 4) the calls may run in any order. (3-4) are the
+ranges forms; (3) also returns f."""
+returns     = ["(1-2, 4) first advanced n times; (3) {that, f}"]
+throws      = ["what f throws; with a policy: bad_alloc, else terminate"]
+requires    = ["n >= 0 and first has n elements after it"]
+
+[[page.param]]
+name = "first"
+text = "start of the range; input iterator"
+
+[[page.param]]
+name = "n"
+text = "how many elements"
+
+[[page.param]]
+name = "f"
+text = "f(x); its result is ignored"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr (1); ranges::for_each_n"
+
+[[page.history]]
+std  = "C++26"
+text = "ranges::for_each_n with a policy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4, 5};
+    auto rest = std::for_each_n(v.begin(), 3, [](int& x) { x *= 10; });
+    for (int x : v) std::cout << x << ' ';
+    std::cout << "| rest starts at " << *rest << '\\n';
+}"""
+output = """
+10 20 30 4 5 | rest starts at 4
+"""

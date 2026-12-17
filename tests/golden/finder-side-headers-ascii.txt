@@ -1,15 +1,15 @@
  cxxman > <alg                                                                              1 / 112
  All  Names  [Headers]  Recipes  Compares                                           sort: relevance
 +-----------------------------------+--------------------------------------------------------------+
-|><algorithm>  101 names            | <algorithm>  Generic algorithms over ranges: search, sort,   |
+|><algorithm>  88 names             | <algorithm>  Generic algorithms over ranges: search, sort,   |
 |                                   | modify, partition.                                           |
 |                                   |                                                              |
 |                                   |   Search               find  find_if  find_first_of  count   |
 |                                   |                        count_if  search  search_n  find_end  |
 |                                   |                        any_of  all_of  none_of               |
+|                                   |                        ranges::contains  ranges::find_last   |
 |                                   |   Sorted ranges        binary_search  lower_bound            |
 |                                   |                        upper_bound  equal_range  includes    |
-|                                   |   Sort                 sort  stable_sort  partial_sort       |
 +-----------------------------------+--------------------------------------------------------------+
  up/down move  enter open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy  ^W web
 ~
