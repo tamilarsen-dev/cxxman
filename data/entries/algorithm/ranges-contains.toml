@@ -56,7 +56,7 @@ ranges::find(r, value, proj) != end as a question. contains_subrange
 tells whether r2 appears in r1 as a contiguous run; an empty r2 is
 always found. Both also take first, last, and in C++26 a policy."""
 returns     = ["true if found, else false"]
-throws      = ["what pred or proj throw; with a policy: bad_alloc, else terminate"]
+throws      = ["what ==, pred or proj throw; a policy: bad_alloc, else terminate"]
 notes       = ["before C++23: ranges::find(r, x) != ranges::end(r)"]
 
 [[page.param]]

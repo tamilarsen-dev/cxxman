@@ -34,11 +34,11 @@ text  = "one seed may pick differently on GCC, Clang and MSVC: don't test on it"
 
 [[gotcha]]
 level = "warn"
-text  = "a new engine per call repeats the picks: create one, pass it each time"
+text  = "a fresh engine with the same seed repeats the picks: keep one engine"
 
 [[gotcha]]
-level = "ub"
-text  = "a single-pass source (a stream) needs a random-access out"
+level = "warn"
+text  = "from a single-pass source (a stream) out must be random-access"
 
 [test]
 includes = ["algorithm", "iterator", "random", "vector"]

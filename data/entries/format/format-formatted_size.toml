@@ -23,7 +23,7 @@ comment = "exact-size buffer"
 
 [[gotcha]]
 level = "perf"
-text  = "it formats once to count: format_to_n into a fixed buffer is cheaper"
+text  = "size, then format_to, formats twice: format_to_n into a buffer once"
 
 [test]
 includes = ["format", "string"]

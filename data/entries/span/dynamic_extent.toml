@@ -29,10 +29,6 @@ comment = "which kind?"
 level = "ub"
 text  = "span<T, N>(ptr, n) with n != N is UB: use span<T> for any size"
 
-[[gotcha]]
-level = "warn"
-text  = "it is size_t's maximum, not a size: never pass it as a count"
-
 [test]
 chain    = true
 includes = ["array", "cstddef", "span", "vector"]
@@ -45,11 +41,7 @@ second template argument of span it means the size is stored in the
 object at run time; that is the default, so span<T> is
 span<T, dynamic_extent>. Since C++23 std::extents uses it the same way
 for each dimension of an mdspan."""
-notes       = ["Declared in <span> and, since C++23, also in <mdspan>"]
-
-[[page.history]]
-std  = "C++23"
-text = "also in <mdspan>, for dimensions sized at run time"
+notes       = ["Declared in <span>; mdspan code uses the same constant"]
 
 [program]
 code   = """

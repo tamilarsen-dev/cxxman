@@ -32,7 +32,7 @@ comment = "list: bidirectional"
 
 [[gotcha]]
 level = "warn"
-text  = "a container is a range but not a view: views must be cheap to copy"
+text  = "a container is a range but not a view: a view moves in O(1)"
 
 [test]
 includes = ["list", "ranges", "vector"]
@@ -45,8 +45,9 @@ description = """
 range needs only ranges::begin and ranges::end. input_range through
 contiguous_range follow the iterator category of its iterator, each
 one asking more. sized_range gives size in constant time,
-common_range has one type for begin and end, view is cheap to copy
-and move, and borrowed_range iterators outlive the range object."""
+common_range has one type for begin and end, view moves (and
+copies, if it can) in constant time, and borrowed_range iterators
+outlive the range object."""
 
 [program]
 code   = """

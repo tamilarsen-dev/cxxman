@@ -23,7 +23,7 @@ comment = "to the end"
 
 [[gotcha]]
 level = "warn"
-text  = "it is unsigned: int i = s.find(x) turns a miss into -1 by accident"
+text  = "it is unsigned: find(x) >= 0 is always true; compare with npos"
 
 [test]
 includes = ["string"]

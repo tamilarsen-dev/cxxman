@@ -56,7 +56,7 @@ auto is_odd = [](int x) { return x % 2 != 0; };"""
 [page]
 description = """
 Copies the elements of [first, last) to out in order, except those
-equal to value (1) or for which pred is true (2). The source is not
+equal to value (1) or for which pred is true (3). The source is not
 changed. remove_copy_if is copy_if with the test negated; pick the one
 that reads better. The ranges forms apply proj first and also return
 the end of the source."""

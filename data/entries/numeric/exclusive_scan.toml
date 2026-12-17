@@ -30,7 +30,7 @@ comment = "product before i"
 
 [[gotcha]]
 level = "warn"
-text  = "the last element is never added in: the total is out.back() + last"
+text  = "the last element is never added in: total is out.back() + v.back()"
 
 [[gotcha]]
 level = "warn"

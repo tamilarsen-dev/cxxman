@@ -41,7 +41,7 @@ text  = "erase(5) with an int erases from 5 to the end, not the 5th char"
 
 [[gotcha]]
 level = "warn"
-text  = "s.erase(s.find(c)) is safe on a miss: npos means erase nothing"
+text  = "s.erase(s.find(c)) throws out_of_range on a miss: check npos first"
 
 [test]
 includes = ["string"]

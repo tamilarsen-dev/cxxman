@@ -47,7 +47,7 @@ description = """
 Walks both ranges like lexicographical_compare but returns an ordering
 instead of a bool: the <=> result of the first pair that differs, or
 the comparison of the lengths if one range is a prefix of the other.
-(1) uses <=> on the elements; (2) a comp that returns an ordering.
+(1) takes a comp that returns an ordering; (2) uses <=> on the elements.
 It is the natural body for a user-defined operator<=> over a range."""
 returns     = ["strong, weak or partial ordering, from <=> or comp"]
 throws      = ["what <=> or comp throw"]

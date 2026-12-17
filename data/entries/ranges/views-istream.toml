@@ -28,7 +28,7 @@ text  = "it stops at the first bad token silently: check in.eof() afterwards"
 
 [[gotcha]]
 level = "warn"
-text  = "single pass: a second loop over the same view reads nothing new"
+text  = "single pass: a second loop reads on from the stream, not from the start"
 
 [test]
 includes = ["ranges", "sstream"]

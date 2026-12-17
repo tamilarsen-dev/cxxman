@@ -36,7 +36,7 @@ std     = "C++20"
 
 [[gotcha]]
 level = "warn"
-text  = "count <= 0 returns last (an empty subrange), not a match at first"
+text  = "count <= 0 matches at once: it returns first, not last"
 
 [[gotcha]]
 level = "warn"
@@ -54,7 +54,7 @@ equal value: (1) with ==, (2) with pred(element, value). The ranges
 form returns the run as a subrange and applies proj first. Use it to
 spot streaks: free seats in a row, repeated bytes, a value held for n
 samples."""
-returns     = ["start of the first run; last if count <= 0 or there is none"]
+returns     = ["start of the first run; first if count <= 0; last if none"]
 throws      = ["what == or pred throw; with a policy: bad_alloc, else terminate"]
 
 [[page.param]]

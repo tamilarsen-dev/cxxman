@@ -44,7 +44,11 @@ check; get() returns the string_view."""
 
 [[page.history]]
 std  = "C++20"
-text = "DR: the name is public (P2508); C++26 adds dynamic_format"
+text = "DR: the name is public (P2508)"
+
+[[page.history]]
+std  = "C++26"
+text = "a constructor for a run-time string (dynamic_format)"
 
 [program]
 code   = """

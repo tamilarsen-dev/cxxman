@@ -13,7 +13,7 @@ see_also   = ["format", "print", "format_error"]
 text = "template <> struct std::formatter<T> { parse; format; };"
 
 [[signature]]
-text = "struct std::formatter<T> : std::formatter<int> {...}"
+text = "struct std::formatter<T> : std::formatter<std::string> {...}"
 note = "reuse a standard parser, e.g. for {:>5}"
 
 [[member_group]]
@@ -55,20 +55,21 @@ the spec after ':', return the '}' position) and a const format
 code   = """
 #include <format>
 #include <iostream>
+#include <string>
 
 struct Money { long cents; };
 
-template <> struct std::formatter<Money> : std::formatter<long> {
+template <> struct std::formatter<Money> : std::formatter<std::string> {
     auto format(const Money& m, std::format_context& c) const {
-        return std::format_to(c.out(), "${}.{:02}", m.cents / 100,
-                              m.cents % 100);
+        auto s = std::format("${}.{:02}", m.cents / 100, m.cents % 100);
+        return std::formatter<std::string>::format(s, c);
     }
 };
 
 int main() {
-    std::cout << std::format("[{}] [{}]", Money{1999}, Money{5})
+    std::cout << std::format("[{}] [{:>7}]", Money{1999}, Money{5})
               << '\\n';
 }"""
 output = """
-[$19.99] [$0.05]
+[$19.99] [  $0.05]
 """

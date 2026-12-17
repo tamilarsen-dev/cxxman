@@ -58,7 +58,7 @@ auto bm = std::boyer_moore_searcher(n.begin(), n.end());"""
 description = """
 Looks for the first position in [first1, last1) where the elements of
 [first2, last2) appear in order, side by side. (1) compares with ==,
-(2) with pred. (3) hands the work to a searcher object that already
+(2) with pred. (5) hands the work to a searcher object that already
 holds the pattern (default, Boyer-Moore, Boyer-Moore-Horspool). The
 ranges form returns the match as a subrange; proj1, proj2 apply first."""
 returns     = ["start of the first match; first1 if the pattern is empty; else last1"]
