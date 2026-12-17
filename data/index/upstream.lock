@@ -59,13 +59,16 @@ container/stack	rev:188722	2026-12-11	agent
 container/unordered_map	rev:191363	2026-12-11	agent
 container/unordered_set	rev:188719	2026-12-10	agent
 container/vector	rev:188710	2026-12-04	agent
+container/vector/clear	rev:121675	2026-12-17	agent
 container/vector/emplace_back	rev:124989	2026-12-11	agent
 container/vector/erase	rev:119433	2026-12-04	agent
 container/vector/erase2	rev:162072	2026-12-11	agent
 container/vector/insert	rev:121661	2026-12-10	agent
+container/vector/pop_back	rev:135150	2026-12-17	agent
 container/vector/push_back	rev:98164	2026-12-10	agent
 container/vector/reserve	rev:186057	2026-12-10	agent
 container/vector/resize	rev:135148	2026-12-10	agent
+container/vector_bool	rev:190716	2026-12-17	agent
 error/assert	rev:184741	2026-12-11	agent
 error/runtime_error	rev:176323	2026-12-11	agent
 filesystem/create_directory	rev:171249	2026-12-11	agent

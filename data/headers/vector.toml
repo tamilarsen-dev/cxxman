@@ -1,0 +1,18 @@
+header  = "vector"
+summary = "Dynamic contiguous array, its packed bool form and erase helpers."
+
+[[group]]
+title = "Classes"
+names = ["vector", "vector<bool>"]
+
+[[group]]
+title = "Add and remove"
+names = ["vector::push_back", "vector::emplace_back", "vector::insert", "vector::erase", "vector::pop_back", "vector::clear"]
+
+[[group]]
+title = "Size and capacity"
+names = ["vector::reserve", "vector::resize"]
+
+[[group]]
+title = "Non-members"
+names = ["erase_if", "erase", "swap"]

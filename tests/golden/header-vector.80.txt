@@ -1,11 +1,13 @@
 $ cxxman -H <vector> --width 80 --color never
 exit 0
-<vector>
+<vector>  Dynamic contiguous array, its packed bool form and erase helpers.
 
-  Names  erase  erase_if  hash<std::vector<bool>>  operator!=  operator<
-         operator<=  operator<=>  operator==  operator>  operator>=  swap
-         vector  vector::clear  vector::emplace_back  vector::erase
-         vector::insert  vector::pop_back  vector::push_back  vector::reserve
-         vector::resize  vector<bool>
+  Classes            vector  vector<bool>
+  Add and remove     vector::push_back  vector::emplace_back  vector::insert
+                     vector::erase  vector::pop_back  vector::clear
+  Size and capacity  vector::reserve  vector::resize
+  Non-members        erase_if  erase  swap
+  Other              hash<std::vector<bool>>  operator!=  operator<  operator<=
+                     operator<=>  operator==  operator>  operator>=
 
-9 of 21 names have cards                                  cxxman -H vector --web
+12 of 21 names have cards                                 cxxman -H vector --web

@@ -75,6 +75,7 @@ inline const Entry entries[] = {
 inline const IndexName index[] = {
     {"string", "string", "string/basic_string", Kind::Class, Std::Cpp98, 0},
     {"vector", "vector", "container/vector", Kind::Class, Std::Cpp98, 2},
+    {"vector::pop_back", "vector", "container/vector/pop_back", Kind::Function, Std::Cpp98},
     {"vector::size", "vector", "container/vector/size", Kind::Function, Std::Cpp98, 3, size_decls},
 };
 

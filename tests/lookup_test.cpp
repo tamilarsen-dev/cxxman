@@ -70,11 +70,11 @@ TEST_CASE("a bare member name") {
   CHECK(r.also == std::vector<std::string_view>{"string::size", "vector::size"});
   CHECK(id_of(cat, resolve(cat, "vector::size")) == "vector::size");
 
-  // Only one class has it: go straight there.
-  const auto builtin = Catalog::builtin();
-  r = resolve(builtin, "pop_back");
+  // Only one class has it: go straight there, to the index row or the card.
+  r = resolve(cat, "pop_back");
   REQUIRE(r.what == What::Index);
-  CHECK(builtin.index[static_cast<std::size_t>(r.rows[0])].name == "vector::pop_back");
+  CHECK(cat.index[static_cast<std::size_t>(r.rows[0])].name == "vector::pop_back");
+  const auto builtin = Catalog::builtin();
   CHECK(id_of(builtin, resolve(builtin, "push_back")) == "vector::push_back");
 }
 

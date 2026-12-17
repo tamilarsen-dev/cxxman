@@ -49,9 +49,23 @@ exit 0
     },
     {
       "target": "card",
+      "name": "vector::clear",
+      "header": "vector",
+      "summary": "Erase every element. The capacity stays: no memory is freed.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "vector::erase",
       "header": "vector",
       "summary": "Remove elements at a position or in a range.",
+      "headers": 1
+    },
+    {
+      "target": "card",
+      "name": "vector::pop_back",
+      "header": "vector",
+      "summary": "Remove the last element. Returns nothing; UB on an empty vector.",
       "headers": 1
     },
     {
@@ -60,20 +74,6 @@ exit 0
       "header": "meta",
       "summary": null,
       "headers": 2
-    },
-    {
-      "target": "index",
-      "name": "remove_all",
-      "header": "algorithm",
-      "summary": null,
-      "headers": 1
-    },
-    {
-      "target": "index",
-      "name": "remove_copy",
-      "header": "algorithm",
-      "summary": null,
-      "headers": 1
     }
   ]
 }

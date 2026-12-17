@@ -1,0 +1,83 @@
+id         = "vector::pop_back"
+name       = "std::vector::pop_back"
+kind       = "member"
+parent     = "vector"
+header     = "vector"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Remove the last element. Returns nothing; UB on an empty vector."
+tags       = ["remove last", "pop", "drop last", "delete last", "stack pop"]
+complexity = "O(1)"
+url        = "container/vector/pop_back"
+verified   = 2026-12-17
+see_also   = ["vector::push_back", "vector::erase", "vector::clear", "stack"]
+
+[[signature]]
+text = "pop_back()"
+
+[[example]]
+code    = "v.pop_back();"
+comment = "drop the last"
+
+[[example]]
+code    = "int last = v.back();\nv.pop_back();"
+comment = "take the last"
+
+[[example]]
+code    = "if (!v.empty()) v.pop_back();"
+comment = "safe on empty"
+
+[[gotcha]]
+level = "ub"
+text  = "pop_back() on an empty vector is UB: check empty() first"
+
+[[gotcha]]
+level = "warn"
+text  = "it returns void: read back() before you pop"
+
+[[gotcha]]
+level = "perf"
+text  = "capacity() is unchanged: popping frees no memory"
+
+[test]
+includes = ["vector"]
+prelude  = "std::vector<int> v{1, 2, 3};"
+
+[page]
+description = """
+Destroys the last element; size() drops by one and capacity() stays.
+The element is not returned: read it with back() first. On an empty
+vector the behavior is undefined; since C++26 a hardened library
+reports a contract violation instead."""
+returns     = ["nothing"]
+throws      = ["none (not marked noexcept, but never throws)"]
+requires    = ["!empty()"]
+invalidates = """
+iterators and references to the last element, and end()"""
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++26"
+text = "empty vector: contract violation if the library is hardened"
+
+[program]
+code   = """
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<char> v{'a', 'b', 'c'};
+    std::string out;
+    while (!v.empty()) {
+        out += v.back();  // read it first: pop_back returns void
+        v.pop_back();
+    }
+    std::cout << out << ' ' << v.size() << '\\n';
+}"""
+output = """
+cba 0
+"""

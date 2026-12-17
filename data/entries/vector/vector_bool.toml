@@ -1,0 +1,104 @@
+id         = "vector<bool>"
+name       = "std::vector<bool>"
+kind       = "class"
+header     = "vector"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Packed bits behind a vector interface. Elements are not real bools."
+tags       = ["bit vector", "bitset", "flags", "bool array", "packed bits", "proxy"]
+url        = "container/vector_bool"
+verified   = 2026-12-17
+see_also   = ["bitset", "vector", "deque"]
+
+[[signature]]
+text = "vector<bool>"
+note = "usually one bit per element"
+
+[[member_group]]
+title   = "As in vector"
+members = ["operator[]", "at", "push_back", "pop_back", "size", "resize", "clear"]
+
+[[member_group]]
+title   = "Bits only"
+members = ["flip", "reference"]
+
+[[example]]
+code    = "std::vector<bool> seen(n);"
+comment = "n false flags"
+
+[[example]]
+code    = "seen[3] = true;\nseen.flip();"
+comment = "set one, invert all"
+
+[[example]]
+code    = "bool b = seen[3];"
+comment = "a real bool copy"
+
+[[example]]
+code    = "std::unordered_set<std::vector<bool>> s;"
+comment = "hashable (C++11)"
+
+[[gotcha]]
+level = "warn"
+text  = "auto x = v[i] is a proxy into v, not a bool: write bool x = v[i]"
+
+[[gotcha]]
+level = "warn"
+text  = "no data() and &v[0] is not a bool*: use vector<char> for C APIs"
+
+[[gotcha]]
+level = "ub"
+text  = "threads writing different elements race: they share a word"
+
+[[gotcha]]
+level = "perf"
+text  = "each access shifts and masks: vector<char> is often faster"
+
+[test]
+chain    = true
+includes = ["cstddef", "unordered_set", "vector"]
+prelude  = "std::size_t n = 10;"
+
+[page]
+description = """
+The vector specialization for bool. The library may pack it as one bit
+per element, and the major ones do, so it holds no bool objects:
+operator[] returns vector<bool>::reference, a proxy class that reads
+and writes one bit, and there is no data(). flip() inverts every bit.
+std::hash<vector<bool>> (C++11) lets it key an unordered container."""
+notes       = [
+  "How, and whether, it packs the bits is implementation-defined",
+  "Its iterators may not be forward iterators: some algorithms reject it",
+  "Size known at compile time: std::bitset has more bit operations",
+]
+
+[[page.history]]
+std  = "C++11"
+text = "std::hash<vector<bool>>; emplace and emplace_back"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[[page.history]]
+std  = "C++23"
+text = "insert_range, append_range, assign_range"
+
+[program]
+code   = """
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<bool> v(5, false);
+    v[1] = true;
+    v[3] = true;
+    auto r = v[1];  // vector<bool>::reference: a proxy into v
+    r = false;      // writes through to v[1]
+    v.flip();
+    for (bool b : v) std::cout << b;
+    std::cout << ' ' << v.size() << '\\n';
+}"""
+output = """
+11101 5
+"""

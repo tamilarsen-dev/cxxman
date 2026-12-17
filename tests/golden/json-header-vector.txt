@@ -4,8 +4,46 @@ exit 0
   "schema": 1,
   "type": "header",
   "header": "vector",
-  "summary": null,
-  "groups": [],
+  "summary": "Dynamic contiguous array, its packed bool form and erase helpers.",
+  "groups": [
+    {
+      "title": "Classes",
+      "names": [
+        "vector",
+        "vector<bool>"
+      ],
+      "since": null
+    },
+    {
+      "title": "Add and remove",
+      "names": [
+        "vector::push_back",
+        "vector::emplace_back",
+        "vector::insert",
+        "vector::erase",
+        "vector::pop_back",
+        "vector::clear"
+      ],
+      "since": null
+    },
+    {
+      "title": "Size and capacity",
+      "names": [
+        "vector::reserve",
+        "vector::resize"
+      ],
+      "since": null
+    },
+    {
+      "title": "Non-members",
+      "names": [
+        "erase_if",
+        "erase",
+        "swap"
+      ],
+      "since": null
+    }
+  ],
   "names": [
     {
       "name": "erase",
@@ -81,9 +119,9 @@ exit 0
     },
     {
       "name": "vector::clear",
-      "card": false,
+      "card": true,
       "kind": "member",
-      "since": null
+      "since": "C++98"
     },
     {
       "name": "vector::emplace_back",
@@ -105,9 +143,9 @@ exit 0
     },
     {
       "name": "vector::pop_back",
-      "card": false,
+      "card": true,
       "kind": "member",
-      "since": null
+      "since": "C++98"
     },
     {
       "name": "vector::push_back",
@@ -129,7 +167,7 @@ exit 0
     },
     {
       "name": "vector<bool>",
-      "card": false,
+      "card": true,
       "kind": "class",
       "since": "C++98"
     }

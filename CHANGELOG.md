@@ -4,6 +4,16 @@ One section per version, newest first, with the subsections New cards,
 Updated cards, New recipes/compares and App. `cxxman --changelog` prints
 the section of the running version.
 
+## 1.1.0 (not released yet)
+
+### New cards
+
+- `<vector>`: vector::clear, vector::pop_back, vector<bool>
+
+### App
+
+- `cxxman -H vector` lists the names of `<vector>` in groups.
+
 ## 1.0.0 2026-12-11
 
 The first stable release of the C++ rewrite. An installed v0.3.1 moves

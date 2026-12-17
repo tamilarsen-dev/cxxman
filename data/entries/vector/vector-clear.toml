@@ -1,0 +1,80 @@
+id         = "vector::clear"
+name       = "std::vector::clear"
+kind       = "member"
+parent     = "vector"
+header     = "vector"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Erase every element. The capacity stays: no memory is freed."
+tags       = ["empty", "remove all", "delete all", "reset", "erase all"]
+complexity = "O(n): one destructor call per element"
+url        = "container/vector/clear"
+verified   = 2026-12-17
+see_also   = ["vector::erase", "vector::pop_back", "vector::resize"]
+
+[[signature]]
+text = "clear()"
+note = "noexcept since C++11"
+
+[[example]]
+code    = "v.clear();"
+comment = "now empty"
+
+[[example]]
+code    = "v.clear();\nv.shrink_to_fit();"
+comment = "ask to free memory"
+
+[[example]]
+code    = "std::vector<int>().swap(v);"
+comment = "empty and free memory"
+
+[[gotcha]]
+level = "perf"
+text  = "capacity() is unchanged: call shrink_to_fit() to ask for memory back"
+
+[[gotcha]]
+level = "ub"
+text  = "every iterator, pointer and reference to an element dies, end() too"
+
+[[gotcha]]
+level = "warn"
+text  = "raw owning pointers in v are not deleted: store unique_ptr instead"
+
+[test]
+chain    = true
+includes = ["vector"]
+prelude  = "std::vector<int> v{1, 2, 3};"
+
+[page]
+description = """
+Destroys every element; afterwards size() is 0. capacity() does not
+change, so the block stays with the vector and the next inserts reuse
+it. To give the memory back, call shrink_to_fit() after clear() (a
+request the library may ignore) or swap v with an empty vector."""
+returns     = ["nothing"]
+throws      = ["none (noexcept since C++11)"]
+invalidates = """
+all iterators, pointers and references to elements, and end()"""
+
+[[page.history]]
+std  = "C++11"
+text = "noexcept"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr"
+
+[program]
+code   = """
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4};
+    auto cap = v.capacity();
+    v.clear();
+    std::cout << v.size() << ' ' << (v.capacity() == cap) << '\\n';
+}"""
+output = """
+0 1
+"""
