@@ -38,8 +38,9 @@ release (M0–M10). Next:
 
 | Milestone | What |
 |---|---|
-| M10.5 | topic and language pages (format specifiers, iterator invalidation, lambdas, …) |
-| M11–M12 | the principal names of every header (and a lookup score of at least 80 %), then everything else |
+| M11 | the principal names of every header (and a lookup score of at least 80 %) |
+| M10.5 | topic and language pages (format specifiers, iterator invalidation, lambdas, …); earlier if the lookup log asks for them |
+| M12 | everything else |
 
 Versions 0.x were GitHub pre-releases; from 1.0.0 a release is
 "Latest", and v0.3.1's updater moves to it (PLAN §14).
