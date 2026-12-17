@@ -1,0 +1,56 @@
+id         = "views::as_rvalue"
+name       = "std::views::as_rvalue"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view that yields each element as an rvalue, so it can be moved from."
+aliases    = ["ranges::as_rvalue_view"]
+tags       = ["move elements", "move range", "move_iterator", "steal", "move into"]
+url        = "ranges/as_rvalue_view"
+verified   = 2026-12-17
+see_also   = ["move", "views::as_const", "move_backward"]
+
+[[signature]]
+text = "r | views::as_rvalue"
+note = "like wrapping the iterators in move_iterator"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "std::ranges::copy(v | std::views::as_rvalue, out);"
+comment = "move all into w"
+
+[[gotcha]]
+level = "warn"
+text  = "the source keeps moved-from elements: clear it afterwards"
+
+[test]
+includes = ["algorithm", "iterator", "ranges", "string", "vector"]
+prelude  = """
+std::vector<std::string> v{"a", "b"}, w;
+auto out = std::back_inserter(w);"""
+
+[page]
+description = """
+Yields every element of r as an rvalue reference, the ranges form
+of move_iterator: whatever reads an element may move from it. The
+elements left in r are moved-from, valid but unspecified."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> src{"alpha", "beta"}, dst;
+    for (std::string s : src | std::views::as_rvalue)
+        dst.push_back(std::move(s));
+    std::cout << dst.size() << ' ' << dst[0] << dst[1] << '\\n';
+}"""
+output = """
+2 alphabeta
+"""

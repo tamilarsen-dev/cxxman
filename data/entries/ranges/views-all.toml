@@ -1,0 +1,65 @@
+id         = "views::all"
+name       = "std::views::all"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "Make a view of a range: refer to an lvalue, take over an rvalue."
+aliases    = ["views::all_t", "ranges::ref_view", "ranges::owning_view"]
+tags       = ["view of container", "ref_view", "owning_view", "wrap range", "range to view", "all_t"]
+url        = "ranges/all_view"
+verified   = 2026-12-17
+see_also   = ["views::common", "ranges::subrange", "views::as_const"]
+
+[[signature]]
+text = "views::all(r)"
+note = "view as is; else ref_view or owning_view"
+
+[[signature]]
+text = "views::all_t<R>"
+note = "the type views::all gives for an R"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "auto ref = std::views::all(v);"
+comment = "ref_view: no copy"
+
+[[example]]
+code    = "auto own = std::views::all(std::move(v));"
+comment = "owning_view: moves v in"
+
+[[gotcha]]
+level = "ub"
+text  = "a ref_view outliving its container dangles: keep the container alive"
+
+[test]
+includes = ["ranges", "utility", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3};"""
+
+[page]
+description = """
+Every range adaptor calls all on its input. A view comes back as it
+is; an lvalue container becomes a ref_view that points at it; an
+rvalue container is moved into an owning_view. That is why
+v | views::take(2) refers to v while f() | views::take(2) keeps the
+temporary alive. all_t<R> names the resulting type."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    auto ref = std::views::all(v);
+    v.push_back(4);                       // seen through ref
+    auto own = std::views::all(std::vector<int>{7, 8});
+    std::cout << ref.size() << ' ' << own.size() << '\\n';
+}"""
+output = """
+4 2
+"""

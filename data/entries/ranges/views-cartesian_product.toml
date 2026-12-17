@@ -1,0 +1,57 @@
+id         = "views::cartesian_product"
+name       = "std::views::cartesian_product"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view of every combination of one element from each range."
+aliases    = ["ranges::cartesian_product_view"]
+tags       = ["cartesian product", "all combinations", "nested loops", "itertools.product", "cross join", "grid"]
+url        = "ranges/cartesian_product_view"
+verified   = 2026-12-17
+see_also   = ["views::zip", "views::iota", "next_permutation"]
+
+[[signature]]
+text = "views::cartesian_product(r1, r2, ...)"
+note = "tuples; the last range varies fastest"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size"]
+
+[[example]]
+code    = "auto grid = std::views::cartesian_product(rs, cs);"
+comment = "all (r, c) pairs"
+
+[[gotcha]]
+level = "perf"
+text  = "the size is the product of all sizes: it grows fast"
+
+[test]
+includes = ["ranges", "vector"]
+prelude  = """
+std::vector<int> rs{1, 2};
+std::vector<char> cs{'a', 'b'};"""
+skip     = [{ compiler = "apple_clang", reason = "not in libc++ yet; AppleClang's libc++ lacks it as of 2026-12-17" }]
+
+[page]
+description = """
+Yields a tuple of references for each combination of one element of
+r1, one of r2, and so on, in the order of nested loops: the last
+range changes fastest. The first range may be input-only; the others
+must be forward ranges, since they are walked again and again."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string_view>
+
+int main() {
+    std::string_view files = "ab", ranks = "12";
+    for (auto [f, r] : std::views::cartesian_product(files, ranks))
+        std::cout << f << r << ' ';
+    std::cout << "end\\n";
+}"""
+output = """
+a1 a2 b1 b2 end
+"""

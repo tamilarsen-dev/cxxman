@@ -18,7 +18,7 @@ the Python v0.3.1.
 
 What is there today:
 
-- 208 full cards, each with a man-style page and a program run in CI:
+- 219 full cards, each with a man-style page and a program run in CI:
   the main containers (`vector`, `map`, `string`, …) and their key
   members (`vector::push_back`, `map::find`, …), the common algorithms
   (`sort`, `find`, `transform`, …) and ranges views, the vocabulary

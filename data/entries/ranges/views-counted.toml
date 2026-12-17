@@ -1,0 +1,63 @@
+id         = "views::counted"
+name       = "std::views::counted"
+kind       = "function"
+header     = "ranges"
+since      = "C++20"
+summary    = "Make a view of n elements from an iterator: a span or a subrange."
+tags       = ["pointer and length", "ptr len", "n elements from", "first n from iterator", "counted range"]
+url        = "ranges/view_counted"
+verified   = 2026-12-17
+see_also   = ["span", "views::take", "copy_n"]
+
+[[signature]]
+text = "views::counted(it, n)"
+note = "span if contiguous, else a subrange"
+
+[[example]]
+code    = "auto s = std::views::counted(p, len);"
+comment = "span<int> over p"
+
+[[example]]
+code    = "for (int x : std::views::counted(l.begin(), 2)) use(x);"
+comment = "first 2 of a list"
+
+[[gotcha]]
+level = "ub"
+text  = "it never checks that n elements exist: use views::take for that"
+
+[test]
+includes = ["list", "ranges"]
+global   = "void use(int) {}"
+prelude  = """
+int buf[3] = {1, 2, 3};
+int* p = buf;
+std::size_t len = 3;
+std::list<int> l{4, 5, 6};"""
+
+[page]
+description = """
+Makes a view of the n elements that start at it. For a contiguous
+iterator (a pointer, a vector iterator) the result is a span, for a
+random-access one a subrange, else a subrange of counted_iterator.
+It is the safe-looking form of a C pointer and length pair."""
+returns     = ["span, subrange, or subrange of counted_iterator"]
+throws      = ["what copying or advancing it throws"]
+requires    = ["n >= 0 and [it, it + n) is a valid range"]
+
+[[page.param]]
+name = "it, n"
+text = "the start; how many elements"
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+
+int main() {
+    const char* msg = "hello, world";
+    for (char c : std::views::counted(msg, 5)) std::cout << c;
+    std::cout << '\\n';
+}"""
+output = """
+hello
+"""

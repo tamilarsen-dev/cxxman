@@ -1,0 +1,49 @@
+id         = "views::empty"
+name       = "std::views::empty"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A view of no elements of type T."
+aliases    = ["ranges::empty_view"]
+tags       = ["empty range", "no elements", "null range", "nothing"]
+url        = "ranges/empty_view"
+verified   = 2026-12-17
+see_also   = ["views::single", "ranges::subrange", "span"]
+
+[[signature]]
+text = "views::empty<T>"
+note = "a variable template, not a call"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "data", "empty"]
+
+[[example]]
+code    = "auto none = std::views::empty<int>;"
+comment = "size() == 0"
+
+[[gotcha]]
+level = "warn"
+text  = "it is views::empty<T>, with no (): views::empty<int>() does not compile"
+
+[test]
+includes = ["ranges"]
+
+[page]
+description = """
+A view with no elements: begin() == end(), size() is 0 and data() is
+nullptr. It is the typed nothing for code that must return a range.
+Do not mix it up with ranges::empty(r), which tests a range."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+
+int main() {
+    auto none = std::views::empty<double>;
+    std::cout << none.size() << ' ' << std::ranges::empty(none) << '\\n';
+}"""
+output = """
+0 1
+"""

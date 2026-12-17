@@ -1,0 +1,51 @@
+id         = "views::single"
+name       = "std::views::single"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A view that holds exactly one element, stored inside the view."
+aliases    = ["ranges::single_view"]
+tags       = ["one element range", "singleton", "single value range", "wrap value"]
+url        = "ranges/single_view"
+verified   = 2026-12-17
+see_also   = ["views::empty", "views::repeat", "views::join"]
+
+[[signature]]
+text = "views::single(x)"
+note = "stores a copy of x"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "data"]
+
+[[example]]
+code    = "for (int x : std::views::single(42)) use(x);"
+comment = "runs once"
+
+[[gotcha]]
+level = "warn"
+text  = "it owns a copy: changing the element does not change the original"
+
+[test]
+includes = ["ranges"]
+global   = "void use(int) {}"
+
+[page]
+description = """
+Holds one element, a copy of x, and is a contiguous sized range of
+size 1. Copying the view copies the element. Useful where an API
+takes a range and you have one value."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+
+int main() {
+    auto one = std::views::single(7);
+    for (int& x : one) x *= 6;
+    std::cout << one.size() << ' ' << *one.begin() << '\\n';
+}"""
+output = """
+1 42
+"""

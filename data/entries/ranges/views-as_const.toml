@@ -1,0 +1,57 @@
+id         = "views::as_const"
+name       = "std::views::as_const"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A read-only view of a range: its elements cannot be changed through it."
+aliases    = ["ranges::as_const_view"]
+tags       = ["read only view", "const view", "immutable", "const reference", "cbegin", "readonly"]
+url        = "ranges/as_const_view"
+verified   = 2026-12-17
+see_also   = ["views::all", "span", "views::as_rvalue"]
+
+[[signature]]
+text = "r | views::as_const"
+note = "elements as const references"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "auto ro = v | std::views::as_const;"
+comment = "hand out read-only"
+
+[[gotcha]]
+level = "warn"
+text  = "it guards only this view: the source can still be changed directly"
+
+[test]
+includes = ["ranges", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3};"""
+skip     = [{ compiler = "apple_clang", reason = "not in libc++ yet; AppleClang's libc++ lacks it as of 2026-12-17" }]
+
+[page]
+description = """
+Gives the elements of r as const references, so code that gets the
+view can read but not assign them. A range that is already constant
+comes back as views::all(r), and a span<T> becomes span<const T>.
+Useful to pass a mutable container to code that must not write."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <type_traits>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    auto ro = v | std::views::as_const;
+    using Ref = std::ranges::range_reference_t<decltype(ro)>;
+    std::cout << std::is_same_v<Ref, const int&> << ro[1] << '\\n';
+}"""
+output = """
+12
+"""

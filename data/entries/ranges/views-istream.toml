@@ -1,0 +1,60 @@
+id         = "views::istream"
+name       = "std::views::istream"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A view that reads values of type T from a stream with >> until it fails."
+aliases    = ["ranges::basic_istream_view", "ranges::istream_view", "ranges::wistream_view"]
+tags       = ["read numbers", "parse stream", "istream_iterator", "read all", "tokens", "read words"]
+url        = "ranges/basic_istream_view"
+verified   = 2026-12-17
+see_also   = ["getline", "istringstream", "views::split"]
+
+[[signature]]
+text = "views::istream<T>(in)"
+note = "one in >> x per element"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end"]
+
+[[example]]
+code    = "for (int x : std::views::istream<int>(in)) sum += x;"
+comment = "sum all numbers"
+
+[[gotcha]]
+level = "warn"
+text  = "it stops at the first bad token silently: check in.eof() afterwards"
+
+[[gotcha]]
+level = "warn"
+text  = "single pass: a second loop over the same view reads nothing new"
+
+[test]
+includes = ["ranges", "sstream"]
+prelude  = """
+std::istringstream in("1 2 3");
+int sum = 0;"""
+
+[page]
+description = """
+Each step reads one T with in >> x and yields it; the view ends when
+a read fails, at end of input or at text that is not a T. It is an
+input range only, with move-only iterators, so classic algorithms
+that copy iterators reject it."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <sstream>
+
+int main() {
+    std::istringstream in("10 20 x 30");
+    int sum = 0;
+    for (int x : std::views::istream<int>(in)) sum += x;
+    std::cout << sum << ' ' << in.eof() << '\\n';
+}"""
+output = """
+30 0
+"""

@@ -1,0 +1,62 @@
+id         = "views::common"
+name       = "std::views::common"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A view whose begin and end have one type, for pre-C++20 code."
+aliases    = ["ranges::common_view"]
+tags       = ["common range", "same iterator type", "old algorithms", "begin end same type", "sentinel"]
+url        = "ranges/common_view"
+verified   = 2026-12-17
+see_also   = ["views::all", "views::take", "vector"]
+
+[[signature]]
+text = "r | views::common"
+note = "views::all(r) if it is common already"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "auto c = v | std::views::take_while(pos) | std::views::common;"
+comment = "begin, end alike"
+
+[[example]]
+code    = "std::vector<int> w(c.begin(), c.end());"
+comment = "iterator-pair ctor"
+
+[[gotcha]]
+level = "warn"
+text  = "it does not make a range bidirectional: only begin/end types match"
+
+[test]
+includes = ["ranges", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, -3};
+auto pos = [](int x) { return x > 0; };"""
+chain    = true
+
+[page]
+description = """
+Many views end with a sentinel whose type differs from the iterator,
+which pre-C++20 interfaces (iterator-pair constructors, the classic
+algorithms) cannot take. common wraps such a view so begin() and
+end() have one type; a range that already has it is returned as is."""
+
+[program]
+code   = """
+#include <iostream>
+#include <numeric>
+#include <ranges>
+#include <vector>
+
+int main() {
+    std::vector<int> v{4, 5, 6, 0, 9};
+    auto head = v | std::views::take_while([](int x) { return x != 0; })
+                  | std::views::common;
+    std::cout << std::accumulate(head.begin(), head.end(), 0) << '\\n';
+}"""
+output = """
+15
+"""

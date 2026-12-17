@@ -30,7 +30,10 @@ the section of the running version.
 - `<ranges>`: views::zip (+ zip_transform), views::adjacent (+ pairwise,
   adjacent_transform, pairwise_transform), views::enumerate,
   views::chunk, views::slide, views::chunk_by, views::stride,
-  views::join_with
+  views::join_with, views::cartesian_product, views::as_const,
+  views::as_rvalue, views::repeat, views::elements, views::common,
+  views::all (+ all_t, ref_view, owning_view), views::single,
+  views::empty, views::istream, views::counted
 - `<set>`: multiset
 - `<span>`: as_bytes (+ as_writable_bytes), dynamic_extent
 - `<unordered_map>`: unordered_multimap

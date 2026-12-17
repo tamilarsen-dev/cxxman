@@ -1,0 +1,57 @@
+id         = "views::elements"
+name       = "std::views::elements"
+kind       = "class"
+header     = "ranges"
+since      = "C++20"
+summary    = "A view of the N-th member of each tuple-like element (keys is <0>)."
+aliases    = ["ranges::elements_view"]
+tags       = ["nth of tuple", "get<n>", "project tuple", "column", "pluck", "third element"]
+url        = "ranges/elements_view"
+verified   = 2026-12-17
+see_also   = ["views::keys", "views::transform", "tuple"]
+
+[[signature]]
+text = "r | views::elements<N>"
+note = "get<N> of each element; N fixed"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "for (int age : people | std::views::elements<1>) use(age);"
+comment = "second member"
+
+[[gotcha]]
+level = "warn"
+text  = "it needs tuple-likes (pair, tuple, array): structs need transform"
+
+[test]
+includes = ["ranges", "string", "tuple", "vector"]
+global   = "void use(int) {}"
+prelude  = """
+std::vector<std::tuple<std::string, int>> people{{"ann", 31}};"""
+
+[page]
+description = """
+Yields get<N>(x) for each element x of r, by reference when x is an
+lvalue. The elements must be tuple-like: tuple, pair or array.
+views::keys and views::values are elements<0> and elements<1>."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <tuple>
+#include <vector>
+
+int main() {
+    std::vector<std::tuple<std::string, int, char>> v{
+        {"ann", 31, 'A'}, {"bob", 25, 'B'}};
+    for (char grade : v | std::views::elements<2>) std::cout << grade;
+    std::cout << '\\n';
+}"""
+output = """
+AB
+"""

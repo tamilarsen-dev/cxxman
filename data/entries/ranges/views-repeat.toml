@@ -1,0 +1,63 @@
+id         = "views::repeat"
+name       = "std::views::repeat"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view of one value repeated n times, or without end."
+aliases    = ["ranges::repeat_view"]
+tags       = ["repeat value", "fill view", "n copies", "itertools.repeat", "replicate", "endless"]
+url        = "ranges/repeat_view"
+verified   = 2026-12-17
+see_also   = ["fill_n", "views::iota", "views::take"]
+
+[[signature]]
+text = "views::repeat(value)"
+note = "endless: cut it with take or zip"
+
+[[signature]]
+text = "views::repeat(value, n)"
+note = "exactly n times"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size"]
+
+[[example]]
+code    = "for (int x : std::views::repeat(0, 3)) use(x);"
+comment = "0 0 0"
+
+[[example]]
+code    = "auto pad = std::views::repeat('-') | std::views::take(n);"
+comment = "n dashes"
+
+[[gotcha]]
+level = "warn"
+text  = "repeat(value) has no end: a plain range-for over it never stops"
+
+[test]
+includes = ["ranges"]
+global   = "template <class T> void use(T) {}"
+prelude  = """
+int n = 4;"""
+
+[page]
+description = """
+Yields the same value again and again: n times, or with no end when
+n is left out. The view stores one copy of value. The bounded form
+is sized and random-access, so it works where a container of n
+equal values would, without allocating."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+
+int main() {
+    std::string row;
+    for (char c : std::views::repeat('*', 5)) row += c;
+    std::cout << row << '\\n';
+}"""
+output = """
+*****
+"""
