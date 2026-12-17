@@ -57,7 +57,7 @@ With a policy (2, 4) the calls may run in any order. (3-4) are the
 ranges forms; (3) also returns f."""
 returns     = ["(1-2, 4) first advanced n times; (3) {that, f}"]
 throws      = ["what f throws; with a policy: bad_alloc, else terminate"]
-requires    = ["n >= 0 and first has n elements after it"]
+requires    = ["n >= 0 and [first, first + n) is a valid range"]
 
 [[page.param]]
 name = "first"

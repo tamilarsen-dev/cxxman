@@ -35,7 +35,7 @@ comment = "front slot is free"
 
 [[gotcha]]
 level = "warn"
-text  = "the freed slots hold moved-from values: erase or overwrite them"
+text  = "the freed slots keep stale or moved-from values: erase or overwrite"
 
 [[gotcha]]
 level = "warn"
@@ -53,9 +53,9 @@ std::vector<int> v{1, 2, 3, 4, 5};"""
 [page]
 description = """
 (1-2) shift_left moves each element n places toward first; the last
-n slots are left moved-from. (3-4) shift_right moves them n places
-toward last and leaves the first n slots moved-from. Unlike rotate,
-the elements pushed out are lost. If n >= size nothing moves.
+n slots keep stale or moved-from values. (3-4) shift_right moves them
+n places toward last, with the leftovers in the first n. Unlike
+rotate, the elements pushed out are lost. If n >= size nothing moves.
 (5-12) are the ranges forms; they return the kept part."""
 returns     = ["(1-2) end of the kept part; (3-4) its start", "(5-12) the kept part as a subrange"]
 throws      = ["what the moves throw; with a policy: bad_alloc, else terminate"]

@@ -30,7 +30,7 @@ std     = "C++20"
 
 [[gotcha]]
 level = "warn"
-text  = "one seed picks differently on GCC, Clang and MSVC: don't test on it"
+text  = "one seed may pick differently on GCC, Clang and MSVC: don't test on it"
 
 [[gotcha]]
 level = "warn"
@@ -52,7 +52,7 @@ description = """
 Copies n distinct elements of [first, last), picked at random with
 gen, to out; each subset of that size is equally likely, and all of
 the source is copied if n exceeds it. From a forward range the picks
-keep their order; from a single-pass input they do not."""
+keep their order; from a single-pass input they need not."""
 returns     = ["one past the last element written"]
 throws      = ["what gen or the copies throw"]
 requires    = ["out does not point into [first, last)"]
