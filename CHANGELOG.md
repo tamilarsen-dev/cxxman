@@ -9,7 +9,11 @@ the section of the running version.
 ### New cards
 
 - `<algorithm>`: equal_range, find_end, find_first_of, includes, search,
-  search_n (each with its `ranges::` form)
+  search_n; make_heap (+ push_heap, pop_heap, sort_heap), is_heap
+  (+ is_heap_until), next_permutation (+ prev_permutation),
+  is_permutation, lexicographical_compare,
+  lexicographical_compare_three_way (each with its `ranges::` form where
+  there is one)
 - `<array>`: to_array
 - `<forward_list>`: forward_list
 - `<map>`: multimap

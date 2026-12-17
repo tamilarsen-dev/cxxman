@@ -1,0 +1,86 @@
+id         = "lexicographical_compare_three_way"
+name       = "std::lexicographical_compare_three_way"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++20"
+badges     = ["constexpr C++20"]
+summary    = "Compare two ranges in dictionary order; gives a <=> ordering."
+tags       = ["three way compare", "spaceship", "<=>", "compare ranges", "strong_ordering", "operator<=>"]
+complexity = "at most min(n1, n2) comparisons"
+url        = "algorithm/lexicographical_compare_three_way"
+verified   = 2026-12-17
+see_also   = ["lexicographical_compare", "mismatch", "equal"]
+
+[[signature]]
+text = "lexicographical_compare_three_way(f1, l1, f2, l2)"
+note = "-> the <=> result of the elements"
+
+[[signature]]
+text = "lexicographical_compare_three_way(f1, l1, f2, l2, comp)"
+note = "comp returns an ordering, like <=>"
+
+[[example]]
+code    = "auto o = std::lexicographical_compare_three_way(a.begin(), ae,\n                                                b.begin(), be);"
+comment = "o < 0: a first"
+
+[[example]]
+code    = "if (std::is_lt(o)) { /* a sorts first */ }"
+comment = "read the result"
+
+[[gotcha]]
+level = "warn"
+text  = "comp must return strong, weak or partial ordering, not bool"
+
+[[gotcha]]
+level = "warn"
+text  = "there is no ranges:: form: pass begin and end"
+
+[test]
+chain    = true
+includes = ["algorithm", "compare", "vector"]
+prelude  = """
+std::vector<int> a{1, 2, 3}, b{1, 3};
+auto ae = a.end(), be = b.end();"""
+
+[page]
+description = """
+Walks both ranges like lexicographical_compare but returns an ordering
+instead of a bool: the <=> result of the first pair that differs, or
+the comparison of the lengths if one range is a prefix of the other.
+(1) uses <=> on the elements; (2) a comp that returns an ordering.
+It is the natural body for a user-defined operator<=> over a range."""
+returns     = ["strong, weak or partial ordering, from <=> or comp"]
+throws      = ["what <=> or comp throw"]
+
+[[page.param]]
+name = "first1, last1"
+text = "the first range; input iterators"
+
+[[page.param]]
+name = "first2, last2"
+text = "the second range"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> an ordering, like a <=> b"
+
+[program]
+code   = """
+#include <algorithm>
+#include <compare>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> a{1, 2, 3}, b{1, 2}, c{1, 5};
+    auto cmp = [&](const std::vector<int>& x) {
+        auto f = a.begin(), l = a.end();
+        return std::lexicographical_compare_three_way(f, l, x.begin(),
+                                                      x.end());
+    };
+    auto ab = cmp(b), ac = cmp(c);
+    std::cout << std::is_gt(ab) << std::is_lt(ac) << '\\n';
+}"""
+output = """
+11
+"""

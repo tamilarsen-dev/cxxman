@@ -1,0 +1,110 @@
+id         = "make_heap"
+name       = "std::make_heap"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Arrange a range as a max-heap; push_heap and pop_heap keep it one."
+aliases    = ["push_heap", "pop_heap", "sort_heap", "ranges::make_heap", "ranges::push_heap", "ranges::pop_heap", "ranges::sort_heap"]
+tags       = ["heap", "max heap", "min heap", "heapify", "heapsort", "priority queue", "top k"]
+complexity = "make 3n; push log n; pop 2 log n; sort 2n log n compares"
+url        = "algorithm/make_heap"
+verified   = 2026-12-17
+see_also   = ["priority_queue", "is_heap", "partial_sort", "sort"]
+
+[[signature]]
+text = "make_heap(first, last, comp = less)"
+note = "the largest by comp ends up at *first"
+
+[[signature]]
+text = "push_heap(first, last, comp = less)"
+note = "after push_back: moves *(last - 1) into place"
+
+[[signature]]
+text = "pop_heap(first, last, comp = less)"
+note = "moves the top to *(last - 1); then pop_back"
+
+[[signature]]
+text = "sort_heap(first, last, comp = less)"
+note = "heap -> ascending order"
+
+[[signature]]
+text  = "ranges::make_heap(r, comp = {}, proj = {})"
+since = "C++20"
+note  = "likewise ranges::push_heap, pop_heap, sort_heap"
+
+[[example]]
+code    = "std::make_heap(v.begin(), v.end());"
+comment = "v.front() is the max"
+
+[[example]]
+code    = "v.push_back(7);\nstd::push_heap(v.begin(), v.end());"
+comment = "add one"
+
+[[example]]
+code    = "std::pop_heap(v.begin(), v.end());\nv.pop_back();"
+comment = "remove the max"
+
+[[example]]
+code    = "std::ranges::make_heap(v, std::greater{});"
+comment = "min-heap"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "pop_heap erases nothing: the top moves to back(); call pop_back()"
+
+[[gotcha]]
+level = "ub"
+text  = "push_heap, pop_heap or sort_heap on a non-heap (or other comp) is UB"
+
+[[gotcha]]
+level = "warn"
+text  = "a max-heap by default: use std::greater{} in every call for a min-heap"
+
+[test]
+chain    = true
+includes = ["algorithm", "functional", "vector"]
+prelude  = """
+std::vector<int> v{3, 1, 4, 1, 5};"""
+
+[page]
+description = """
+A heap keeps the largest element (by comp) at *first and lets you add
+or remove one in O(log n). make_heap builds it from any order;
+push_heap takes a heap plus one new last element; pop_heap swaps the
+top to the end and repairs the rest; sort_heap turns a heap into an
+ascending range."""
+returns     = ["nothing; the ranges forms return last"]
+throws      = ["what comp, < or the element moves throw"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; random-access iterators"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{3, 1, 4, 1, 5};
+    std::make_heap(v.begin(), v.end());
+    v.push_back(9);
+    std::push_heap(v.begin(), v.end());
+    std::pop_heap(v.begin(), v.end());   // 9 moves to the back
+    std::cout << "max " << v.back() << ", next " << v.front() << '\\n';
+    v.pop_back();
+}"""
+output = """
+max 9, next 5
+"""

@@ -1,21 +1,21 @@
- cxxman ❯ sort                                                                          175 / 2,572
+ cxxman ❯ sort                                                                          174 / 2,557
  [All]  Names  Headers  Recipes  Compares                                           sort: relevance
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌sort                  <algorithm> │ std::sort  <algorithm>                                       │
 │ sortable              <iterator>  │                     C++98 · constexpr C++20 · parallel C++17 │
-│ sort_heap             <algorithm> │ Sort a range in ascending order. Not stable.                 │
-│ ranges::sort_heap     <algorithm> │                                                              │
-│#sort-by-key           recipe      │ SYNOPSIS                                                     │
-│ sorted_unique         <flat_map>  │   #include <algorithm>                                       │
-│ sorted_unique_t       <flat_map>  │   (1) template<class RandomIt>                               │
-│ sorted_equivalent     <flat_map>  │       void sort(RandomIt first, RandomIt last);              │
-│ sorted_equivalent_t   <flat_map>  │   (2) template<class RandomIt, class Compare>                │
-│=sort-vs-stable_sort…  compare     │       void sort(RandomIt first, RandomIt last, Compare       │
-│ sqrt                  <cmath>     │           comp);                                             │
-│ qsort                 <cstdlib>   │   (3) template<class ExecutionPolicy, class RandomIt>  C++17 │
-│ partial_sort          <algorithm> │       void sort(ExecutionPolicy&& policy, RandomIt first,    │
-│ partial_sort_copy     <algorithm> │           RandomIt last);                                    │
-│ ranges::partial_sor…  <algorithm> │   (4) template<class ExecutionPolicy, class RandomIt, class  │
+│ make_heap             <algorithm> │ Sort a range in ascending order. Not stable.                 │
+│#sort-by-key           recipe      │                                                              │
+│ sorted_unique         <flat_map>  │ SYNOPSIS                                                     │
+│ sorted_unique_t       <flat_map>  │   #include <algorithm>                                       │
+│ sorted_equivalent     <flat_map>  │   (1) template<class RandomIt>                               │
+│ sorted_equivalent_t   <flat_map>  │       void sort(RandomIt first, RandomIt last);              │
+│=sort-vs-stable_sort…  compare     │   (2) template<class RandomIt, class Compare>                │
+│ sqrt                  <cmath>     │       void sort(RandomIt first, RandomIt last, Compare       │
+│ qsort                 <cstdlib>   │           comp);                                             │
+│ partial_sort          <algorithm> │   (3) template<class ExecutionPolicy, class RandomIt>  C++17 │
+│ partial_sort_copy     <algorithm> │       void sort(ExecutionPolicy&& policy, RandomIt first,    │
+│ ranges::partial_sor…  <algorithm> │           RandomIt last);                                    │
+│ atomic_short          <atomic>    │   (4) template<class ExecutionPolicy, class RandomIt, class  │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
  ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy  ^W web  ^S std
 ~

@@ -1,17 +1,17 @@
- cxxman ❯ sort                                                                          175 / 2,572
+ cxxman ❯ sort                                                                          174 / 2,557
  [All]  Names  Headers  Recipes  Compares                                           sort: relevance
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌sort                  <algorithm> │ std::sort  <algorithm>                                       │
 │ sortable              <iterator>  │                     C++98 · constexpr C++20 · parallel C++17 │
-│ sort_heap             <algorithm> │ Sort a range in ascending order. Not stable.                 │
-│ ranges::sort_heap     <algorithm> │                                                              │
-│#sort-by-key           recipe      │   sort(first, last)                                          │
-│ sorted_unique         <flat_map>  │   sort(first, last, comp)                                    │
-│ sorted_unique_t       <flat_map>  │       comp(a, b) -> bool: true if a goes before b            │
-│ sorted_equivalent     <flat_map>  │   ranges::sort(r, comp = {}, proj = {})                      │
-│ sorted_equivalent_t   <flat_map>  │       C++20 · returns iterator to end of r                   │
-│=sort-vs-stable_sort…  compare     │                                                              │
-│ sqrt                  <cmath>     │   // ascending                                               │
+│ make_heap             <algorithm> │ Sort a range in ascending order. Not stable.                 │
+│#sort-by-key           recipe      │                                                              │
+│ sorted_unique         <flat_map>  │   sort(first, last)                                          │
+│ sorted_unique_t       <flat_map>  │   sort(first, last, comp)                                    │
+│ sorted_equivalent     <flat_map>  │       comp(a, b) -> bool: true if a goes before b            │
+│ sorted_equivalent_t   <flat_map>  │   ranges::sort(r, comp = {}, proj = {})                      │
+│=sort-vs-stable_sort…  compare     │       C++20 · returns iterator to end of r                   │
+│ sqrt                  <cmath>     │                                                              │
+│ qsort                 <cstdlib>   │   // ascending                                               │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────╯
  ↑↓ move  ⏎ open  ^T scope  ^R sort  ^G page  esc quit  ^E examples  ^Y copy  ^W web  ^S std
 ~

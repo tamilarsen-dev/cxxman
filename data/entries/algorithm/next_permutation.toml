@@ -1,0 +1,96 @@
+id         = "next_permutation"
+name       = "std::next_permutation"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Rearrange into the next larger ordering; false after the last one."
+aliases    = ["prev_permutation", "ranges::next_permutation", "ranges::prev_permutation"]
+tags       = ["permutations", "all orderings", "every order", "brute force", "anagrams", "arrangements"]
+complexity = "at most n / 2 swaps"
+url        = "algorithm/next_permutation"
+verified   = 2026-12-17
+see_also   = ["is_permutation", "sort", "reverse", "shuffle"]
+
+[[signature]]
+text = "next_permutation(first, last, comp = less) -> bool"
+note = "false: it wrapped round to the sorted order"
+
+[[signature]]
+text = "prev_permutation(first, last, comp = less) -> bool"
+note = "the next smaller ordering"
+
+[[signature]]
+text  = "ranges::next_permutation(r, comp = {}, proj = {})"
+since = "C++20"
+note  = "-> {last, found}"
+
+[[example]]
+code    = "std::sort(s.begin(), s.end());\ndo use(s); while (std::next_permutation(s.begin(), s.end()));"
+comment = "every order"
+
+[[example]]
+code    = "std::prev_permutation(v.begin(), v.end());"
+comment = "one step back"
+
+[[example]]
+code    = "auto [last, found] = std::ranges::next_permutation(v);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "start from sorted order, or the orderings before it are skipped"
+
+[[gotcha]]
+level = "warn"
+text  = "after the last ordering it returns false and leaves the range sorted"
+
+[[gotcha]]
+level = "perf"
+text  = "n elements have n! orderings: 12 is already 479 million"
+
+[test]
+includes = ["algorithm", "string", "vector"]
+prelude  = """
+std::string s = "bca";
+std::vector<int> v{1, 3, 2};
+auto use = [](const std::string&) {};"""
+
+[page]
+description = """
+Turns [first, last) into the next ordering in dictionary order (by
+comp) and returns true. From the last ordering (fully descending) it
+wraps to the first (ascending) and returns false, so a do-while loop
+from sorted input visits each distinct ordering once; equal elements
+give no repeats. prev_permutation walks the other way."""
+returns     = ["true if a next ordering existed; false if it wrapped round"]
+throws      = ["what comp, < or iter_swap throw"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; bidirectional iterators"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "aab";
+    do std::cout << s << ',';
+    while (std::next_permutation(s.begin(), s.end()));
+    std::cout << " then " << s << '\\n';
+}"""
+output = """
+aab,aba,baa, then aab
+"""
