@@ -1,0 +1,82 @@
+id         = "copy_backward"
+name       = "std::copy_backward"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20"]
+summary    = "Copy a range to one that ends at a given place, last element first."
+aliases    = ["ranges::copy_backward"]
+tags       = ["copy right", "shift right", "overlapping copy", "memmove", "make room", "copy from the end"]
+complexity = "exactly n assignments"
+url        = "algorithm/copy_backward"
+verified   = 2026-12-17
+see_also   = ["copy", "move_backward", "shift_left", "rotate"]
+
+[[signature]]
+text = "copy_backward(first, last, d_last) -> d_first"
+note = "d_last is the END of the destination"
+
+[[signature]]
+text  = "ranges::copy_backward(r, d_last)"
+since = "C++20"
+note  = "-> {last, d_first}"
+
+[[example]]
+code    = "std::copy_backward(v.begin(), v.end() - 1, v.end());"
+comment = "shift right by 1"
+
+[[example]]
+code    = "std::copy_backward(a.begin(), a.end(), b.end());"
+comment = "a into b's tail"
+
+[[gotcha]]
+level = "warn"
+text  = "the third argument is the destination's end, not its start"
+
+[[gotcha]]
+level = "ub"
+text  = "d_last inside (first, last] is UB: overlap to the left needs copy"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4}, a{1, 2}, b(5);"""
+
+[page]
+description = """
+Copies [first, last) into the range that ends at d_last, assigning the
+last element first and working back. Use it when the destination
+overlaps the source on the right (shifting elements up to make room);
+for an overlap on the left, use copy. Both leave the order of the
+elements unchanged. Element types with moves should use move_backward."""
+returns     = ["the start of the destination: d_last - (last - first)"]
+throws      = ["what the copy assignments throw"]
+requires    = ["d_last is not in (first, last]"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; bidirectional iterators"
+
+[[page.param]]
+name = "d_last"
+text = "one past the end of the destination"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::copy_backward"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4, 0, 0};
+    std::copy_backward(v.begin() + 1, v.begin() + 4, v.end());
+    for (int x : v) std::cout << x;
+    std::cout << '\\n';
+}"""
+output = """
+123234
+"""

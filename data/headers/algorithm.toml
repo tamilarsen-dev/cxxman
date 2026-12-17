@@ -18,6 +18,10 @@ title = "Modify"
 names = ["copy", "copy_if", "transform", "fill", "replace", "remove", "remove_if", "unique", "reverse", "rotate", "shuffle"]
 
 [[group]]
+title = "Copy variants"
+names = ["copy_n", "copy_backward", "move_backward", "remove_copy", "remove_copy_if", "replace_copy", "replace_copy_if", "reverse_copy", "rotate_copy", "unique_copy"]
+
+[[group]]
 title = "Min / max"
 names = ["min", "max", "minmax", "min_element", "max_element", "clamp"]
 

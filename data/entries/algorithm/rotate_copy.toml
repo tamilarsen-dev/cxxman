@@ -1,0 +1,91 @@
+id         = "rotate_copy"
+name       = "std::rotate_copy"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy a range rotated so a chosen element comes first."
+aliases    = ["ranges::rotate_copy"]
+tags       = ["rotated copy", "circular shift", "wrap around", "start from middle", "cyclic"]
+complexity = "exactly n assignments"
+url        = "algorithm/rotate_copy"
+verified   = 2026-12-17
+see_also   = ["rotate", "copy", "reverse_copy"]
+
+[[signature]]
+text = "rotate_copy(first, middle, last, out) -> out_end"
+note = "writes [middle, last) then [first, middle)"
+
+[[signature]]
+text  = "ranges::rotate_copy(r, middle, out)"
+since = "C++20"
+note  = "-> {last, out_end}"
+
+[[example]]
+code    = "std::rotate_copy(v.begin(), v.begin() + 2, v.end(), w.begin());"
+comment = "start at v[2]"
+
+[[example]]
+code    = "std::ranges::rotate_copy(v, v.begin() + 2, w.begin());"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "middle is the element that comes first, not a shift count"
+
+[[gotcha]]
+level = "ub"
+text  = "source and destination must not overlap: use rotate in place"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4, 5}, w(5);"""
+
+[page]
+description = """
+Copies [first, last) to out as if rotated: first the elements from
+middle to last, then those from first to middle. The source is not
+changed; rotate does the same in place. To rotate left by k, pass
+first + k as middle; to rotate right by k, pass last - k."""
+returns     = ["one past the last element written"]
+throws      = ["what the copies throw; with a policy: bad_alloc, else terminate"]
+requires    = ["middle is in [first, last]; the ranges do not overlap"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; forward iterators"
+
+[[page.param]]
+name = "middle"
+text = "the element that becomes the first one written"
+
+[[page.param]]
+name = "out"
+text = "start of the destination; output iterator"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::rotate_copy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <string>
+
+int main() {
+    std::string day = "MonTueWed", next;
+    auto out = std::back_inserter(next);
+    std::rotate_copy(day.begin(), day.begin() + 3, day.end(), out);
+    std::cout << next << '\\n';
+}"""
+output = """
+TueWedMon
+"""

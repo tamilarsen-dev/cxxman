@@ -1,0 +1,100 @@
+id         = "unique_copy"
+name       = "std::unique_copy"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy a range, keeping one element of each run of equal neighbours."
+aliases    = ["ranges::unique_copy"]
+tags       = ["dedupe copy", "copy without duplicates", "collapse runs", "squeeze", "distinct copy", "uniq"]
+complexity = "exactly n - 1 comparisons (n > 0)"
+url        = "algorithm/unique_copy"
+verified   = 2026-12-17
+see_also   = ["unique", "sort", "remove_copy", "set"]
+
+[[signature]]
+text = "unique_copy(first, last, out, pred = ==) -> out_end"
+note = "only neighbours: sort first for all dups"
+
+[[signature]]
+text  = "ranges::unique_copy(r, out, pred = {}, proj = {})"
+since = "C++20"
+note  = "-> {last, out_end}"
+
+[[example]]
+code    = "std::unique_copy(v.begin(), v.end(), out);"
+comment = "collapse runs"
+
+[[example]]
+code    = "std::unique_copy(s.begin(), s.end(), sout, same_ci);"
+comment = "ignore case"
+
+[[example]]
+code    = "std::ranges::unique_copy(v, out);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "only adjacent equal elements collapse: sort first to drop every dup"
+
+[[gotcha]]
+level = "ub"
+text  = "source and destination must not overlap: use unique + erase in place"
+
+[test]
+includes = ["algorithm", "cctype", "iterator", "string", "vector"]
+prelude  = """
+std::vector<int> v{1, 1, 2, 1}, w;
+auto out = std::back_inserter(w);
+std::string s = "aAbBa", t;
+auto sout = std::back_inserter(t);
+auto same_ci = [](unsigned char a, unsigned char b) {
+    return std::tolower(a) == std::tolower(b);
+};"""
+
+[page]
+description = """
+Copies [first, last) to out, but from each group of consecutive
+elements that compare equal (1) or for which pred(previous, next) is
+true (2), only the first is written. The source is not changed. It
+only sees neighbours: on sorted input each value is written once."""
+returns     = ["one past the last element written"]
+throws      = ["what ==, pred or the copies throw; a policy: bad_alloc, terminate"]
+requires    = ["pred is an equivalence; the ranges do not overlap"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; input iterators"
+
+[[page.param]]
+name = "out"
+text = "start of the destination; output iterator"
+
+[[page.param]]
+name = "pred"
+text = "pred(a, b) -> bool: true if b repeats a"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <string>
+
+int main() {
+    std::string s = "aaabccdd", t;
+    std::unique_copy(s.begin(), s.end(), std::back_inserter(t));
+    std::cout << t << '\\n';
+}"""
+output = """
+abcd
+"""

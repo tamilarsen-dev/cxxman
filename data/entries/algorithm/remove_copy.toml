@@ -1,0 +1,104 @@
+id         = "remove_copy"
+name       = "std::remove_copy"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy a range, leaving out a value (or what a test picks)."
+aliases    = ["remove_copy_if", "ranges::remove_copy", "ranges::remove_copy_if"]
+tags       = ["copy except", "copy without", "filter out", "exclude", "copy all but", "skip value"]
+complexity = "exactly n comparisons or calls of pred"
+url        = "algorithm/remove_copy"
+verified   = 2026-12-17
+see_also   = ["copy", "remove", "replace_copy", "views::filter"]
+
+[[signature]]
+text = "remove_copy(first, last, out, value) -> out_end"
+note = "skips the elements == value"
+
+[[signature]]
+text = "remove_copy_if(first, last, out, pred) -> out_end"
+note = "skips the elements where pred is true"
+
+[[signature]]
+text  = "ranges::remove_copy(r, out, value, proj = {})"
+since = "C++20"
+note  = "-> {last, out_end}; also ranges::remove_copy_if"
+
+[[example]]
+code    = "std::remove_copy(v.begin(), v.end(), out, 0);"
+comment = "all but the zeros"
+
+[[example]]
+code    = "std::remove_copy_if(v.begin(), v.end(), out, is_odd);"
+comment = "keep the even ones"
+
+[[example]]
+code    = "std::ranges::remove_copy(v, out, 0);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "remove_copy_if leaves out what pred picks: it is copy_if inverted"
+
+[[gotcha]]
+level = "ub"
+text  = "source and destination must not overlap: use remove + erase in place"
+
+[test]
+includes = ["algorithm", "iterator", "vector"]
+prelude  = """
+std::vector<int> v{1, 0, 2, 0, 3}, w;
+auto out = std::back_inserter(w);
+auto is_odd = [](int x) { return x % 2 != 0; };"""
+
+[page]
+description = """
+Copies the elements of [first, last) to out in order, except those
+equal to value (1) or for which pred is true (2). The source is not
+changed. remove_copy_if is copy_if with the test negated; pick the one
+that reads better. The ranges forms apply proj first and also return
+the end of the source."""
+returns     = ["one past the last element written"]
+throws      = ["what ==, pred or the copies throw; a policy: bad_alloc, terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; input iterators"
+
+[[page.param]]
+name = "out"
+text = "start of the destination; output iterator"
+
+[[page.param]]
+name = "value, pred"
+text = "what to leave out: equal to value, or pred(x) true"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "T defaults to the element type: value may be {a, b}"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <string>
+
+int main() {
+    std::string s = "a b  c", t;
+    std::remove_copy(s.begin(), s.end(), std::back_inserter(t), ' ');
+    std::cout << t << " | " << s << '\\n';
+}"""
+output = """
+abc | a b  c
+"""

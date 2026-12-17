@@ -12,8 +12,10 @@ the section of the running version.
   search_n; make_heap (+ push_heap, pop_heap, sort_heap), is_heap
   (+ is_heap_until), next_permutation (+ prev_permutation),
   is_permutation, lexicographical_compare,
-  lexicographical_compare_three_way (each with its `ranges::` form where
-  there is one)
+  lexicographical_compare_three_way; copy_n, copy_backward,
+  move_backward, remove_copy (+ remove_copy_if), replace_copy
+  (+ replace_copy_if), reverse_copy, rotate_copy, unique_copy (each with
+  its `ranges::` form where there is one)
 - `<array>`: to_array
 - `<forward_list>`: forward_list
 - `<map>`: multimap

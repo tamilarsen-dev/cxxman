@@ -5,6 +5,8 @@ algorithm/all_any_none_of	rev:188768	2026-12-10	agent
 algorithm/binary_search	rev:187770	2026-12-11	agent
 algorithm/clamp	rev:188388	2026-12-11	agent
 algorithm/copy	rev:188780	2026-12-10	agent
+algorithm/copy_backward	rev:188786	2026-12-17	agent
+algorithm/copy_n	rev:188782	2026-12-17	agent
 algorithm/count	rev:188857	2026-12-10	agent
 algorithm/equal	rev:188763	2026-12-11	agent
 algorithm/equal_range	rev:187768	2026-12-17	agent
@@ -29,6 +31,7 @@ algorithm/merge	rev:189189	2026-12-11	agent
 algorithm/min_element	rev:189214	2026-12-10	agent
 algorithm/minmax	rev:189615	2026-12-11	agent
 algorithm/mismatch	rev:188760	2026-12-11	agent
+algorithm/move_backward	rev:187061	2026-12-17	agent
 algorithm/next_permutation	rev:188407	2026-12-17	agent
 algorithm/nth_element	rev:189166	2026-12-11	agent
 algorithm/partial_sort	rev:189158	2026-12-11	agent
@@ -37,9 +40,13 @@ algorithm/partition	rev:189068	2026-12-11	agent
 algorithm/random_shuffle	rev:187489	2026-12-11	agent
 algorithm/reduce	rev:189451	2026-12-11	agent
 algorithm/remove	rev:189039	2026-12-10	agent
+algorithm/remove_copy	rev:189041	2026-12-17	agent
 algorithm/replace	rev:189011	2026-12-11	agent
+algorithm/replace_copy	rev:189013	2026-12-17	agent
 algorithm/reverse	rev:189050	2026-12-10	agent
+algorithm/reverse_copy	rev:189053	2026-12-17	agent
 algorithm/rotate	rev:189056	2026-12-11	agent
+algorithm/rotate_copy	rev:189058	2026-12-17	agent
 algorithm/search	rev:188765	2026-12-17	agent
 algorithm/search_n	rev:188767	2026-12-17	agent
 algorithm/set_intersection	rev:189182	2026-12-11	agent
@@ -48,6 +55,7 @@ algorithm/stable_sort	rev:189156	2026-12-11	agent
 algorithm/swap	rev:188855	2026-12-11	agent
 algorithm/transform	rev:189055	2026-12-10	agent
 algorithm/unique	rev:189043	2026-12-04	agent
+algorithm/unique_copy	rev:190384	2026-12-17	agent
 atomic/atomic	rev:190254	2026-12-11	agent
 chrono/duration	rev:179838	2026-12-11	agent
 chrono/duration/duration_cast	rev:175306	2026-12-11	agent

@@ -1,0 +1,95 @@
+id         = "copy_n"
+name       = "std::copy_n"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy exactly n elements from a start position; no end iterator."
+aliases    = ["ranges::copy_n"]
+tags       = ["copy first n", "copy count", "take n", "copy prefix", "memcpy", "copy from stream"]
+complexity = "exactly n assignments (0 if n <= 0)"
+url        = "algorithm/copy_n"
+verified   = 2026-12-17
+see_also   = ["copy", "fill", "copy_backward"]
+
+[[signature]]
+text = "copy_n(first, n, out) -> out_end"
+note = "n <= 0 copies nothing"
+
+[[signature]]
+text  = "ranges::copy_n(first, n, out)"
+since = "C++20"
+note  = "-> {in, out}: both ends"
+
+[[example]]
+code    = "std::copy_n(v.begin(), 3, std::back_inserter(w));"
+comment = "first 3 of v"
+
+[[example]]
+code    = "std::copy_n(src, 4, buf);"
+comment = "4 from a pointer"
+
+[[example]]
+code    = "std::copy_n(std::istream_iterator<int>(in), 2, w.begin());"
+comment = "read 2 numbers"
+
+[[gotcha]]
+level = "ub"
+text  = "the source must hold n elements: copy_n never checks for an end"
+
+[[gotcha]]
+level = "ub"
+text  = "the destination needs room for n: use back_inserter or resize first"
+
+[test]
+includes = ["algorithm", "iterator", "sstream", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 4, 5}, w(2);
+int src[4] = {1, 2, 3, 4}, buf[4] = {};
+std::istringstream in("7 8");"""
+
+[page]
+description = """
+Copies the n elements that start at first to the range that starts
+at out, in order, and returns the end of what it wrote. It takes a
+count instead of an end, which suits pointers with a length and
+input streams where reading past n would lose data. n <= 0 copies
+nothing. The ranges form also returns where the source stopped."""
+returns     = ["one past the last element written (out if n <= 0)"]
+throws      = ["what the copies throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first"
+text = "start of the source; input iterator"
+
+[[page.param]]
+name = "n"
+text = "how many to copy; an integer"
+
+[[page.param]]
+name = "out"
+text = "start of the destination; output iterator"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::copy_n"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <string>
+
+int main() {
+    std::string s = "hello world", head;
+    std::copy_n(s.begin(), 5, std::back_inserter(head));
+    std::cout << head << '\\n';
+}"""
+output = """
+hello
+"""

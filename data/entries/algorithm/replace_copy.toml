@@ -1,0 +1,108 @@
+id         = "replace_copy"
+name       = "std::replace_copy"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy a range, writing a new value in place of the matches."
+aliases    = ["replace_copy_if", "ranges::replace_copy", "ranges::replace_copy_if"]
+tags       = ["copy and replace", "substitute", "map value", "replace into", "copy with changes"]
+complexity = "exactly n comparisons or calls of pred"
+url        = "algorithm/replace_copy"
+verified   = 2026-12-17
+see_also   = ["replace", "transform", "remove_copy", "copy"]
+
+[[signature]]
+text = "replace_copy(first, last, out, old_value, new_value)"
+note = "-> out_end"
+
+[[signature]]
+text = "replace_copy_if(first, last, out, pred, new_value)"
+note = "-> out_end"
+
+[[signature]]
+text  = "ranges::replace_copy(r, out, old_value, new_value)"
+since = "C++20"
+note  = "-> {last, out_end}; proj = {} may follow"
+
+[[example]]
+code    = "std::replace_copy(v.begin(), v.end(), out, 0, -1);"
+comment = "0 becomes -1"
+
+[[example]]
+code    = "std::replace_copy_if(v.begin(), v.end(), out, neg, 0);"
+comment = "negatives to 0"
+
+[[example]]
+code    = "std::ranges::replace_copy(v, out, 0, -1);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "for anything beyond one value -> one value, transform is clearer"
+
+[[gotcha]]
+level = "ub"
+text  = "source and destination must not overlap: use replace in place"
+
+[test]
+includes = ["algorithm", "iterator", "vector"]
+prelude  = """
+std::vector<int> v{1, 0, -2, 0}, w;
+auto out = std::back_inserter(w);
+auto neg = [](int x) { return x < 0; };"""
+
+[page]
+description = """
+Copies [first, last) to out in order, writing new_value instead of
+each element equal to old_value (1) or for which pred is true (2).
+The source is not changed; replace does the same in place. The ranges
+forms apply proj first and also return the end of the source."""
+returns     = ["one past the last element written"]
+throws      = ["what ==, pred or the copies throw; a policy: bad_alloc, terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; input iterators"
+
+[[page.param]]
+name = "out"
+text = "start of the destination; output iterator"
+
+[[page.param]]
+name = "old_value, pred"
+text = "what to replace: equal to old_value, or pred(x) true"
+
+[[page.param]]
+name = "new_value"
+text = "what to write in its place"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "replace_copy_if: new_value may be {a, b}"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <string>
+
+int main() {
+    std::string name = "my file.txt", safe;
+    auto out = std::back_inserter(safe);
+    std::replace_copy(name.begin(), name.end(), out, ' ', '_');
+    std::cout << safe << " | " << name << '\\n';
+}"""
+output = """
+my_file.txt | my file.txt
+"""

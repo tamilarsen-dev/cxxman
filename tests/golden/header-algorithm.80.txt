@@ -9,17 +9,19 @@ exit 0
   Sort                 sort  stable_sort  partial_sort  nth_element  is_sorted
   Modify               copy  copy_if  transform  fill  replace  remove
                        remove_if  unique  reverse  rotate  shuffle
+  Copy variants        copy_n  copy_backward  move_backward  remove_copy
+                       remove_copy_if  replace_copy  replace_copy_if
+                       reverse_copy  rotate_copy  unique_copy
   Min / max            min  max  minmax  min_element  max_element  clamp
   Heap                 make_heap  push_heap  pop_heap  sort_heap  is_heap
                        is_heap_until
   Compare and permute  equal  mismatch  lexicographical_compare
                        lexicographical_compare_three_way  is_permutation
                        next_permutation  prev_permutation
-  Other                adjacent_find  binary_transform_result  copy_backward
-                       copy_n  fill_n  find_if_not  for_each  for_each_n
-                       generate  generate_n  inplace_merge  is_partitioned
-                       is_sorted_until  iter_swap  merge  minmax_element  move
-                       move_backward  partial_sort_copy  partition
+  Other                adjacent_find  binary_transform_result  fill_n
+                       find_if_not  for_each  for_each_n  generate  generate_n
+                       inplace_merge  is_partitioned  is_sorted_until  iter_swap
+                       merge  minmax_element  move  partial_sort_copy  partition
                        partition_copy  partition_point  random_shuffle
                        ranges::contains  ranges::contains_subrange
                        ranges::ends_with  ranges::find_last
@@ -32,13 +34,11 @@ exit 0
                        ranges::in_in_result  ranges::in_out_out_result
                        ranges::in_out_result  ranges::in_value_result
                        ranges::min_max_result  ranges::out_value_result
-                       ranges::starts_with  remove_all  remove_copy
-                       remove_copy_if  replace_copy  replace_copy_if  replace_if
-                       reverse_copy  rotate_copy  sample  set_difference
-                       set_intersection  set_symmetric_difference  set_union
-                       shift_left  shift_right  stable_partition  swap
-                       swap_ranges  unique_copy
+                       ranges::starts_with  remove_all  replace_if  sample
+                       set_difference  set_intersection
+                       set_symmetric_difference  set_union  shift_left
+                       shift_right  stable_partition  swap  swap_ranges
 
 + 87 ranges:: versions of the names above (cxxman --list --header algorithm)
 
-126 of 202 names have cards                            cxxman -H algorithm --web
+146 of 202 names have cards                            cxxman -H algorithm --web

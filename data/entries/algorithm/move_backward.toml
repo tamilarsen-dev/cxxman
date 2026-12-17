@@ -1,0 +1,85 @@
+id         = "move_backward"
+name       = "std::move_backward"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++11"
+badges     = ["constexpr C++20"]
+summary    = "Move a range to one that ends at a given place, last element first."
+aliases    = ["ranges::move_backward"]
+tags       = ["move right", "shift right", "overlapping move", "make room", "insert gap", "move from the end"]
+complexity = "exactly n move assignments"
+url        = "algorithm/move_backward"
+verified   = 2026-12-17
+see_also   = ["copy_backward", "move", "shift_left", "rotate"]
+
+[[signature]]
+text = "move_backward(first, last, d_last) -> d_first"
+note = "d_last is the END of the destination"
+
+[[signature]]
+text  = "ranges::move_backward(r, d_last)"
+since = "C++20"
+note  = "-> {last, d_first}"
+
+[[example]]
+code    = "std::move_backward(v.begin() + 1, v.end() - 1, v.end());"
+comment = "open a gap at 1"
+
+[[example]]
+code    = "std::ranges::move_backward(v, w.end());"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "the source elements stay valid but unspecified, usually empty"
+
+[[gotcha]]
+level = "ub"
+text  = "d_last inside (first, last] is UB: overlap to the left needs move"
+
+[test]
+includes = ["algorithm", "string", "vector"]
+prelude  = """
+std::vector<std::string> v{"a", "b", "c", ""}, w(6);"""
+
+[page]
+description = """
+Moves [first, last) into the range that ends at d_last, the last
+element first, so it is safe when the destination overlaps the source
+on the right: the move to open a gap before an insert. For an overlap
+on the left, use the algorithm form of std::move. It is copy_backward
+with move assignment: cheap for strings and vectors."""
+returns     = ["the start of the destination: d_last - (last - first)"]
+throws      = ["what the move assignments throw"]
+requires    = ["d_last is not in (first, last]"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; bidirectional iterators"
+
+[[page.param]]
+name = "d_last"
+text = "one past the end of the destination"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::move_backward"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> v{"a", "c", "d", ""};
+    std::move_backward(v.begin() + 1, v.end() - 1, v.end());
+    v[1] = "b";                                   // the gap
+    for (const auto& s : v) std::cout << s;
+    std::cout << '\\n';
+}"""
+output = """
+abcd
+"""

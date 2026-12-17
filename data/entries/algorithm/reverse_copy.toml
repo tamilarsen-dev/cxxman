@@ -1,0 +1,92 @@
+id         = "reverse_copy"
+name       = "std::reverse_copy"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Copy a range in reverse order; the source stays as it is."
+aliases    = ["ranges::reverse_copy"]
+tags       = ["reversed copy", "copy backwards", "reverse into", "mirror", "reversed string"]
+complexity = "exactly n assignments"
+url        = "algorithm/reverse_copy"
+verified   = 2026-12-17
+see_also   = ["reverse", "copy", "views::reverse", "copy_backward"]
+
+[[signature]]
+text = "reverse_copy(first, last, out) -> out_end"
+
+[[signature]]
+text  = "ranges::reverse_copy(r, out)"
+since = "C++20"
+note  = "-> {last, out_end}"
+
+[[example]]
+code    = "std::reverse_copy(v.begin(), v.end(), std::back_inserter(w));"
+comment = "w = v reversed"
+
+[[example]]
+code    = "std::string r(s.rbegin(), s.rend());"
+comment = "a string: no algorithm"
+
+[[example]]
+code    = "std::ranges::reverse_copy(v, std::back_inserter(w));"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "copy_backward keeps the order; reverse_copy flips it"
+
+[[gotcha]]
+level = "ub"
+text  = "source and destination must not overlap: use reverse in place"
+
+[test]
+includes = ["algorithm", "iterator", "string", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3}, w;
+std::string s = "abc";"""
+
+[page]
+description = """
+Writes the elements of [first, last) to out from the last to the
+first, so out receives the range reversed, and leaves the source as
+it was. To build a reversed container, the constructor from reverse
+iterators is shorter; to only read in reverse, views::reverse makes
+no copy."""
+returns     = ["one past the last element written"]
+throws      = ["what the copies throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the source; bidirectional iterators"
+
+[[page.param]]
+name = "out"
+text = "start of the destination; output iterator"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overload"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; ranges::reverse_copy"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 4}, w(4);
+    std::reverse_copy(v.begin(), v.end(), w.begin());
+    for (int x : w) std::cout << x;
+    std::cout << " | ";
+    for (int x : v) std::cout << x;
+    std::cout << '\\n';
+}"""
+output = """
+4321 | 1234
+"""

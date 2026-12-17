@@ -20,6 +20,13 @@ exit 0
       "headers": 1
     },
     {
+      "target": "card",
+      "name": "remove_copy",
+      "header": "algorithm",
+      "summary": "Copy a range, leaving out a value (or what a test picks).",
+      "headers": 1
+    },
+    {
       "target": "recipe",
       "name": "remove-if",
       "header": null,
@@ -49,6 +56,13 @@ exit 0
     },
     {
       "target": "card",
+      "name": "unique_copy",
+      "header": "algorithm",
+      "summary": "Copy a range, keeping one element of each run of equal neighbours.",
+      "headers": 1
+    },
+    {
+      "target": "card",
       "name": "adjacent_find",
       "header": "algorithm",
       "summary": "Find the first two neighbours that are equal (or pass a test).",
@@ -59,20 +73,6 @@ exit 0
       "name": "vector::clear",
       "header": "vector",
       "summary": "Erase every element. The capacity stays: no memory is freed.",
-      "headers": 1
-    },
-    {
-      "target": "card",
-      "name": "vector::erase",
-      "header": "vector",
-      "summary": "Remove elements at a position or in a range.",
-      "headers": 1
-    },
-    {
-      "target": "card",
-      "name": "vector::pop_back",
-      "header": "vector",
-      "summary": "Remove the last element. Returns nothing; UB on an empty vector.",
       "headers": 1
     }
   ]
