@@ -1,0 +1,79 @@
+id         = "make_format_args"
+name       = "std::make_format_args"
+kind       = "function"
+header     = "format"
+since      = "C++20"
+summary    = "Pack arguments for vformat, when the format string comes at run time."
+aliases    = ["make_wformat_args", "format_args", "wformat_args", "basic_format_args"]
+tags       = ["runtime format string", "vformat", "format args", "dynamic format", "type erased args"]
+url        = "utility/format/make_format_args"
+verified   = 2026-12-17
+see_also   = ["format", "format_error", "format_string"]
+
+[[signature]]
+text = "make_format_args(args...)"
+note = "lvalues only; converts to format_args"
+
+[[signature]]
+text = "vformat(fmt, std::make_format_args(args...))"
+note = "fmt is any string_view, checked at run time"
+
+[[example]]
+code    = "auto s = std::vformat(fmt, std::make_format_args(n));"
+comment = "fmt from config"
+
+[[gotcha]]
+level = "warn"
+text  = "args must be lvalues: make_format_args(f()) does not compile"
+
+[[gotcha]]
+level = "ub"
+text  = "it keeps references: the args must outlive the returned object"
+
+[[gotcha]]
+level = "warn"
+text  = "a bad runtime fmt throws std::format_error: catch it"
+
+[test]
+includes = ["format", "string"]
+prelude  = """
+std::string fmt = "{} items";
+int n = 3;"""
+
+[page]
+description = """
+Stores references to args in an object that converts to format_args,
+the type-erased argument list of vformat and vformat_to. Use it when
+the format string is not a literal, so format cannot check it at
+compile time; vformat then checks it at run time. make_wformat_args
+is the wchar_t form."""
+returns     = ["an object that converts to std::format_args"]
+throws      = ["none"]
+
+[[page.param]]
+name = "args"
+text = "the values, as lvalues"
+
+[[page.history]]
+std  = "C++20"
+text = "DR: takes only lvalue references (P2905)"
+
+[program]
+code   = """
+#include <format>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string fmt = "{1}-{0}";        // e.g. read from a file
+    int a = 1, b = 2;
+    std::cout << std::vformat(fmt, std::make_format_args(a, b));
+    try {
+        (void)std::vformat("{2}", std::make_format_args(a));
+    } catch (const std::format_error&) {
+        std::cout << " bad\\n";
+    }
+}"""
+output = """
+2-1 bad
+"""

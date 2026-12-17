@@ -1,0 +1,58 @@
+id         = "chars_format"
+name       = "std::chars_format"
+kind       = "enum"
+header     = "charconv"
+since      = "C++17"
+summary    = "Pick fixed, scientific, hex or general for to_chars and from_chars."
+tags       = ["float format", "scientific notation", "fixed point", "hex float", "printf %f %e %a"]
+url        = "utility/chars_format"
+verified   = 2026-12-17
+see_also   = ["to_chars", "from_chars", "format"]
+
+[[signature]]
+text = "chars_format::fixed, ::scientific, ::hex"
+note = "%f, %e, %a without the 0x"
+
+[[signature]]
+text = "chars_format::general"
+note = "fixed | scientific, like %g"
+
+[[example]]
+code    = "std::to_chars(b, b + 32, 1500.0, std::chars_format::scientific);"
+comment = "1.5e+03"
+
+[[gotcha]]
+level = "warn"
+text  = "hex writes and reads no \"0x\" prefix: add or strip it yourself"
+
+[test]
+includes = ["charconv"]
+prelude  = """
+char buf[32];
+char* b = buf;"""
+
+[page]
+description = """
+A bitmask enum that tells to_chars how to write a floating-point
+value and from_chars which forms to accept: fixed (no exponent),
+scientific (with an exponent), hex (hexadecimal mantissa, p
+exponent) or general, which is fixed | scientific."""
+
+[program]
+code   = """
+#include <charconv>
+#include <iostream>
+#include <string_view>
+
+int main() {
+    char buf[32];
+    using F = std::chars_format;
+    for (auto f : {F::fixed, F::scientific, F::hex}) {
+        auto r = std::to_chars(buf, buf + 32, 1500.0, f);
+        std::cout << std::string_view(buf, r.ptr - buf) << ';';
+    }
+    std::cout << '\\n';
+}"""
+output = """
+1500;1.5e+03;1.77p+10;
+"""

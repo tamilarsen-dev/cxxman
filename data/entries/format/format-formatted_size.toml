@@ -1,0 +1,65 @@
+id         = "formatted_size"
+name       = "std::formatted_size"
+kind       = "function"
+header     = "format"
+since      = "C++20"
+summary    = "Count the chars format would write, without writing them."
+tags       = ["format length", "size of formatted", "measure", "buffer size", "snprintf null"]
+url        = "utility/format/formatted_size"
+verified   = 2026-12-17
+see_also   = ["format", "format_error", "to_chars"]
+
+[[signature]]
+text = "formatted_size(fmt, args...) -> size_t"
+note = "a locale may come first"
+
+[[example]]
+code    = "auto n = std::formatted_size(\"{:.3f}\", 3.14159);"
+comment = "5"
+
+[[example]]
+code    = "std::string buf(std::formatted_size(\"{}\", x), '\\0');"
+comment = "exact-size buffer"
+
+[[gotcha]]
+level = "perf"
+text  = "it formats once to count: format_to_n into a fixed buffer is cheaper"
+
+[test]
+includes = ["format", "string"]
+prelude  = """
+int x = 12345;"""
+
+[page]
+description = """
+Runs the formatting of fmt with args and returns how many characters
+(code units) it produces, writing nothing. Use it to size a buffer
+before format_to, the role snprintf(nullptr, 0, ...) plays in C. fmt
+is checked at compile time, as for format."""
+returns     = ["the number of chars the output would have"]
+throws      = ["what the formatters throw"]
+
+[[page.param]]
+name = "fmt"
+text = "the format string, checked at compile time"
+
+[[page.param]]
+name = "args"
+text = "the values, as for format"
+
+[program]
+code   = """
+#include <format>
+#include <iostream>
+#include <iterator>
+#include <string>
+
+int main() {
+    double pi = 3.14159;
+    std::string s(std::formatted_size("pi={:.2f}", pi), '?');
+    std::format_to(s.begin(), "pi={:.2f}", pi);
+    std::cout << s << ' ' << s.size() << '\\n';
+}"""
+output = """
+pi=3.14 7
+"""

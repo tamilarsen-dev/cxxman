@@ -27,6 +27,13 @@ exit 0
       "headers": 1
     },
     {
+      "target": "card",
+      "name": "string_view::remove_prefix",
+      "header": "string_view",
+      "summary": "Move the start of a view forward n chars (remove_suffix: the end back).",
+      "headers": 1
+    },
+    {
       "target": "recipe",
       "name": "remove-if",
       "header": null,
@@ -66,13 +73,6 @@ exit 0
       "name": "adjacent_find",
       "header": "algorithm",
       "summary": "Find the first two neighbours that are equal (or pass a test).",
-      "headers": 1
-    },
-    {
-      "target": "card",
-      "name": "string::erase",
-      "header": "string",
-      "summary": "Remove chars by index and count, or by iterator; the rest moves left.",
       "headers": 1
     }
   ]

@@ -70,9 +70,9 @@ exit 0
     },
     {
       "target": "card",
-      "name": "string::c_str",
-      "header": "string",
-      "summary": "Get a null-terminated const char* to the characters, for C APIs.",
+      "name": "format_string",
+      "header": "format",
+      "summary": "Format-string parameter type that is checked at compile time.",
       "headers": 1
     }
   ]

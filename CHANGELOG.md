@@ -22,6 +22,10 @@ the section of the running version.
   _if_not), ranges::fold_left (+ the other folds) (each with its
   `ranges::` form where there is one)
 - `<array>`: to_array
+- `<charconv>`: chars_format, from_chars_result (+ to_chars_result)
+- `<format>`: formatter, formatted_size, make_format_args
+  (+ format_args, make_wformat_args), format_error, format_string
+  (+ basic_format_string, wformat_string)
 - `<forward_list>`: forward_list
 - `<map>`: multimap
 - `<numeric>`: inclusive_scan (+ transform_inclusive_scan),
@@ -45,6 +49,8 @@ the section of the running version.
   string::contains, string::resize (+ resize_and_overwrite),
   string::reserve (+ shrink_to_fit, capacity), string::at
   (+ operator[]), string::npos, operator""s
+- `<string_view>`: string_view::remove_prefix (+ remove_suffix),
+  string_view::substr, operator""sv
 - `<unordered_map>`: unordered_multimap
 - `<unordered_set>`: unordered_multiset
 - `<vector>`: vector::clear, vector::pop_back, vector<bool>

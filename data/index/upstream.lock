@@ -193,7 +193,7 @@ string/basic_string/find_first_of	rev:172148	2026-12-17	agent
 string/basic_string/getline	rev:171694	2026-12-11	agent
 string/basic_string/insert	rev:171131	2026-12-17	agent
 string/basic_string/npos	rev:170917	2026-12-17	agent
-string/basic_string/operator""s	rev:178453	2026-12-17	agent
+string/basic_string/operator%22%22s	rev:178453	2026-12-17	agent
 string/basic_string/replace	rev:187272	2026-12-11	agent
 string/basic_string/reserve	rev:171095	2026-12-17	agent
 string/basic_string/resize	rev:178347	2026-12-17	agent
@@ -203,6 +203,9 @@ string/basic_string/stol	rev:156401	2026-12-11	agent
 string/basic_string/substr	rev:185239	2026-12-10	agent
 string/basic_string/to_string	rev:191220	2026-12-11	agent
 string/basic_string_view	rev:185233	2026-12-10	agent
+string/basic_string_view/operator%22%22sv	rev:152793	2026-12-17	agent
+string/basic_string_view/remove_prefix	rev:182332	2026-12-17	agent
+string/basic_string_view/substr	rev:185238	2026-12-17	agent
 string/byte/isalpha	rev:172928	2026-12-11	agent
 string/byte/memcpy	rev:180355	2026-12-11	agent
 string/byte/strlen	rev:161177	2026-12-11	agent
@@ -220,11 +223,18 @@ thread/unique_lock	rev:169985	2026-12-11	agent
 types/numeric_limits	rev:185967	2026-12-11	agent
 utility/any	rev:182562	2026-12-11	agent
 utility/bitset	rev:190719	2026-12-11	agent
+utility/chars_format	rev:179102	2026-12-17	agent
 utility/exchange	rev:181460	2026-12-11	agent
 utility/expected	rev:191195	2026-12-11	agent
+utility/format/basic_format_string	rev:190950	2026-12-17	agent
 utility/format/format	rev:190944	2026-12-11	agent
+utility/format/format_error	rev:176330	2026-12-17	agent
+utility/format/formatted_size	rev:190949	2026-12-17	agent
+utility/format/formatter	rev:191079	2026-12-17	agent
+utility/format/make_format_args	rev:191185	2026-12-17	agent
 utility/forward	rev:152006	2026-12-11	agent
 utility/from_chars	rev:190481	2026-12-11	agent
+utility/from_chars_result	rev:179104	2026-12-17	agent
 utility/functional/function	rev:178280	2026-12-11	agent
 utility/functional/invoke	rev:187952	2026-12-11	agent
 utility/hash	rev:182577	2026-12-11	agent

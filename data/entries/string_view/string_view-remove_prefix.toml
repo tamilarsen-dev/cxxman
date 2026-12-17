@@ -1,0 +1,74 @@
+id         = "string_view::remove_prefix"
+name       = "std::string_view::remove_prefix"
+kind       = "member"
+parent     = "string_view"
+header     = "string_view"
+since      = "C++17"
+badges     = ["constexpr"]
+summary    = "Move the start of a view forward n chars (remove_suffix: the end back)."
+aliases    = ["string_view::remove_suffix"]
+tags       = ["drop prefix", "skip chars", "trim view", "advance view", "chop", "consume"]
+complexity = "constant"
+url        = "string/basic_string_view/remove_prefix"
+verified   = 2026-12-17
+see_also   = ["string_view::substr", "string::find_first_of", "string_view"]
+
+[[signature]]
+text = "remove_prefix(n)"
+note = "the view starts n chars later"
+
+[[signature]]
+text = "remove_suffix(n)"
+note = "the view ends n chars sooner"
+
+[[example]]
+code    = "sv.remove_prefix(std::min(sv.find_first_not_of(' '), n));"
+comment = "left trim"
+
+[[example]]
+code    = "if (sv.ends_with(\";\")) sv.remove_suffix(1);"
+comment = "drop a trailing ;"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "n > size() is undefined: no check and no exception, unlike substr"
+
+[[gotcha]]
+level = "warn"
+text  = "only the view changes: the string it looks at is not modified"
+
+[test]
+includes = ["algorithm", "string_view"]
+prelude  = """
+std::string_view sv = "  x = 1;";
+auto n = sv.size();"""
+
+[page]
+description = """
+Shrinks the view from the front (remove_prefix) or from the back
+(remove_suffix) by n characters, in place and in constant time. The
+characters themselves are untouched. A parser can eat its input
+this way, one token at a time."""
+returns     = ["nothing"]
+throws      = ["none"]
+requires    = ["n <= size()"]
+
+[[page.param]]
+name = "n"
+text = "how many chars to drop"
+
+[program]
+code   = """
+#include <iostream>
+#include <string_view>
+
+int main() {
+    std::string_view line = "key=value;";
+    line.remove_prefix(line.find('=') + 1);
+    line.remove_suffix(1);
+    std::cout << '[' << line << "]\\n";
+}"""
+output = """
+[value]
+"""

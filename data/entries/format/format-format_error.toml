@@ -1,0 +1,58 @@
+id         = "format_error"
+name       = "std::format_error"
+kind       = "class"
+header     = "format"
+since      = "C++20"
+summary    = "Exception thrown when a format string is wrong at run time."
+tags       = ["format exception", "bad format string", "format throws", "runtime_error"]
+url        = "utility/format/format_error"
+verified   = 2026-12-17
+see_also   = ["make_format_args", "format", "formatter"]
+
+[[signature]]
+text = "catch (const std::format_error& e)"
+note = "derives from std::runtime_error"
+
+[[member_group]]
+title   = "Members"
+members = ["what"]
+
+[[example]]
+code    = "try { s = std::vformat(f, std::make_format_args(x)); }\ncatch (const std::format_error& e) { s = e.what(); }"
+comment = "a runtime fmt"
+
+[[gotcha]]
+level = "warn"
+text  = "a literal fmt to format() fails at compile time, not with this"
+
+[test]
+includes = ["format", "string"]
+prelude  = """
+std::string f = "{:z}", s;
+int x = 1;"""
+
+[page]
+description = """
+The exception the format library throws for a bad format string or
+spec found at run time: by vformat, by a formatter's parse, or by a
+runtime format string. Literal strings given to format and print
+are checked at compile time, so those errors never reach here."""
+
+[program]
+code   = """
+#include <format>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string fmt = "{:d}";
+    std::string word = "hi";
+    try {
+        std::cout << std::vformat(fmt, std::make_format_args(word));
+    } catch (const std::format_error&) {
+        std::cout << "format_error\\n";
+    }
+}"""
+output = """
+format_error
+"""

@@ -1,0 +1,73 @@
+id         = "from_chars_result"
+name       = "std::from_chars_result"
+kind       = "class"
+header     = "charconv"
+since      = "C++17"
+summary    = "What from_chars and to_chars return: where they stopped and an errc."
+aliases    = ["to_chars_result"]
+tags       = ["ptr ec", "errc", "conversion result", "parse result", "check from_chars"]
+url        = "utility/from_chars_result"
+verified   = 2026-12-17
+see_also   = ["from_chars", "to_chars", "chars_format"]
+
+[[signature]]
+text = "auto [ptr, ec] = std::from_chars(first, last, value);"
+note = "ec == std::errc{} means success"
+
+[[member_group]]
+title   = "Members"
+members = ["ptr", "ec", "operator==", "operator bool"]
+
+[[example]]
+code    = "auto r = std::from_chars(s.data(), end, n);"
+comment = "parse"
+
+[[example]]
+code    = "bool whole = r.ec == std::errc{} && r.ptr == end;"
+comment = "no trailing junk"
+
+[[gotcha]]
+level = "warn"
+text  = "success does not mean all chars were used: compare ptr with the end"
+
+[test]
+includes = ["charconv", "string", "system_error"]
+prelude  = """
+std::string s = "42";
+const char* end = s.data() + s.size();
+int n = 0;"""
+chain    = true
+
+[page]
+description = """
+A plain struct with ptr, the first char not used (from_chars) or one
+past the last written (to_chars), and ec, std::errc{} on success,
+invalid_argument or result_out_of_range (from_chars) or
+value_too_large (to_chars) otherwise. C++20 adds ==; C++26 adds
+operator bool, true on success."""
+
+[[page.history]]
+std  = "C++20"
+text = "operator=="
+
+[[page.history]]
+std  = "C++26"
+text = "operator bool"
+
+[program]
+code   = """
+#include <charconv>
+#include <iostream>
+#include <string_view>
+#include <system_error>
+
+int main() {
+    std::string_view s = "123abc";
+    int n = 0;
+    auto [p, ec] = std::from_chars(s.data(), s.data() + s.size(), n);
+    std::cout << n << ' ' << (ec == std::errc{}) << ' '
+              << s.substr(p - s.data()) << '\\n';
+}"""
+output = """
+123 1 abc
+"""

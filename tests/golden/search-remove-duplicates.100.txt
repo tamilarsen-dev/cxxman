@@ -1,12 +1,12 @@
 $ cxxman -s remove duplicates --width 100 --color never
 exit 0
-  unique         <algorithm>  Remove consecutive duplicates. Does not shrink the container.
-  remove         <algorithm>  Shift the kept elements forward. Erases nothing: pair it with erase.
-  remove_copy    <algorithm>  Copy a range, leaving out a value (or what a test picks).
-# remove-if      recipe       Erase every element a predicate picks, from vectors, lists or maps.
-  erase_if       <vector>     Erase every element that passes a test, from any container. C++20.
-  multiset       <set>        Sorted collection where a value may repeat. Iterates in order.
-  map::erase     <map>        Remove by key or by iterator. Returns a count or the next iterator.
-  unique_copy    <algorithm>  Copy a range, keeping one element of each run of equal neighbours.
-  adjacent_find  <algorithm>  Find the first two neighbours that are equal (or pass a test).
-  string::erase  <string>     Remove chars by index and count, or by iterator; the rest moves left.
+  unique         <algorithm>    Remove consecutive duplicates. Does not shrink the container.
+  remove         <algorithm>    Shift the kept elements forward. Erases nothing: pair it with erase.
+  remove_copy    <algorithm>    Copy a range, leaving out a value (or what a test picks).
+  string_view::remove_prefix  <string_view>  Move the start of a view forward n chars (remove_suffi…
+# remove-if      recipe         Erase every element a predicate picks, from vectors, lists or maps.
+  erase_if       <vector>       Erase every element that passes a test, from any container. C++20.
+  multiset       <set>          Sorted collection where a value may repeat. Iterates in order.
+  map::erase     <map>          Remove by key or by iterator. Returns a count or the next iterator.
+  unique_copy    <algorithm>    Copy a range, keeping one element of each run of equal neighbours.
+  adjacent_find  <algorithm>    Find the first two neighbours that are equal (or pass a test).

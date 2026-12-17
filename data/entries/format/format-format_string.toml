@@ -1,0 +1,67 @@
+id         = "format_string"
+name       = "std::format_string"
+kind       = "class"
+header     = "format"
+since      = "C++20"
+summary    = "Format-string parameter type that is checked at compile time."
+aliases    = ["basic_format_string", "wformat_string"]
+tags       = ["wrap format", "my own print", "forward format", "log function", "compile time format check"]
+url        = "utility/format/basic_format_string"
+verified   = 2026-12-17
+see_also   = ["format", "make_format_args", "print"]
+
+[[signature]]
+text = "void log(std::format_string<Args...> fmt, Args&&... args)"
+note = "a wrapper keeps the compile-time check"
+
+[[member_group]]
+title   = "Members"
+members = ["get"]
+
+[[example]]
+code    = "log(\"{} of {}\", 1, 3);"
+comment = "checked like format"
+
+[[gotcha]]
+level = "warn"
+text  = "a string_view parameter loses the check: format(sv, ...) won't compile"
+
+[test]
+includes = ["format", "iostream", "utility"]
+global   = """
+template <class... Args>
+void log(std::format_string<Args...> fmt, Args&&... args) {
+    std::cout << std::format(fmt, std::forward<Args>(args)...) << '\\n';
+}"""
+
+[page]
+description = """
+The type of the fmt parameter of format, print and friends. Its
+consteval constructor parses the string for the given argument types
+at compile time, so a wrong string is a compile error. Take it as a
+parameter to write your own log or print function with the same
+check; get() returns the string_view."""
+
+[[page.history]]
+std  = "C++20"
+text = "DR: the name is public (P2508); C++26 adds dynamic_format"
+
+[program]
+code   = """
+#include <format>
+#include <iostream>
+#include <utility>
+
+template <class... Args>
+void warn(std::format_string<Args...> fmt, Args&&... args) {
+    std::cout << "warning: "
+              << std::format(fmt, std::forward<Args>(args)...) << '\\n';
+}
+
+int main() {
+    warn("{} of {} disks full", 2, 3);
+    // warn("{} {}", 1); would not compile: too few arguments
+}"""
+output = """
+warning: 2 of 3 disks full
+"""

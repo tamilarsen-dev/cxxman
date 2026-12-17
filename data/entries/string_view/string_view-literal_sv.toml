@@ -1,0 +1,65 @@
+id         = "operator\"\"sv"
+name       = "std::operator\"\"sv"
+kind       = "function"
+header     = "string_view"
+since      = "C++17"
+badges     = ["constexpr"]
+summary    = "\"text\"sv makes a std::string_view literal, embedded '\\0' included."
+aliases    = ["sv"]
+tags       = ["string_view literal", "sv suffix", "literal operator", "using namespace std::literals"]
+url        = "string/basic_string_view/operator%22%22sv"
+verified   = 2026-12-17
+see_also   = ["string_view", "operator\"\"s", "string"]
+
+[[signature]]
+text = "\"text\"sv -> std::string_view"
+note = "u8, u, U, L prefixes for the others"
+
+[[signature]]
+text = "using namespace std::string_view_literals;"
+note = "or std::literals; needed to use it"
+
+[[example]]
+code    = "constexpr auto name = \"cxxman\"sv;"
+comment = "compile-time view"
+
+[[example]]
+code    = "bool z = \"a\\0b\"sv.size() == 3;"
+comment = "keeps '\\0'"
+
+[[gotcha]]
+level = "warn"
+text  = "it needs using namespace std::string_view_literals (or std::literals)"
+
+[test]
+includes = ["string_view"]
+global   = "using namespace std::string_view_literals;"
+
+[page]
+description = """
+A literal suffix: "abc"sv is a string_view of the literal with its
+known length, so embedded '\\0' count. The literal has static
+storage, so the view never dangles. It lives in
+std::literals::string_view_literals."""
+returns     = ["a std::string_view (or the matching view type)"]
+throws      = ["none (noexcept)"]
+
+[[page.param]]
+name = "str, len"
+text = "the literal and its length, given by the compiler"
+
+[program]
+code   = """
+#include <iostream>
+#include <string_view>
+
+using namespace std::string_view_literals;
+
+int main() {
+    auto sep = ", "sv;
+    std::cout << sep.size() << ("a\\0b"sv).size() << ("a\\0b"sv == "a"sv)
+              << '\\n';
+}"""
+output = """
+230
+"""

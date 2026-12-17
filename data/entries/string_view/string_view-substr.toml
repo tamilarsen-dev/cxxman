@@ -1,0 +1,66 @@
+id         = "string_view::substr"
+name       = "std::string_view::substr"
+kind       = "member"
+parent     = "string_view"
+header     = "string_view"
+since      = "C++17"
+badges     = ["constexpr"]
+summary    = "A view of count chars from pos: no copy, unlike string::substr."
+tags       = ["substring view", "slice", "no copy substring", "part of string", "mid"]
+complexity = "constant"
+url        = "string/basic_string_view/substr"
+verified   = 2026-12-17
+see_also   = ["string::substr", "string_view::remove_prefix", "string_view"]
+
+[[signature]]
+text = "substr(pos = 0, count = npos) -> string_view"
+note = "count is clamped to the end"
+
+[[example]]
+code    = "auto year = date.substr(0, 4);"
+comment = "\"2026\", no allocation"
+
+[[example]]
+code    = "auto rest = date.substr(date.find('-') + 1);"
+comment = "after the first -"
+
+[[gotcha]]
+level = "ub"
+text  = "the result points into the same text: it dangles when that dies"
+
+[[gotcha]]
+level = "warn"
+text  = "pos > size() throws std::out_of_range, like string::substr"
+
+[test]
+includes = ["string_view"]
+prelude  = """
+std::string_view date = "2026-12-17";"""
+
+[page]
+description = """
+Returns a view of the characters [pos, pos + count) of this view,
+with count cut down to what is left after pos. Nothing is copied, so
+it is constant time, but the result shares the lifetime of the
+characters the original view looks at."""
+returns     = ["a string_view of the part"]
+throws      = ["std::out_of_range if pos > size()"]
+
+[[page.param]]
+name = "pos, count"
+text = "where the part starts and its length"
+
+[program]
+code   = """
+#include <iostream>
+#include <string_view>
+
+int main() {
+    std::string_view ip = "192.168.0.1";
+    auto first = ip.substr(0, ip.find('.'));
+    auto last = ip.substr(ip.rfind('.') + 1);
+    std::cout << first << ' ' << last << '\\n';
+}"""
+output = """
+192 1
+"""

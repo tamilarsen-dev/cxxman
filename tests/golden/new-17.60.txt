@@ -1,6 +1,6 @@
 $ cxxman --new 17 --width 60 --color never
 exit 0
-C++17: 254 names across 27 headers (36 with cards)
+C++17: 257 names across 27 headers (43 with cards)
 
   <algorithm>        clamp  for_each_n  sample
   <any>              any  any_cast  bad_any_cast  make_any
@@ -140,7 +140,9 @@ C++17: 254 names across 27 headers (36 with cards)
                      hash<std::wstring_view>  operator!=
                      operator""sv  operator<  operator<<
                      operator<=  operator==  operator>
-                     operator>=  string_view  swap
+                     operator>=  string_view
+                     string_view::remove_prefix
+                     string_view::substr  sv  swap
                      wstring_view
   <tuple>            apply  make_from_tuple
   <type_traits>      bool_constant  conjunction  disjunction

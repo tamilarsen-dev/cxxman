@@ -6,7 +6,7 @@ since      = "C++14"
 badges     = ["constexpr C++20"]
 summary    = "\"text\"s makes a std::string literal, embedded '\\0' included."
 tags       = ["string literal", "s suffix", "std::string literal", "literal operator", "using namespace std::literals"]
-url        = "string/basic_string/operator\"\"s"
+url        = "string/basic_string/operator%22%22s"
 verified   = 2026-12-17
 see_also   = ["string", "string_view", "to_string"]
 
