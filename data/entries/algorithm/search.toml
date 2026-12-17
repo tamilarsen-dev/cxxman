@@ -1,0 +1,102 @@
+id         = "search"
+name       = "std::search"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Find the first place a whole sequence occurs inside a range."
+aliases    = ["ranges::search"]
+tags       = ["find sequence", "find subsequence", "substring", "pattern", "boyer moore", "find range in range", "strstr"]
+complexity = "at most n1 * n2 comparisons; a searcher may be faster"
+url        = "algorithm/search"
+verified   = 2026-12-17
+see_also   = ["find_end", "search_n", "find_first_of", "find"]
+
+[[signature]]
+text = "search(first1, last1, first2, last2, pred = ==) -> it1"
+note = "start of the first match, or last1"
+
+[[signature]]
+text  = "search(first, last, searcher) -> it"
+since = "C++17"
+note  = "e.g. std::boyer_moore_searcher"
+
+[[signature]]
+text  = "ranges::search(r1, r2, pred = {}, proj1 = {}, proj2 = {})"
+since = "C++20"
+note  = "-> subrange of the match, empty if none"
+
+[[example]]
+code    = "auto it = std::search(v.begin(), v.end(), w.begin(), w.end());"
+comment = "w inside v"
+
+[[example]]
+code    = "auto it = std::search(s.begin(), s.end(), bm);"
+comment = "Boyer-Moore"
+
+[[example]]
+code    = "auto [b, e] = std::ranges::search(v, w);"
+comment = "the matched part"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "an empty pattern matches at first1, not at last1"
+
+[[gotcha]]
+level = "perf"
+text  = "the plain form is O(n1 * n2): for long text use a searcher"
+
+[test]
+includes = ["algorithm", "functional", "string", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 2, 3}, w{2, 3};
+std::string s = "needle in a haystack", n = "hay";
+auto bm = std::boyer_moore_searcher(n.begin(), n.end());"""
+
+[page]
+description = """
+Looks for the first position in [first1, last1) where the elements of
+[first2, last2) appear in order, side by side. (1) compares with ==,
+(2) with pred. (3) hands the work to a searcher object that already
+holds the pattern (default, Boyer-Moore, Boyer-Moore-Horspool). The
+ranges form returns the match as a subrange; proj1, proj2 apply first."""
+returns     = ["start of the first match; first1 if the pattern is empty; else last1"]
+throws      = ["what == or pred throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first1, last1"
+text = "where to look; forward iterators"
+
+[[page.param]]
+name = "first2, last2"
+text = "the pattern to find"
+
+[[page.param]]
+name = "searcher"
+text = "built from the pattern; called as searcher(first, last)"
+
+[[page.history]]
+std  = "C++17"
+text = "searcher overload; execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "one two three two";
+    std::string w = "two";
+    auto it = std::search(s.begin(), s.end(), w.begin(), w.end());
+    auto last = std::find_end(s.begin(), s.end(), w.begin(), w.end());
+    std::cout << (it - s.begin()) << ' ' << (last - s.begin()) << '\\n';
+}"""
+output = """
+4 14
+"""

@@ -1,0 +1,86 @@
+id         = "find_end"
+name       = "std::find_end"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Find the last place a whole sequence occurs inside a range."
+aliases    = ["ranges::find_end"]
+tags       = ["last occurrence", "rfind", "search backward", "find last sequence", "reverse search"]
+complexity = "at most n2 * (n1 - n2 + 1) comparisons"
+url        = "algorithm/find_end"
+verified   = 2026-12-17
+see_also   = ["search", "find", "find_first_of"]
+
+[[signature]]
+text = "find_end(first1, last1, first2, last2, pred = ==) -> it1"
+note = "start of the last match, or last1"
+
+[[signature]]
+text  = "ranges::find_end(r1, r2, pred = {}, proj1 = {}, proj2 = {})"
+since = "C++20"
+note  = "-> subrange of the match, empty if none"
+
+[[example]]
+code    = "auto it = std::find_end(v.begin(), v.end(), w.begin(), w.end());"
+comment = "last w in v"
+
+[[example]]
+code    = "auto [b, e] = std::ranges::find_end(v, w);"
+comment = "the matched part"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "it finds a sequence: for the last single element use find on rbegin"
+
+[[gotcha]]
+level = "warn"
+text  = "an empty pattern returns last1, while search returns first1"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> v{1, 2, 3, 2, 3}, w{2, 3};"""
+
+[page]
+description = """
+The mirror of search: finds the last position in [first1, last1) where
+the elements of [first2, last2) appear in order, side by side. (1)
+compares with ==, (2) with pred. The ranges form returns the match as
+a subrange and applies proj1, proj2 first. string has its own rfind,
+which is simpler for text."""
+returns     = ["start of the last match; last1 if none or the pattern is empty"]
+throws      = ["what == or pred throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first1, last1"
+text = "where to look; forward iterators"
+
+[[page.param]]
+name = "first2, last2"
+text = "the pattern to find"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3, 1, 2, 3, 4};
+    std::vector<int> w{1, 2};
+    auto it = std::find_end(v.begin(), v.end(), w.begin(), w.end());
+    std::cout << "last 1,2 at " << (it - v.begin()) << '\\n';
+}"""
+output = """
+last 1,2 at 3
+"""

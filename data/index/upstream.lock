@@ -7,10 +7,14 @@ algorithm/clamp	rev:188388	2026-12-11	agent
 algorithm/copy	rev:188780	2026-12-10	agent
 algorithm/count	rev:188857	2026-12-10	agent
 algorithm/equal	rev:188763	2026-12-11	agent
+algorithm/equal_range	rev:187768	2026-12-17	agent
 algorithm/fill	rev:189015	2026-12-11	agent
 algorithm/find	rev:188769	2026-12-11	agent
+algorithm/find_end	rev:188750	2026-12-17	agent
+algorithm/find_first_of	rev:188752	2026-12-17	agent
 algorithm/for_each	rev:188732	2026-12-10	agent
 algorithm/generate	rev:189019	2026-12-11	agent
+algorithm/includes	rev:189177	2026-12-17	agent
 algorithm/inner_product	rev:189442	2026-12-11	agent
 algorithm/iota	rev:188424	2026-12-11	agent
 algorithm/is_sorted	rev:189162	2026-12-11	agent
@@ -30,6 +34,8 @@ algorithm/remove	rev:189039	2026-12-10	agent
 algorithm/replace	rev:189011	2026-12-11	agent
 algorithm/reverse	rev:189050	2026-12-10	agent
 algorithm/rotate	rev:189056	2026-12-11	agent
+algorithm/search	rev:188765	2026-12-17	agent
+algorithm/search_n	rev:188767	2026-12-17	agent
 algorithm/set_intersection	rev:189182	2026-12-11	agent
 algorithm/sort	rev:189154	2026-12-04	agent
 algorithm/stable_sort	rev:189156	2026-12-11	agent

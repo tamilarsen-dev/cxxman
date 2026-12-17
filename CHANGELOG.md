@@ -8,6 +8,8 @@ the section of the running version.
 
 ### New cards
 
+- `<algorithm>`: equal_range, find_end, find_first_of, includes, search,
+  search_n (each with its `ranges::` form)
 - `<array>`: to_array
 - `<forward_list>`: forward_list
 - `<map>`: multimap

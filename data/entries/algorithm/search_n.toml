@@ -1,0 +1,99 @@
+id         = "search_n"
+name       = "std::search_n"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Find the first run of n equal elements in a row."
+aliases    = ["ranges::search_n"]
+tags       = ["consecutive", "run of", "repeated value", "n in a row", "streak", "sequence of same"]
+complexity = "at most n comparisons"
+url        = "algorithm/search_n"
+verified   = 2026-12-17
+see_also   = ["search", "adjacent_find", "find", "count"]
+
+[[signature]]
+text = "search_n(first, last, count, value, pred = ==) -> it"
+note = "start of the first run, or last"
+
+[[signature]]
+text  = "ranges::search_n(r, count, value, pred = {}, proj = {})"
+since = "C++20"
+note  = "-> subrange of the run, empty if none"
+
+[[example]]
+code    = "auto it = std::search_n(v.begin(), v.end(), 3, 0);"
+comment = "three zeros in a row"
+
+[[example]]
+code    = "auto it = std::search_n(v.begin(), v.end(), 2, 5, std::less{});"
+comment = "two in a row below 5"
+
+[[example]]
+code    = "auto run = std::ranges::search_n(v, 3, 0);"
+comment = "subrange"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "count <= 0 returns last (an empty subrange), not a match at first"
+
+[[gotcha]]
+level = "warn"
+text  = "pred is called as pred(element, value): order matters for <"
+
+[test]
+includes = ["algorithm", "functional", "vector"]
+prelude  = """
+std::vector<int> v{1, 0, 0, 0, 7, 0};"""
+
+[page]
+description = """
+Looks in [first, last) for count elements next to each other that all
+equal value: (1) with ==, (2) with pred(element, value). The ranges
+form returns the run as a subrange and applies proj first. Use it to
+spot streaks: free seats in a row, repeated bytes, a value held for n
+samples."""
+returns     = ["start of the first run; last if count <= 0 or there is none"]
+throws      = ["what == or pred throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first, last"
+text = "the range; forward iterators"
+
+[[page.param]]
+name = "count"
+text = "how many in a row; an integer"
+
+[[page.param]]
+name = "value"
+text = "the value each element of the run must match"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[[page.history]]
+std  = "C++26"
+text = "T defaults to the element type: value may be {a, b}"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> seats{1, 0, 0, 1, 0, 0, 0, 1};  // 0 = free
+    auto it = std::search_n(seats.begin(), seats.end(), 3, 0);
+    auto none = std::search_n(seats.begin(), seats.end(), 4, 0);
+    std::cout << (it - seats.begin()) << ' '
+              << (none == seats.end()) << '\\n';
+}"""
+output = """
+4 1
+"""

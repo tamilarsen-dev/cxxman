@@ -1,0 +1,89 @@
+id         = "find_first_of"
+name       = "std::find_first_of"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Find the first element that equals any element of a second range."
+aliases    = ["ranges::find_first_of"]
+tags       = ["any of these", "one of", "set of values", "strpbrk", "find any", "delimiters"]
+complexity = "at most n1 * n2 comparisons"
+url        = "algorithm/find_first_of"
+verified   = 2026-12-17
+see_also   = ["find", "search", "any_of"]
+
+[[signature]]
+text = "find_first_of(first1, last1, first2, last2, pred = ==)"
+note = "-> first element found in [first2, last2)"
+
+[[signature]]
+text  = "ranges::find_first_of(r1, r2, pred = {})"
+since = "C++20"
+note  = "proj1 = {}, proj2 = {} may follow"
+
+[[example]]
+code    = "auto it = std::find_first_of(v.begin(), v.end(), w.begin(), we);"
+comment = "first of 3, 9"
+
+[[example]]
+code    = "auto it = std::ranges::find_first_of(s, std::string_view(\",;\"));"
+comment = "first separator"
+std     = "C++20"
+
+[[gotcha]]
+level = "warn"
+text  = "it finds one element, not the sequence: use search for that"
+
+[[gotcha]]
+level = "perf"
+text  = "O(n1 * n2): for many candidates test membership in a set or a table"
+
+[test]
+includes = ["algorithm", "string", "string_view", "vector"]
+prelude  = """
+std::vector<int> v{1, 9, 3}, w{3, 9};
+auto we = w.end();
+std::string s = "a,b;c";"""
+
+[page]
+description = """
+Walks [first1, last1) and returns the first element that matches any
+element of [first2, last2): (1) with ==, (2) with pred. Only the
+first range is walked once; the second is scanned for each element.
+The ranges form applies proj1, proj2 first. For strings,
+string::find_first_of is the shorter spelling."""
+returns     = ["the first matching element; last1 if none or the set is empty"]
+throws      = ["what == or pred throw; with a policy: bad_alloc, else terminate"]
+
+[[page.param]]
+name = "first1, last1"
+text = "the range to walk; input iterators are enough"
+
+[[page.param]]
+name = "first2, last2"
+text = "the candidates; forward iterators"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string line = "key=value;next";
+    std::string seps = ";=";
+    auto it = std::find_first_of(line.begin(), line.end(),
+                                 seps.begin(), seps.end());
+    std::cout << std::string(line.begin(), it) << " | " << *it << '\\n';
+}"""
+output = """
+key | =
+"""

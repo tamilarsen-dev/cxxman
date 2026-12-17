@@ -1,0 +1,93 @@
+id         = "includes"
+name       = "std::includes"
+kind       = "algorithm"
+header     = "algorithm"
+since      = "C++98"
+badges     = ["constexpr C++20", "parallel C++17"]
+summary    = "Check if one sorted range holds every element of another."
+aliases    = ["ranges::includes"]
+tags       = ["subset", "contains all", "is subset", "superset", "all present", "set inclusion"]
+complexity = "at most 2 * (n1 + n2) - 1 comparisons"
+url        = "algorithm/includes"
+verified   = 2026-12-17
+see_also   = ["set_intersection", "binary_search", "all_of", "set"]
+
+[[signature]]
+text = "includes(first1, last1, first2, last2, comp = less) -> bool"
+note = "both ranges sorted by comp"
+
+[[signature]]
+text  = "ranges::includes(r1, r2, comp = {}, proj1 = {}, proj2 = {})"
+since = "C++20"
+
+[[example]]
+code    = "bool in = std::includes(a.begin(), ae, b.begin(), be);"
+comment = "b subset of a"
+
+[[example]]
+code    = "bool in = std::ranges::includes(a, b);"
+comment = "ranges"
+std     = "C++20"
+
+[[gotcha]]
+level = "ub"
+text  = "both ranges must be sorted by the same comp: sort them first"
+
+[[gotcha]]
+level = "warn"
+text  = "duplicates count: {1, 1} is not included in {1, 2}"
+
+[test]
+includes = ["algorithm", "vector"]
+prelude  = """
+std::vector<int> a{1, 2, 3, 5}, b{2, 5};
+auto ae = a.end(), be = b.end();"""
+
+[page]
+description = """
+Tells whether the sorted [first2, last2) is a subsequence of the sorted
+[first1, last1): every element of the second appears in the first, as
+many times as it appears in the second. Both ranges are walked once,
+side by side. (1) compares with <, (2) with comp; the ranges form
+applies proj1, proj2 first."""
+returns     = ["true if the second range is included (also when it is empty)"]
+throws      = ["what comp or < throw; with a policy: bad_alloc, else terminate"]
+requires    = ["both ranges sorted by the same comp"]
+
+[[page.param]]
+name = "first1, last1"
+text = "the sorted range that may hold the other; input iterators"
+
+[[page.param]]
+name = "first2, last2"
+text = "the sorted range to look for"
+
+[[page.param]]
+name = "comp"
+text = "comp(a, b) -> bool: true if a goes before b"
+
+[[page.history]]
+std  = "C++17"
+text = "execution-policy overloads"
+
+[[page.history]]
+std  = "C++20"
+text = "constexpr; the ranges forms"
+
+[program]
+code   = """
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string have = "abcdefg";    // sorted
+    for (std::string need : {"bdf", "bbd", "aeh"})
+        std::cout << need << ':'
+                  << std::includes(have.begin(), have.end(),
+                                   need.begin(), need.end()) << ',';
+    std::cout << '\\n';
+}"""
+output = """
+bdf:1,bbd:0,aeh:0,
+"""
