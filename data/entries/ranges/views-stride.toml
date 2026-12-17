@@ -1,0 +1,59 @@
+id         = "views::stride"
+name       = "std::views::stride"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view of every n-th element, starting with the first."
+aliases    = ["ranges::stride_view"]
+tags       = ["every nth", "step", "skip every", "every other", "stride", "slice step"]
+url        = "ranges/stride_view"
+verified   = 2026-12-17
+see_also   = ["views::chunk", "views::filter", "views::iota"]
+
+[[signature]]
+text = "r | views::stride(n)"
+note = "r[0], r[n], r[2n], ..."
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base", "stride"]
+
+[[example]]
+code    = "for (int x : v | std::views::stride(2)) use(x);"
+comment = "every other"
+
+[[example]]
+code    = "auto odd = v | std::views::drop(1) | std::views::stride(2);"
+comment = "v[1], v[3], ..."
+
+[[gotcha]]
+level = "ub"
+text  = "n <= 0 is undefined: a step of 0 is not \"repeat\""
+
+[test]
+includes = ["ranges", "vector"]
+global   = "void use(int) {}"
+prelude  = """
+std::vector<int> v{0, 1, 2, 3, 4};"""
+skip     = [{ compiler = "apple_clang", reason = "libc++ has it from 23; AppleClang's libc++ lacks it as of 2026-12-17" }]
+
+[page]
+description = """
+Yields the elements at positions 0, n, 2n, ... of r: like a Python
+slice with a step. The last one is the last such position before
+the end, so there are size / n of them, rounded up. To start
+elsewhere, drop first."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+
+int main() {
+    for (int x : std::views::iota(0, 20) | std::views::stride(5))
+        std::cout << x << ',';
+    std::cout << '\\n';
+}"""
+output = """
+0,5,10,15,
+"""

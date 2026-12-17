@@ -1,0 +1,70 @@
+id         = "views::adjacent"
+name       = "std::views::adjacent"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view of windows of N neighbors as tuples; pairwise is adjacent<2>."
+aliases    = ["views::pairwise", "views::adjacent_transform", "views::pairwise_transform", "ranges::adjacent_view", "ranges::adjacent_transform_view"]
+tags       = ["pairwise", "neighbors", "consecutive pairs", "sliding pairs", "windows of n", "each pair"]
+url        = "ranges/adjacent_view"
+verified   = 2026-12-17
+see_also   = ["views::slide", "views::zip", "adjacent_difference"]
+
+[[signature]]
+text = "r | views::adjacent<N>"
+note = "tuples of N references; N fixed"
+
+[[signature]]
+text = "r | views::pairwise_transform(f)"
+note = "f(x[i], x[i+1]); adjacent_transform<N>"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "for (auto [a, b] : v | std::views::pairwise) use(a, b);"
+comment = "each neighbor pair"
+
+[[example]]
+code    = "auto gaps = v | std::views::pairwise_transform(std::minus{});"
+comment = "v[i] - v[i+1]"
+
+[[gotcha]]
+level = "warn"
+text  = "N is a compile-time constant: for a runtime size use views::slide"
+
+[[gotcha]]
+level = "warn"
+text  = "a range shorter than N gives no windows at all, not a short one"
+
+[test]
+includes = ["functional", "ranges", "vector"]
+global   = "void use(int, int) {}"
+prelude  = """
+std::vector<int> v{1, 4, 9};"""
+skip     = [{ compiler = "apple_clang", reason = "libc++ has it from 22; AppleClang's libc++ lacks it as of 2026-12-17" }]
+
+[page]
+description = """
+adjacent<N> yields, for each position i from 0 to size - N, a tuple
+of references to the elements i .. i + N - 1; pairwise is
+adjacent<2>. adjacent_transform<N> and pairwise_transform call f
+with those N elements instead and yield the results. The source must
+be a forward range; there are size - N + 1 windows, or none."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    std::vector<int> t{3, 5, 4, 8};
+    for (auto [a, b] : t | std::views::pairwise)
+        std::cout << (b > a ? '+' : '-');
+    std::cout << '\\n';
+}"""
+output = """
++-+
+"""

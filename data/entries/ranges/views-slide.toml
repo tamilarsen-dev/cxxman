@@ -1,0 +1,62 @@
+id         = "views::slide"
+name       = "std::views::slide"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view of every overlapping window of n elements: a sliding window."
+aliases    = ["ranges::slide_view"]
+tags       = ["sliding window", "moving window", "rolling", "moving average", "overlapping windows", "window of n"]
+url        = "ranges/slide_view"
+verified   = 2026-12-17
+see_also   = ["views::adjacent", "views::chunk", "views::stride"]
+
+[[signature]]
+text = "r | views::slide(n)"
+note = "size - n + 1 windows, each a view"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "for (auto w : v | std::views::slide(3)) use(w);"
+comment = "v[0..2], v[1..3], ..."
+
+[[gotcha]]
+level = "warn"
+text  = "fewer than n elements give no window at all, not one short window"
+
+[[gotcha]]
+level = "ub"
+text  = "n <= 0 is undefined"
+
+[test]
+includes = ["ranges", "vector"]
+global   = "template <class R> void use(R&&) {}"
+prelude  = """
+std::vector<int> v{1, 2, 3, 4};"""
+skip     = [{ compiler = "apple_clang", reason = "not in libc++ yet; AppleClang's libc++ lacks it as of 2026-12-17" }]
+
+[page]
+description = """
+Yields the windows r[0 .. n-1], r[1 .. n], and so on, one per start
+position: size - n + 1 windows, or none when r is shorter than n.
+Each window is a view into r. It is adjacent<N> with n chosen at run
+time, and needs a forward range."""
+
+[program]
+code   = """
+#include <iostream>
+#include <numeric>
+#include <ranges>
+#include <vector>
+
+int main() {
+    std::vector<int> temps{20, 22, 27, 25, 23};
+    for (auto w : temps | std::views::slide(3))
+        std::cout << std::accumulate(w.begin(), w.end(), 0) / 3 << ',';
+    std::cout << '\\n';
+}"""
+output = """
+23,24,25,
+"""

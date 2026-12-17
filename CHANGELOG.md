@@ -27,11 +27,20 @@ the section of the running version.
 - `<numeric>`: inclusive_scan (+ transform_inclusive_scan),
   exclusive_scan (+ transform_exclusive_scan), adjacent_difference,
   midpoint
+- `<ranges>`: views::zip (+ zip_transform), views::adjacent (+ pairwise,
+  adjacent_transform, pairwise_transform), views::enumerate,
+  views::chunk, views::slide, views::chunk_by, views::stride,
+  views::join_with
 - `<set>`: multiset
 - `<span>`: as_bytes (+ as_writable_bytes), dynamic_extent
 - `<unordered_map>`: unordered_multimap
 - `<unordered_set>`: unordered_multiset
 - `<vector>`: vector::clear, vector::pop_back, vector<bool>
+
+### Updated cards
+
+- `<ranges>`: the views:: cards also answer to their class names
+  (`ranges::take_view`, `ranges::split_view`, ...)
 
 ### App
 

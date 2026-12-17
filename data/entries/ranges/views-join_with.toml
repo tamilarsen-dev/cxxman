@@ -1,0 +1,67 @@
+id         = "views::join_with"
+name       = "std::views::join_with"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view that flattens ranges with a separator between them."
+aliases    = ["ranges::join_with_view"]
+tags       = ["join with separator", "join strings", "implode", "concatenate with delimiter", "str.join", "flatten"]
+url        = "ranges/join_with_view"
+verified   = 2026-12-17
+see_also   = ["views::join", "views::split", "ranges::to"]
+
+[[signature]]
+text = "r | views::join_with(sep)"
+note = "sep: one element or a range"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "base"]
+
+[[example]]
+code    = "for (char c : words | std::views::join_with(',')) out += c;"
+comment = "a,b,c"
+
+[[example]]
+code    = "for (char c : words | std::views::join_with(sep)) out += c;"
+comment = "a, b, c"
+
+[[gotcha]]
+level = "warn"
+text  = "it is lazy: append it to a string (or ranges::to) to keep the result"
+
+[[gotcha]]
+level = "warn"
+text  = "a string literal separator adds its '\\0': use a char or string_view"
+
+[test]
+includes = ["ranges", "string", "string_view", "vector"]
+prelude  = """
+std::vector<std::string> words{"a", "b", "c"};
+std::string_view sep = ", ";
+std::string out;"""
+skip     = [{ compiler = "apple_clang", reason = "libc++ has it from 21; AppleClang's libc++ lacks it as of 2026-12-17" }]
+
+[page]
+description = """
+Yields the elements of each inner range of r in turn, with the
+elements of sep between two inner ranges (not before the first or
+after the last). sep is one element or a range of them. Collected
+into a string, it joins words the way Python's str.join does."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> path{"usr", "local", "bin"};
+    std::string s;
+    for (char c : path | std::views::join_with('/')) s += c;
+    std::cout << '/' << s << '\\n';
+}"""
+output = """
+/usr/local/bin
+"""

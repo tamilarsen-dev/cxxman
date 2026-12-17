@@ -1,0 +1,62 @@
+id         = "views::enumerate"
+name       = "std::views::enumerate"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view of (index, element) pairs; a range-for with a counter."
+aliases    = ["ranges::enumerate_view"]
+tags       = ["enumerate", "index and value", "loop with index", "counter", "with index", "python enumerate"]
+url        = "ranges/enumerate_view"
+verified   = 2026-12-17
+see_also   = ["views::zip", "views::iota", "for_each"]
+
+[[signature]]
+text = "r | views::enumerate"
+note = "tuple {index, element&}; index from 0"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size", "base"]
+
+[[example]]
+code    = "for (auto [i, x] : v | std::views::enumerate) use(i, x);"
+comment = "i = 0, 1, ..."
+
+[[example]]
+code    = "for (auto [i, x] : std::views::enumerate(v)) x *= 2;"
+comment = "x is a reference"
+
+[[gotcha]]
+level = "warn"
+text  = "the index is signed (range_difference_t): compare with ssize, not size"
+
+[test]
+includes = ["ranges", "vector"]
+global   = "template <class I> void use(I, int) {}"
+prelude  = """
+std::vector<int> v{7, 8, 9};"""
+skip     = [{ compiler = "apple_clang", reason = "libc++ has it from 23; AppleClang's libc++ lacks it as of 2026-12-17" }]
+
+[page]
+description = """
+Yields, for each element of r, a tuple of its 0-based position and a
+reference to it, so a structured binding gives both and can change
+the element. The position has the range's difference type, which is
+signed. It replaces the hand-kept counter or the zip with iota."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> todo{"build", "test", "ship"};
+    for (auto [i, task] : todo | std::views::enumerate)
+        std::cout << i + 1 << '.' << task << ' ';
+    std::cout << "done\\n";
+}"""
+output = """
+1.build 2.test 3.ship done
+"""

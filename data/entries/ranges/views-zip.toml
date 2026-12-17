@@ -1,0 +1,72 @@
+id         = "views::zip"
+name       = "std::views::zip"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view of tuples of the i-th elements of several ranges; shortest wins."
+aliases    = ["views::zip_transform", "ranges::zip_view", "ranges::zip_transform_view"]
+tags       = ["zip", "iterate two vectors", "parallel iteration", "pairs from two lists", "lockstep", "zip_with"]
+url        = "ranges/zip_view"
+verified   = 2026-12-17
+see_also   = ["views::transform", "views::enumerate", "pair"]
+
+[[signature]]
+text = "views::zip(r1, r2, ...)"
+note = "tuples of references; size of the shortest"
+
+[[signature]]
+text = "views::zip_transform(f, r1, r2, ...)"
+note = "f(x1, x2, ...) at each position"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "size"]
+
+[[example]]
+code    = "for (auto [i, n] : std::views::zip(ids, names)) use(i, n);"
+comment = "walk both"
+
+[[example]]
+code    = "for (auto [a, b] : std::views::zip(x, y)) a = b;"
+comment = "copies y into x"
+
+[[gotcha]]
+level = "warn"
+text  = "it stops at the shortest range: extra elements are dropped silently"
+
+[[gotcha]]
+level = "warn"
+text  = "the tuple holds references: assigning to a binding writes the source"
+
+[test]
+includes = ["ranges", "string", "vector"]
+global   = "void use(int, const std::string&) {}"
+prelude  = """
+std::vector<int> ids{1, 2}, x{0, 0}, y{5, 6};
+std::vector<std::string> names{"ann", "bob"};"""
+
+[page]
+description = """
+zip yields, at each position i, a tuple of references to the i-th
+element of every range, so a structured binding names each one. It
+is as long as the shortest range. zip_transform calls f with those
+elements instead and yields the results, like transform over
+several ranges. Both are lazy."""
+
+[program]
+code   = """
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> names{"ann", "bob", "cy"};
+    std::vector<int> ages{31, 25};
+    for (auto [n, a] : std::views::zip(names, ages))
+        std::cout << n << '=' << a << ',';
+    std::cout << '\\n';
+}"""
+output = """
+ann=31,bob=25,
+"""

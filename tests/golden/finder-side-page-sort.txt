@@ -1,4 +1,4 @@
- cxxman ❯ sort                                                                          170 / 2,522
+ cxxman ❯ sort                                                                          170 / 2,498
  [All]  Names  Headers  Recipes  Compares                                           sort: relevance
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────╮
 │▌sort                  <algorithm> │ std::sort  <algorithm>                                       │

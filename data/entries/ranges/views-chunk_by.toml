@@ -1,0 +1,60 @@
+id         = "views::chunk_by"
+name       = "std::views::chunk_by"
+kind       = "class"
+header     = "ranges"
+since      = "C++23"
+summary    = "A view of runs, split between neighbors where pred(a, b) is false."
+aliases    = ["ranges::chunk_by_view"]
+tags       = ["group by", "groupby", "runs", "group consecutive", "split where", "itertools.groupby"]
+url        = "ranges/chunk_by_view"
+verified   = 2026-12-17
+see_also   = ["views::chunk", "views::split", "unique"]
+
+[[signature]]
+text = "r | views::chunk_by(pred)"
+note = "a new run starts where pred(prev, x) is false"
+
+[[member_group]]
+title   = "Members"
+members = ["begin", "end", "base", "pred"]
+
+[[example]]
+code    = "auto runs = v | std::views::chunk_by(std::equal_to{});"
+comment = "equal runs"
+
+[[example]]
+code    = "auto ups = v | std::views::chunk_by(std::less{});"
+comment = "rising runs"
+
+[[gotcha]]
+level = "warn"
+text  = "it groups neighbors only: sort first to group equal keys everywhere"
+
+[test]
+includes = ["functional", "ranges", "vector"]
+prelude  = """
+std::vector<int> v{1, 1, 2, 3, 3, 1};"""
+
+[page]
+description = """
+Walks r and starts a new run between two neighbors a, b whenever
+pred(a, b) is false; each run is a view into r. With equal_to it
+groups equal neighbors; with less it yields the rising runs. Unlike
+SQL GROUP BY it never reorders: equal keys apart stay apart."""
+
+[program]
+code   = """
+#include <functional>
+#include <iostream>
+#include <ranges>
+#include <string_view>
+
+int main() {
+    std::string_view s = "aaabccdd";
+    for (auto run : s | std::views::chunk_by(std::equal_to{}))
+        std::cout << run.front() << std::ranges::distance(run);
+    std::cout << '\\n';
+}"""
+output = """
+a3b1c2d2
+"""

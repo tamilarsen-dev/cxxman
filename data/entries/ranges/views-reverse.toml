@@ -4,6 +4,7 @@ kind       = "class"
 header     = "ranges"
 since      = "C++20"
 summary    = "A view of a range back to front. Nothing is moved or copied."
+aliases    = ["ranges::reverse_view"]
 tags       = ["backwards", "reversed", "rbegin", "iterate backwards", "last to first"]
 url        = "ranges/reverse_view"
 verified   = 2026-12-11
