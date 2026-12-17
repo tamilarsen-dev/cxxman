@@ -1,6 +1,6 @@
 $ cxxman --coverage --width 80 --color never
 exit 0
-298 of 2,702 names have cards (11.0%); 2,599 have declarations (96.1%)
+301 of 2,702 names have cards (11.1%); 2,599 have declarations (96.1%)
 
                            cards   decl
   <cmath>                3 / 263    263
@@ -95,7 +95,6 @@ exit 0
   <hive>                 2 /   5      5
   <scoped_allocator>     0 /   3      3
   <shared_mutex>         1 /   4      4
-  <span>                 1 /   4      4
   <stdckdint.h>          0 /   3      3
   <streambuf>            0 /   3      3
   <typeinfo>             0 /   3      3
@@ -115,5 +114,6 @@ exit 0
   <source_location>      0 /   1      1
   <cassert>              1 /   1      1
   <initializer_list>     1 /   1      1
+  <span>                 4 /   4      4
 
                                             cxxman --coverage --missing <header>

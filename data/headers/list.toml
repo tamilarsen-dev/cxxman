@@ -1,0 +1,10 @@
+header  = "list"
+summary = "Doubly linked list, and its erase helpers."
+
+[[group]]
+title = "Class"
+names = ["list"]
+
+[[group]]
+title = "Non-members"
+names = ["erase_if", "erase", "swap"]

@@ -1,0 +1,10 @@
+header  = "span"
+summary = "Non-owning views of contiguous elements, and their byte views."
+
+[[group]]
+title = "Class"
+names = ["span", "dynamic_extent"]
+
+[[group]]
+title = "Bytes"
+names = ["as_bytes", "as_writable_bytes"]

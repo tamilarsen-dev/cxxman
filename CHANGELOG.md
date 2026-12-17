@@ -12,14 +12,15 @@ the section of the running version.
 - `<forward_list>`: forward_list
 - `<map>`: multimap
 - `<set>`: multiset
+- `<span>`: as_bytes (+ as_writable_bytes), dynamic_extent
 - `<unordered_map>`: unordered_multimap
 - `<unordered_set>`: unordered_multiset
 - `<vector>`: vector::clear, vector::pop_back, vector<bool>
 
 ### App
 
-- `cxxman -H` lists the names of `<array>`, `<forward_list>`, `<map>`,
-  `<set>`, `<unordered_map>`, `<unordered_set>` and `<vector>` in groups.
+- `cxxman -H` lists the names of every container header (`<vector>`,
+  `<map>`, `<span>`, `<queue>`, …) in groups.
 
 ## 1.0.0 2026-12-11
 

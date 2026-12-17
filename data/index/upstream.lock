@@ -59,6 +59,8 @@ container/priority_queue	rev:188724	2026-12-11	agent
 container/queue	rev:188723	2026-12-11	agent
 container/set	rev:188715	2026-12-10	agent
 container/span	rev:182834	2026-12-10	agent
+container/span/as_bytes	rev:190388	2026-12-17	agent
+container/span/dynamic_extent	rev:190389	2026-12-17	agent
 container/stack	rev:188722	2026-12-11	agent
 container/unordered_map	rev:191363	2026-12-11	agent
 container/unordered_multimap	rev:188721	2026-12-17	agent

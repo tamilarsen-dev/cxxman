@@ -1,0 +1,73 @@
+id         = "dynamic_extent"
+name       = "std::dynamic_extent"
+kind       = "constant"
+header     = "span"
+since      = "C++20"
+summary    = "The extent that marks a span's size as known only at run time."
+tags       = ["dynamic size", "span extent", "runtime size", "extent", "size_t max"]
+url        = "container/span/dynamic_extent"
+verified   = 2026-12-17
+see_also   = ["span", "mdspan"]
+
+[[signature]]
+text = "std::dynamic_extent"
+note = "the largest std::size_t"
+
+[[example]]
+code    = "std::span<int> s = v;"
+comment = "size at run time"
+
+[[example]]
+code    = "std::span<int, 3> f = a;"
+comment = "size in the type"
+
+[[example]]
+code    = "static_assert(decltype(s)::extent == std::dynamic_extent);"
+comment = "which kind?"
+
+[[gotcha]]
+level = "ub"
+text  = "span<T, N>(ptr, n) with n != N is UB: use span<T> for any size"
+
+[[gotcha]]
+level = "warn"
+text  = "it is size_t's maximum, not a size: never pass it as a count"
+
+[test]
+chain    = true
+includes = ["array", "cstddef", "span", "vector"]
+prelude  = "std::vector<int> v{1, 2, 3};\nstd::array<int, 3> a{};"
+
+[page]
+description = """
+A std::size_t constant equal to the largest size_t value. As the
+second template argument of span it means the size is stored in the
+object at run time; that is the default, so span<T> is
+span<T, dynamic_extent>. Since C++23 std::extents uses it the same way
+for each dimension of an mdspan."""
+notes       = ["Declared in <span> and, since C++23, also in <mdspan>"]
+
+[[page.history]]
+std  = "C++23"
+text = "also in <mdspan>, for dimensions sized at run time"
+
+[program]
+code   = """
+#include <cstddef>
+#include <iostream>
+#include <span>
+#include <vector>
+
+int main() {
+    int arr[3] = {1, 2, 3};
+    std::vector<int> v{4, 5};
+    std::span<int, 3> fixed{arr};
+    std::span<int> any{v};
+    std::cout << (fixed.extent == 3) << ' ';
+    std::cout << (any.extent == std::dynamic_extent) << ' ';
+    std::cout << any.size();
+    std::cout << '\\n';
+}"""
+output = """
+1 1 2
+"""

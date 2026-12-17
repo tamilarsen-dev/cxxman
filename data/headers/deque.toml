@@ -1,0 +1,10 @@
+header  = "deque"
+summary = "Double-ended queue: fast insert and erase at both ends."
+
+[[group]]
+title = "Class"
+names = ["deque"]
+
+[[group]]
+title = "Non-members"
+names = ["erase_if", "erase", "swap"]

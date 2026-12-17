@@ -1,0 +1,84 @@
+id         = "as_bytes"
+name       = "std::as_bytes"
+kind       = "function"
+header     = "span"
+since      = "C++20"
+aliases    = ["as_writable_bytes"]
+summary    = "View a span's elements as raw bytes, read-only or writable."
+tags       = ["raw bytes", "byte view", "object representation", "serialize", "reinterpret", "memory dump"]
+complexity = "O(1)"
+url        = "container/span/as_bytes"
+verified   = 2026-12-17
+see_also   = ["span", "byte", "bit_cast"]
+
+[[signature]]
+text = "as_bytes(s) -> span<const std::byte>"
+
+[[signature]]
+text = "as_writable_bytes(s) -> span<std::byte>"
+note = "not for a span of const T"
+
+[[example]]
+code    = "auto b = std::as_bytes(std::span(v));"
+comment = "read-only bytes"
+
+[[example]]
+code    = "auto w = std::as_writable_bytes(std::span(v));\nw[0] = std::byte{0};"
+comment = "edit raw bytes"
+
+[[example]]
+code    = "out.write(reinterpret_cast<const char*>(b.data()), b.size());"
+comment = "dump them"
+
+[[gotcha]]
+level = "warn"
+text  = "byte order and padding are the platform's: not a portable format"
+
+[[gotcha]]
+level = "ub"
+text  = "writing bytes that form no valid T, then reading the T, is UB"
+
+[[gotcha]]
+level = "warn"
+text  = "as_writable_bytes rejects span<const T>: only as_bytes takes it"
+
+[test]
+chain    = true
+includes = ["cstddef", "span", "sstream", "vector"]
+prelude  = "std::vector<int> v{1, 2, 3};\nstd::ostringstream out;"
+
+[page]
+description = """
+Views the object representation of the elements of s as bytes, without
+copying: (1) as read-only std::byte, (2) as writable std::byte. The
+view starts at s.data(), has s.size_bytes() elements and is valid as
+long as the data s points to. A fixed extent N becomes sizeof(T) * N;
+a dynamic extent stays dynamic."""
+returns     = [
+  "(1) a span<const std::byte> of s.size_bytes() bytes at s.data()",
+  "(2) the same as a span<std::byte>",
+]
+throws      = ["none (noexcept)"]
+requires    = ["(1) T is not volatile; (2) T is neither const nor volatile"]
+
+[[page.param]]
+name = "s"
+text = "the span whose elements to view"
+
+[program]
+code   = """
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
+#include <span>
+
+int main() {
+    std::uint32_t x = 0;
+    std::span<std::uint32_t, 1> one(&x, 1);
+    auto bytes = std::as_writable_bytes(one);  // span<std::byte, 4>
+    for (auto& b : bytes) b = std::byte{0x01};
+    std::cout << bytes.size() << ' ' << std::hex << x << '\\n';
+}"""
+output = """
+4 1010101
+"""

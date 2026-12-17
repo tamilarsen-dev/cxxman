@@ -1,0 +1,10 @@
+header  = "queue"
+summary = "FIFO and priority-queue adapters over another container."
+
+[[group]]
+title = "Classes"
+names = ["queue", "priority_queue"]
+
+[[group]]
+title = "Non-members"
+names = ["swap", "uses_allocator<std::queue>", "uses_allocator<std::priority_queue>"]

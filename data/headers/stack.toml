@@ -1,0 +1,10 @@
+header  = "stack"
+summary = "LIFO adapter over another container."
+
+[[group]]
+title = "Class"
+names = ["stack"]
+
+[[group]]
+title = "Non-members"
+names = ["swap", "uses_allocator<std::stack>"]
