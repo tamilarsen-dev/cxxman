@@ -73,14 +73,25 @@ the change, update what it makes wrong:
   gaps, with a reason.
 - Write in your own words. Never copy cppreference sentences or store
   their prose anywhere in the repo.
-- If you cannot verify a fact (complexity, `since`, badge, exceptions,
-  `[support]`), omit it and write `unverified: <what>` in the commit
-  message.
+- Every claim comes from a sentence you can point at, on cppreference or
+  in the standard draft. What you remember is never a source. When
+  cppreference, a test and the standard disagree, the standard decides
+  (PLAN §6.7).
+- If you cannot verify a fact (a gotcha, complexity, `since`, badge,
+  exceptions, `[support]`), it does not go on the card. Contradicted:
+  fix or delete it. Only unproven: rescue it, else park it in
+  `data/evidence/parked.toml` (PLAN §6.7). For a fact without evidence
+  rows yet, write `unverified: <what>` in the commit message.
+- `verified` and `accept.py` only for cards whose claims were checked one
+  by one with evidence (PLAN §5.10). Never stamp a batch, and never set
+  `by = "owner"` unless the owner read that claim and said yes.
+- While gotchas are being proven, offer the owner sessions of ten `ub`
+  claims, each next to its source (PLAN §6.7 "The owner's part").
 - Respect the budgets. Cut content; never raise limits.
 - To re-verify a stale item from the "Upstream changes" issue: fetch the
-  upstream page → re-check every fact → fix the TOML → run the snippet
-  tests → `python tools/upstream/accept.py <id>` → commit "Re-verify <id>
-  against upstream".
+  upstream page → re-check every fact (PLAN §6.7) → fix the TOML → run the
+  snippet tests → `python tools/upstream/accept.py <id>` → commit
+  "Re-verify <id> against upstream".
 
 ## Legacy
 

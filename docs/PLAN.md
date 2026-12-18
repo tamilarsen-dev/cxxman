@@ -64,9 +64,10 @@ $ cxxman -c map unordered_map
 ### 1.2 Principles (in priority order)
 
 1. **Correct.** Every code snippet compiles in CI on GCC, Clang and
-   MSVC at the standard it claims. Facts are verified against
-   cppreference or the standard draft and re-checked when upstream
-   changes (§6). If unsure, leave it out.
+   MSVC at the standard it claims. Every claim has a source, and a test
+   on three standard libraries where one is possible; where cppreference,
+   a test and the standard disagree, the standard decides (§5.10, §6.7).
+   Claims are re-checked when upstream changes. No source, no claim.
 2. **Fast.** A card appears in under 10 ms. No data parsing at runtime.
    The only file read is the optional config.
 3. **Short.** A card fits one screen (about 24 lines at 80 columns); a
@@ -597,6 +598,7 @@ data/headers/algorithm.toml               header groups
 data/synopsis/<header>.toml               declarations per index name (§5.9)
 data/index/names.tsv                      every std name (§5.6)
 data/index/upstream.lock                  verification state (§6.3)
+data/evidence/algorithm/sort.toml         sources and proofs per claim (§5.10)
 ```
 
 ### 5.1 Entry (card) fields
@@ -616,7 +618,7 @@ data/index/upstream.lock                  verification state (§6.3)
 | `tags` | | string[] | ≤ 12 search phrases. |
 | `complexity` | | string | ≤ 60 chars. |
 | `see_also` | | string[] | ≤ 6, ids or index names. |
-| `verified` | | date | Date the facts were last checked against upstream (§6). Absent = unverified. |
+| `verified` | | date | Date the card's evidence was last accepted (§5.10, §6.7); set only by `accept.py`. Absent = unverified. |
 | `[support]` | | table | `gcc`, `clang`, `msvc`, `apple_clang`: min version strings; `ftm`: feature-test macro (`__cpp_lib_format`); `ftm_value`: e.g. `201907L`. Only from cppreference compiler-support data. |
 | `[[signature]]` | ✓ | table[] | 1–5: `text` ≤ 60, `note` ≤ 50, `since`. |
 | `[[member_group]]` | classes | table[] | ≤ 6: `title`, `members` (names), `since`. |
@@ -681,7 +683,8 @@ int main() {
   `no compiler support as of <date>`. CI prints every skip in its
   summary so skips get revisited.
 - Snippets must not rely on undefined behavior. They are compiled, not
-  run; whole programs that run are `[program]` (§5.8).
+  run; what runs is `[program]` (§5.8) and the proofs of a card's
+  claims (§5.10).
 
 The CMake pipeline (`cmake/check_snippets.cmake`, M1) replaced the Python
 prototype that first validated the seeds.
@@ -708,7 +711,7 @@ alias collisions, missing `parent`, unresolved `see_also`/`uses`/group
 names/compare subjects, a header not in the index, tabs or trailing
 whitespace in code, a summary without a final `.`, `skip` without a
 reason, `verified` in the future, `[support]` values that don't look like
-versions.
+versions, and the evidence rules of §5.10.
 
 Warnings (printed, not fatal): a card without gotchas, a class without
 `member_group`, empty `tags`, missing `verified`.
@@ -781,6 +784,84 @@ attrs = ["constexpr C++20"]
 - Coverage: `--coverage` gains a "decl" column (names with declarations
   / total) per header.
 
+### 5.10 Evidence
+
+`data/evidence/<dir>/<file>.toml` mirrors `data/entries/<dir>/<file>.toml`
+and says, for every claim on that card, where it comes from and how it
+was tested. It never ships: `cxxman-gen` lints it and builds the proofs,
+and emits nothing from it into `data.cpp`. How a claim is verified, and
+which source wins, is §6.7.
+
+```toml
+id = "search_n"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "count <= 0 matches at once: it returns first, not last"
+source   = ["std:alg.search/7"]
+quote    = ["sha256:<64 hex digits>"]
+conflict = "cppreference (algorithm/search_n#Return_value) says last"
+proof    = """
+PROVE(std::search_n(v.begin(), v.end(), 0, 9) == v.begin());"""
+checked  = 2026-12-18
+by       = "agent"
+```
+
+| Field | Req | Rule |
+|---|---|---|
+| `field` | ✓ | The card field: `summary`, `complexity`, `signature[0].note`, `gotcha[1]`, `page.description`, `page.returns[0]`, `page.param[2]`, `page.history[0]`, … |
+| `text` | ✓ | The claim, copied from the card. A field that states several facts has several rows; together they cover the whole field (only spaces and punctuation may be left over). |
+| `source` | ✓ unless `observed` | 1–3 of `std:<label>/<paragraph>` (the standard draft), `cppref:<url>#<Section>` or `doc:<url>` (the official manual of libstdc++, libc++ or the MSVC STL; only for a claim that names that library). The first one carries the claim. |
+| `quote` | ✓ with `source` | One per source: SHA-256 of the source sentence (1–3 in a row), whitespace collapsed. **The hash, never the sentence**: no upstream prose is stored. |
+| `conflict` | | When a source or a test disagrees with the claim: who, and what it says. |
+| `proof` | see below | Statements that show the claim. `PROVE(cond)` fails the run; it is not `assert` (which opens a dialog under MSVC and vanishes under `NDEBUG`). The card's `[test]` `includes`, `global` and `prelude` apply. |
+| `rejects` | | One statement that must **not** compile after `proof`. `proof` alone must compile, so a typo cannot pass as a rejection. |
+| `no_proof` | | Why the claim cannot be tested: `ub`, `complexity`, `invalidates`, `threads`, `noexcept`, `unspecified`, `external`. |
+| `skip` | | As in `[test]` (§5.5). |
+| `observed` | | `true`: no source settles it. Needs a `proof`, and the card must say it is what implementations do ("in practice", or the library's name). |
+| `checked`, `by` | ✓ | The date, and `agent` or `owner`. `owner` only after the owner read the claim next to its source and said it follows; an agent never sets it on its own. |
+
+Linter errors:
+- a card with `verified` that has a claim field without evidence, or an
+  evidence row whose `text` is no longer on the card (editing a claim
+  voids its evidence: that is the point);
+- a `gotcha`, `page.returns` or `page.throws` row with neither `proof`
+  nor `no_proof`;
+- a `ub` gotcha with a `proof` (running undefined behavior shows
+  nothing), or any claim with `no_proof` and `observed` together;
+- an unknown field, a malformed source or hash, a future date.
+
+**Parked claims.** A claim that may be true but has no source yet leaves
+the card and waits in `data/evidence/parked.toml` (§6.7). Readers never
+see it.
+
+```toml
+[[parked]]
+id      = "views::filter"
+field   = "gotcha"
+level   = "warn"
+text    = "…"
+tried   = ["cppref:ranges/filter_view", "std:range.filter"]
+missing = "a sentence that says it for C++20 too"
+date    = 2026-12-20
+misses  = 0
+```
+
+All fields are required (`level` only for gotchas). Linter errors: a
+parked `text` that is still on the card, an empty `tried` or `missing`,
+and `misses` of 2 or more (it should have been deleted).
+
+`cxxman-gen --check` prints one line of progress: cards with full
+evidence, gotchas with evidence, `ub` claims the owner has read, and
+parked claims.
+
+No evidence is needed for `id`, `name`, `kind`, `url`, `aliases`,
+`tags`, `see_also`, the choice of examples and compare verdicts: they
+are curation, not facts. `header`, `since` and `badges` are checked by
+`check_facts.py` (§6.2) instead. Recipe gotchas and compare rows follow
+the same rules, in `data/evidence/recipes/` and
+`data/evidence/compare/`.
+
 ---
 
 ## 6. Following C++ and cppreference
@@ -811,6 +892,11 @@ Shared rules:
   normalized main-content text (strip navigation, whitespace and
   revision footers).
 
+- The standard draft (eel.is/c++draft) and the library manuals are read
+  by `evidence.py` under the same rules: cached, rate-limited, hashes
+  only. It is a moving draft, so
+  a paragraph can move; the `quote` hash shows it.
+
 ### 6.2 Scripts
 
 | Script | Does | Output |
@@ -818,7 +904,11 @@ Shared rules:
 | `sync_index.py` | Reads the header pages / symbol index and diffs names, headers, kinds and `since` against `names.tsv` | Rewrites `names.tsv` in place (`git diff` is the review) and prints added/removed/changed names |
 | `check_drift.py` | For every card/compare URL, compares the upstream revision/hash with `upstream.lock` | A list of **stale** items: the upstream page changed after `verified` |
 | `sync_support.py` | Reads the compiler-support pages and the library feature-test macro table | Proposes `[support]` values per card; with `--apply`, writes only missing values; changed values are reported, never auto-applied |
-| `accept.py <id...>` | After a human/agent re-verifies a card | Updates `upstream.lock` with the current revision and bumps the card's `verified` date |
+| `check_facts.py` | Compares each card's header, `since`, `constexpr`, `parallel`, `deprecated` and `removed` badges with the marks in the page's declaration box | A list of differences; exits non-zero when there are any |
+| `evidence.py show <id>` / `check [<id>...]` | `show` prints each claim next to its source sentence, for the judge and the owner, and the hash to store; `check` finds every `quote` again in the cached source page | Claims whose sentence is gone or changed (stale), and claims without evidence |
+| `evidence.py review [--count 10]` | Picks `ub` claims the owner has not read, at random, and prints each next to its source sentences | The owner's reading list for one session (§6.7) |
+| `evidence.py parked` | Lists `parked.toml` with what was tried and what is missing; `report.py` lists those whose page changed | Parked claims to look at again |
+| `accept.py <id...>` | After a card's claims went through §6.7 | Refuses a card with missing or stale evidence; otherwise updates `upstream.lock` with the current revision and sets the card's `verified` date |
 | `report.py` | Runs all of the above read-only | A markdown report (stdout) |
 | `sync_synopsis.py` | Reads each name's declaration box | Rewrites `data/synopsis/<header>.toml` in our format (`git diff` is the review); prints added, changed and removed overloads. `report.py` includes its read-only diff |
 
@@ -839,8 +929,10 @@ commits or pushes; a human or agent acts on the issue.
 
 Agent procedure for a stale card (also in CLAUDE.md):
 1. Fetch the upstream page.
-2. Re-check every fact on the card.
-3. Fix the TOML in our own words.
+2. `evidence.py check <id>`: re-verify the claims it lists (§6.7), and look
+   for new facts on the page that make another claim wrong, or that
+   support a parked one.
+3. Fix the TOML in our own words, and its evidence.
 4. Run the snippet tests.
 5. Run `accept.py <id>`.
 6. Commit with "Re-verify <id> against upstream".
@@ -867,6 +959,105 @@ cards*, *Updated cards*, *New recipes/compares*, *App*. The generator
 embeds the current version's section, and `--changelog` prints it. After
 a successful `update`, cxxman prints the new version's section headline
 counts (`v1.3.0: 24 new cards, 9 updated`).
+
+### 6.7 How a claim is verified
+
+The goal is that nothing on a card misleads. "It is on cppreference" and
+"it passed on my compiler" are both too weak alone: cppreference has
+mistakes, and a test shows what one library does, not what is promised.
+
+**Order.** For every claim:
+1. Find the sentence that says it: cppreference first (the page is
+   cached), the standard draft when the page is silent, vague or
+   contradicted. What an agent remembers is never a source.
+2. Write a `proof` unless the claim cannot be tested, and run it on the
+   three standard libraries.
+3. Give the claim and the cited sentences, nothing else, to a judge: a
+   fresh agent that did not write them and sees neither the card nor the
+   reasoning. It answers `supported`, `contradicted` or `not stated`.
+   `contradicted` means the claim is wrong: fix or delete it. `not
+   stated` means it is unproven, not wrong: rescue it (below).
+4. Record the evidence (§5.10), then `accept.py`.
+
+**Rescuing a claim no source states.** Gotchas are the most valuable
+lines on a card, so a claim is not thrown away because the first page
+did not say it. Try in this order and stop at the first that works; the
+result goes through steps 2–4 like any other claim:
+1. *Look wider*: other sections of the page, related pages, the standard,
+   then the official manuals of the three libraries.
+2. *Combine two sentences*, when the claim follows from both at a glance.
+   Cite both.
+3. *Narrow the wording* to what the source supports. `views::transform`:
+   "you cannot assign through the view" was false; "if f returns by value
+   you cannot assign through the view" is true.
+4. *Mark it `observed`*, when the proof gives the same result on all
+   three libraries. Never for undefined behavior.
+5. *Park it* (§5.10): off the card, into `parked.toml`, with what was
+   tried and what is missing.
+
+**Parked claims wait for evidence, not for a vote.** Look at one again
+when
+- the weekly report says its page changed;
+- a line in `docs/LOOKUPS.md` asks about it: then it comes first;
+- a release is being prepared: the owner reads the list and picks what
+  deserves another search; every claim still without evidence gets
+  `misses + 1`, and at 2 it is deleted (git keeps it).
+
+Nobody, the owner included, puts a claim on a card because they are sure
+of it. Many parked claims that turn out to be true mean the method is too
+strict: say so to the owner.
+
+**When they disagree**, the standard decides:
+
+| Situation | The card says |
+|---|---|
+| cppreference, the standard and every test agree | the claim |
+| a test disagrees with cppreference, the standard backs the test | what the test shows; `conflict` names cppreference |
+| a test disagrees with cppreference, the standard backs cppreference | what cppreference says; it is a library bug or extension |
+| the libraries disagree with each other | "implementation-defined" or "unspecified"; never one library's answer |
+| the standard does not settle it | a narrower claim it does settle, or `observed`; else the claim is parked |
+| undefined behavior, complexity, invalidation, thread safety, `noexcept` | what the source says; a passing test counts for nothing (a library may add `noexcept`, reject UB at compile time, or seem to work) |
+
+Two cases from our own cards show why neither source wins by default:
+- `search_n` with `count` 0: cppreference says `last`; the standard's
+  wording and GCC give `first`. The test was right.
+- `sample` from a single-pass source to an output that is not
+  random-access: GCC rejects it at compile time, but the standard lists
+  it under *Preconditions* and cppreference calls it undefined. The test
+  misled.
+
+**Three libraries, not three compilers.** `std::` behavior comes from the
+library: libstdc++, libc++ and the MSVC STL. GCC and Clang on Linux both
+use libstdc++ by default, so together they are one vote. A claim whose
+proof ran on fewer than two libraries is treated as untested and rests
+on its source.
+
+**Measuring the judge.** Every batch carries planted false claims, about
+one in ten, changed in one fact and marked only in the batch's key. If
+the judge passes one, the whole batch is judged again.
+
+**What this does not give.** A right quote can still be read wrongly, by
+the writer and the judge alike. Evidence makes each claim traceable and
+refutable; it does not make it certain.
+
+**The owner's part** is to decide and to sample, not to verify every
+claim:
+
+| When | What |
+|---|---|
+| after the pilot (§12.1 M10.6) | reads the numbers and says go on or change the method |
+| while gotchas are being proven | one session at a time, ten `ub` claims from `evidence.py review` |
+| before a release | reads the parked list and picks what to search again |
+| any day | logs lookups in `docs/LOOKUPS.md` |
+
+For each of the ten claims the one question is: does it follow from the
+sentence next to it? Yes → `by = "owner"`. No, or not clear → the agent
+fixes or explains it; a doubt counts as a finding, since a reader would
+stumble there too. `ub` claims come first because they hurt most when
+wrong and no test can check them, and because the writer and the judge
+are both AI and can be wrong in the same way. The agent offers a session
+and shows the ten in the chat, in the owner's language; it never marks a
+claim read on his behalf.
 
 ---
 
@@ -897,7 +1088,7 @@ counts (`v1.3.0: 24 new cards, 9 updated`).
 CMakeLists.txt  CMakePresets.json  CLAUDE.md  README.md  CHANGELOG.md
 LICENSE                         MIT (code)
 data/LICENSE                    CC BY 4.0 (content)
-data/entries/ recipes/ compare/ headers/ index/ synopsis/
+data/entries/ recipes/ compare/ headers/ index/ synopsis/ evidence/
 gen/                            cxxman-gen: TOML -> data.cpp, lint, snippet TUs
   main.cpp schema.hpp parse.cpp lint.cpp emit.cpp
 src/
@@ -1134,6 +1325,10 @@ one artifact to verify. Separate data packs were rejected for v1.
   interface in `term/`) with scripted keys, and snapshot the frame
   buffer.
 - **Snippets:** all three compilers (§5.5).
+- **Proofs (M10.6):** every claim's `proof` is built and run, and every
+  `rejects` must fail to compile, on libstdc++, libc++ and the MSVC STL
+  (§5.10). CI cannot reach cppreference, so `evidence.py check` runs
+  locally.
 - **Smoke (CI, real binary):** `--version`, a card, `| head -1`, a miss
   (exit 1), `--json` parses (CI checks it with `python -m json.tool`), and
   `update --check` against the real GitHub (allowed to fail softly on
@@ -1149,8 +1344,9 @@ one artifact to verify. Separate data packs were rejected for v1.
 
 ### 11.1 CI (`ci.yml`, every push/PR)
 
-The matrix: ubuntu-24.04 (GCC 13, Clang 18), windows-2022 (MSVC x64,
-plus an x86 build-only job), macos-14 (AppleClang). Steps: configure,
+The matrix: ubuntu-24.04 (GCC 13, Clang 18 with libstdc++, and from M10.6
+Clang 18 with libc++), windows-2022 (MSVC x64, plus an x86 build-only
+job), macos-15 (AppleClang). Steps: configure,
 build (the lint runs as part of it), build the snippets, ctest, smoke.
 
 ### 11.2 Release (`release.yml`, tag `v*`)
@@ -1356,8 +1552,87 @@ the v0.3.1 upgrade test, and the `v1.0.0` tag.
 "Latest", and the v0.3.1 upgrade test passes against it. The lookup
 score moved to M11 (§14).
 
+**M10.6 — Evidence (before the rest of M11).** Every claim on a card gets
+a source and, where it can be tested, a proof (§5.10, §6.7). M11 is
+paused until this is done: each card added now only adds claims nobody
+can check.
+
+Why: all 247 cards say `verified`, but `accept.py` only stamps the date
+and the revision. The last audit checked complexity, `since`, badges and
+history from knowledge, not page by page. Most of what the audits of
+2026-12-11 and 2026-12-17 corrected was in gotchas and descriptions;
+`since` already agrees with cppreference on the 145 function, algorithm
+and member cards compared so far.
+
+1. *Repairs.* These do not depend on the method.
+   - `sync_synopsis.py` shows the newest form of an overload with the
+     `since` of its first form and drops the marks of the older row: 75
+     declarations (43 names, e.g. `search_n`, `find`, `lower_bound`) read
+     as `constexpr` since C++98. Keep the older row's marks; when
+     `constexpr` first appears in a later row, the mark is that row's
+     standard. Regenerate and read the `git diff`.
+   - Add `check_facts.py` (§6.2) and fix what it finds. Known: `unique`
+     lacks `parallel C++17`; `formatted_size` and `make_format_args` lack
+     `constexpr C++26`. Class, trait and constant cards have not been
+     compared yet.
+   - `sample`: the single-pass gotcha is `ub`, not `warn` (§6.7).
+   - Remove `verified` from all 247 cards. Keep the `upstream.lock` rows:
+     `check_drift.py` needs the revision as its baseline. Do not run
+     `accept.py` again before step 3.
+2. *Pilot, by hand, no tooling.* Ten cards that had a known false claim,
+   taken from before the fix into a scratch directory outside the repo:
+   `search_n`, `string::erase`, `views::istream`, `ranges::range` at
+   `3f01319`; `views::keys`, `views::transform`, `deque`,
+   `string::starts_with`, `equal`, `cout` at `a6bf2b2`. One agent runs
+   §6.7 steps 1–2 on every gotcha, returns, throws, invalidates,
+   complexity and notes line; another is the judge. Neither may read the
+   git history, CHANGELOG.md, this milestone or `context/`: the answers
+   are there. Then run the same steps on the same cards as they are now,
+   to see how many right claims get rejected.
+   Rescue (§6.7) is part of the method: a right claim counts as rejected
+   only if it ends up deleted or parked.
+   Report: false claims caught (of 10), right claims deleted and parked,
+   time per card, and every case where the key itself looks wrong.
+   **Stop here and show the owner.** Go on only with the owner's yes;
+   the bar is at least 9 of 10 caught and at most 1 in 10 right claims
+   rejected. Below it, change the method and repeat.
+3. *Gate.* One commit each:
+   - `cxxman-gen` parses and lints `data/evidence/` (§5.10), with
+     fixtures for every error;
+   - proofs are built and run in the snippet pipeline: one executable per
+     card and standard, one function per proof, so CI stays inside its
+     time limit; `rejects` as must-fail compiles;
+   - a CI job `linux-clang-libcxx` (Clang with `-stdlib=libc++`, the flag
+     passed to the snippet build too), and a `skip` key `libcxx` for
+     Clang with libc++ outside Apple;
+   - `data/evidence/parked.toml` with its linter rules (§5.10);
+   - `evidence.py` (§6.2; probe eel.is first, as §6.1 did for
+     cppreference, and record how it is read in §14), its report section,
+     and `accept.py` refusing a card whose evidence is missing or stale.
+4. *Gotchas.* All 568 on cards (127 `ub`, 363 `warn`, 78 `perf`) and the
+   30 in recipes, header by header, one commit per header. Delete what is
+   contradicted, rescue or park what is only unproven (§6.7). After every
+   two or three headers, offer the owner a session of ten `ub` claims.
+5. *Release 1.1.0*, once every gotcha has evidence or is parked, the
+   owner has read at least 30 `ub` claims (three sessions) and the parked
+   list, and CI is green. It ships the cards added since 1.0.0: their
+   riskiest lines are proven, and readers do not wait for step 6. The
+   owner tags and pushes.
+6. *Everything else*, in this order: returns, throws, requires,
+   invalidates, complexity, history, notes, params, signature notes,
+   description, summary, compare rows. A card gets `verified` back
+   through `accept.py` once its evidence is complete; when all have it,
+   a missing `verified` turns from a linter warning into an error.
+
+*Done when:* every card has complete evidence and a `verified` date set
+by the new `accept.py`; changing one word of a claim fails the lint;
+`evidence.py check` passes on the cache; the proofs pass in CI on
+libstdc++, libc++ and the MSVC STL; `check_facts.py` reports nothing; and
+1.1.0 is released as in step 5.
+
 **M11 — Tier B: every header (≈ 600 cards, plus recipes/compares as
-gaps show up).** Work header by header in the §12.2 order, one header
+gaps show up).** Paused at 247 cards for M10.6. A new card lands with its
+evidence complete. Work header by header in the §12.2 order, one header
 per commit, with minor releases as batches land. Cards that touch a
 future M10.5 page (`<format>`, `printf`, `<iterator>`) keep that
 material short instead of putting a specifier or invalidation table in
@@ -1433,6 +1708,8 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
   the log jumps ahead of the §12.2 header order (Tier B/C names
   included). A section that is often asked for but not required by
   §5.8 is a reason to propose making it required (a §14 row).
+- **Parked claims** (§6.7): a log line that a parked claim would answer
+  moves that claim to the front of the search for evidence.
 - **Agents:** read `docs/LOOKUPS.md` before planning content work; never
   add, edit or delete the owner's lines; only append results. When asked
   "what next?" during content milestones, rank by log misses first.
@@ -1588,3 +1865,11 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-11 | M9 and M10 are marked done without the owner's 1-in-5 spot-check and without the v0.3.1 upgrade test | The owner's call: 150 cards pass CI on all five jobs with their programs, and v1.0.0 is released as Latest with assets matching §11.3 |
 | 2026-12-17 | M10.5 moves after M11 (the name stays); it moves ahead again if the lookup log shows topic or language misses. Its design is settled for later: topic/language are `Entry` kinds with a two-column `[[row]]` table, not a separate content type and not prose only | The owner's call: M11 (cards for every header) is the core of cxxman, and the log has no lines yet to show topics are needed; the M10.5 change only adds kinds and a field, so no M11 card has to be rewritten |
 | 2026-12-17 | `[test].skip` accepts `apple_clang`, which skips only AppleClang; `clang` still skips every Clang | C++23 views and algorithms (zip family, chunk, slide, stride, enumerate, fold) are in libstdc++ 13 but missing from the libc++ that AppleClang ships; a `clang` skip would also drop the Linux clang job that can compile them |
+| 2026-12-17 | New milestone M10.6 (evidence per claim) before the rest of M11, which pauses at 247 cards | The owner wants facts only, nothing misleading. `verified` was a date stamped by the agent that wrote the card; two audits still found false gotchas on such cards, so more cards means more unchecked claims |
+| 2026-12-17 | The standard decides between cppreference and a test; neither wins by default | Both fail on our own cards: cppreference is wrong on `search_n` with `count` 0, and GCC's compile error hid that `sample` from a stream is undefined behavior (§6.7) |
+| 2026-12-17 | Evidence lives in `data/evidence/`, next to the cards but not in them, and never ships; the claim is stored as text, the source sentence only as a hash | Cards stay readable and the binary small. The claim is ours; the sentence is CC BY-SA, which `data/` (CC BY 4.0) cannot hold. A hash still shows when the sentence changes |
+| 2026-12-17 | Proofs target three standard libraries; CI gains a Clang job with libc++ | The Linux Clang job uses libstdc++, the same library as GCC, so it adds no second opinion on `std::` behavior |
+| 2026-12-17 | A pilot on ten cards with known false claims comes before any tooling, and its result goes to the owner | The method is unproven; ten cards show whether it catches what the audits caught, before 247 cards depend on it |
+| 2026-12-17 | An unproven claim is rescued or parked, not deleted; only a contradicted one is deleted. Parked claims are reviewed at each release and deleted after the second one without evidence | "Not stated" is not "false": deleting both alike would strip useful gotchas and leave cards correct but bland. Without triggers and an end, a waiting list is a graveyard |
+| 2026-12-17 | The owner reads ten random `ub` claims per session (30 before 1.1.0) instead of the 1-in-5 card spot-check | The M9 spot-check asked for 30 whole cards and got none; ten claims next to their source take minutes. It is the only check that is not AI |
+| 2026-12-17 | 1.1.0 is released after the gotchas are proven (M10.6 step 5), not after the whole milestone | Gotchas are where most false claims were found; the 97 new cards would otherwise wait for evidence on every remaining field |

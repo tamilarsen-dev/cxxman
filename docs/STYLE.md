@@ -81,13 +81,20 @@ wrong.
   exists: "...: use stable_sort to keep it".
 - Never write generic advice ("be careful with iterators", "check for
   errors"). If you cannot name the specific trap, leave it out.
-- No gotcha is better than an invented one.
+- No gotcha is better than an invented one. One without a source leaves
+  the card, however true it sounds: rescue it or park it (§13).
+- Pick the level from the source, not from a test: a broken precondition
+  is `ub` even if your compiler happens to reject or survive it.
 
 ## 6. Accuracy and sources
 
-- Check every fact against cppreference or the standard draft
-  (https://eel.is/c++draft/): header, `since`, badges, complexity,
-  return types, exceptions, and invalidation rules.
+- Every fact comes from a sentence you can point at, on cppreference or
+  in the standard draft (https://eel.is/c++draft/): header, `since`,
+  badges, complexity, return types, exceptions, invalidation rules, and
+  every gotcha.
+- When cppreference, a test and the standard disagree, the standard
+  decides. When libraries disagree with each other, say so; never state
+  one library's behavior as the rule (PLAN §6.7).
 - **Write in your own words.** Never paste or lightly edit cppreference
   sentences. Their text is CC BY-SA and incompatible with this project's
   data license. Facts aren't copyrightable; phrasing is.
@@ -97,9 +104,9 @@ wrong.
 - If you are not sure about a fact, leave it out and write
   `unverified: <what>` in the commit message so the owner can check it.
   A smaller card that is correct beats a fuller one that might not be.
-- Agents: no prior knowledge counts as verified for numbers
-  (complexity, limits), version badges, or exception guarantees. If you
-  cannot check them, omit them.
+- Agents: prior knowledge never counts as a source, for anything. If
+  you cannot point at the sentence, the claim does not go on the card
+  (§13). "Obviously true" is not an exception.
 
 ### Review checklist (owner, per card)
 
@@ -108,7 +115,8 @@ wrong.
 3. Do the signatures cover what 90% of callers use, with nothing
    misleading?
 4. Are the examples idiomatic, with the most common use first?
-5. Is every gotcha real and specific, with a fix where one exists?
+5. Is every gotcha real and specific, with a fix where one exists? Does
+   its source say so (`evidence.py show <id>`, from M10.6)?
 6. Is there no sentence copied from cppreference?
 7. Do the tags match what a dev would actually type to find it?
 
@@ -167,9 +175,10 @@ wrong.
   support and feature-test pages via `tools/upstream/sync_support.py`, or
   from checking them by hand on those pages. Never guess them. A partial
   `[support]` table is fine; a wrong one isn't.
-- `verified` is the date you actually checked every fact on the item
-  against upstream. Set it only via `tools/upstream/accept.py`, which
-  also records the upstream revision. Do not hand-edit the date.
+- `verified` means every claim on the card has evidence (§13) that
+  passed. Set it only via `tools/upstream/accept.py`, which also records
+  the upstream revision. Never set it, or run `accept.py`, for a card
+  whose claims you did not check one by one. Do not hand-edit the date.
 
 ## 12. Pages
 
@@ -252,3 +261,37 @@ line, one space after commas, upstream order so `(1)`, `(2)` match
 4. Does the program show the effect, and is its output right?
 5. Is the page at least as useful as `man 3 malloc` is for C?
 6. Is there no sentence copied from cppreference?
+
+## 13. Evidence
+
+Each claim on a card has a row in `data/evidence/` (format: PLAN §5.10;
+procedure and who wins a disagreement: PLAN §6.7). This starts with
+M10.6. To write rows that hold up:
+
+- **Split until each row is one fact.** "Throws out_of_range on a miss:
+  check npos first" is one; "stable, O(n log n), allocates" is three.
+- **Cite the sentence that says it**, not the page that is about it. If
+  you need to combine two sentences, cite both. If you need a step of
+  reasoning the reader would not make, the claim is yours: narrow it.
+- **Match the strength.** "may" in the source is not "does" on the card;
+  "implementation-defined" is not "unspecified"; an overload's rule is
+  not the function's rule. Most false claims found so far were a true
+  sentence with a condition missing.
+- **Check the standard it applies to.** A sentence marked "until C++11"
+  or "since C++23" supports a claim only for that range.
+- **A proof must be able to fail.** Show the surprising value, not that
+  the code runs: `PROVE(it == v.begin())`, not `PROVE(true)` after a
+  call. Never run undefined behavior to show it is undefined.
+- **Never drop the condition to save characters.** If the line no longer
+  fits, move it to the page (`notes`, `throws`, …) or split it; a card
+  may get longer by being right, within its budgets.
+- **Contradicted and unproven are different.** A contradicted claim is
+  fixed or deleted. An unproven one is rescued, in this order: look
+  wider, combine two sentences, narrow the wording, mark it `observed`
+  ("in practice", never for `ub`), park it (PLAN §6.7). Narrowing is
+  usually the answer: most rescued gotchas only lacked their "if".
+- **Parking needs a trail.** Write what you searched and what is missing,
+  so the next search starts where yours ended.
+- Judging a claim: read only the claim and the cited sentences. Answer
+  `supported` only if they alone are enough; what you know about C++
+  does not count.

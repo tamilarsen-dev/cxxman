@@ -34,10 +34,12 @@ rendering, search, output modes, the finder, recipes and compares, the
 page layer, self-update and releases, upstream tracking, browsing
 (card ↔ page in the pager, finder scopes and sorting, the miss log),
 the Tier A content (about 150 cards with full pages) and the v1.0.0
-release (M0–M10). Next:
+release (M0–M10). M11 is under way and paused at 247 cards, until M10.6
+is done. Next:
 
 | Milestone | What |
 |---|---|
+| M10.6 | evidence: a source for every claim on every card, and a test on three standard libraries where one is possible |
 | M11 | the principal names of every header (and a lookup score of at least 80 %) |
 | M10.5 | topic and language pages (format specifiers, iterator invalidation, lambdas, …); earlier if the lookup log asks for them |
 | M12 | everything else |
@@ -121,8 +123,10 @@ Read [docs/STYLE.md](docs/STYLE.md) first: voice, budgets and the rules
 for each field and page section. In short:
 
 - Write in your own words; never copy cppreference sentences.
-- Verify every fact (complexity, `since`, exceptions, support). If you
-  cannot, leave it out.
+- Every fact needs a sentence that says it, on cppreference or in the
+  standard draft; the standard decides when they, or a test, disagree
+  (PLAN §6.7). No source: it stays off the card; from M10.6 on, such a
+  claim is narrowed, or parked until there is evidence.
 - Every example must compile on all three compilers; fix it, never weaken
   warnings.
 - Budgets are limits: cut text, never raise them.
@@ -159,6 +163,9 @@ requests. Details and the rules each script follows: PLAN §6 and the
 2026-12-05 rows of PLAN §14.
 
 ## Releasing
+
+Before the steps below, from M10.6 on: review `data/evidence/parked.toml`
+(PLAN §6.7). 1.1.0 waits for M10.6 step 5.
 
 1. Move `CXXMAN_VERSION_SUFFIX` in `CMakeLists.txt` from `-dev` to `""`
    and give the version's `CHANGELOG.md` section its date.
