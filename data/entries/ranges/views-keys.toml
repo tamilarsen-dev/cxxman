@@ -7,7 +7,6 @@ summary    = "A view of the first members of pairs: a map's keys (values: second
 aliases    = ["views::values", "ranges::keys_view", "ranges::values_view"]
 tags       = ["map keys", "map values", "dict keys", "first", "second", "get<N>", "pairs"]
 url        = "ranges/keys_view"
-verified   = 2026-12-11
 see_also   = ["map", "unordered_map", "views::transform"]
 
 [[signature]]

@@ -9,7 +9,6 @@ aliases    = ["transform_inclusive_scan"]
 tags       = ["inclusive prefix sum", "parallel prefix sum", "scan", "running max", "running total parallel", "itertools.accumulate"]
 complexity = "O(n) calls of op"
 url        = "algorithm/inclusive_scan"
-verified   = 2026-12-17
 see_also   = ["partial_sum", "exclusive_scan", "reduce"]
 
 [[signature]]

@@ -7,7 +7,6 @@ summary    = "A view of tuples of the i-th elements of several ranges; shortest 
 aliases    = ["views::zip_transform", "ranges::zip_view", "ranges::zip_transform_view"]
 tags       = ["zip", "iterate two vectors", "parallel iteration", "pairs from two lists", "lockstep", "zip_with"]
 url        = "ranges/zip_view"
-verified   = 2026-12-17
 see_also   = ["views::transform", "views::enumerate", "pair"]
 
 [[signature]]

@@ -8,7 +8,6 @@ badges     = ["constexpr"]
 summary    = "Test whether a string holds a substring or a char; returns bool."
 tags       = ["contains", "includes", "has substring", "in string", "strstr", "substring exists"]
 url        = "string/basic_string/contains"
-verified   = 2026-12-17
 see_also   = ["string::find", "string::starts_with", "ranges::contains"]
 
 [[signature]]

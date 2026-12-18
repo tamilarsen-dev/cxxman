@@ -8,7 +8,6 @@ badges     = ["constexpr C++20"]
 summary    = "Replace a part of a string (pos, count) with other text. Not a search."
 tags       = ["replace substring", "replace all", "substitute", "str_replace", "find and replace"]
 url        = "string/basic_string/replace"
-verified   = 2026-12-11
 see_also   = ["string::find", "replace", "string::substr"]
 
 [[signature]]

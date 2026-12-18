@@ -8,7 +8,6 @@ complexity = "O(1) insert and erase after a known position; no indexing"
 summary    = "Singly linked list: small nodes, no size(), inserts after a position."
 tags       = ["singly linked list", "linked list", "slist", "insert after", "node", "container"]
 url        = "container/forward_list"
-verified   = 2026-12-17
 see_also   = ["list", "vector", "deque"]
 
 [[signature]]

@@ -7,7 +7,6 @@ summary    = "C formatted output: %d, %s, %f... Types are not checked by the lan
 aliases    = ["fprintf", "snprintf"]
 tags       = ["printf", "format string", "print", "sprintf", "stdout", "%d", "c output"]
 url        = "io/c/fprintf"
-verified   = 2026-12-11
 see_also   = ["format", "print", "cout"]
 
 [[signature]]

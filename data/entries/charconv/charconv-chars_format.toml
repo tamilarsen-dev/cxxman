@@ -6,7 +6,6 @@ since      = "C++17"
 summary    = "Pick fixed, scientific, hex or general for to_chars and from_chars."
 tags       = ["float format", "scientific notation", "fixed point", "hex float", "printf %f %e %a"]
 url        = "utility/chars_format"
-verified   = 2026-12-17
 see_also   = ["to_chars", "from_chars", "format"]
 
 [[signature]]

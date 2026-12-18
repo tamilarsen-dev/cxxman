@@ -1,6 +1,6 @@
 $ cxxman unique -e --width 80 --color never
 exit 0
-std::unique  <algorithm>                                 C++98 · constexpr C++20
+std::unique  <algorithm>                C++98 · constexpr C++20 · parallel C++17
 
   v.erase(std::unique(v.begin(), v.end()), v.end());   // drop adjacent dups
   std::sort(v.begin(), v.end());                       // drop all dups

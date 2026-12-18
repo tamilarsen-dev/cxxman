@@ -8,7 +8,6 @@ summary    = "An output iterator that push_backs into a container. Grows it."
 aliases    = ["inserter", "front_inserter"]
 tags       = ["append", "output iterator", "push_back iterator", "insert iterator", "copy into"]
 url        = "iterator/back_inserter"
-verified   = 2026-12-11
 see_also   = ["copy", "transform", "fill"]
 
 [[signature]]

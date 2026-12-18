@@ -132,14 +132,22 @@ for each field and page section. In short:
 - Budgets are limits: cut text, never raise them.
 - Check `docs/LOOKUPS.md` for what readers ask for first.
 
-After a card is checked against its cppreference page, record it:
+Check a card's header, `since` and badges against its page's declaration
+box (cached pages only; `--online` fetches missing ones):
+
+```sh
+python tools/upstream/check_facts.py [<card id> ...]
+```
+
+After every claim on a card was checked one by one, record it:
 
 ```sh
 python tools/upstream/accept.py <card id>
 ```
 
 This writes the page's revision to `data/index/upstream.lock` and sets
-the card's `verified` date.
+the card's `verified` date. Until M10.6 step 3 no card has `verified` and
+`accept.py` is not run: it will then refuse a card without evidence.
 
 ## Following upstream
 
@@ -149,12 +157,15 @@ Once a week, on your own machine (cppreference refuses GitHub's runners):
 python tools/upstream/report.py --issue
 ```
 
-It updates the "Upstream changes" issue with stale cards, index changes,
-declaration changes and compiler-support proposals. To act on it:
+It updates the "Upstream changes" issue with stale cards, card facts that
+differ from the page, index changes, declaration changes and
+compiler-support proposals. To act on it:
 
 - stale card: re-check every fact against the current page, fix the TOML,
   run the snippet tests, `accept.py <id>`, commit "Re-verify <id> against
   upstream";
+- card facts: fix the card's header, `since` or badges (and its
+  `[[page.history]]` row for a `constexpr` badge);
 - index or declarations: run `sync_index.py --prune` or
   `sync_synopsis.py` and review the `git diff`.
 

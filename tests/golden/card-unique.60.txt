@@ -1,6 +1,7 @@
 $ cxxman unique --width 60 --color never
 exit 0
-std::unique  <algorithm>             C++98 · constexpr C++20
+std::unique  <algorithm>
+                    C++98 · constexpr C++20 · parallel C++17
 Remove consecutive duplicates. Does not shrink the
 container.
 

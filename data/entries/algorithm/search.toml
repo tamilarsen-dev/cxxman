@@ -9,7 +9,6 @@ aliases    = ["ranges::search"]
 tags       = ["find sequence", "find subsequence", "substring", "pattern", "boyer moore", "find range in range", "strstr"]
 complexity = "at most n1 * n2 comparisons; a searcher may be faster"
 url        = "algorithm/search"
-verified   = 2026-12-17
 see_also   = ["find_end", "search_n", "find_first_of", "find"]
 
 [[signature]]

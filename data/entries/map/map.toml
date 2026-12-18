@@ -8,7 +8,6 @@ complexity = "O(log n) find, insert and erase"
 summary    = "Sorted key-value map with unique keys. Iterates in key order."
 tags       = ["dictionary", "associative array", "ordered map", "treemap", "key value", "sorted map"]
 url        = "container/map"
-verified   = 2026-12-10
 see_also   = ["unordered_map", "multimap", "flat_map", "set", "pair"]
 
 [[signature]]

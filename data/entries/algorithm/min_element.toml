@@ -9,7 +9,6 @@ aliases    = ["max_element", "ranges::min_element", "ranges::max_element"]
 tags       = ["min", "max", "smallest", "largest", "minimum", "maximum", "argmin", "argmax", "biggest"]
 complexity = "exactly n-1 comparisons"
 url        = "algorithm/min_element"
-verified   = 2026-12-10
 see_also   = ["max", "minmax_element", "sort"]
 
 [[signature]]

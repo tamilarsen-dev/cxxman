@@ -8,7 +8,6 @@ complexity = "O(log n) find, insert and erase; count adds the matches"
 summary    = "Sorted key-value pairs where a key may repeat. No operator[]."
 tags       = ["multi map", "duplicate keys", "one to many", "sorted pairs", "group by key", "container"]
 url        = "container/multimap"
-verified   = 2026-12-17
 see_also   = ["map", "unordered_multimap", "multiset"]
 
 [[signature]]

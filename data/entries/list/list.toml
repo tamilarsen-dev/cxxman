@@ -8,7 +8,6 @@ complexity = "O(1) insert and erase at a known position; no indexing"
 summary    = "Doubly linked list: O(1) insert anywhere, iterators never move."
 tags       = ["linked list", "doubly linked list", "splice", "node", "container"]
 url        = "container/list"
-verified   = 2026-12-10
 see_also   = ["forward_list", "vector", "deque"]
 
 [[signature]]

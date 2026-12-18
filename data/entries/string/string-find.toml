@@ -8,7 +8,6 @@ badges     = ["constexpr C++20"]
 summary    = "Find the first occurrence of a substring or char. npos if absent."
 tags       = ["search", "indexof", "index of", "contains", "substring search", "strstr"]
 url        = "string/basic_string/find"
-verified   = 2026-12-10
 see_also   = ["string::substr", "string", "string_view", "search"]
 
 [[signature]]

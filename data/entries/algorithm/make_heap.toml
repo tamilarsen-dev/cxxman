@@ -9,7 +9,6 @@ aliases    = ["push_heap", "pop_heap", "sort_heap", "ranges::make_heap", "ranges
 tags       = ["heap", "max heap", "min heap", "heapify", "heapsort", "priority queue", "top k"]
 complexity = "make 3n; push log n; pop 2 log n; sort 2n log n compares"
 url        = "algorithm/make_heap"
-verified   = 2026-12-17
 see_also   = ["priority_queue", "is_heap", "partial_sort", "sort"]
 
 [[signature]]

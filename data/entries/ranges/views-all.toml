@@ -7,7 +7,6 @@ summary    = "Make a view of a range: refer to an lvalue, take over an rvalue."
 aliases    = ["views::all_t", "ranges::ref_view", "ranges::owning_view"]
 tags       = ["view of container", "ref_view", "owning_view", "wrap range", "range to view", "all_t"]
 url        = "ranges/all_view"
-verified   = 2026-12-17
 see_also   = ["views::common", "ranges::subrange", "views::as_const"]
 
 [[signature]]

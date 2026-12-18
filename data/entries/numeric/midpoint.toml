@@ -8,7 +8,6 @@ summary    = "Return the point halfway between two numbers or pointers; no overf
 tags       = ["average of two", "middle", "mid", "binary search middle", "overflow safe average", "mean of two"]
 complexity = "constant"
 url        = "numeric/midpoint"
-verified   = 2026-12-17
 see_also   = ["lerp", "binary_search", "lower_bound"]
 
 [[signature]]

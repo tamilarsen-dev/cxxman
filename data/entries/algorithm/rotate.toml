@@ -9,7 +9,6 @@ aliases    = ["ranges::rotate"]
 tags       = ["shift", "circular shift", "rotate left", "rotate right", "move block", "cycle"]
 complexity = "at most n swaps"
 url        = "algorithm/rotate"
-verified   = 2026-12-11
 see_also   = ["reverse", "shift_left", "partition"]
 
 [[signature]]

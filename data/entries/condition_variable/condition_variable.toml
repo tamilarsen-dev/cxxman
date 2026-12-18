@@ -7,7 +7,6 @@ summary    = "Let threads sleep until another thread signals a condition holds."
 aliases    = ["condition_variable_any"]
 tags       = ["wait", "notify", "signal", "producer consumer", "event", "cond var", "blocking queue"]
 url        = "thread/condition_variable"
-verified   = 2026-12-11
 see_also   = ["unique_lock", "mutex", "jthread"]
 
 [[signature]]

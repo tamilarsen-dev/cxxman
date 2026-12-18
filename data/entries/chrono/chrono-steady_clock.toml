@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "A clock that never goes back. Use it to measure elapsed time."
 tags       = ["timer", "stopwatch", "elapsed time", "benchmark", "measure time", "monotonic", "timing"]
 url        = "chrono/steady_clock"
-verified   = 2026-12-11
 see_also   = ["chrono::system_clock", "chrono::duration_cast", "chrono::time_point"]
 
 [[signature]]

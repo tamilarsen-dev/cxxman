@@ -8,7 +8,6 @@ complexity = "O(1) average find, insert, erase; O(n) worst case"
 summary    = "Hash set where a value may repeat. Equal values sit together."
 tags       = ["hash multiset", "bag", "duplicate values", "count occurrences", "hash table", "container"]
 url        = "container/unordered_multiset"
-verified   = 2026-12-17
 see_also   = ["unordered_set", "multiset", "unordered_multimap"]
 
 [[signature]]

@@ -7,7 +7,6 @@ summary    = "Name the element, reference, iterator or size type of a range type
 aliases    = ["ranges::range_reference_t", "ranges::range_difference_t", "ranges::range_size_t", "ranges::range_rvalue_reference_t", "ranges::range_common_reference_t", "ranges::iterator_t", "ranges::sentinel_t", "ranges::borrowed_iterator_t", "ranges::borrowed_subrange_t"]
 tags       = ["element type", "value_type of range", "iterator type", "range traits", "type of elements"]
 url        = "ranges/iterator_t"
-verified   = 2026-12-17
 see_also   = ["ranges::range", "ranges::dangling", "ranges::begin"]
 
 [[signature]]

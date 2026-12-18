@@ -7,7 +7,6 @@ summary    = "The Mersenne Twister engine: fast, good-quality pseudo-random bits
 aliases    = ["mt19937_64", "mersenne_twister_engine"]
 tags       = ["random", "rng", "prng", "random engine", "seed", "rand", "mersenne twister"]
 url        = "numeric/random/mersenne_twister_engine"
-verified   = 2026-12-11
 see_also   = ["uniform_int_distribution", "random_device", "shuffle"]
 
 [[signature]]

@@ -9,7 +9,6 @@ aliases    = ["ranges::partition"]
 tags       = ["group", "two groups", "evens first", "filter in place", "predicate", "bucket"]
 complexity = "exactly n calls of p; at most n swaps"
 url        = "algorithm/partition"
-verified   = 2026-12-11
 see_also   = ["stable_partition", "is_partitioned", "remove", "nth_element"]
 
 [[signature]]

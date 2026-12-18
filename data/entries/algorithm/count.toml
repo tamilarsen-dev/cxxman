@@ -9,7 +9,6 @@ aliases    = ["count_if", "ranges::count", "ranges::count_if"]
 tags       = ["count", "occurrences", "how many", "frequency", "count if", "tally", "number of"]
 complexity = "O(n): exactly n comparisons or calls of p"
 url        = "algorithm/count"
-verified   = 2026-12-10
 see_also   = ["find", "all_of", "unordered_map"]
 
 [[signature]]

@@ -8,7 +8,6 @@ badges     = ["constexpr C++20"]
 summary    = "Three-way compare with other text: negative, zero or positive."
 tags       = ["strcmp", "compare strings", "string order", "lexicographic", "three way compare", "compareTo"]
 url        = "string/basic_string/compare"
-verified   = 2026-12-17
 see_also   = ["string::starts_with", "lexicographical_compare", "string::find"]
 
 [[signature]]

@@ -8,7 +8,6 @@ summary    = "Make a std::array from a built-in array or a braced list; N is ded
 tags       = ["c array to std::array", "convert array", "array from list", "deduce size", "string literal to array"]
 complexity = "O(N): one copy or move per element"
 url        = "container/array/to_array"
-verified   = 2026-12-17
 see_also   = ["array", "span"]
 
 [[signature]]

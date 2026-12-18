@@ -9,7 +9,6 @@ aliases    = ["ranges::stable_sort"]
 tags       = ["stable", "sort", "keep order", "sort by key", "multi-key sort", "merge sort"]
 complexity = "O(n log² n) comparisons; O(n log n) with enough memory"
 url        = "algorithm/stable_sort"
-verified   = 2026-12-11
 see_also   = ["sort", "partial_sort", "is_sorted"]
 
 [[signature]]

@@ -8,7 +8,6 @@ aliases    = ["memmove"]
 tags       = ["copy bytes", "copy memory", "raw copy", "buffer copy", "bit cast", "blit"]
 complexity = "O(count)"
 url        = "string/byte/memcpy"
-verified   = 2026-12-11
 see_also   = ["copy", "strlen"]
 
 [[signature]]

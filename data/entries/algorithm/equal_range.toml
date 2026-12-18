@@ -9,7 +9,6 @@ aliases    = ["ranges::equal_range"]
 tags       = ["all equal", "equal block", "count in sorted", "bounds", "lower and upper bound", "binary search"]
 complexity = "at most 2 * log2(n) + O(1) comparisons"
 url        = "algorithm/equal_range"
-verified   = 2026-12-17
 see_also   = ["lower_bound", "binary_search", "count", "multimap"]
 
 [[signature]]

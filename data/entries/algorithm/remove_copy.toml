@@ -9,7 +9,6 @@ aliases    = ["remove_copy_if", "ranges::remove_copy", "ranges::remove_copy_if"]
 tags       = ["copy except", "copy without", "filter out", "exclude", "copy all but", "skip value"]
 complexity = "exactly n comparisons or calls of pred"
 url        = "algorithm/remove_copy"
-verified   = 2026-12-17
 see_also   = ["copy", "remove", "replace_copy", "views::filter"]
 
 [[signature]]

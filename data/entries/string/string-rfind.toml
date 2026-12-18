@@ -8,7 +8,6 @@ badges     = ["constexpr C++20"]
 summary    = "Find the last occurrence of a substring or char; npos if absent."
 tags       = ["find last", "last occurrence", "search backwards", "lastIndexOf", "strrchr", "file extension"]
 url        = "string/basic_string/rfind"
-verified   = 2026-12-17
 see_also   = ["string::find", "string::find_first_of", "ranges::find_last"]
 
 [[signature]]

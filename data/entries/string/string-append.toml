@@ -9,7 +9,6 @@ summary    = "Add text to the end of a string; += is the short form."
 aliases    = ["string::operator+="]
 tags       = ["concatenate", "append string", "add to string", "strcat", "join", "plus equals"]
 url        = "string/basic_string/append"
-verified   = 2026-12-17
 see_also   = ["string::insert", "format", "string::reserve"]
 
 [[signature]]

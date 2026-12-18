@@ -7,7 +7,6 @@ summary    = "A view of windows of N neighbors as tuples; pairwise is adjacent<2
 aliases    = ["views::pairwise", "views::adjacent_transform", "views::pairwise_transform", "ranges::adjacent_view", "ranges::adjacent_transform_view"]
 tags       = ["pairwise", "neighbors", "consecutive pairs", "sliding pairs", "windows of n", "each pair"]
 url        = "ranges/adjacent_view"
-verified   = 2026-12-17
 see_also   = ["views::slide", "views::zip", "adjacent_difference"]
 
 [[signature]]

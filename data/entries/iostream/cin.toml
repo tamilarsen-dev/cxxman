@@ -6,7 +6,6 @@ since      = "C++98"
 summary    = "The standard input stream: read words and numbers with >>."
 tags       = ["input", "read", "scanf", "stdin", "keyboard", "read number", "read word"]
 url        = "io/cin"
-verified   = 2026-12-11
 see_also   = ["getline", "cout", "stoi"]
 
 [[signature]]

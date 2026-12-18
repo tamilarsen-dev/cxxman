@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Random floating-point numbers in [a, b): b itself is excluded."
 tags       = ["random double", "random float", "random real", "uniform", "probability", "rand"]
 url        = "numeric/random/uniform_real_distribution"
-verified   = 2026-12-11
 see_also   = ["uniform_int_distribution", "normal_distribution", "mt19937"]
 
 [[signature]]

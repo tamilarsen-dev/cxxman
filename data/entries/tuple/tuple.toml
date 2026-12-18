@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Fixed set of values of different types, read by index or type."
 tags       = ["multiple return values", "heterogeneous", "record", "n-tuple", "tie", "unpack"]
 url        = "utility/tuple"
-verified   = 2026-12-11
 aliases    = ["make_tuple", "tie", "tuple_cat", "forward_as_tuple"]
 see_also   = ["pair", "apply"]
 

@@ -9,7 +9,6 @@ aliases    = ["ranges::move_backward"]
 tags       = ["move right", "shift right", "overlapping move", "make room", "insert gap", "move from the end"]
 complexity = "exactly n move assignments"
 url        = "algorithm/move_backward"
-verified   = 2026-12-17
 see_also   = ["copy_backward", "move", "shift_left", "rotate"]
 
 [[signature]]

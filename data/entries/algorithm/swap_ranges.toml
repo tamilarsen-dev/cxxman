@@ -9,7 +9,6 @@ aliases    = ["ranges::swap_ranges"]
 tags       = ["swap elements", "exchange ranges", "swap halves", "swap rows", "swap arrays"]
 complexity = "exactly n swaps"
 url        = "algorithm/swap_ranges"
-verified   = 2026-12-17
 see_also   = ["swap", "iter_swap", "rotate", "reverse"]
 
 [[signature]]

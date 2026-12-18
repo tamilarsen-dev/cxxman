@@ -6,7 +6,6 @@ since      = "C++98"
 summary    = "Abort with a message if a condition is false. Gone when NDEBUG is set."
 tags       = ["debug check", "sanity check", "precondition", "invariant", "abort", "NDEBUG"]
 url        = "error/assert"
-verified   = 2026-12-11
 see_also   = ["runtime_error", "expected"]
 
 [[signature]]

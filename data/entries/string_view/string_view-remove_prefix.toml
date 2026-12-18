@@ -10,7 +10,6 @@ aliases    = ["string_view::remove_suffix"]
 tags       = ["drop prefix", "skip chars", "trim view", "advance view", "chop", "consume"]
 complexity = "constant"
 url        = "string/basic_string_view/remove_prefix"
-verified   = 2026-12-17
 see_also   = ["string_view::substr", "string::find_first_of", "string_view"]
 
 [[signature]]

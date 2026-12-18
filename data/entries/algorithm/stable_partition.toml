@@ -9,7 +9,6 @@ aliases    = ["ranges::stable_partition"]
 tags       = ["stable split", "group by predicate", "move to front", "keep order", "filter in place"]
 complexity = "n calls of pred; O(n) swaps with spare memory, else n log n"
 url        = "algorithm/stable_partition"
-verified   = 2026-12-17
 see_also   = ["partition", "partition_copy", "stable_sort", "remove"]
 
 [[signature]]

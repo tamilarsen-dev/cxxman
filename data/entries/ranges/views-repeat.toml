@@ -7,7 +7,6 @@ summary    = "A view of one value repeated n times, or without end."
 aliases    = ["ranges::repeat_view"]
 tags       = ["repeat value", "fill view", "n copies", "itertools.repeat", "replicate", "endless"]
 url        = "ranges/repeat_view"
-verified   = 2026-12-17
 see_also   = ["fill_n", "views::iota", "views::take"]
 
 [[signature]]

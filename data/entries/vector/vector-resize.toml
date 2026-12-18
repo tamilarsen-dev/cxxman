@@ -9,7 +9,6 @@ summary    = "Set the size to n: drop the tail or append new elements."
 tags       = ["set size", "truncate", "grow", "shrink", "fill with zeros"]
 complexity = "O(|n - size()|), plus a move of all elements on reallocation"
 url        = "container/vector/resize"
-verified   = 2026-12-10
 see_also   = ["vector::reserve", "vector::erase", "vector"]
 
 [[signature]]

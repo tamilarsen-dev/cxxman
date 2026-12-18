@@ -9,7 +9,6 @@ aliases    = ["fill_n", "ranges::fill", "ranges::fill_n"]
 tags       = ["set all", "reset", "zero", "memset", "initialize", "assign value", "clear to"]
 complexity = "exactly n assignments"
 url        = "algorithm/fill"
-verified   = 2026-12-11
 see_also   = ["iota", "generate", "copy"]
 
 [[signature]]

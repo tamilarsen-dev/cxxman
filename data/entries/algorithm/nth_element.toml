@@ -9,7 +9,6 @@ aliases    = ["ranges::nth_element"]
 tags       = ["median", "k-th smallest", "kth element", "percentile", "quickselect", "select", "partition around"]
 complexity = "O(n) comparisons on average"
 url        = "algorithm/nth_element"
-verified   = 2026-12-11
 see_also   = ["partial_sort", "sort", "partition"]
 
 [[signature]]

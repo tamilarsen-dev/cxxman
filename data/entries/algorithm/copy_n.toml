@@ -9,7 +9,6 @@ aliases    = ["ranges::copy_n"]
 tags       = ["copy first n", "copy count", "take n", "copy prefix", "memcpy", "copy from stream"]
 complexity = "exactly n assignments (0 if n <= 0)"
 url        = "algorithm/copy_n"
-verified   = 2026-12-17
 see_also   = ["copy", "fill", "copy_backward"]
 
 [[signature]]

@@ -9,7 +9,6 @@ aliases    = ["ranges::search_n"]
 tags       = ["consecutive", "run of", "repeated value", "n in a row", "streak", "sequence of same"]
 complexity = "at most n comparisons"
 url        = "algorithm/search_n"
-verified   = 2026-12-17
 see_also   = ["search", "adjacent_find", "find", "count"]
 
 [[signature]]

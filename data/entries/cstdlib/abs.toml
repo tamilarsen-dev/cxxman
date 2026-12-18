@@ -8,7 +8,6 @@ summary    = "Absolute value of a number. abs(INT_MIN) is undefined."
 aliases    = ["labs"]
 tags       = ["absolute value", "magnitude", "fabs", "distance", "modulus", "math"]
 url        = "numeric/math/abs"
-verified   = 2026-12-11
 see_also   = ["sqrt", "numeric_limits"]
 
 [[signature]]

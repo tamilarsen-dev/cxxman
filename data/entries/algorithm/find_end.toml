@@ -9,7 +9,6 @@ aliases    = ["ranges::find_end"]
 tags       = ["last occurrence", "rfind", "search backward", "find last sequence", "reverse search"]
 complexity = "at most n2 * (n1 - n2 + 1) comparisons"
 url        = "algorithm/find_end"
-verified   = 2026-12-17
 see_also   = ["search", "find", "find_first_of"]
 
 [[signature]]

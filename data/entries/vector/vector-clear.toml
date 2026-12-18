@@ -9,7 +9,6 @@ summary    = "Erase every element. The capacity stays: no memory is freed."
 tags       = ["empty", "remove all", "delete all", "reset", "erase all"]
 complexity = "O(n): one destructor call per element"
 url        = "container/vector/clear"
-verified   = 2026-12-17
 see_also   = ["vector::erase", "vector::pop_back", "vector::resize"]
 
 [[signature]]

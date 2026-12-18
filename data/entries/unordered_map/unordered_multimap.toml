@@ -8,7 +8,6 @@ complexity = "O(1) average find, insert, erase; O(n) worst case"
 summary    = "Hash map where a key may repeat. Equal keys sit together; no order."
 tags       = ["hash multimap", "duplicate keys", "one to many", "multi dictionary", "hash table", "container"]
 url        = "container/unordered_multimap"
-verified   = 2026-12-17
 see_also   = ["unordered_map", "multimap", "unordered_multiset"]
 
 [[signature]]

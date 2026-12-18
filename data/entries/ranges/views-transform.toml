@@ -7,7 +7,6 @@ summary    = "A lazy view of f(x) for each element. Nothing is stored."
 aliases    = ["ranges::transform_view"]
 tags       = ["map", "select", "project", "lazy", "pipeline", "convert each", "linq"]
 url        = "ranges/transform_view"
-verified   = 2026-12-11
 see_also   = ["views::filter", "transform", "ranges::to"]
 
 [[signature]]

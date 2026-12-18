@@ -3,11 +3,11 @@ name       = "std::make_format_args"
 kind       = "function"
 header     = "format"
 since      = "C++20"
+badges     = ["constexpr C++26"]
 summary    = "Pack arguments for vformat, when the format string comes at run time."
 aliases    = ["make_wformat_args", "format_args", "wformat_args", "basic_format_args"]
 tags       = ["runtime format string", "vformat", "format args", "dynamic format", "type erased args"]
 url        = "utility/format/make_format_args"
-verified   = 2026-12-17
 see_also   = ["format", "format_error", "format_string"]
 
 [[signature]]
@@ -57,6 +57,10 @@ text = "the values, as lvalues"
 [[page.history]]
 std  = "C++20"
 text = "DR: takes only lvalue references (P2905)"
+
+[[page.history]]
+std  = "C++26"
+text = "constexpr"
 
 [program]
 code   = """

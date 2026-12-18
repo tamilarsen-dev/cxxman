@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "The type of a braced list {a, b, c}: a light view of const elements."
 tags       = ["braced list", "brace init", "list initialization", "variadic", "{}"]
 url        = "utility/initializer_list"
-verified   = 2026-12-11
 see_also   = ["vector", "max", "span"]
 
 [[signature]]

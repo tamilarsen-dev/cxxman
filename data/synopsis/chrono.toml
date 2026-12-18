@@ -669,6 +669,7 @@ constexpr bool operator!=(const std::chrono::time_point<Clock, Dur1>& lhs,
                           const std::chrono::time_point<Clock, Dur2>& rhs);'''
 since = "C++11"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "chrono::operator%"
@@ -1772,6 +1773,7 @@ template<class ToDuration, class Clock, class Duration>
 constexpr std::chrono::time_point<Clock, ToDuration>
 time_point_cast(const std::chrono::time_point<Clock, Duration> &t);'''
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "chrono::time_zone"

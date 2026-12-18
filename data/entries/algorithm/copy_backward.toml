@@ -9,7 +9,6 @@ aliases    = ["ranges::copy_backward"]
 tags       = ["copy right", "shift right", "overlapping copy", "memmove", "make room", "copy from the end"]
 complexity = "exactly n assignments"
 url        = "algorithm/copy_backward"
-verified   = 2026-12-17
 see_also   = ["copy", "move_backward", "shift_left", "rotate"]
 
 [[signature]]

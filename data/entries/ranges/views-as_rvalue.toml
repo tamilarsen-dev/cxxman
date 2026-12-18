@@ -7,7 +7,6 @@ summary    = "A view that yields each element as an rvalue, so it can be moved f
 aliases    = ["ranges::as_rvalue_view"]
 tags       = ["move elements", "move range", "move_iterator", "steal", "move into"]
 url        = "ranges/as_rvalue_view"
-verified   = 2026-12-17
 see_also   = ["move", "views::as_const", "move_backward"]
 
 [[signature]]

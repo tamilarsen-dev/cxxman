@@ -9,7 +9,6 @@ aliases    = ["ranges::is_permutation"]
 tags       = ["same elements", "anagram", "reordered", "multiset equal", "same contents", "unordered equal"]
 complexity = "O(n^2) comparisons; n if the ranges are already equal"
 url        = "algorithm/is_permutation"
-verified   = 2026-12-17
 see_also   = ["equal", "next_permutation", "sort"]
 
 [[signature]]

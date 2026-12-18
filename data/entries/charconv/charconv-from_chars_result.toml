@@ -7,7 +7,6 @@ summary    = "What from_chars and to_chars return: where they stopped and an err
 aliases    = ["to_chars_result"]
 tags       = ["ptr ec", "errc", "conversion result", "parse result", "check from_chars"]
 url        = "utility/from_chars_result"
-verified   = 2026-12-17
 see_also   = ["from_chars", "to_chars", "chars_format"]
 
 [[signature]]

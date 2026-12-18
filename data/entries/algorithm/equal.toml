@@ -9,7 +9,6 @@ aliases    = ["ranges::equal"]
 tags       = ["compare ranges", "same elements", "equals", "is equal", "palindrome", "starts with"]
 complexity = "at most min(n1, n2); none if random-access sizes differ"
 url        = "algorithm/equal"
-verified   = 2026-12-11
 see_also   = ["mismatch", "lexicographical_compare", "is_permutation", "find"]
 
 [[signature]]

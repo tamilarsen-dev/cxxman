@@ -9,7 +9,6 @@ aliases    = ["upper_bound", "ranges::lower_bound", "ranges::upper_bound"]
 tags       = ["binary search", "bisect", "insert position", "sorted insert", "first not less", "first greater", "bisect_left", "bisect_right"]
 complexity = "at most log2(n) + O(1) comparisons"
 url        = "algorithm/lower_bound"
-verified   = 2026-12-11
 see_also   = ["binary_search", "equal_range", "map::find", "sort"]
 
 [[signature]]

@@ -7,7 +7,6 @@ summary    = "A view of no elements of type T."
 aliases    = ["ranges::empty_view"]
 tags       = ["empty range", "no elements", "null range", "nothing"]
 url        = "ranges/empty_view"
-verified   = 2026-12-17
 see_also   = ["views::single", "ranges::subrange", "span"]
 
 [[signature]]

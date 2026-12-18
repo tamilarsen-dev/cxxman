@@ -7,7 +7,6 @@ badges     = ["constexpr C++20"]
 summary    = "Packed bits behind a vector interface. Elements are not real bools."
 tags       = ["bit vector", "bitset", "flags", "bool array", "packed bits", "proxy"]
 url        = "container/vector_bool"
-verified   = 2026-12-17
 see_also   = ["bitset", "vector", "deque"]
 
 [[signature]]

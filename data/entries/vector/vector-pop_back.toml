@@ -9,7 +9,6 @@ summary    = "Remove the last element. Returns nothing; UB on an empty vector."
 tags       = ["remove last", "pop", "drop last", "delete last", "stack pop"]
 complexity = "O(1)"
 url        = "container/vector/pop_back"
-verified   = 2026-12-17
 see_also   = ["vector::push_back", "vector::erase", "vector::clear", "stack"]
 
 [[signature]]

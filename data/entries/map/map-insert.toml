@@ -9,7 +9,6 @@ summary    = "Add a key-value pair if the key is absent. Never overwrites."
 tags       = ["add", "insert pair", "add key", "put", "add if missing"]
 complexity = "O(log n) each; amortized O(1) at the right hint"
 url        = "container/map/insert"
-verified   = 2026-12-10
 see_also   = ["map::try_emplace", "map::operator[]", "map::find", "map"]
 
 [[signature]]

@@ -9,7 +9,6 @@ aliases    = ["remove_if", "ranges::remove", "ranges::remove_if"]
 tags       = ["remove", "remove if", "delete elements", "erase remove", "filter out", "drop", "remove all"]
 complexity = "O(n): exactly n comparisons or calls of p"
 url        = "algorithm/remove"
-verified   = 2026-12-10
 see_also   = ["vector::erase", "unique", "copy", "map::erase"]
 
 [[signature]]

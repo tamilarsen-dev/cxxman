@@ -7,7 +7,6 @@ badges     = ["constexpr C++23"]
 summary    = "Write a number into a char buffer: no allocation, no locale."
 tags       = ["int to string", "itoa", "number to text", "fast format", "hex", "shortest float"]
 url        = "utility/to_chars"
-verified   = 2026-12-11
 see_also   = ["from_chars", "to_string", "format"]
 
 [[signature]]

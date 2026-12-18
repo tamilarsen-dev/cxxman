@@ -8,7 +8,6 @@ summary    = "Fold a range into one value, left to right, starting from init."
 tags       = ["sum", "total", "fold", "foldl", "aggregate", "add up", "product", "join"]
 complexity = "exactly n applications of + or op"
 url        = "algorithm/accumulate"
-verified   = 2026-12-11
 see_also   = ["reduce", "partial_sum", "iota", "count"]
 
 [[signature]]

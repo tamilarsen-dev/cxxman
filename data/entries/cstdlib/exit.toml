@@ -7,7 +7,6 @@ summary    = "End the program now with a status code. Local destructors do not r
 aliases    = ["EXIT_SUCCESS", "EXIT_FAILURE"]
 tags       = ["quit", "terminate program", "exit code", "status code", "stop", "return from main"]
 url        = "utility/program/exit"
-verified   = 2026-12-11
 see_also   = ["assert", "runtime_error"]
 
 [[signature]]

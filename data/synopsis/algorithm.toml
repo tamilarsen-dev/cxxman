@@ -78,6 +78,7 @@ template<class ForwardIt,
 constexpr bool binary_search(ForwardIt first, ForwardIt last,
                              const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -87,6 +88,7 @@ template<class ForwardIt,
 constexpr bool binary_search(ForwardIt first, ForwardIt last,
                              const T& value, Compare comp);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "binary_transform_result"
@@ -187,6 +189,7 @@ template<class InputIt,
 constexpr typename std::iterator_traits<InputIt>::difference_type
 count(InputIt first, InputIt last, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -289,6 +292,7 @@ template<class ForwardIt,
 constexpr std::pair<ForwardIt, ForwardIt>
 equal_range(ForwardIt first, ForwardIt last, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -298,6 +302,7 @@ template<class ForwardIt,
 constexpr std::pair<ForwardIt, ForwardIt>
 equal_range(ForwardIt first, ForwardIt last, const T& value, Compare comp);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "fill"
@@ -308,6 +313,7 @@ template<class ForwardIt,
          class T = typename std::iterator_traits<ForwardIt>::value_type>
 constexpr void fill(ForwardIt first, ForwardIt last, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -326,6 +332,7 @@ template<class OutputIt, class Size,
          class T = typename std::iterator_traits<OutputIt>::value_type>
 constexpr OutputIt fill_n(OutputIt first, Size count, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -344,6 +351,7 @@ template<class InputIt,
          class T = typename std::iterator_traits<InputIt>::value_type>
 constexpr InputIt find(InputIt first, InputIt last, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -833,6 +841,7 @@ template<class ForwardIt,
 constexpr ForwardIt
 lower_bound(ForwardIt first, ForwardIt last, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -842,6 +851,7 @@ template<class ForwardIt,
 constexpr ForwardIt
 lower_bound(ForwardIt first, ForwardIt last, const T& value, Compare comp);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "make_heap"
@@ -3685,6 +3695,7 @@ template<class ForwardIt,
          class T = typename std::iterator_traits<ForwardIt>::value_type>
 constexpr ForwardIt remove(ForwardIt first, ForwardIt last, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -3703,6 +3714,7 @@ template<class ForwardIt,
          class T = typename std::iterator_traits<ForwardIt>::value_type>
 constexpr ForwardIt remove(ForwardIt first, ForwardIt last, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -3736,6 +3748,7 @@ template<class InputIt, class OutputIt,
 constexpr OutputIt
 remove_copy(InputIt first, InputIt last, OutputIt d_first, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -3791,6 +3804,7 @@ template<class ForwardIt,
 constexpr void replace(ForwardIt first, ForwardIt last, const T& old_value,
                        const T& new_value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -3829,6 +3843,7 @@ template<class InputIt, class OutputIt, class UnaryPred,
 constexpr OutputIt replace_copy_if(InputIt first, InputIt last,
     OutputIt d_first, UnaryPred p, const T& new_value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -3849,6 +3864,7 @@ template<class ForwardIt, class UnaryPred,
 > constexpr void replace_if(ForwardIt first, ForwardIt last, UnaryPred p,
                             const T& new_value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -3987,6 +4003,7 @@ template<class ForwardIt, class Size,
 constexpr ForwardIt
 search_n(ForwardIt first, ForwardIt last, Size count, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -3996,6 +4013,7 @@ template<class ForwardIt, class Size,
 constexpr ForwardIt search_n(ForwardIt first, ForwardIt last, Size count,
                              const T& value, BinaryPred p);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -4445,6 +4463,7 @@ template<class ForwardIt,
 constexpr ForwardIt
 upper_bound(ForwardIt first, ForwardIt last, const T& value);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -4454,3 +4473,4 @@ template<class ForwardIt,
 constexpr ForwardIt
 upper_bound(ForwardIt first, ForwardIt last, const T& value, Compare comp);'''
 since = "C++98"
+attrs = ["constexpr C++20"]

@@ -8,7 +8,6 @@ complexity = "O(1) average find, insert, erase; O(n) worst case"
 summary    = "Hash set of unique keys. Fast membership test, no order."
 tags       = ["hashset", "hash set", "unique values", "membership", "seen set"]
 url        = "container/unordered_set"
-verified   = 2026-12-10
 see_also   = ["set", "unordered_map", "unordered_multiset", "hash"]
 
 [[signature]]

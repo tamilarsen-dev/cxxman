@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Run a function on a new OS thread. Join or detach it before it dies."
 tags       = ["thread", "concurrency", "parallel", "pthread", "spawn", "background", "worker"]
 url        = "thread/thread"
-verified   = 2026-12-11
 see_also   = ["jthread", "async", "mutex", "atomic"]
 
 [[signature]]

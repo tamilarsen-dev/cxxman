@@ -125,12 +125,14 @@ text  = '''
 template<class T>
 constexpr std::complex<T> conj(const std::complex<T>& z);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
 template<class FloatingPoint>
 constexpr std::complex<FloatingPoint> conj(FloatingPoint f);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -182,18 +184,21 @@ text  = '''
 template<class T>
 constexpr T imag(const std::complex<T>& z);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
 template<class FloatingPoint>
 FloatingPoint imag(FloatingPoint f);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 constexpr double imag(Integer i);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "log"
@@ -221,18 +226,21 @@ text  = '''
 template<class T>
 constexpr T norm(const std::complex<T>& z);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
 template<class FloatingPoint>
 constexpr FloatingPoint norm(FloatingPoint f);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 constexpr double norm(Integer i);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "operator!="
@@ -243,6 +251,7 @@ template<class T>
 constexpr bool operator!=(const complex<T>& lhs, const complex<T>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
@@ -250,6 +259,7 @@ template<class T>
 constexpr bool operator!=(const complex<T>& lhs, const T& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
@@ -257,6 +267,7 @@ template<class T>
 constexpr bool operator!=(const T& lhs, const complex<T>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = 'operator""i'
@@ -305,12 +316,14 @@ text  = '''
 template<class T>
 constexpr std::complex<T> operator+(const std::complex<T>& val);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
 template<class T>
 constexpr std::complex<T> operator-(const std::complex<T>& val);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -318,6 +331,7 @@ template<class T>
 constexpr std::complex<T>
 operator*(const std::complex<T>& lhs, const std::complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -325,6 +339,7 @@ template<class T>
 constexpr std::complex<T>
 operator*(const std::complex<T>& lhs, const T& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -332,6 +347,7 @@ template<class T>
 constexpr std::complex<T>
 operator*(const T& lhs, const std::complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "operator+"
@@ -341,6 +357,7 @@ text  = '''
 template<class T>
 constexpr std::complex<T> operator+(const std::complex<T>& val);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -348,6 +365,7 @@ template<class T>
 constexpr std::complex<T>
 operator+(const std::complex<T>& lhs, const std::complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -355,6 +373,7 @@ template<class T>
 constexpr std::complex<T>
 operator+(const std::complex<T>& lhs, const T& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -362,6 +381,7 @@ template<class T>
 constexpr std::complex<T>
 operator+(const T& lhs, const std::complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "operator-"
@@ -371,6 +391,7 @@ text  = '''
 template<class T>
 constexpr std::complex<T> operator-(const std::complex<T>& val);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -378,6 +399,7 @@ template<class T>
 constexpr std::complex<T>
 operator-(const std::complex<T>& lhs, const std::complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -385,6 +407,7 @@ template<class T>
 constexpr std::complex<T>
 operator-(const std::complex<T>& lhs, const T& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -392,6 +415,7 @@ template<class T>
 constexpr std::complex<T>
 operator-(const T& lhs, const std::complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "operator/"
@@ -401,12 +425,14 @@ text  = '''
 template<class T>
 constexpr std::complex<T> operator+(const std::complex<T>& val);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
 template<class T>
 constexpr std::complex<T> operator-(const std::complex<T>& val);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -414,6 +440,7 @@ template<class T>
 constexpr std::complex<T>
 operator/(const std::complex<T>& lhs, const std::complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -421,6 +448,7 @@ template<class T>
 constexpr std::complex<T>
 operator/(const std::complex<T>& lhs, const T& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -428,6 +456,7 @@ template<class T>
 constexpr std::complex<T>
 operator/(const T& lhs, const std::complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "operator<<"
@@ -447,12 +476,14 @@ text  = '''
 template<class T>
 constexpr bool operator==(const complex<T>& lhs, const complex<T>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
 template<class T>
 constexpr bool operator==(const complex<T>& lhs, const T& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
@@ -460,6 +491,7 @@ template<class T>
 constexpr bool operator==(const T& lhs, const complex<T>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "operator>>"
@@ -558,18 +590,21 @@ text  = '''
 template<class T>
 constexpr T real(const std::complex<T>& z);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
 template<class FloatingPoint>
 constexpr FloatingPoint real(FloatingPoint f);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
 template<class Integer>
 constexpr double real(Integer i);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "sin"

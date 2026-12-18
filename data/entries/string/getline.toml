@@ -6,7 +6,6 @@ since      = "C++98"
 summary    = "Read one line, or up to a delimiter, from a stream into a string."
 tags       = ["read line", "readline", "input line", "read file", "split", "csv", "read until"]
 url        = "string/basic_string/getline"
-verified   = 2026-12-11
 see_also   = ["stoi", "string"]
 
 [[signature]]

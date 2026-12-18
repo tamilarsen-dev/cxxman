@@ -6,7 +6,6 @@ since      = "C++98"
 summary    = "Properties of a number type: min, max, epsilon, infinity, digits."
 tags       = ["INT_MAX", "max int", "min value", "epsilon", "infinity", "NaN", "limits", "range of type"]
 url        = "types/numeric_limits"
-verified   = 2026-12-11
 see_also   = ["clamp", "abs"]
 
 [[signature]]

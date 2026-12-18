@@ -3,10 +3,10 @@ name       = "std::ranges::to"
 kind       = "function"
 header     = "ranges"
 since      = "C++23"
+badges     = ["constexpr"]
 summary    = "Collect a range into a new container: vector, string, map, ..."
 tags       = ["collect", "to vector", "materialize", "tolist", "list(...)", "into container", "convert range"]
 url        = "ranges/to"
-verified   = 2026-12-11
 see_also   = ["views::filter", "views::transform", "copy"]
 
 [[signature]]

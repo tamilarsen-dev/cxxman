@@ -7,7 +7,6 @@ summary    = "The result of an async task: wait for it, then get() it once."
 aliases    = ["promise", "shared_future"]
 tags       = ["promise", "result", "await", "task result", "async result", "deferred value"]
 url        = "thread/future"
-verified   = 2026-12-11
 see_also   = ["async", "thread"]
 
 [[signature]]

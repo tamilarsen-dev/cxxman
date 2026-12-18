@@ -8,7 +8,6 @@ complexity = "O(1) index, amortized O(1) append at the end"
 summary    = "Owning, growable sequence of char, always '\\0'-terminated."
 tags       = ["str", "text", "char array", "std string", "string class", "concatenate"]
 url        = "string/basic_string"
-verified   = 2026-12-10
 aliases    = ["basic_string", "wstring"]
 see_also   = ["string_view", "to_string", "stoi", "format", "getline"]
 

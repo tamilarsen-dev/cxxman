@@ -1,7 +1,7 @@
 """The weekly upstream report (PLAN §6.2, §6.4): every check, read-only.
 
-Runs check_drift, sync_index --check, sync_synopsis --check and
-sync_support (proposal only) with one shared request budget and prints a
+Runs check_drift, check_facts, sync_index --check, sync_synopsis --check
+and sync_support (proposal only) with one shared request budget and prints a
 markdown report on stdout. Cached pages that no edit touched since they
 were fetched are not requested again (Fetcher.use_recent_changes), so a
 weekly run costs about one request per changed page.
@@ -23,6 +23,7 @@ import io
 import sys
 
 import check_drift
+import check_facts
 import sync_index
 import sync_support
 import sync_synopsis
@@ -57,6 +58,13 @@ def build(fetch: up.Fetcher) -> str:
     if not complete:
         stopped.append("drift check")
     md += _list(lines) + [""]
+
+    md += ["## Card facts", "", "Header, `since` and badges that differ from the page's "
+           "declaration box (`check_facts.py`): fix the card.", ""]
+    facts, missing = check_facts.run(fetch)
+    if missing:
+        stopped.append("card facts")
+    md += _list(facts) + [""]
 
     md += ["## Name index", "", "`python tools/upstream/sync_index.py --prune`, then review the "
            "`git diff` of `data/index/names.tsv`.", ""]

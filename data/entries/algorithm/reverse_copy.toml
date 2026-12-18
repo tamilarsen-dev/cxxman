@@ -9,7 +9,6 @@ aliases    = ["ranges::reverse_copy"]
 tags       = ["reversed copy", "copy backwards", "reverse into", "mirror", "reversed string"]
 complexity = "exactly n assignments"
 url        = "algorithm/reverse_copy"
-verified   = 2026-12-17
 see_also   = ["reverse", "copy", "views::reverse", "copy_backward"]
 
 [[signature]]

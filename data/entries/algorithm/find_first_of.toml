@@ -9,7 +9,6 @@ aliases    = ["ranges::find_first_of"]
 tags       = ["any of these", "one of", "set of values", "strpbrk", "find any", "delimiters"]
 complexity = "at most n1 * n2 comparisons"
 url        = "algorithm/find_first_of"
-verified   = 2026-12-17
 see_also   = ["find", "search", "any_of"]
 
 [[signature]]

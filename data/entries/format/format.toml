@@ -8,7 +8,6 @@ summary    = "Build a string from a format string with {} placeholders. Type-saf
 aliases    = ["format_to", "format_to_n", "vformat"]
 tags       = ["sprintf", "printf", "string interpolation", "f-string", "fmt", "padding", "precision", "hex"]
 url        = "utility/format/format"
-verified   = 2026-12-11
 see_also   = ["print", "to_string", "to_chars"]
 
 [[signature]]

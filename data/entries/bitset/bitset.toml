@@ -7,7 +7,6 @@ badges     = ["constexpr C++23"]
 summary    = "A fixed number of bits with set, test, count and string output."
 tags       = ["bits", "bit flags", "bitmask", "popcount", "binary string", "flags", "bit array"]
 url        = "utility/bitset"
-verified   = 2026-12-11
 see_also   = ["vector", "to_string"]
 
 [[signature]]

@@ -9,7 +9,6 @@ aliases    = ["prev_permutation", "ranges::next_permutation", "ranges::prev_perm
 tags       = ["permutations", "all orderings", "every order", "brute force", "anagrams", "arrangements"]
 complexity = "at most n / 2 swaps"
 url        = "algorithm/next_permutation"
-verified   = 2026-12-17
 see_also   = ["is_permutation", "sort", "reverse", "shuffle"]
 
 [[signature]]

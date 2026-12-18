@@ -7,7 +7,6 @@ summary    = "A read-only view of a range: its elements cannot be changed throug
 aliases    = ["ranges::as_const_view"]
 tags       = ["read only view", "const view", "immutable", "const reference", "cbegin", "readonly"]
 url        = "ranges/as_const_view"
-verified   = 2026-12-17
 see_also   = ["views::all", "span", "views::as_rvalue"]
 
 [[signature]]

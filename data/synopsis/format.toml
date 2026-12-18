@@ -129,7 +129,7 @@ consteval basic_format_string(const T& s);'''
 since = "C++20"
 
 [[name.decl]]
-text  = "basic_format_string(/*dynamic-format-string*/<CharT> s) noexcept;"
+text  = "constexpr basic_format_string(/*dynamic-format-string*/<CharT> s) noexcept;"
 since = "C++26"
 
 [[name]]
@@ -267,12 +267,14 @@ text  = '''
 template<class... Args>
 std::string format(std::format_string<Args...> fmt, Args&&... args);'''
 since = "C++20"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
 template<class... Args>
 std::wstring format(std::wformat_string<Args...> fmt, Args&&... args);'''
 since = "C++20"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
@@ -490,6 +492,7 @@ text  = '''
 template<class... Args>
 std::size_t formatted_size(std::format_string<Args...> fmt, Args&&... args);'''
 since = "C++20"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
@@ -497,6 +500,7 @@ template<class... Args>
 std::size_t formatted_size(std::wformat_string<Args...> fmt,
                            Args&&... args);'''
 since = "C++20"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = '''
@@ -636,6 +640,7 @@ text  = '''
 template<class Context = std::format_context, class... Args>
 /*format-arg-store*/<Context, Args...> make_format_args(Args&... args);'''
 since = "C++20"
+attrs = ["constexpr C++26"]
 
 [[name]]
 name = "make_wformat_args"
@@ -646,6 +651,7 @@ template<class... Args>
 /*format-arg-store*/<std::wformat_context, Args...>
 make_wformat_args(Args&... args);'''
 since = "C++20"
+attrs = ["constexpr C++26"]
 
 [[name]]
 name = "range_format"

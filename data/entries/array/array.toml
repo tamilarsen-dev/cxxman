@@ -7,7 +7,6 @@ complexity = "O(1) index; swap and compare are O(N)"
 summary    = "Fixed-size array as a value type. No heap, size is in the type."
 tags       = ["fixed array", "static array", "c array", "fixed size", "stack array", "container"]
 url        = "container/array"
-verified   = 2026-12-10
 see_also   = ["vector", "span", "to_array", "inplace_vector"]
 
 [[signature]]

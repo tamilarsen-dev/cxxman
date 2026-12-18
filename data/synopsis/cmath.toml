@@ -107,6 +107,7 @@ name = "abs"
 [[name.decl]]
 text  = "constexpr /* floating-point-type */ abs(/* floating-point-type */ num);"
 since = "C++98"
+attrs = ["constexpr C++23"]
 
 [[name]]
 name = "acos"
@@ -451,6 +452,7 @@ name = "ceil"
 [[name.decl]]
 text  = "constexpr /*floating-point-type*/ ceil(/*floating-point-type*/ num);"
 since = "C++98"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -567,6 +569,7 @@ text  = '''
 constexpr /*floating-point-type*/
 copysign(/*floating-point-type*/ mag, /*floating-point-type*/ sgn);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1050,6 +1053,7 @@ name = "fabs"
 [[name.decl]]
 text  = "constexpr /* floating-point-type */ fabs(/* floating-point-type */ num);"
 since = "C++98"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1082,6 +1086,7 @@ text  = '''
 constexpr /*floating-point-type*/
 fdim(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1112,6 +1117,7 @@ name = "floor"
 [[name.decl]]
 text  = "constexpr /*floating-point-type*/ floor(/*floating-point-type*/ num);"
 since = "C++98"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1144,6 +1150,7 @@ text  = '''
 constexpr /* floating-point-type */ fma(/* floating-point-type */ x,
     /* floating-point-type */ y, /* floating-point-type */ z);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1177,6 +1184,7 @@ text  = '''
 constexpr /*floating-point-type*/
 fmax(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1209,6 +1217,7 @@ text  = '''
 constexpr /*floating-point-type*/
 fmin(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1241,6 +1250,7 @@ text  = '''
 constexpr /*floating-point-type*/
 fmod(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
 since = "C++98"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1271,6 +1281,7 @@ name = "fpclassify"
 [[name.decl]]
 text  = "constexpr int fpclassify(/* floating-point-type */ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1287,6 +1298,7 @@ text  = '''
 constexpr /* floating-point-type */
 frexp(/* floating-point-type */ num, int* exp);'''
 since = "C++98"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1393,6 +1405,7 @@ name = "ilogb"
 [[name.decl]]
 text  = "constexpr int ilogb(/* floating-point-type */ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1423,6 +1436,7 @@ name = "isfinite"
 [[name.decl]]
 text  = "constexpr bool isfinite(/*floating-point-type*/ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1439,6 +1453,7 @@ text  = '''
 constexpr bool isgreater(/* floating-point-type */ x,
                          /* floating-point-type */ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1455,6 +1470,7 @@ text  = '''
 constexpr bool isgreaterequal(/* floating-point-type */ x,
                               /* floating-point-type */ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1469,6 +1485,7 @@ name = "isinf"
 [[name.decl]]
 text  = "constexpr bool isinf(/*floating-point-type*/ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1485,6 +1502,7 @@ text  = '''
 constexpr bool isless(/* floating-point-type */ x,
                       /* floating-point-type */ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1501,6 +1519,7 @@ text  = '''
 constexpr bool islessequal(/* floating-point-type */ x,
                            /* floating-point-type */ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1517,6 +1536,7 @@ text  = '''
 constexpr bool islessgreater(/* floating-point-type */ x,
                              /* floating-point-type */ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1531,6 +1551,7 @@ name = "isnan"
 [[name.decl]]
 text  = "constexpr bool isnan(/*floating-point-type*/ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1545,6 +1566,7 @@ name = "isnormal"
 [[name.decl]]
 text  = "constexpr bool isnormal(/*floating-point-type*/ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1561,6 +1583,7 @@ text  = '''
 constexpr bool isunordered(/* floating-point-type */ x,
                            /* floating-point-type */ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1606,6 +1629,7 @@ text  = '''
 constexpr /* floating-point-type */
 ldexp(/* floating-point-type */ num, int exp);'''
 since = "C++98"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1740,6 +1764,7 @@ name = "llround"
 [[name.decl]]
 text  = "constexpr long long llround(/* floating-point-type */ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1878,6 +1903,7 @@ name = "logb"
 [[name.decl]]
 text  = "constexpr /*floating-point-type*/ logb(/*floating-point-type*/ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1951,6 +1977,7 @@ name = "lround"
 [[name.decl]]
 text  = "constexpr long lround(/* floating-point-type */ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -1990,6 +2017,7 @@ text  = '''
 constexpr /* floating-point-type */
 modf(/* floating-point-type */ num, /* floating-point-type */* iptr);'''
 since = "C++98"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2070,6 +2098,7 @@ text  = '''
 constexpr /* floating-point-type */
 nextafter(/* floating-point-type */ from, /* floating-point-type */ to);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2103,6 +2132,7 @@ text  = '''
 constexpr /* floating-point-type */
 nexttoward(/* floating-point-type */ from, long double to);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2132,8 +2162,8 @@ name = "pow"
 
 [[name.decl]]
 text  = '''
-/* floating-point-type */
-pow(/* floating-point-type */ base, /* floating-point-type */ exp)'''
+/*floating-point-type*/
+pow(/*floating-point-type*/ base, /*floating-point-type*/ exp)'''
 since = "C++98"
 attrs = ["constexpr C++26"]
 
@@ -2148,7 +2178,7 @@ removed = "C++11"
 [[name.decl]]
 text  = '''
 template<class Arithmetic1, class Arithmetic2>
-/* common-floating-point-type */ pow(Arithmetic1 base, Arithmetic2 exp);'''
+/*common-floating-point-type*/ pow(Arithmetic1 base, Arithmetic2 exp);'''
 since = "C++98"
 attrs = ["constexpr C++26"]
 
@@ -2176,6 +2206,7 @@ text  = '''
 constexpr /*floating-point-type*/
 remainder(/*floating-point-type*/ x, /*floating-point-type*/ y);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2208,6 +2239,7 @@ text  = '''
 constexpr /* floating-point-type */
 remquo(/* floating-point-type */ x, /* floating-point-type */ y, int* quo);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2293,6 +2325,7 @@ name = "round"
 [[name.decl]]
 text  = "constexpr /* floating-point-type */ round(/* floating-point-type */ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2325,6 +2358,7 @@ text  = '''
 constexpr /* floating-point-type */
 scalbln(/* floating-point-type */ num, long exp);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2357,6 +2391,7 @@ text  = '''
 constexpr /* floating-point-type */
 scalbn(/* floating-point-type */ num, int exp);'''
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2387,6 +2422,7 @@ name = "signbit"
 [[name.decl]]
 text  = "constexpr bool signbit(/*floating-point-type*/ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -2674,6 +2710,7 @@ name = "trunc"
 [[name.decl]]
 text  = "constexpr /*floating-point-type*/ trunc(/*floating-point-type*/ num);"
 since = "C++11"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''

@@ -9,7 +9,6 @@ aliases    = ["copy_if", "ranges::copy", "ranges::copy_if"]
 tags       = ["copy", "copy if", "filter", "copy range", "append to", "back_inserter", "select"]
 complexity = "O(n): n assignments; copy_if also n calls of pred"
 url        = "algorithm/copy"
-verified   = 2026-12-10
 see_also   = ["transform", "remove", "vector::insert"]
 
 [[signature]]

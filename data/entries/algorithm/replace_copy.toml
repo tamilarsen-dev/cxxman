@@ -9,7 +9,6 @@ aliases    = ["replace_copy_if", "ranges::replace_copy", "ranges::replace_copy_i
 tags       = ["copy and replace", "substitute", "map value", "replace into", "copy with changes"]
 complexity = "exactly n comparisons or calls of pred"
 url        = "algorithm/replace_copy"
-verified   = 2026-12-17
 see_also   = ["replace", "transform", "remove_copy", "copy"]
 
 [[signature]]

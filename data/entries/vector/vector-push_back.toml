@@ -9,7 +9,6 @@ summary    = "Append a copy of value, or move it in. May reallocate."
 tags       = ["append", "add element", "push", "add to end", "insert at end"]
 complexity = "amortized O(1)"
 url        = "container/vector/push_back"
-verified   = 2026-12-10
 see_also   = ["vector::emplace_back", "vector::reserve", "vector"]
 
 [[signature]]

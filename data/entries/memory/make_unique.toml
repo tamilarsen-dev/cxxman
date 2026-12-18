@@ -7,7 +7,6 @@ badges     = ["constexpr C++23"]
 summary    = "Create a heap object owned by a new unique_ptr. No naked new."
 tags       = ["new", "allocate", "create object", "heap", "construct", "factory", "owning new"]
 url        = "memory/unique_ptr/make_unique"
-verified   = 2026-12-11
 see_also   = ["unique_ptr", "make_shared"]
 
 [[signature]]

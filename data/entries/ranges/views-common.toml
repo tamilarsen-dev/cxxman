@@ -7,7 +7,6 @@ summary    = "A view whose begin and end have one type, for pre-C++20 code."
 aliases    = ["ranges::common_view"]
 tags       = ["common range", "same iterator type", "old algorithms", "begin end same type", "sentinel"]
 url        = "ranges/common_view"
-verified   = 2026-12-17
 see_also   = ["views::all", "views::take", "vector"]
 
 [[signature]]

@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "The wall clock: the current date and time, convertible to time_t."
 tags       = ["current time", "now", "date", "timestamp", "unix time", "epoch", "wall clock"]
 url        = "chrono/system_clock"
-verified   = 2026-12-11
 see_also   = ["chrono::steady_clock", "chrono::time_point", "chrono::duration"]
 
 [[signature]]

@@ -9,7 +9,6 @@ aliases    = ["ranges::unique_copy"]
 tags       = ["dedupe copy", "copy without duplicates", "collapse runs", "squeeze", "distinct copy", "uniq"]
 complexity = "exactly n - 1 comparisons (n > 0)"
 url        = "algorithm/unique_copy"
-verified   = 2026-12-17
 see_also   = ["unique", "sort", "remove_copy", "set"]
 
 [[signature]]

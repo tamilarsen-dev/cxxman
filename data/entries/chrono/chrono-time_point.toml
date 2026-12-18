@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "A point in time on one clock: the clock's epoch plus a duration."
 tags       = ["timestamp", "deadline", "instant", "point in time", "time since epoch"]
 url        = "chrono/time_point"
-verified   = 2026-12-11
 see_also   = ["chrono::duration", "chrono::steady_clock", "chrono::system_clock"]
 
 [[signature]]

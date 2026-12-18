@@ -7,7 +7,6 @@ summary    = "Convert one char to upper (tolower: lower) case. Pass an unsigned 
 aliases    = ["tolower"]
 tags       = ["uppercase", "lowercase", "upper case", "lower case", "case convert", "capitalize"]
 url        = "string/byte/toupper"
-verified   = 2026-12-11
 see_also   = ["isalpha", "transform"]
 
 [[signature]]

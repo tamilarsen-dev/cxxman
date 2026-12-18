@@ -7,7 +7,6 @@ summary    = "Create a directory and any missing parents, like mkdir -p."
 aliases    = ["filesystem::create_directory"]
 tags       = ["mkdir", "mkdir -p", "make directory", "create folder", "makedirs", "new dir"]
 url        = "filesystem/create_directory"
-verified   = 2026-12-11
 see_also   = ["filesystem::exists", "filesystem::path"]
 
 [[signature]]

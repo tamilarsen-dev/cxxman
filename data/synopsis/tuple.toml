@@ -88,12 +88,14 @@ name = "ignore"
 [[name.decl]]
 text  = "constexpr /*ignore-type*/ ignore;"
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
 struct /*ignore-type*/ { template<class T> constexpr const /*ignore-type*/&
     operator=(const T&) const noexcept { return *this; } };'''
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "make_from_tuple"
@@ -315,6 +317,7 @@ text  = '''
 template<tuple-like... Tuples>
 constexpr std::tuple</* CTypes */...> tuple_cat(Tuples&&... args);'''
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "tuple_element"

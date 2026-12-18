@@ -7,7 +7,6 @@ complexity = "O(1) to copy and to substr"
 summary    = "Read-only view of characters owned elsewhere. Copying never allocates."
 tags       = ["string slice", "str", "substring", "non-owning string", "string ref", "string parameter"]
 url        = "string/basic_string_view"
-verified   = 2026-12-10
 aliases    = ["basic_string_view", "wstring_view"]
 see_also   = ["string", "span"]
 

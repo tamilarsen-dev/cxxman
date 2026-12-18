@@ -7,7 +7,6 @@ summary    = "Check if a path names an existing file or directory."
 aliases    = ["is_directory", "is_regular_file"]
 tags       = ["file exists", "path exists", "is file", "is dir", "check file", "stat", "access"]
 url        = "filesystem/exists"
-verified   = 2026-12-11
 see_also   = ["filesystem::path", "filesystem::create_directories"]
 
 [[signature]]

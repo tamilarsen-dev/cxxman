@@ -9,7 +9,6 @@ aliases    = ["ranges::includes"]
 tags       = ["subset", "contains all", "is subset", "superset", "all present", "set inclusion"]
 complexity = "at most 2 * (n1 + n2) - 1 comparisons"
 url        = "algorithm/includes"
-verified   = 2026-12-17
 see_also   = ["set_intersection", "binary_search", "all_of", "set"]
 
 [[signature]]

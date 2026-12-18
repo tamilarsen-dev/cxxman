@@ -7,7 +7,6 @@ badges     = ["constexpr"]
 summary    = "Convert a duration to another unit. Truncates toward zero."
 tags       = ["convert time", "to milliseconds", "to seconds", "time units", "elapsed ms"]
 url        = "chrono/duration/duration_cast"
-verified   = 2026-12-11
 see_also   = ["chrono::duration", "chrono::steady_clock"]
 
 [[signature]]

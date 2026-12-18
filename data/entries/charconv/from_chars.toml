@@ -7,7 +7,6 @@ badges     = ["constexpr C++23"]
 summary    = "Parse a number from chars: no throw, no locale, no allocation."
 tags       = ["parse int", "string to int", "fast parse", "atoi", "strtol", "string to number", "no exceptions"]
 url        = "utility/from_chars"
-verified   = 2026-12-11
 see_also   = ["to_chars", "stoi"]
 
 [[signature]]

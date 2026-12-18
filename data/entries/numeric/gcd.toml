@@ -8,7 +8,6 @@ summary    = "Greatest common divisor of two integers; lcm gives the least multi
 aliases    = ["lcm"]
 tags       = ["greatest common divisor", "gcf", "hcf", "least common multiple", "simplify fraction", "euclid"]
 url        = "numeric/gcd"
-verified   = 2026-12-11
 see_also   = ["abs", "accumulate"]
 
 [[signature]]

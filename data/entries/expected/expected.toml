@@ -7,7 +7,6 @@ badges     = ["constexpr"]
 summary    = "A value or an error, never neither. Errors without exceptions."
 tags       = ["result", "either", "error handling", "error code", "outcome", "try", "fallible"]
 url        = "utility/expected"
-verified   = 2026-12-11
 see_also   = ["optional", "variant", "error_code"]
 
 [[signature]]

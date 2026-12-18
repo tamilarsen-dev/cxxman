@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Random numbers on a bell curve with a given mean and std deviation."
 tags       = ["gaussian", "bell curve", "normal", "randn", "noise", "standard deviation", "mean"]
 url        = "numeric/random/normal_distribution"
-verified   = 2026-12-11
 see_also   = ["uniform_real_distribution", "mt19937"]
 
 [[signature]]

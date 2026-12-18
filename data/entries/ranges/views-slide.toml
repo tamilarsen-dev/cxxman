@@ -7,7 +7,6 @@ summary    = "A view of every overlapping window of n elements: a sliding window
 aliases    = ["ranges::slide_view"]
 tags       = ["sliding window", "moving window", "rolling", "moving average", "overlapping windows", "window of n"]
 url        = "ranges/slide_view"
-verified   = 2026-12-17
 see_also   = ["views::adjacent", "views::chunk", "views::stride"]
 
 [[signature]]

@@ -7,7 +7,6 @@ badges     = ["constexpr C++20"]
 summary    = "Give an object a new value and return its old one."
 tags       = ["swap value", "replace and return", "take", "reset", "move out", "old value"]
 url        = "utility/exchange"
-verified   = 2026-12-11
 see_also   = ["swap", "move"]
 
 [[signature]]

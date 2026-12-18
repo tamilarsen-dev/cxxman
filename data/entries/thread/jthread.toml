@@ -6,7 +6,6 @@ since      = "C++20"
 summary    = "A thread that joins itself on destruction and can be asked to stop."
 tags       = ["thread", "joining thread", "cancel", "stop token", "cancellation", "raii thread"]
 url        = "thread/jthread"
-verified   = 2026-12-11
 see_also   = ["thread", "async", "condition_variable"]
 
 [[signature]]

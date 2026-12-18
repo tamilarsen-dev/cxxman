@@ -8,7 +8,6 @@ complexity = "O(log n) find, insert and erase; count adds the matches"
 summary    = "Sorted collection where a value may repeat. Iterates in order."
 tags       = ["bag", "multi set", "sorted with duplicates", "duplicate values", "ordered multiset", "container"]
 url        = "container/multiset"
-verified   = 2026-12-17
 see_also   = ["set", "unordered_multiset", "multimap"]
 
 [[signature]]

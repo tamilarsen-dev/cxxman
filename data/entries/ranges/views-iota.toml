@@ -7,7 +7,6 @@ summary    = "A lazy range of counting values: iota(a, b) is a, a+1, ..., b-1."
 aliases    = ["ranges::iota_view"]
 tags       = ["range", "range(n)", "count", "for i in range", "sequence", "numbers", "indices"]
 url        = "ranges/iota_view"
-verified   = 2026-12-11
 see_also   = ["iota", "views::take", "views::transform"]
 
 [[signature]]

@@ -8,7 +8,6 @@ summary    = "Convert a number to a std::string, in decimal."
 aliases    = ["to_wstring"]
 tags       = ["int to string", "number to string", "itoa", "str", "tostring", "stringify", "convert"]
 url        = "string/basic_string/to_string"
-verified   = 2026-12-11
 see_also   = ["format", "to_chars", "stoi"]
 
 [[signature]]

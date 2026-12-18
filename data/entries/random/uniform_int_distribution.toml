@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Random integers in [a, b], both ends included, all equally likely."
 tags       = ["random int", "random number", "dice", "randint", "random range", "rand", "between"]
 url        = "numeric/random/uniform_int_distribution"
-verified   = 2026-12-11
 see_also   = ["mt19937", "uniform_real_distribution", "random_device"]
 
 [[signature]]

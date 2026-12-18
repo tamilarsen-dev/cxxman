@@ -8,7 +8,6 @@ summary    = "Write each element minus the one before it; the first is copied as
 tags       = ["differences", "deltas", "diff", "consecutive difference", "gaps", "np.diff", "undo prefix sum"]
 complexity = "exactly n - 1 calls of - or op"
 url        = "algorithm/adjacent_difference"
-verified   = 2026-12-17
 see_also   = ["partial_sum", "adjacent_find", "inclusive_scan"]
 
 [[signature]]

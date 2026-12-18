@@ -8,7 +8,6 @@ summary    = "Write the running totals of a range: in[0], in[0] + in[1], ..."
 tags       = ["prefix sum", "running total", "cumulative sum", "cumsum", "scan", "running product"]
 complexity = "exactly n - 1 applications of + or op"
 url        = "algorithm/partial_sum"
-verified   = 2026-12-11
 see_also   = ["inclusive_scan", "accumulate", "adjacent_difference"]
 
 [[signature]]

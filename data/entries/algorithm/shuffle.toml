@@ -8,7 +8,6 @@ aliases    = ["ranges::shuffle"]
 tags       = ["random order", "randomize", "permute", "shuffle deck", "random_shuffle", "mix"]
 complexity = "exactly n - 1 swaps"
 url        = "algorithm/random_shuffle"
-verified   = 2026-12-11
 see_also   = ["sample", "random_device", "iota"]
 
 [[signature]]

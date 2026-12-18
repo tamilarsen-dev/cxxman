@@ -6,7 +6,6 @@ since      = "C++20"
 summary    = "The extent that marks a span's size as known only at run time."
 tags       = ["dynamic size", "span extent", "runtime size", "extent", "size_t max"]
 url        = "container/span/dynamic_extent"
-verified   = 2026-12-17
 see_also   = ["span", "mdspan"]
 
 [[signature]]

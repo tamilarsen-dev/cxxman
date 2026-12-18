@@ -8,7 +8,6 @@ summary    = "Erase every element that passes a test, from any container. C++20.
 tags       = ["remove if", "delete matching", "filter out", "drop where", "erase remove"]
 complexity = "O(n) for vector, string, deque, list"
 url        = "container/vector/erase2"
-verified   = 2026-12-11
 see_also   = ["remove", "vector::erase", "map::erase"]
 
 [[signature]]

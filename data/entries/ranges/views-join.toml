@@ -7,7 +7,6 @@ summary    = "A flat view of a range of ranges: all inner elements in order."
 aliases    = ["ranges::join_view"]
 tags       = ["flatten", "flat", "concat", "chain", "flat_map", "nested", "merge lists"]
 url        = "ranges/join_view"
-verified   = 2026-12-11
 see_also   = ["views::split", "views::transform"]
 
 [[signature]]

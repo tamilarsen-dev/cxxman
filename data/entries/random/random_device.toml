@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Non-deterministic random numbers from the OS. Use it to seed an engine."
 tags       = ["seed", "entropy", "true random", "urandom", "random seed", "srand", "time seed"]
 url        = "numeric/random/random_device"
-verified   = 2026-12-11
 see_also   = ["mt19937", "uniform_int_distribution"]
 
 [[signature]]

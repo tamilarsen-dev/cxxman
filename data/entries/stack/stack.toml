@@ -8,7 +8,6 @@ summary    = "LIFO adapter: push and pop at the top only. Uses a deque by defaul
 tags       = ["lifo", "last in first out", "push pop", "undo", "call stack", "dfs"]
 complexity = "push, pop, top: those of the container's back operations"
 url        = "container/stack"
-verified   = 2026-12-11
 see_also   = ["queue", "priority_queue", "vector", "deque"]
 
 [[signature]]

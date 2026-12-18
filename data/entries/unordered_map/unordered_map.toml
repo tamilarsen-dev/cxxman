@@ -8,7 +8,6 @@ complexity = "O(1) average find, insert, erase; O(n) worst case"
 summary    = "Hash map with unique keys. Fast lookup, no order."
 tags       = ["hashmap", "hash table", "dictionary", "dict", "associative array", "key value"]
 url        = "container/unordered_map"
-verified   = 2026-12-11
 see_also   = ["map", "unordered_set", "unordered_multimap", "hash"]
 
 [[signature]]

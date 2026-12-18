@@ -10,7 +10,6 @@ aliases    = ["string::data"]
 tags       = ["char pointer", "const char*", "c string", "to char array", "null terminated", "fopen"]
 complexity = "O(1)"
 url        = "string/basic_string/c_str"
-verified   = 2026-12-11
 see_also   = ["string", "string_view", "printf"]
 
 [[signature]]

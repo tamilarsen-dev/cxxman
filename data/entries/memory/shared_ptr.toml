@@ -8,7 +8,6 @@ summary    = "Shared owner of a heap object; the last owner deletes it."
 aliases    = ["weak_ptr"]
 tags       = ["smart pointer", "reference counting", "refcount", "shared ownership", "rc", "arc", "gc"]
 url        = "memory/shared_ptr"
-verified   = 2026-12-11
 see_also   = ["make_shared", "unique_ptr", "enable_shared_from_this"]
 
 [[signature]]

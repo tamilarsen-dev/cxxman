@@ -9,7 +9,6 @@ aliases    = ["ranges::merge"]
 tags       = ["combine sorted", "join sorted", "merge lists", "merge sort", "union", "interleave"]
 complexity = "at most n1 + n2 - 1 comparisons"
 url        = "algorithm/merge"
-verified   = 2026-12-11
 see_also   = ["inplace_merge", "set_union", "sort"]
 
 [[signature]]

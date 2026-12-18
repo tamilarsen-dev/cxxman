@@ -9,7 +9,6 @@ summary    = "Add key with a value built from args, only if key is absent."
 tags       = ["add if missing", "insert if absent", "emplace", "construct in place", "move only value"]
 complexity = "O(log n); amortized O(1) at the right hint"
 url        = "container/map/try_emplace"
-verified   = 2026-12-10
 see_also   = ["map::insert", "map::operator[]", "map"]
 
 [[signature]]

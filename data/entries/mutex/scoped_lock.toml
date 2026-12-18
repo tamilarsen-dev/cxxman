@@ -6,7 +6,6 @@ since      = "C++17"
 summary    = "Lock one or more mutexes at once without deadlock; unlock at scope end."
 tags       = ["lock two mutexes", "deadlock", "raii lock", "multiple locks", "std::lock", "lock order"]
 url        = "thread/scoped_lock"
-verified   = 2026-12-11
 see_also   = ["lock_guard", "unique_lock", "mutex"]
 
 [[signature]]

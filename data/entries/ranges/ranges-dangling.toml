@@ -6,7 +6,6 @@ since      = "C++20"
 summary    = "What a range algorithm returns instead of an iterator into a temporary."
 tags       = ["dangling", "no match for operator", "dangling iterator", "temporary range", "rvalue range"]
 url        = "ranges/dangling"
-verified   = 2026-12-17
 see_also   = ["ranges::range_value_t", "ranges::range", "views::all"]
 
 [[signature]]

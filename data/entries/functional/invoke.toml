@@ -7,7 +7,6 @@ badges     = ["constexpr C++20"]
 summary    = "Call anything callable the same way, member pointers included."
 tags       = ["call", "callable", "member function pointer", "apply", "generic call", "INVOKE"]
 url        = "utility/functional/invoke"
-verified   = 2026-12-11
 see_also   = ["function", "apply", "forward"]
 
 [[signature]]

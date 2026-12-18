@@ -60,6 +60,16 @@ the section of the running version.
 - `<ranges>`: the views:: cards also answer to their class names
   (`ranges::take_view`, `ranges::split_view`, ...)
 - `<string>`: to_string also answers to to_wstring
+- Badges: unique gains `parallel C++17`; atomic, formatted_size and
+  make_format_args gain `constexpr C++26`; ranges::to gains `constexpr`
+- sample: reading from a single-pass source into an output that is not
+  random-access is undefined behavior again (`ub`), not a warning
+- SYNOPSIS: about 130 declarations no longer read as `constexpr` since
+  their first standard (search_n, find, forward, make_unique, the
+  `<cmath>` and `<complex>` functions, ...); they show the standard that
+  made them constexpr
+- Cards no longer carry a `verified` date: every claim is being checked
+  again against a source (M10.6)
 
 ### App
 

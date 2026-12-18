@@ -9,7 +9,6 @@ aliases    = ["set_union", "set_difference"]
 tags       = ["intersection", "common elements", "union", "difference", "both", "set operations", "minus"]
 complexity = "at most 2 * (n1 + n2) - 1 comparisons"
 url        = "algorithm/set_intersection"
-verified   = 2026-12-11
 see_also   = ["merge", "sort", "set", "includes"]
 
 [[signature]]

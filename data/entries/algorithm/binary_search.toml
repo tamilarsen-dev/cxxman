@@ -9,7 +9,6 @@ aliases    = ["ranges::binary_search"]
 tags       = ["contains", "exists", "sorted search", "bisect", "log search", "has value"]
 complexity = "at most log2(n) + O(1) comparisons"
 url        = "algorithm/binary_search"
-verified   = 2026-12-11
 see_also   = ["lower_bound", "find", "sort", "set"]
 
 [[signature]]

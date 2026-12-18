@@ -7,7 +7,6 @@ summary    = "A lazy view of the elements that pass a test. Nothing is copied."
 aliases    = ["ranges::filter_view"]
 tags       = ["filter", "where", "select", "keep if", "lazy", "pipeline", "linq"]
 url        = "ranges/filter_view"
-verified   = 2026-12-11
 see_also   = ["views::transform", "remove", "copy"]
 
 [[signature]]

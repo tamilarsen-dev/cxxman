@@ -9,7 +9,6 @@ aliases    = ["ranges::fold_left_first", "ranges::fold_right", "ranges::fold_rig
 tags       = ["fold", "reduce", "aggregate", "sum range", "inject", "foldl", "foldr", "combine all"]
 complexity = "exactly n calls of f"
 url        = "algorithm/ranges/fold_left"
-verified   = 2026-12-17
 see_also   = ["accumulate", "reduce", "partial_sum"]
 
 [[signature]]

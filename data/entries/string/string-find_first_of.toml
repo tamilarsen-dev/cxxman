@@ -9,7 +9,6 @@ summary    = "Find the first char that is (or is not) one of a set of chars."
 aliases    = ["string::find_last_of", "string::find_first_not_of", "string::find_last_not_of"]
 tags       = ["strpbrk", "strspn", "any of chars", "first non space", "trim", "find delimiter", "char set"]
 url        = "string/basic_string/find_first_of"
-verified   = 2026-12-17
 see_also   = ["string::find", "string::rfind", "isspace"]
 
 [[signature]]

@@ -13,7 +13,9 @@ Rules (PLAN §14, 2026-12-05):
 - `since` is the first form's mark, but never older than the header's standard
   or the name's own `since` in names.tsv (a page may leave a mark out), else
   C++98; rows newer than model.hpp's latest_std are left out. Attributes kept:
-  `constexpr C++NN` and `deprecated C++NN`.
+  `constexpr C++NN` and `deprecated C++NN`, the earliest over every form of
+  the number (a newer form often drops the older form's marks); `constexpr`
+  in a form's text without a mark dates from that form's standard.
 - Formatting: no spaces inside `< >` and `( )`, one space between words,
   `template<…>` on its own line, continuation lines re-aligned; a
   declaration over 6 lines × 76 columns after re-wrapping is left out.
@@ -315,6 +317,31 @@ def _later(a: str, b: str) -> str:
     return a if up.std_key(a) >= up.std_key(b) else b
 
 
+_MARK = re.compile(r"(constexpr) since (C\+\+\d\d)|(deprecated) in (C\+\+\d\d)")
+_CONSTEXPR = re.compile(r"(?<![\w])constexpr(?!\w)")
+
+
+def _group_marks(g: list[up.DeclRow]) -> list[tuple[str, str]]:
+    """(`constexpr` | `deprecated`, standard) for one overload, earliest
+    first. A replacing row often drops the marks of the row it replaces, so
+    every row counts; a row with `constexpr` in its text and no mark makes
+    the overload constexpr since that row's standard."""
+    first: dict[str, str] = {}
+
+    def note(word: str, std: str) -> None:
+        if word not in first or up.std_key(std) < up.std_key(first[word]):
+            first[word] = std
+
+    for r in g:
+        for m in r.marks:
+            mm = _MARK.fullmatch(m)
+            if mm:
+                note(*((mm.group(1), mm.group(2)) if mm.group(1) else (mm.group(3), mm.group(4))))
+        if _CONSTEXPR.search(r.text) and "constexpr" not in first:
+            note("constexpr", r.since or "C++98")  # no since: constexpr from the start
+    return sorted(first.items(), key=lambda kv: kv[0])
+
+
 def select(rows: list[up.DeclRow], header: str, name: str, header_since: str,
            newest: str) -> tuple[list[Decl], list[str]]:
     """Declarations for (header, name) from one page's rows, and notes."""
@@ -348,11 +375,7 @@ def select(rows: list[up.DeclRow], header: str, name: str, header_since: str,
         if removed and up.std_key(removed) <= up.std_key(since):
             continue  # gone before the header (or the name) arrived
         attrs = []
-        for m in row.marks:
-            mm = re.fullmatch(r"(constexpr) since (C\+\+\d\d)|(deprecated) in (C\+\+\d\d)", m)
-            if not mm:
-                continue
-            word, std = (mm.group(1), mm.group(2)) if mm.group(1) else (mm.group(3), mm.group(4))
+        for word, std in _group_marks(g):
             if up.std_key(std) <= up.std_key(newest) and up.std_key(std) > up.std_key(since):
                 attrs.append(f"{word} {std}")
         text = format_decl(row.text)

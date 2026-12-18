@@ -9,7 +9,6 @@ summary    = "A view of count chars from pos: no copy, unlike string::substr."
 tags       = ["substring view", "slice", "no copy substring", "part of string", "mid"]
 complexity = "constant"
 url        = "string/basic_string_view/substr"
-verified   = 2026-12-17
 see_also   = ["string::substr", "string_view::remove_prefix", "string_view"]
 
 [[signature]]

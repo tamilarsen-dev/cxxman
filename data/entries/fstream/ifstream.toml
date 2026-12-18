@@ -7,7 +7,6 @@ summary    = "Read a file as a stream: >> for values, getline for lines."
 aliases    = ["fstream"]
 tags       = ["read file", "open file", "file input", "fopen", "load file", "file stream"]
 url        = "io/basic_ifstream"
-verified   = 2026-12-11
 see_also   = ["ofstream", "getline", "filesystem::exists"]
 
 [[signature]]

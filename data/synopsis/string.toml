@@ -819,26 +819,32 @@ name = "to_string"
 [[name.decl]]
 text  = "std::string to_string(int value);"
 since = "C++11"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = "std::string to_string(long value);"
 since = "C++11"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = "std::string to_string(long long value);"
 since = "C++11"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = "std::string to_string(unsigned value);"
 since = "C++11"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = "std::string to_string(unsigned long value);"
 since = "C++11"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = "std::string to_string(unsigned long long value);"
 since = "C++11"
+attrs = ["constexpr C++26"]
 
 [[name.decl]]
 text  = "std::string to_string(float value);"

@@ -7,7 +7,6 @@ summary    = "A view of the first n elements (take_while: while a test holds)."
 aliases    = ["views::take_while", "ranges::take_view", "ranges::take_while_view"]
 tags       = ["first n", "head", "limit", "top", "prefix", "while", "stop at"]
 url        = "ranges/take_view"
-verified   = 2026-12-11
 see_also   = ["views::drop", "views::iota", "views::filter"]
 
 [[signature]]

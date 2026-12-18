@@ -9,7 +9,6 @@ aliases    = ["ranges::rotate_copy"]
 tags       = ["rotated copy", "circular shift", "wrap around", "start from middle", "cyclic"]
 complexity = "exactly n assignments"
 url        = "algorithm/rotate_copy"
-verified   = 2026-12-17
 see_also   = ["rotate", "copy", "reverse_copy"]
 
 [[signature]]

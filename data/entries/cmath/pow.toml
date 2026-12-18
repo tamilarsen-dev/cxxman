@@ -7,7 +7,6 @@ badges     = ["constexpr C++26"]
 summary    = "Raise base to a power, in floating point. Squares: just multiply."
 tags       = ["power", "exponent", "x^y", "**", "math", "square", "cube"]
 url        = "numeric/math/pow"
-verified   = 2026-12-11
 see_also   = ["sqrt", "abs"]
 
 [[signature]]

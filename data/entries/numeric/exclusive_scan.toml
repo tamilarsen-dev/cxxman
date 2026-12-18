@@ -9,7 +9,6 @@ aliases    = ["transform_exclusive_scan"]
 tags       = ["exclusive prefix sum", "offsets from sizes", "start positions", "scan", "running total before"]
 complexity = "O(n) calls of op"
 url        = "algorithm/exclusive_scan"
-verified   = 2026-12-17
 see_also   = ["inclusive_scan", "partial_sum", "reduce"]
 
 [[signature]]

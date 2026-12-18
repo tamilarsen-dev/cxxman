@@ -9,7 +9,6 @@ aliases    = ["replace_if", "ranges::replace", "ranges::replace_if"]
 tags       = ["substitute", "swap value", "change all", "replace char", "replace all", "clamp negatives"]
 complexity = "exactly n comparisons or calls of p"
 url        = "algorithm/replace"
-verified   = 2026-12-11
 see_also   = ["transform", "fill", "remove", "string::find"]
 
 [[signature]]

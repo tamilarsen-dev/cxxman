@@ -7,7 +7,6 @@ summary    = "A view of back-to-back pieces of n elements; the last may be short
 aliases    = ["ranges::chunk_view"]
 tags       = ["batch", "batches of n", "split into groups", "groups of", "partition into chunks", "page"]
 url        = "ranges/chunk_view"
-verified   = 2026-12-17
 see_also   = ["views::slide", "views::chunk_by", "views::stride"]
 
 [[signature]]

@@ -6,7 +6,6 @@ since      = "C++20"
 summary    = "Non-owning view of a contiguous sequence: pointer plus size."
 tags       = ["array view", "slice", "array_view", "buffer", "pointer and size", "array parameter"]
 url        = "container/span"
-verified   = 2026-12-10
 see_also   = ["string_view", "vector", "array", "mdspan"]
 
 [[signature]]

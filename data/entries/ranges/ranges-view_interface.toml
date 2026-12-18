@@ -6,7 +6,6 @@ since      = "C++20"
 summary    = "CRTP base that gives your view empty, size, front, back and [] for free."
 tags       = ["custom view", "write a view", "crtp", "make my own range", "view base class"]
 url        = "ranges/view_interface"
-verified   = 2026-12-17
 see_also   = ["ranges::subrange", "ranges::range", "views::all"]
 
 [[signature]]

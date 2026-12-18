@@ -8,7 +8,6 @@ summary    = "Swap the two elements two iterators point to."
 tags       = ["swap elements", "swap through iterators", "swap pointed", "exchange two"]
 complexity = "constant"
 url        = "algorithm/iter_swap"
-verified   = 2026-12-17
 see_also   = ["swap", "swap_ranges", "reverse"]
 
 [[signature]]

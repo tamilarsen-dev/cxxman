@@ -7,7 +7,6 @@ summary    = "The usual exception to throw with a message (logic_error and kin t
 aliases    = ["logic_error", "invalid_argument", "out_of_range"]
 tags       = ["throw", "exception", "error", "raise", "error message", "what"]
 url        = "error/runtime_error"
-verified   = 2026-12-11
 see_also   = ["expected", "optional"]
 
 [[signature]]

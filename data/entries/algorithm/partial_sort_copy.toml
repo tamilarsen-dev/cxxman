@@ -9,7 +9,6 @@ aliases    = ["ranges::partial_sort_copy"]
 tags       = ["top k", "k smallest", "first n sorted", "best n", "leaderboard", "sorted copy"]
 complexity = "about n log min(n, k) comparisons"
 url        = "algorithm/partial_sort_copy"
-verified   = 2026-12-17
 see_also   = ["partial_sort", "nth_element", "sort", "make_heap"]
 
 [[signature]]

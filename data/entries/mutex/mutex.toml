@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "A lock that lets one thread at a time into a critical section."
 tags       = ["lock", "critical section", "synchronization", "thread safe", "mutual exclusion", "data race"]
 url        = "thread/mutex"
-verified   = 2026-12-11
 see_also   = ["lock_guard", "scoped_lock", "unique_lock", "atomic"]
 
 [[signature]]

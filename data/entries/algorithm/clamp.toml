@@ -9,7 +9,6 @@ aliases    = ["ranges::clamp"]
 tags       = ["limit", "bound", "constrain", "saturate", "between", "min max", "range check"]
 complexity = "at most 2 comparisons"
 url        = "algorithm/clamp"
-verified   = 2026-12-11
 see_also   = ["min", "max"]
 
 [[signature]]

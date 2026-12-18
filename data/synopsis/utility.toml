@@ -130,12 +130,14 @@ text  = '''
 template<class T>
 constexpr T&& forward(std::remove_reference_t<T>& t) noexcept;'''
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
 template<class T>
 constexpr T&& forward(std::remove_reference_t<T>&& t) noexcept;'''
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "forward_like"
@@ -235,12 +237,14 @@ name = "ignore"
 [[name.decl]]
 text  = "constexpr /*ignore-type*/ ignore;"
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
 struct /*ignore-type*/ { template<class T> constexpr const /*ignore-type*/&
     operator=(const T&) const noexcept { return *this; } };'''
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "in_place"
@@ -336,6 +340,7 @@ constexpr std::pair<std::unwrap_ref_decay_t<T1>,
                     std::unwrap_ref_decay_t<T2>>
 make_pair(T1&& x, T2&& y);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "monostate"
@@ -367,6 +372,7 @@ text  = '''
 template<class T>
 constexpr std::remove_reference_t<T>&& move(T&& t) noexcept;'''
 since = "C++11"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "move_if_noexcept"
@@ -412,6 +418,7 @@ constexpr bool operator!=(const std::pair<T1, T2>& lhs,
                           const std::pair<U1, U2>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "operator<"
@@ -423,6 +430,7 @@ constexpr bool operator<(const std::pair<T1, T2>& lhs,
                          const std::pair<U1, U2>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
@@ -431,6 +439,7 @@ constexpr bool operator<=(const std::pair<T1, T2>& lhs,
                           const std::pair<U1, U2>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
@@ -450,6 +459,7 @@ constexpr bool operator<=(const std::pair<T1, T2>& lhs,
                           const std::pair<U1, U2>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
@@ -479,6 +489,7 @@ template<class T1, class T2, class U1, class U2>
 constexpr bool operator==(const std::pair<T1, T2>& lhs,
                           const std::pair<U1, U2>& rhs);'''
 since = "C++98"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "operator>"
@@ -490,6 +501,7 @@ constexpr bool operator>(const std::pair<T1, T2>& lhs,
                          const std::pair<U1, U2>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name.decl]]
 text  = '''
@@ -498,6 +510,7 @@ constexpr bool operator>=(const std::pair<T1, T2>& lhs,
                           const std::pair<U1, U2>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "operator>="
@@ -509,6 +522,7 @@ constexpr bool operator>=(const std::pair<T1, T2>& lhs,
                           const std::pair<U1, U2>& rhs);'''
 since = "C++98"
 removed = "C++20"
+attrs = ["constexpr C++14"]
 
 [[name]]
 name = "pair"

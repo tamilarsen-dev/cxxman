@@ -7,7 +7,6 @@ badges     = ["constexpr C++14"]
 summary    = "Cast to an rvalue so the value can be moved from. Moves nothing itself."
 tags       = ["rvalue", "move semantics", "transfer", "steal", "avoid copy", "ownership"]
 url        = "utility/move"
-verified   = 2026-12-11
 see_also   = ["forward", "swap", "unique_ptr"]
 
 [[signature]]

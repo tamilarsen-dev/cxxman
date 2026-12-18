@@ -8,7 +8,6 @@ badges     = ["constexpr C++20"]
 summary    = "Remove chars by index and count, or by iterator; the rest moves left."
 tags       = ["remove characters", "delete chars", "cut", "remove substring", "strip", "pop"]
 url        = "string/basic_string/erase"
-verified   = 2026-12-17
 see_also   = ["string::insert", "string::replace", "remove_if"]
 
 [[signature]]

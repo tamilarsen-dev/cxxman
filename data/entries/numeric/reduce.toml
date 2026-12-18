@@ -9,7 +9,6 @@ aliases    = ["transform_reduce"]
 tags       = ["sum", "parallel sum", "fold", "dot product", "inner product", "map reduce", "total"]
 complexity = "O(n) applications of op"
 url        = "algorithm/reduce"
-verified   = 2026-12-11
 see_also   = ["accumulate", "inclusive_scan", "transform"]
 
 [[signature]]

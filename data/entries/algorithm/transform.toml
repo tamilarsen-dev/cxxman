@@ -9,7 +9,6 @@ aliases    = ["ranges::transform"]
 tags       = ["map", "transform", "convert each", "apply function", "to upper", "zip with", "elementwise"]
 complexity = "exactly n calls of f"
 url        = "algorithm/transform"
-verified   = 2026-12-10
 see_also   = ["for_each", "copy"]
 
 [[signature]]

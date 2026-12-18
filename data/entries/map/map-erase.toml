@@ -9,7 +9,6 @@ summary    = "Remove by key or by iterator. Returns a count or the next iterator
 tags       = ["remove", "delete", "remove key", "delete key", "erase while iterating"]
 complexity = "by key O(log n); by iterator amortized O(1)"
 url        = "container/map/erase"
-verified   = 2026-12-10
 see_also   = ["map::find", "map::insert", "map", "vector::erase"]
 
 [[signature]]

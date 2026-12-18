@@ -8,7 +8,6 @@ summary    = "View a span's elements as raw bytes, read-only or writable."
 tags       = ["raw bytes", "byte view", "object representation", "serialize", "reinterpret", "memory dump"]
 complexity = "O(1)"
 url        = "container/span/as_bytes"
-verified   = 2026-12-17
 see_also   = ["span", "byte", "bit_cast"]
 
 [[signature]]

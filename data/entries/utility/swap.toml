@@ -7,7 +7,6 @@ badges     = ["constexpr C++20"]
 summary    = "Exchange the values of two objects, by moves when it can."
 tags       = ["exchange", "swap values", "trade", "switch two", "copy and swap"]
 url        = "algorithm/swap"
-verified   = 2026-12-11
 see_also   = ["move", "iter_swap", "exchange"]
 
 [[signature]]

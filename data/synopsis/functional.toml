@@ -732,7 +732,7 @@ text  = '''
 template<class Predicate>
 constexpr std::unary_negate<Predicate> not1(const Predicate& pred);'''
 since = "C++98"
-attrs = ["deprecated C++17"]
+attrs = ["constexpr C++14", "deprecated C++17"]
 
 [[name]]
 name = "not2"
@@ -742,7 +742,7 @@ text  = '''
 template<class Predicate>
 constexpr std::binary_negate<Predicate> not2(const Predicate& pred);'''
 since = "C++98"
-attrs = ["deprecated C++17"]
+attrs = ["constexpr C++14", "deprecated C++17"]
 
 [[name]]
 name = "not_equal_to"

@@ -7,7 +7,6 @@ summary    = "The standard output stream (cerr: errors, unbuffered; clog: logs).
 aliases    = ["cerr", "clog"]
 tags       = ["print", "output", "console", "stdout", "stderr", "write", "printf", "echo"]
 url        = "io/cout"
-verified   = 2026-12-11
 see_also   = ["print", "format", "cin"]
 
 [[signature]]

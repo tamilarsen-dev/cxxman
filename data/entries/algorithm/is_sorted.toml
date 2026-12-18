@@ -9,7 +9,6 @@ aliases    = ["is_sorted_until", "ranges::is_sorted", "ranges::is_sorted_until"]
 tags       = ["sorted", "check order", "ascending", "monotonic", "in order", "assert sorted"]
 complexity = "O(n) comparisons"
 url        = "algorithm/is_sorted"
-verified   = 2026-12-11
 see_also   = ["sort", "binary_search", "adjacent_find"]
 
 [[signature]]

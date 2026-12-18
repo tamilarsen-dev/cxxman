@@ -7,7 +7,6 @@ summary    = "Test one char: letter, digit, space, and so on. Pass an unsigned c
 aliases    = ["isdigit", "isspace", "isalnum", "isupper", "islower", "ispunct", "isxdigit"]
 tags       = ["is letter", "is digit", "is number", "is whitespace", "char class", "classify", "alphanumeric"]
 url        = "string/byte/isalpha"
-verified   = 2026-12-11
 see_also   = ["toupper", "count", "find"]
 
 [[signature]]

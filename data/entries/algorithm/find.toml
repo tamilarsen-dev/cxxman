@@ -9,7 +9,6 @@ aliases    = ["find_if", "find_if_not", "ranges::find", "ranges::find_if", "rang
 tags       = ["search", "linear search", "indexof", "index of", "contains", "first match", "lookup"]
 complexity = "O(n): at most n comparisons or calls of p"
 url        = "algorithm/find"
-verified   = 2026-12-11
 see_also   = ["count", "all_of", "binary_search", "map::find", "string::find"]
 
 [[signature]]

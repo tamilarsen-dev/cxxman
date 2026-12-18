@@ -6,7 +6,6 @@ since      = "C++20"
 summary    = "Exception thrown when a format string is wrong at run time."
 tags       = ["format exception", "bad format string", "format throws", "runtime_error"]
 url        = "utility/format/format_error"
-verified   = 2026-12-17
 see_also   = ["make_format_args", "format", "formatter"]
 
 [[signature]]

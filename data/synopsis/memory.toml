@@ -474,6 +474,7 @@ text  = '''
 template<class ForwardIt>
 constexpr void destroy(ForwardIt first, ForwardIt last);'''
 since = "C++17"
+attrs = ["constexpr C++20"]
 
 [[name.decl]]
 text  = '''
@@ -489,6 +490,7 @@ text  = '''
 template<class T>
 constexpr void destroy_at(T* p);'''
 since = "C++17"
+attrs = ["constexpr C++20"]
 
 [[name]]
 name = "destroy_n"
@@ -707,12 +709,14 @@ text  = '''
 template<class T, class... Args>
 constexpr unique_ptr<T> make_unique(Args&&... args);'''
 since = "C++14"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
 template<class T>
 constexpr unique_ptr<T> make_unique(std::size_t size);'''
 since = "C++14"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
@@ -728,12 +732,14 @@ text  = '''
 template<class T>
 constexpr unique_ptr<T> make_unique_for_overwrite();'''
 since = "C++20"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''
 template<class T>
 constexpr unique_ptr<T> make_unique_for_overwrite(std::size_t size);'''
 since = "C++20"
+attrs = ["constexpr C++23"]
 
 [[name.decl]]
 text  = '''

@@ -9,7 +9,6 @@ aliases    = ["ranges::partition_copy"]
 tags       = ["split into two", "two lists", "separate", "bucket", "divide by predicate", "filter both"]
 complexity = "exactly n calls of pred"
 url        = "algorithm/partition_copy"
-verified   = 2026-12-17
 see_also   = ["partition", "copy", "remove_copy", "stable_partition"]
 
 [[signature]]

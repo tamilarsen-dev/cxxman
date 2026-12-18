@@ -6,7 +6,6 @@ since      = "C++98"
 summary    = "The largest size_t: \"not found\" from find, \"to the end\" as a count."
 tags       = ["not found", "npos", "-1", "end of string", "find failed", "string::npos"]
 url        = "string/basic_string/npos"
-verified   = 2026-12-17
 see_also   = ["string::find", "string::substr", "string_view"]
 
 [[signature]]

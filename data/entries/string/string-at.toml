@@ -10,7 +10,6 @@ aliases    = ["string::operator[]"]
 tags       = ["char at", "charAt", "index string", "bounds check", "out_of_range", "subscript"]
 complexity = "constant"
 url        = "string/basic_string/at"
-verified   = 2026-12-17
 see_also   = ["string::substr", "string::find", "string_view"]
 
 [[signature]]

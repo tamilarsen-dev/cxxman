@@ -9,7 +9,6 @@ aliases    = ["ranges::partition_point"]
 tags       = ["binary search predicate", "first false", "split point", "boundary", "bisect", "threshold"]
 complexity = "O(log n) calls of pred"
 url        = "algorithm/partition_point"
-verified   = 2026-12-17
 see_also   = ["lower_bound", "partition", "is_partitioned"]
 
 [[signature]]

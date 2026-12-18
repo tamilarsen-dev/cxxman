@@ -3,10 +3,10 @@ name       = "std::atomic"
 kind       = "class"
 header     = "atomic"
 since      = "C++11"
+badges     = ["constexpr C++26"]
 summary    = "A value that threads can read and change without a data race."
 tags       = ["atomic counter", "lock free", "thread safe counter", "cas", "compare and swap", "memory order"]
 url        = "atomic/atomic"
-verified   = 2026-12-11
 see_also   = ["mutex", "thread", "shared_ptr"]
 
 [[signature]]
@@ -76,7 +76,7 @@ text = "wait and notify; float arithmetic; atomic<shared_ptr>"
 
 [[page.history]]
 std  = "C++26"
-text = "fetch_max and fetch_min"
+text = "fetch_max and fetch_min; constexpr"
 
 [program]
 code   = """

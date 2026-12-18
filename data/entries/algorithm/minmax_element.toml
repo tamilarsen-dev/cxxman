@@ -9,7 +9,6 @@ aliases    = ["ranges::minmax_element"]
 tags       = ["min and max", "range of values", "extremes", "lowest highest", "bounds", "spread"]
 complexity = "at most 3/2 * (n - 1) comparisons"
 url        = "algorithm/minmax_element"
-verified   = 2026-12-17
 see_also   = ["min_element", "minmax", "max", "clamp"]
 
 [[signature]]

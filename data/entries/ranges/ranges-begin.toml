@@ -7,7 +7,6 @@ summary    = "Get the begin, end, size or data of any range, arrays included."
 aliases    = ["ranges::end", "ranges::cbegin", "ranges::cend", "ranges::rbegin", "ranges::rend", "ranges::crbegin", "ranges::crend", "ranges::size", "ranges::ssize", "ranges::empty", "ranges::data", "ranges::cdata"]
 tags       = ["begin", "end", "size of array", "length", "ssize", "signed size", "range access"]
 url        = "ranges/begin"
-verified   = 2026-12-17
 see_also   = ["ranges::range", "distance", "size"]
 
 [[signature]]

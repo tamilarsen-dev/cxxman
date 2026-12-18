@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Run a function, maybe on another thread; get a future for its result."
 tags       = ["background task", "run in parallel", "promise", "task", "await", "concurrent", "spawn"]
 url        = "thread/async"
-verified   = 2026-12-11
 see_also   = ["future", "thread", "jthread"]
 
 [[signature]]

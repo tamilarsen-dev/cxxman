@@ -6,7 +6,6 @@ since      = "C++17"
 summary    = "A file system path: join with /, split into parts, change extension."
 tags       = ["file path", "join path", "filename", "extension", "basename", "dirname", "os.path", "pathlib"]
 url        = "filesystem/path"
-verified   = 2026-12-11
 see_also   = ["filesystem::exists", "filesystem::directory_iterator", "filesystem::create_directories"]
 
 [[signature]]

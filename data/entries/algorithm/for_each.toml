@@ -9,7 +9,6 @@ aliases    = ["ranges::for_each"]
 tags       = ["for each", "foreach", "iterate", "loop", "apply to each", "visit", "each element"]
 complexity = "exactly n calls of f"
 url        = "algorithm/for_each"
-verified   = 2026-12-10
 see_also   = ["transform", "accumulate"]
 
 [[signature]]

@@ -9,7 +9,6 @@ aliases    = ["ranges::iota"]
 tags       = ["sequence", "count up", "0..n", "numbers", "arange", "range of numbers", "indices", "seq"]
 complexity = "exactly n increments and assignments"
 url        = "algorithm/iota"
-verified   = 2026-12-11
 see_also   = ["views::iota", "fill", "generate", "accumulate"]
 
 [[signature]]

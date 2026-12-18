@@ -8,7 +8,6 @@ summary    = "A heap: top() is always the largest element (smallest with greater
 tags       = ["heap", "max heap", "min heap", "priority", "top k", "dijkstra", "scheduler"]
 complexity = "push and pop O(log n); top O(1)"
 url        = "container/priority_queue"
-verified   = 2026-12-11
 see_also   = ["queue", "partial_sort", "nth_element"]
 
 [[signature]]

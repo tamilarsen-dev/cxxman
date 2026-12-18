@@ -7,7 +7,6 @@ summary    = "A view of every n-th element, starting with the first."
 aliases    = ["ranges::stride_view"]
 tags       = ["every nth", "step", "skip every", "every other", "stride", "slice step"]
 url        = "ranges/stride_view"
-verified   = 2026-12-17
 see_also   = ["views::chunk", "views::filter", "views::iota"]
 
 [[signature]]

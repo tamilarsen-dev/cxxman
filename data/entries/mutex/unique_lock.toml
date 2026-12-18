@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "A movable lock that can unlock early, relock or defer. wait() needs it."
 tags       = ["lock", "deferred lock", "try lock", "movable lock", "condition variable lock", "unlock early"]
 url        = "thread/unique_lock"
-verified   = 2026-12-11
 see_also   = ["lock_guard", "condition_variable", "mutex"]
 
 [[signature]]

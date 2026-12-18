@@ -6,7 +6,6 @@ since      = "C++98"
 summary    = "Write a file as a stream. Opening empties the file unless you append."
 tags       = ["write file", "save file", "file output", "create file", "append to file", "fopen"]
 url        = "io/basic_ofstream"
-verified   = 2026-12-11
 see_also   = ["ifstream", "format", "filesystem::create_directories"]
 
 [[signature]]

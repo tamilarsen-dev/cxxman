@@ -9,7 +9,6 @@ aliases    = ["ranges::adjacent_find"]
 tags       = ["consecutive duplicates", "repeated neighbours", "has duplicates", "pairs", "first repeat"]
 complexity = "at most n - 1 comparisons"
 url        = "algorithm/adjacent_find"
-verified   = 2026-12-11
 see_also   = ["unique", "find", "is_sorted"]
 
 [[signature]]

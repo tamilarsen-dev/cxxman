@@ -9,7 +9,6 @@ aliases    = ["ranges::find_last_if", "ranges::find_last_if_not"]
 tags       = ["find last", "last occurrence", "search backwards", "rfind", "reverse find", "lastIndexOf", "rindex"]
 complexity = "at most n comparisons (or calls of pred)"
 url        = "algorithm/ranges/find_last"
-verified   = 2026-12-17
 see_also   = ["find", "find_end", "string::find"]
 
 [[signature]]

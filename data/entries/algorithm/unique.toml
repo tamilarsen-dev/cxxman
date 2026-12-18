@@ -3,13 +3,12 @@ name       = "std::unique"
 kind       = "algorithm"
 header     = "algorithm"
 since      = "C++98"
-badges     = ["constexpr C++20"]
+badges     = ["constexpr C++20", "parallel C++17"]
 summary    = "Remove consecutive duplicates. Does not shrink the container."
 aliases    = ["ranges::unique", "std::ranges::unique"]
 tags       = ["duplicate", "duplicates", "dedupe", "deduplicate", "distinct", "remove duplicates", "unique elements"]
 complexity = "O(n): exactly n-1 comparisons for a non-empty range"
 url        = "algorithm/unique"
-verified   = 2026-12-04
 see_also   = ["sort", "unique_copy", "remove", "vector::erase", "set"]
 
 [[signature]]

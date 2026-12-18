@@ -7,7 +7,6 @@ badges     = ["constexpr C++26"]
 summary    = "Square root. A negative argument gives NaN, not an exception."
 tags       = ["square root", "root", "math", "distance", "isqrt", "radical"]
 url        = "numeric/math/sqrt"
-verified   = 2026-12-11
 see_also   = ["pow", "abs"]
 
 [[signature]]

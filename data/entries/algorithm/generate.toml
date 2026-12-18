@@ -9,7 +9,6 @@ aliases    = ["generate_n", "ranges::generate", "ranges::generate_n"]
 tags       = ["fill with function", "random values", "fill random", "produce", "factory", "sequence"]
 complexity = "exactly n calls of gen and n assignments"
 url        = "algorithm/generate"
-verified   = 2026-12-11
 see_also   = ["fill", "iota", "transform"]
 
 [[signature]]

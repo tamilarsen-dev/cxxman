@@ -9,7 +9,6 @@ aliases    = ["ranges::lexicographical_compare"]
 tags       = ["dictionary order", "compare ranges", "compare strings", "alphabetical", "less than", "case insensitive compare"]
 complexity = "at most 2 * min(n1, n2) comparisons"
 url        = "algorithm/lexicographical_compare"
-verified   = 2026-12-17
 see_also   = ["lexicographical_compare_three_way", "equal", "mismatch", "sort"]
 
 [[signature]]

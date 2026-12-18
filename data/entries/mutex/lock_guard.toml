@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Lock a mutex for the rest of the scope; unlock on every exit."
 tags       = ["raii lock", "scoped lock", "auto unlock", "lock mutex", "critical section", "synchronized"]
 url        = "thread/lock_guard"
-verified   = 2026-12-11
 see_also   = ["scoped_lock", "unique_lock", "mutex"]
 
 [[signature]]

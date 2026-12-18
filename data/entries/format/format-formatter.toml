@@ -6,7 +6,6 @@ since      = "C++20"
 summary    = "Specialize it to make your own type printable with format and print."
 tags       = ["custom format", "format my type", "operator<< for format", "fmt formatter", "print struct", "to string"]
 url        = "utility/format/formatter"
-verified   = 2026-12-17
 see_also   = ["format", "print", "format_error"]
 
 [[signature]]

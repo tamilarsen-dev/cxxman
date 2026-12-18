@@ -9,7 +9,6 @@ aliases    = ["ranges::reverse"]
 tags       = ["reverse", "flip", "backwards", "reverse string", "invert order", "mirror"]
 complexity = "exactly n/2 swaps"
 url        = "algorithm/reverse"
-verified   = 2026-12-10
 see_also   = ["rotate", "sort", "string"]
 
 [[signature]]

@@ -6,7 +6,6 @@ since      = "C++11"
 summary    = "Store any callable with a given signature: lambda, function, functor."
 tags       = ["callback", "delegate", "function pointer", "closure", "lambda type", "type erasure", "handler"]
 url        = "utility/functional/function"
-verified   = 2026-12-11
 see_also   = ["invoke", "bind", "any"]
 
 [[signature]]

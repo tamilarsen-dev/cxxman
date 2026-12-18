@@ -8,7 +8,6 @@ summary    = "FIFO adapter: push at the back, pop at the front. Uses a deque."
 tags       = ["fifo", "first in first out", "bfs", "buffer", "job queue", "enqueue", "dequeue"]
 complexity = "push, pop, front: those of the container's ends"
 url        = "container/queue"
-verified   = 2026-12-11
 see_also   = ["priority_queue", "stack", "deque"]
 
 [[signature]]

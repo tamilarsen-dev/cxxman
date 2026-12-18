@@ -9,7 +9,6 @@ summary    = "Get the value for key, inserting a default one if key is missing."
 tags       = ["subscript", "get or insert", "map access", "set value", "count words"]
 complexity = "O(log n)"
 url        = "container/map/operator_at"
-verified   = 2026-12-10
 see_also   = ["map", "unordered_map"]
 
 [[signature]]

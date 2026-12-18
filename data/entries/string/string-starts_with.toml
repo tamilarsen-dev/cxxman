@@ -10,7 +10,6 @@ aliases    = ["string::ends_with"]
 tags       = ["prefix", "suffix", "startswith", "endswith", "has prefix", "file extension"]
 complexity = "O(length of the prefix)"
 url        = "string/basic_string/starts_with"
-verified   = 2026-12-11
 see_also   = ["string::find", "string::substr", "string_view"]
 
 [[signature]]

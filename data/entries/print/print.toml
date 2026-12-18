@@ -7,7 +7,6 @@ summary    = "Print formatted text to stdout or a FILE*: std::format, then write
 aliases    = ["println"]
 tags       = ["printf", "output", "print line", "console", "stdout", "write", "echo"]
 url        = "io/print"
-verified   = 2026-12-11
 see_also   = ["format", "cout"]
 
 [[signature]]

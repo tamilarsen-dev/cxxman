@@ -7,7 +7,6 @@ badges     = ["constexpr C++14"]
 summary    = "Pass an argument on as the caller gave it: perfect forwarding."
 tags       = ["perfect forwarding", "forwarding reference", "universal reference", "rvalue", "T&&"]
 url        = "utility/forward"
-verified   = 2026-12-11
 see_also   = ["move", "make_unique"]
 
 [[signature]]

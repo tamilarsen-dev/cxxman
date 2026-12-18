@@ -9,7 +9,6 @@ summary    = "Copy count chars starting at pos into a new string. Clamps count."
 tags       = ["substring", "slice", "cut", "part of string", "left", "mid"]
 complexity = "O(count)"
 url        = "string/basic_string/substr"
-verified   = 2026-12-10
 see_also   = ["string::find", "string_view", "string"]
 
 [[signature]]

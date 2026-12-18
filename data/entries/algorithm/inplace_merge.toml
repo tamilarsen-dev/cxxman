@@ -9,7 +9,6 @@ aliases    = ["ranges::inplace_merge"]
 tags       = ["merge halves", "merge sort", "combine sorted", "append sorted", "in place merge"]
 complexity = "n - 1 comparisons with spare memory, else O(n log n)"
 url        = "algorithm/inplace_merge"
-verified   = 2026-12-17
 see_also   = ["merge", "sort", "stable_sort"]
 
 [[signature]]

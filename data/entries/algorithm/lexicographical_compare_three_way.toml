@@ -8,7 +8,6 @@ summary    = "Compare two ranges in dictionary order; gives a <=> ordering."
 tags       = ["three way compare", "spaceship", "<=>", "compare ranges", "strong_ordering", "operator<=>"]
 complexity = "at most min(n1, n2) comparisons"
 url        = "algorithm/lexicographical_compare_three_way"
-verified   = 2026-12-17
 see_also   = ["lexicographical_compare", "mismatch", "equal"]
 
 [[signature]]

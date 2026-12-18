@@ -9,7 +9,6 @@ aliases    = ["any_of", "none_of", "ranges::all_of", "ranges::any_of", "ranges::
 tags       = ["all", "any", "none", "every", "some", "each", "check all", "exists", "contains if"]
 complexity = "O(n): at most n calls of p; stops early"
 url        = "algorithm/all_any_none_of"
-verified   = 2026-12-10
 see_also   = ["find", "count"]
 
 [[signature]]

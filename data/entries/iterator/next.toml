@@ -9,7 +9,6 @@ aliases    = ["prev"]
 tags       = ["next iterator", "previous", "iterator plus n", "second element", "last element"]
 complexity = "O(1) for random-access iterators, else O(n)"
 url        = "iterator/next"
-verified   = 2026-12-11
 see_also   = ["distance", "find"]
 
 [[signature]]

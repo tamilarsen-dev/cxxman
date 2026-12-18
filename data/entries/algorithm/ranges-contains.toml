@@ -9,7 +9,6 @@ aliases    = ["ranges::contains_subrange"]
 tags       = ["contains", "includes value", "has element", "is in", "in operator", "exists", "has substring"]
 complexity = "linear; contains_subrange O(n * m)"
 url        = "algorithm/ranges/contains"
-verified   = 2026-12-17
 see_also   = ["find", "search", "any_of"]
 
 [[signature]]

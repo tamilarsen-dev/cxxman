@@ -7,7 +7,6 @@ summary    = "Parse a number from a std::string. Throws on bad input."
 aliases    = ["stol", "stoll", "stoul", "stoull", "stof", "stod", "stold"]
 tags       = ["string to int", "parse int", "atoi", "parseInt", "string to number", "str to double", "convert"]
 url        = "string/basic_string/stol"
-verified   = 2026-12-11
 see_also   = ["from_chars", "to_string", "getline"]
 
 [[signature]]

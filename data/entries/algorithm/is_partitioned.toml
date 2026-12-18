@@ -9,7 +9,6 @@ aliases    = ["ranges::is_partitioned"]
 tags       = ["check partition", "partitioned", "true then false", "split check", "precondition"]
 complexity = "at most n calls of pred"
 url        = "algorithm/is_partitioned"
-verified   = 2026-12-17
 see_also   = ["partition", "partition_point", "is_sorted"]
 
 [[signature]]

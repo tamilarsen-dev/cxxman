@@ -10,7 +10,6 @@ aliases    = ["string::shrink_to_fit", "string::capacity"]
 tags       = ["preallocate", "capacity", "avoid reallocation", "shrink", "free memory", "buffer size"]
 complexity = "at most linear in size()"
 url        = "string/basic_string/reserve"
-verified   = 2026-12-17
 see_also   = ["string::resize", "string::append", "vector::reserve"]
 
 [[signature]]

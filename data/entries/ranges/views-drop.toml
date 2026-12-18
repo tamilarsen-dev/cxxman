@@ -7,7 +7,6 @@ summary    = "A view without the first n elements (drop_while: while a test hold
 aliases    = ["views::drop_while", "ranges::drop_view", "ranges::drop_while_view"]
 tags       = ["skip", "tail", "rest", "offset", "skip first", "ltrim", "skip while"]
 url        = "ranges/drop_view"
-verified   = 2026-12-11
 see_also   = ["views::take", "views::filter"]
 
 [[signature]]

@@ -9,7 +9,6 @@ summary    = "Grow capacity to at least n. Size and elements stay the same."
 tags       = ["capacity", "preallocate", "avoid reallocation", "allocate", "grow"]
 complexity = "at most O(size())"
 url        = "container/vector/reserve"
-verified   = 2026-12-10
 see_also   = ["vector::push_back", "vector", "vector::emplace_back"]
 
 [[signature]]

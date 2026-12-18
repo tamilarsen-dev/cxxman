@@ -7,7 +7,6 @@ summary    = "Iterate over the entries of a directory. The order is unspecified.
 aliases    = ["filesystem::recursive_directory_iterator"]
 tags       = ["list files", "ls", "dir", "readdir", "walk", "os.walk", "glob", "list directory"]
 url        = "filesystem/directory_iterator"
-verified   = 2026-12-11
 see_also   = ["filesystem::path", "filesystem::exists"]
 
 [[signature]]

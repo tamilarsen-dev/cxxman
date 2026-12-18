@@ -7,7 +7,6 @@ summary    = "A stream over a string: parse text with >>, build text with <<."
 aliases    = ["istringstream", "ostringstream"]
 tags       = ["string stream", "parse string", "build string", "string builder", "sscanf", "tokenize"]
 url        = "io/basic_stringstream"
-verified   = 2026-12-11
 see_also   = ["format", "getline", "stoi"]
 
 [[signature]]

@@ -8,7 +8,6 @@ badges     = ["constexpr C++20"]
 summary    = "Insert text at an index or before an iterator; the rest moves right."
 tags       = ["insert string", "insert at", "prepend", "add in middle", "splice"]
 url        = "string/basic_string/insert"
-verified   = 2026-12-17
 see_also   = ["string::append", "string::erase", "string::replace"]
 
 [[signature]]

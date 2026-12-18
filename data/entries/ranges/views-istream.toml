@@ -7,7 +7,6 @@ summary    = "A view that reads values of type T from a stream with >> until it 
 aliases    = ["ranges::basic_istream_view", "ranges::istream_view", "ranges::wistream_view"]
 tags       = ["read numbers", "parse stream", "istream_iterator", "read all", "tokens", "read words"]
 url        = "ranges/basic_istream_view"
-verified   = 2026-12-17
 see_also   = ["getline", "istringstream", "views::split"]
 
 [[signature]]

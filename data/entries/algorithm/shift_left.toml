@@ -9,7 +9,6 @@ aliases    = ["shift_right", "ranges::shift_left", "ranges::shift_right"]
 tags       = ["shift elements", "shift array", "move left", "move right", "drop first n", "make room", "slide"]
 complexity = "at most size - n moves (or swaps)"
 url        = "algorithm/shift"
-verified   = 2026-12-17
 see_also   = ["rotate", "copy_backward", "move_backward"]
 
 [[signature]]

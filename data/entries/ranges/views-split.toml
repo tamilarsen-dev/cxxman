@@ -7,7 +7,6 @@ summary    = "A lazy view of the pieces of a range between delimiters."
 aliases    = ["views::lazy_split", "ranges::split_view", "ranges::lazy_split_view"]
 tags       = ["tokenize", "split by", "explode", "delimiter", "csv", "strtok"]
 url        = "ranges/split_view"
-verified   = 2026-12-11
 see_also   = ["getline", "views::join", "string_view"]
 
 [[signature]]

@@ -8,7 +8,6 @@ summary    = "Sum of products of two ranges, in order: the dot product."
 tags       = ["dot product", "scalar product", "sum of products", "weighted sum", "dot"]
 complexity = "exactly n multiplications and n additions"
 url        = "algorithm/inner_product"
-verified   = 2026-12-11
 see_also   = ["reduce", "accumulate", "transform"]
 
 [[signature]]

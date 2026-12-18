@@ -7,7 +7,6 @@ summary    = "Format-string parameter type that is checked at compile time."
 aliases    = ["basic_format_string", "wformat_string"]
 tags       = ["wrap format", "my own print", "forward format", "log function", "compile time format check"]
 url        = "utility/format/basic_format_string"
-verified   = 2026-12-17
 see_also   = ["format", "make_format_args", "print"]
 
 [[signature]]

@@ -8,7 +8,6 @@ aliases    = ["ranges::sample"]
 tags       = ["random subset", "pick random", "random selection", "reservoir sampling", "choose k", "random.sample"]
 complexity = "linear in the size of the source"
 url        = "algorithm/sample"
-verified   = 2026-12-17
 see_also   = ["shuffle", "copy_n", "random_device"]
 
 [[signature]]
@@ -37,7 +36,7 @@ level = "warn"
 text  = "a fresh engine with the same seed repeats the picks: keep one engine"
 
 [[gotcha]]
-level = "warn"
+level = "ub"
 text  = "from a single-pass source (a stream) out must be random-access"
 
 [test]

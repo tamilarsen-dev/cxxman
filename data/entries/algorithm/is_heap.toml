@@ -9,7 +9,6 @@ aliases    = ["is_heap_until", "ranges::is_heap", "ranges::is_heap_until"]
 tags       = ["check heap", "valid heap", "heap property", "max heap", "heap prefix"]
 complexity = "O(n) comparisons"
 url        = "algorithm/is_heap"
-verified   = 2026-12-17
 see_also   = ["make_heap", "is_sorted", "priority_queue"]
 
 [[signature]]

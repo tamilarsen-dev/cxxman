@@ -8,7 +8,6 @@ complexity = "O(1) index and at both ends, O(n) in the middle"
 summary    = "Double-ended queue: O(1) push and pop at both ends, indexable."
 tags       = ["double ended queue", "queue", "push front", "ring buffer", "fifo", "container"]
 url        = "container/deque"
-verified   = 2026-12-11
 see_also   = ["vector", "list", "queue", "stack"]
 
 [[signature]]

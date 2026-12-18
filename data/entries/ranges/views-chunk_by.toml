@@ -7,7 +7,6 @@ summary    = "A view of runs, split between neighbors where pred(a, b) is false.
 aliases    = ["ranges::chunk_by_view"]
 tags       = ["group by", "groupby", "runs", "group consecutive", "split where", "itertools.groupby"]
 url        = "ranges/chunk_by_view"
-verified   = 2026-12-17
 see_also   = ["views::chunk", "views::split", "unique"]
 
 [[signature]]

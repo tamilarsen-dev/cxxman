@@ -7,7 +7,6 @@ summary    = "A view of the N-th member of each tuple-like element (keys is <0>)
 aliases    = ["ranges::elements_view"]
 tags       = ["nth of tuple", "get<n>", "project tuple", "column", "pluck", "third element"]
 url        = "ranges/elements_view"
-verified   = 2026-12-17
 see_also   = ["views::keys", "views::transform", "tuple"]
 
 [[signature]]

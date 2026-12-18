@@ -3,10 +3,10 @@ name       = "std::formatted_size"
 kind       = "function"
 header     = "format"
 since      = "C++20"
+badges     = ["constexpr C++26"]
 summary    = "Count the chars format would write, without writing them."
 tags       = ["format length", "size of formatted", "measure", "buffer size", "snprintf null"]
 url        = "utility/format/formatted_size"
-verified   = 2026-12-17
 see_also   = ["format", "format_error", "to_chars"]
 
 [[signature]]

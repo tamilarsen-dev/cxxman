@@ -9,7 +9,6 @@ aliases    = ["ranges::mismatch"]
 tags       = ["first difference", "common prefix", "compare ranges", "diff", "where differ"]
 complexity = "at most min(n1, n2) comparisons"
 url        = "algorithm/mismatch"
-verified   = 2026-12-11
 see_also   = ["equal", "find", "lexicographical_compare"]
 
 [[signature]]

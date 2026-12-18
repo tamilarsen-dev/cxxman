@@ -6,7 +6,6 @@ since      = "C++20"
 summary    = "Make a view of n elements from an iterator: a span or a subrange."
 tags       = ["pointer and length", "ptr len", "n elements from", "first n from iterator", "counted range"]
 url        = "ranges/view_counted"
-verified   = 2026-12-17
 see_also   = ["span", "views::take", "copy_n"]
 
 [[signature]]

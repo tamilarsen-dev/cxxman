@@ -9,7 +9,6 @@ aliases    = ["ranges::partial_sort"]
 tags       = ["top k", "top n", "k smallest", "k largest", "best n", "leaderboard", "heap select"]
 complexity = "about n log k comparisons (k = middle - first)"
 url        = "algorithm/partial_sort"
-verified   = 2026-12-11
 see_also   = ["nth_element", "sort", "stable_sort"]
 
 [[signature]]
