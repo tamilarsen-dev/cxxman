@@ -1643,8 +1643,9 @@ and member cards compared so far.
    - `evidence.py` (§6.2; probe eel.is first, as §6.1 did for
      cppreference, and record how it is read in §14), its report section,
      and `accept.py` refusing a card whose evidence is missing or stale.
-   *Done 2026-12-22,* except that the `linux-clang-libcxx` job has not
-   run yet. Then: 0 of 263 cards, recipes and compares have complete
+   *Done 2026-12-22.* The `linux-clang-libcxx` job's first run failed
+   on what libc++ 18 lacks or rejects; those snippets carry `libcxx`
+   skips with the cause. Then: 0 of 263 cards, recipes and compares have complete
    evidence; 2886 claim fields have none.
 4. *Gotchas.* All 568 on cards (127 `ub`, 363 `warn`, 78 `perf`) and the
    30 in recipes, header by header, one commit per header. Delete what is

@@ -41,7 +41,7 @@ template <> struct std::formatter<Point> {
         return std::format_to(c.out(), "({}, {})", p.x, p.y);
     }
 };"""
-skip     = [{ compiler = "libcxx", reason = "libc++ 18 (Ubuntu 24.04, the linux-clang-libcxx job) rejects these formatters as not formattable; Apple libc++, libstdc++ and the MSVC STL accept them; cause not found yet" }]
+skip     = [{ compiler = "libcxx", reason = "libc++ 18 (Ubuntu 24.04, the linux-clang-libcxx job) checks formattability against basic_format_context<char*, char>, so a format member that takes only std::format_context& is rejected as not formattable; libc++ 19 checks the real context" }]
 
 [page]
 description = """
