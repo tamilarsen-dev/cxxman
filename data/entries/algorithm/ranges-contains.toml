@@ -47,6 +47,7 @@ std::vector<int> v{1, 2, 3};
 std::string s = "hello";
 std::string_view w = "lo";
 std::vector<P> ps{{7}, {42}};"""
+skip     = [{ compiler = "libcxx", reason = "libc++ 18 (Ubuntu 24.04, the linux-clang-libcxx job) has no ranges::contains_subrange" }]
 
 [page]
 description = """

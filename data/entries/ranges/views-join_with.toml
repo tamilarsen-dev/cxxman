@@ -39,7 +39,10 @@ prelude  = """
 std::vector<std::string> words{"a", "b", "c"};
 std::string_view sep = ", ";
 std::string out;"""
-skip     = [{ compiler = "apple_clang", reason = "libc++ has it from 21; AppleClang's libc++ lacks it as of 2026-12-17" }]
+skip     = [
+  { compiler = "apple_clang", reason = "libc++ has it from 21; AppleClang's libc++ lacks it as of 2026-12-17" },
+  { compiler = "libcxx", reason = "libc++ 18 (Ubuntu 24.04, the linux-clang-libcxx job) has no views::join_with" },
+]
 
 [page]
 description = """

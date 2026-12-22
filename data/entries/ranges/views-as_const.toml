@@ -29,7 +29,10 @@ text  = "it guards only this view: the source can still be changed directly"
 includes = ["ranges", "vector"]
 prelude  = """
 std::vector<int> v{1, 2, 3};"""
-skip     = [{ compiler = "apple_clang", reason = "not in libc++ yet; AppleClang's libc++ lacks it as of 2026-12-17" }]
+skip     = [
+  { compiler = "apple_clang", reason = "not in libc++ yet; AppleClang's libc++ lacks it as of 2026-12-17" },
+  { compiler = "libcxx", reason = "libc++ 18 (Ubuntu 24.04, the linux-clang-libcxx job) has no views::as_const" },
+]
 
 [page]
 description = """

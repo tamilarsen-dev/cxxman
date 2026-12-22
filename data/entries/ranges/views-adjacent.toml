@@ -42,7 +42,10 @@ includes = ["functional", "ranges", "vector"]
 global   = "void use(int, int) {}"
 prelude  = """
 std::vector<int> v{1, 4, 9};"""
-skip     = [{ compiler = "apple_clang", reason = "libc++ has it from 22; AppleClang's libc++ lacks it as of 2026-12-17" }]
+skip     = [
+  { compiler = "apple_clang", reason = "libc++ has it from 22; AppleClang's libc++ lacks it as of 2026-12-17" },
+  { compiler = "libcxx", reason = "libc++ 18 (Ubuntu 24.04, the linux-clang-libcxx job) has no views::pairwise" },
+]
 
 [page]
 description = """

@@ -52,6 +52,10 @@ global   = "void work() {}"
 compiler = "apple_clang"
 reason   = "Apple libc++ in CI (macos-15) has no std::jthread or std::stop_token"
 
+[[test.skip]]
+compiler = "libcxx"
+reason   = "libc++ 18 (Ubuntu 24.04, the linux-clang-libcxx job) has no std::jthread or std::stop_token"
+
 [page]
 description = """
 Like std::thread, but its destructor calls request_stop() and then
