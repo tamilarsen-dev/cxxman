@@ -7,7 +7,7 @@ badges     = ["constexpr C++20", "parallel C++17"]
 summary    = "Find the first run of n equal elements in a row."
 aliases    = ["ranges::search_n"]
 tags       = ["consecutive", "run of", "repeated value", "n in a row", "streak", "sequence of same"]
-complexity = "at most n comparisons"
+complexity = "at most last - first comparisons"
 url        = "algorithm/search_n"
 see_also   = ["search", "adjacent_find", "find", "count"]
 

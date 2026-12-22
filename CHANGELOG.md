@@ -64,6 +64,12 @@ the section of the running version.
   make_format_args gain `constexpr C++26`; ranges::to gains `constexpr`
 - sample: reading from a single-pass source into an output that is not
   random-access is undefined behavior again (`ub`), not a warning
+- Facts fixed: views::transform (a by-value f gives a temporary; a
+  class-type assignment still compiles), deque (pop_front leaves end()
+  valid unless it removed the last element), views::istream (no longer
+  says eof() tells a bad token from the end), search_n complexity (at
+  most last - first comparisons), string::starts_with throws (the
+  const char* forms are not noexcept)
 - SYNOPSIS: about 130 declarations no longer read as `constexpr` since
   their first standard (search_n, find, forward, make_unique, the
   `<cmath>` and `<complex>` functions, ...); they show the standard that

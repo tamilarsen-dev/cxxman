@@ -23,7 +23,7 @@ comment = "sum all numbers"
 
 [[gotcha]]
 level = "warn"
-text  = "it stops at the first bad token silently: check in.eof() afterwards"
+text  = "it stops silently at the first bad token"
 
 [[gotcha]]
 level = "warn"

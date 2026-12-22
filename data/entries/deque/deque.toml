@@ -80,8 +80,8 @@ vector's. Elements are not contiguous. Insert or erase in the middle
 moves elements and is O(n). (2) is the same deque with a
 std::pmr::polymorphic_allocator."""
 invalidates = """
-push or emplace at an end: all iterators, but references stay valid;
-pop: the removed element and end(). Insert in the middle: everything."""
+push/emplace at an end: iterators, not references; middle insert: all;
+pop: the removed element, plus end() when it was the last element."""
 notes       = [
   "std::queue and std::stack use a deque by default",
   "Growth never copies existing elements, unlike vector",
