@@ -84,7 +84,7 @@ first (PLAN §12.3).
 |---|---|
 | `src/` | the app: `app/` options and config, `model/` lookup, `search/`, `render/`, `term/`, `tui/` finder and pager, `sys/`, `net/`, `update/` |
 | `gen/` | `cxxman-gen`: parser, linter, code emitter |
-| `data/` | the content (CC BY 4.0) |
+| `data/` | the content (CC BY 4.0); `data/evidence/` holds the sources and proofs of its claims and is never shipped |
 | `tests/` | doctest unit tests, goldens in `tests/golden/`, lint fixtures in `tests/fixtures/` |
 | `cmake/` | snippet and program checks |
 | `tools/upstream/` | maintainer scripts (Python, standard library only, never shipped) |
@@ -127,6 +127,9 @@ for each field and page section. In short:
   standard draft; the standard decides when they, or a test, disagree
   (PLAN §6.7). No source: it stays off the card; from M10.6 on, such a
   claim is narrowed, or parked until there is evidence.
+- A card's evidence lives at the same path under `data/evidence/`
+  (PLAN §5.10). `cxxman-gen` lints it: a row whose text is no longer on
+  the card is an error, so a changed claim needs its evidence again.
 - Every example must compile on all three compilers; fix it, never weaken
   warnings.
 - Budgets are limits: cut text, never raise them.

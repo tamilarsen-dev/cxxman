@@ -1,0 +1,10 @@
+id = "frob"
+
+[[claim]]
+field   = "gotcha[0]"
+text    = "frob is a test fixture"
+source  = ["std:utility.frob/2"]
+quote   = ["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+proof   = "PROVE(true);"
+checked = 2026-12-22
+by      = "agent"

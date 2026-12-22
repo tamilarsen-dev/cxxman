@@ -39,6 +39,12 @@ add_test(NAME lint-unknown-field
 set_tests_properties(lint-unknown-field PROPERTIES
   PASS_REGULAR_EXPRESSION "data/entries/frob\\.toml:1: error: unknown field 'colour'")
 
+# PLAN 12.1 M10.6: changing one word of a claim fails the lint.
+add_test(NAME lint-evidence-stale
+  COMMAND cxxman-gen ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/evidence-stale/data)
+set_tests_properties(lint-evidence-stale PROPERTIES
+  PASS_REGULAR_EXPRESSION "data/evidence/frob\\.toml:3: error: text is no longer in gotcha\\[0\\]")
+
 # PLAN 12.1 M1: a broken snippet fails with file.toml:line (GCC/Clang use
 # file:line:col, MSVC file(line,col)). Needs a nested build, so only with snippets.
 if(CXXMAN_CHECK_SNIPPETS)

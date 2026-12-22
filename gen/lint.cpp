@@ -14,6 +14,113 @@ namespace {
 
 std::string q(std::string_view s) { return "'" + std::string(s) + "'"; }
 
+// Whitespace runs become one space; no space at either end.
+std::string collapse(std::string_view s) {
+  std::string out;
+  bool space = false;
+  for (char c : s) {
+    if (std::isspace(static_cast<unsigned char>(c))) {
+      space = !out.empty();
+      continue;
+    }
+    if (space) out += ' ';
+    space = false;
+    out += c;
+  }
+  return out;
+}
+
+std::string lower(std::string_view s) {
+  std::string out(s);
+  for (auto& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  return out;
+}
+
+bool names_library(std::string_view text) {
+  auto t = lower(text);
+  return t.find("libstdc++") != std::string::npos || t.find("libc++") != std::string::npos ||
+         t.find("msvc") != std::string::npos;
+}
+
+bool names_practice(std::string_view text) {
+  return names_library(text) || lower(text).find("in practice") != std::string::npos;
+}
+
+// std:<label>/<paragraph>, cppref:<path>#<Section>, doc:<url> (PLAN §5.10).
+bool source_ok(std::string_view s) {
+  auto word = [](std::string_view w, std::string_view extra) {
+    return !w.empty() && std::ranges::all_of(w, [&](char c) {
+      return std::isalnum(static_cast<unsigned char>(c)) || extra.find(c) != std::string_view::npos;
+    });
+  };
+  if (s.starts_with("std:")) {
+    auto rest = s.substr(4);
+    auto slash = rest.find('/');
+    if (slash == std::string_view::npos) return false;
+    auto label = rest.substr(0, slash), para = rest.substr(slash + 1);
+    if (!word(label, "._") || !std::isalpha(static_cast<unsigned char>(label.front()))) return false;
+    if (para == "code") return true;  // a declaration or synopsis line of the section
+    return word(para, ".") && std::isdigit(static_cast<unsigned char>(para.front())) &&
+           para.back() != '.' && para.find("..") == std::string_view::npos &&
+           std::ranges::all_of(para, [](char c) { return c == '.' || std::isdigit(static_cast<unsigned char>(c)); });
+  }
+  if (s.starts_with("cppref:")) {
+    auto rest = s.substr(7);
+    auto hash = rest.find('#');
+    if (hash == std::string_view::npos) return false;
+    auto path = rest.substr(0, hash), section = rest.substr(hash + 1);
+    return word(path, "/_.-:%()") && path.front() != '/' && path.find("://") == std::string_view::npos &&
+           word(section, "_.-:%()");
+  }
+  if (s.starts_with("doc:")) {
+    auto url = s.substr(4);
+    return url.starts_with("https://") && url.size() > 8 &&
+           url.find_first_of(" \t\n") == std::string_view::npos;
+  }
+  return false;
+}
+
+bool hash_ok(std::string_view h) {
+  if (!h.starts_with("sha256:") || h.size() != 7 + 64) return false;
+  return std::ranges::all_of(h.substr(7), [](char c) {
+    return std::isdigit(static_cast<unsigned char>(c)) || (c >= 'a' && c <= 'f');
+  });
+}
+
+// data/entries/algorithm/sort.toml -> data/evidence/algorithm/sort.toml;
+// data/recipes/x.toml -> data/evidence/recipes/x.toml.
+std::string evidence_file(const std::string& file, std::string_view from, std::string_view to) {
+  auto pos = file.rfind(from);
+  if (pos == std::string::npos) return {};
+  return file.substr(0, pos) + "data/evidence/" + std::string(to) + file.substr(pos + from.size());
+}
+
+// The letters and digits of a field that no evidence row covers, as a short
+// excerpt; empty when the rows cover it all (spaces and punctuation may be left).
+std::string uncovered(const ClaimField& f, const Evidence& ev) {
+  const std::string v = collapse(f.value);
+  std::vector<bool> done(v.size(), false);
+  for (const auto& c : ev.claims) {
+    if (c.field != f.field) continue;
+    const std::string t = collapse(c.text);
+    if (t.empty()) continue;
+    for (auto pos = v.find(t); pos != std::string::npos; pos = v.find(t, pos + 1))
+      std::fill_n(done.begin() + static_cast<std::ptrdiff_t>(pos), t.size(), true);
+  }
+  std::string left;
+  for (std::size_t i = 0; i < v.size(); ++i) {
+    if (done[i]) {
+      if (!left.empty() && left.back() != ' ') left += ' ';
+      continue;
+    }
+    left += v[i];
+  }
+  const bool words = std::ranges::any_of(left, [](char c) { return std::isalnum(static_cast<unsigned char>(c)); });
+  if (!words) return {};
+  auto t = collapse(left);
+  return t.size() > 40 ? t.substr(0, 37) + "..." : t;
+}
+
 class Linter {
  public:
   Linter(const Data& data, std::string_view today, Diags& d) : data_(data), today_(today), d_(d) {}
@@ -41,6 +148,7 @@ class Linter {
         d_.error(s.loc, "a second [[name]] for " + q(s.name) + " in <" + s.header + ">");
       synopsis(s);
     }
+    evidence();
     if (auto n = synopsis_bytes(data_); n > budget::synopsis_bytes)
       d_.error({"data/synopsis", 0}, "declarations take " + std::to_string(n) +
                                          " bytes; the budget is " +
@@ -153,15 +261,19 @@ class Linter {
     if (t.size() > budget::tags) count(at, "tags", t.size(), 0, budget::tags);
   }
 
-  void test(const Test& t) {
-    code(t.global, "test.global", 0, false);
-    code(t.prelude, "test.prelude", 0, false);
-    for (const auto& s : t.skip) {
+  void skips(const std::vector<Skip>& list) {
+    for (const auto& s : list) {
       if (s.compiler != "gcc" && s.compiler != "clang" && s.compiler != "apple_clang" &&
           s.compiler != "msvc")
         d_.error(s.loc, "skip compiler must be gcc, clang, apple_clang or msvc, not " + q(s.compiler));
       if (s.reason.empty()) d_.error(s.loc, "skip needs a reason");
     }
+  }
+
+  void test(const Test& t) {
+    code(t.global, "test.global", 0, false);
+    code(t.prelude, "test.prelude", 0, false);
+    skips(t.skip);
   }
 
   static bool version_like(std::string_view s) {
@@ -506,6 +618,109 @@ class Linter {
     }
   }
 
+  // PLAN §5.10. Every evidence file belongs to a card (or recipe, compare);
+  // every row names a field of it and a text still in that field.
+  void evidence() {
+    auto targets = evidence_targets(data_);
+    std::map<std::string, const EvidenceTarget*> by_file;
+    for (const auto& t : targets) by_file.emplace(t.evidence_file, &t);
+    for (const auto& ev : data_.evidence) {
+      auto it = by_file.find(ev.loc.file);
+      if (it == by_file.end()) {
+        d_.error(ev.loc, "no card, recipe or compare for this evidence file (it mirrors "
+                         "data/entries/, data/recipes/ or data/compare/)");
+        continue;
+      }
+      if (ev.id != it->second->id)
+        d_.error(ev.loc, "id " + q(ev.id) + " is not " + q(it->second->id) + ", the id of its card");
+      claims(ev, *it->second);
+    }
+    for (const auto& t : targets)
+      if (t.verified) complete(t);
+  }
+
+  void claims(const Evidence& ev, const EvidenceTarget& t) {
+    std::set<std::pair<std::string, std::string>> seen;
+    for (const auto& c : ev.claims) {
+      const Loc& at = c.loc;
+      if (!seen.emplace(c.field, c.text).second)
+        d_.error(at, "a second row for the same field and text");
+      auto f = std::ranges::find(t.fields, c.field, &ClaimField::field);
+      if (f == t.fields.end()) {
+        if (!c.field.empty()) d_.error(at, "field " + q(c.field) + " is not on " + q(t.id));
+      } else if (!c.text.empty() && collapse(f->value).find(collapse(c.text)) == std::string::npos) {
+        d_.error(at, "text is no longer in " + c.field + " of " + q(t.id) +
+                         ": editing a claim voids its evidence");
+      }
+      sources(c);
+      proofs(c, f == t.fields.end() ? nullptr : &*f);
+      if (!c.checked.empty() && c.checked > today_)
+        d_.error(at, "checked date " + c.checked + " is in the future");
+      if (!c.by.empty() && c.by != "agent" && c.by != "owner")
+        d_.error(at, "by must be agent or owner, not " + q(c.by));
+      skips(c.skip);
+    }
+  }
+
+  void sources(const Claim& c) {
+    const Loc& at = c.loc;
+    if (c.sources.empty() && !c.observed)
+      d_.error(at, "a claim needs a source, unless it is observed");
+    if (c.sources.size() > 3) d_.error(at, "at most 3 sources, found " + std::to_string(c.sources.size()));
+    if (c.quotes.size() != c.sources.size())
+      d_.error(at, "needs one quote per source: " + std::to_string(c.sources.size()) +
+                       " source(s), " + std::to_string(c.quotes.size()) + " quote(s)");
+    for (const auto& s : c.sources) {
+      if (!source_ok(s))
+        d_.error(at, "malformed source " + q(s) +
+                         " (use std:<label>/<paragraph>, cppref:<path>#<Section> or doc:<url>)");
+      if (s.starts_with("doc:") && !names_library(c.text))
+        d_.error(at, "a doc: source is only for a claim that names its library "
+                     "(libstdc++, libc++ or MSVC)");
+    }
+    for (const auto& h : c.quotes)
+      if (!hash_ok(h)) d_.error(at, "malformed quote " + q(h) + " (use sha256:<64 hex digits>)");
+  }
+
+  void proofs(const Claim& c, const ClaimField* f) {
+    const Loc& at = c.loc;
+    static constexpr std::string_view reasons[] = {"ub",      "complexity", "invalidates", "threads",
+                                                   "noexcept", "unspecified", "external"};
+    const bool proof = !c.proof.value.empty();
+    if (!c.no_proof.empty() && std::ranges::find(reasons, c.no_proof) == std::end(reasons))
+      d_.error(at, "no_proof must be ub, complexity, invalidates, threads, noexcept, unspecified "
+                   "or external, not " + q(c.no_proof));
+    if (proof && !c.no_proof.empty()) d_.error(at, "a claim with a proof cannot have no_proof");
+    if (c.observed && !c.no_proof.empty()) d_.error(at, "observed and no_proof do not go together");
+    if (c.observed && !proof) d_.error(at, "an observed claim needs a proof");
+    if (c.observed && !c.text.empty() && !names_practice(c.text))
+      d_.error(at, "an observed claim must say it is what implementations do "
+                   "(\"in practice\", or the library's name)");
+    if (!c.rejects.value.empty() && c.rejects.value.find('\n') != std::string::npos)
+      d_.error(at, "rejects is one statement");
+    if (c.std != Std::Unknown && c.std < snippet_floor)
+      d_.error(at, "std below the snippet floor " + std::string(to_string(snippet_floor)));
+    if (proof) code(c.proof, "proof", 0, false);
+    if (!f) return;
+    if (f->needs_proof && !proof && c.no_proof.empty() && c.rejects.value.empty())
+      d_.error(at, c.field + " needs a proof or no_proof");
+    if (f->level == Level::Ub && proof)
+      d_.error(at, "a ub gotcha cannot have a proof: running undefined behavior shows nothing");
+  }
+
+  // A verified card needs evidence for every claim field, all of its text.
+  void complete(const EvidenceTarget& t) {
+    if (!t.evidence) {
+      d_.error(t.loc, "verified, but there is no evidence file " + t.evidence_file);
+      return;
+    }
+    for (const auto& f : t.fields) {
+      auto left = uncovered(f, *t.evidence);
+      if (!left.empty())
+        d_.error(t.loc, "verified, but " + f.field + " has no evidence for " + q(left));
+    }
+  }
+
   const Data& data_;
   std::string today_;
   Diags& d_;
@@ -519,5 +734,100 @@ class Linter {
 }  // namespace
 
 void lint(const Data& data, std::string_view today, Diags& d) { Linter(data, today, d).run(); }
+
+std::vector<EvidenceTarget> evidence_targets(const Data& data) {
+  std::map<std::string, const Evidence*> by_file;
+  for (const auto& ev : data.evidence) by_file.emplace(ev.loc.file, &ev);
+  std::vector<EvidenceTarget> out;
+  auto add = [&](EvidenceTarget t) {
+    auto it = by_file.find(t.evidence_file);
+    if (it != by_file.end()) t.evidence = it->second;
+    out.push_back(std::move(t));
+  };
+  auto field = [](std::vector<ClaimField>& v, std::string name, const std::string& value,
+                  const Loc& at, bool needs_proof = false) {
+    if (!value.empty()) v.push_back({std::move(name), value, std::nullopt, needs_proof, at});
+  };
+  auto ix = [](std::string_view name, std::size_t i) {
+    return std::string(name) + "[" + std::to_string(i) + "]";
+  };
+  auto gotchas = [&](std::vector<ClaimField>& v, const std::vector<Gotcha>& gs) {
+    for (std::size_t i = 0; i < gs.size(); ++i)
+      v.push_back({ix("gotcha", i), gs[i].text, gs[i].level, true, gs[i].loc});
+  };
+  for (const auto& e : data.entries) {
+    EvidenceTarget t{e.id, evidence_file(e.loc.file, "data/entries/", ""), {}, nullptr,
+                     !e.verified.empty(), e.loc};
+    auto& v = t.fields;
+    field(v, "summary", e.summary, e.loc);
+    field(v, "complexity", e.complexity, e.loc);
+    for (std::size_t i = 0; i < e.signatures.size(); ++i)
+      field(v, ix("signature", i) + ".note", e.signatures[i].note, e.signatures[i].loc);
+    gotchas(v, e.gotchas);
+    const Page& p = e.page;
+    field(v, "page.description", p.description.value, p.description.loc);
+    field(v, "page.invalidates", p.invalidates.value, p.invalidates.loc);
+    auto list = [&](std::string_view name, const std::vector<std::string>& items, bool proof) {
+      for (std::size_t i = 0; i < items.size(); ++i)
+        field(v, ix(name, i), items[i], p.loc, proof);
+    };
+    list("page.returns", p.returns, true);
+    list("page.throws", p.throws, true);
+    list("page.requires", p.preconditions, false);
+    list("page.notes", p.notes, false);
+    for (std::size_t i = 0; i < p.params.size(); ++i)
+      field(v, ix("page.param", i), p.params[i].text, p.params[i].loc);
+    for (std::size_t i = 0; i < p.history.size(); ++i)
+      field(v, ix("page.history", i), p.history[i].text, p.history[i].loc);
+    add(std::move(t));
+  }
+  for (const auto& r : data.recipes) {
+    EvidenceTarget t{r.id, evidence_file(r.loc.file, "data/recipes/", "recipes/"), {}, nullptr,
+                     false, r.loc};
+    field(t.fields, "summary", r.summary, r.loc);
+    gotchas(t.fields, r.gotchas);
+    add(std::move(t));
+  }
+  for (const auto& c : data.compares) {
+    EvidenceTarget t{c.id, evidence_file(c.loc.file, "data/compare/", "compare/"), {}, nullptr,
+                     false, c.loc};
+    for (std::size_t i = 0; i < c.rows.size(); ++i)
+      for (std::size_t j = 0; j < c.rows[i].values.size(); ++j)
+        field(t.fields, ix("row", i) + "." + ix("values", j), c.rows[i].values[j], c.rows[i].loc);
+    add(std::move(t));
+  }
+  return out;
+}
+
+EvidenceProgress evidence_progress(const Data& data) {
+  EvidenceProgress p;
+  for (const auto& t : evidence_targets(data)) {
+    if (t.evidence_file.find("/evidence/recipes/") == std::string::npos &&
+        t.evidence_file.find("/evidence/compare/") == std::string::npos) {
+      ++p.cards;
+      bool done = t.evidence != nullptr;
+      for (const auto& f : t.fields)
+        if (done && !uncovered(f, *t.evidence).empty()) done = false;
+      if (done) ++p.cards_done;
+    }
+    for (const auto& f : t.fields) {
+      if (!f.level) continue;
+      ++p.gotchas;
+      if (t.evidence && uncovered(f, *t.evidence).empty()) ++p.gotchas_done;
+      if (*f.level != Level::Ub) continue;
+      ++p.ub;
+      bool read = t.evidence != nullptr;
+      std::size_t rows = 0;
+      if (read)
+        for (const auto& c : t.evidence->claims)
+          if (c.field == f.field) {
+            ++rows;
+            if (c.by != "owner") read = false;
+          }
+      if (read && rows > 0 && uncovered(f, *t.evidence).empty()) ++p.ub_read;
+    }
+  }
+  return p;
+}
 
 }  // namespace cxxman::gen

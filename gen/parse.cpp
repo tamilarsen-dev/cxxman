@@ -541,6 +541,45 @@ void parse_synopsis(std::string_view src, const std::string& file, std::string_v
   });
 }
 
+void parse_evidence(std::string_view src, const std::string& file, Data& out, Diags& d) {
+  auto tbl = parse_toml(src, file, d);
+  if (!tbl) return;
+  Reader r(*tbl, src, file, d, "evidence file", {"id", "claim"});
+  Evidence ev;
+  ev.loc = {file, 1};
+  ev.id = r.str("id", true);
+  r.tables("claim", [&](const toml::table& t) {
+    Reader c(t, src, file, d, "[[claim]]",
+             {"field", "text", "source", "quote", "conflict", "proof", "rejects", "no_proof",
+              "skip", "observed", "checked", "by", "std"});
+    Claim x;
+    x.loc = c.loc();
+    x.field = c.str("field", true);
+    x.text = c.str("text", true);
+    x.sources = c.strs("source", false);
+    x.quotes = c.strs("quote", false);
+    x.conflict = c.str("conflict", false);
+    x.proof = c.text("proof", false);
+    x.rejects = c.text("rejects", false);
+    x.no_proof = c.str("no_proof", false);
+    c.tables("skip", [&](const toml::table& s) {
+      Reader sr(s, src, file, d, "a [[claim]] skip", {"compiler", "reason"});
+      Skip k;
+      k.loc = sr.loc();
+      k.compiler = sr.str("compiler", true);
+      k.reason = sr.str("reason", false);
+      x.skip.push_back(std::move(k));
+    });
+    x.observed = c.boolean("observed");
+    x.checked = c.date("checked");
+    if (!t.contains("checked")) c.missing("checked");
+    x.by = c.str("by", true);
+    x.std = c.std_value("std", false);
+    ev.claims.push_back(std::move(x));
+  });
+  out.evidence.push_back(std::move(ev));
+}
+
 void sort_tables(Data& data) {
   auto by = [](auto member) {
     return [member](const auto& a, const auto& b) { return a.*member < b.*member; };
@@ -554,6 +593,9 @@ void sort_tables(Data& data) {
   });
   std::ranges::stable_sort(data.synopses, [](const Synopsis& a, const Synopsis& b) {
     return std::tie(a.header, a.name) < std::tie(b.header, b.name);
+  });
+  std::ranges::sort(data.evidence, [](const Evidence& a, const Evidence& b) {
+    return a.loc.file < b.loc.file;
   });
 }
 
@@ -589,9 +631,11 @@ Data load(const std::filesystem::path& data_dir, Diags& d) {
         parse_header(src, shown, data, d);
       else if (top == "synopsis")
         parse_synopsis(src, shown, p.stem().generic_string(), data, d);
+      else if (top == "evidence")
+        parse_evidence(src, shown, data, d);
       else
-        d.error({shown, 1},
-                "TOML files belong in entries/, recipes/, compare/, headers/ or synopsis/");
+        d.error({shown, 1}, "TOML files belong in entries/, recipes/, compare/, headers/, "
+                            "synopsis/ or evidence/");
     } else if (rel.generic_string() == "index/names.tsv") {
       parse_index(read_file(p), shown, data, d);
       have_index = true;

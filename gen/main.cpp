@@ -171,5 +171,11 @@ int main(int argc, char** argv) {
   if (!snippets_dir.empty()) std::cout << ", " << snippet_count << " snippets";
   if (warnings > 0) std::cout << ", " << warnings << " warning(s)";
   std::cout << '\n';
+  if (check) {
+    const auto p = evidence_progress(data);
+    std::cout << "cxxman-gen: evidence: " << p.cards_done << "/" << p.cards << " cards complete, "
+              << p.gotchas_done << "/" << p.gotchas << " gotchas, " << p.ub_read << "/" << p.ub
+              << " ub gotchas read by the owner\n";
+  }
   return 0;
 }

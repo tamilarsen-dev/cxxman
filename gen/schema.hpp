@@ -234,6 +234,27 @@ struct Synopsis {
   Loc loc;
 };
 
+// One [[claim]] of an evidence file (PLAN §5.10): where a claim on a card
+// comes from and how it was tested.
+struct Claim {
+  std::string field, text, conflict, no_proof, checked, by;
+  std::vector<std::string> sources, quotes;
+  Text proof, rejects;
+  std::vector<Skip> skip;
+  Std std = Std::Unknown;  // the proof's standard, when newer than the card's
+  bool observed = false;
+  Loc loc;
+};
+
+// data/evidence/<dir>/<file>.toml, the twin of data/entries/<dir>/<file>.toml
+// (or of data/recipes/, data/compare/ under evidence/recipes/, evidence/compare/).
+// Never emitted into data.cpp.
+struct Evidence {
+  std::string id;
+  std::vector<Claim> claims;
+  Loc loc;  // loc.file is the evidence file
+};
+
 struct Data {
   // Prefix that turns a Loc::file into a path the compiler can open; used for
   // #line in snippets. Empty when the data came from strings (tests).
@@ -244,6 +265,7 @@ struct Data {
   std::vector<Header> headers;
   std::vector<IndexName> index;
   std::vector<Synopsis> synopses;  // sorted by (header, name)
+  std::vector<Evidence> evidence;  // sorted by file
 };
 
 // parse.cpp: one function per file type. `file` is the display path.
@@ -255,12 +277,42 @@ void parse_index(std::string_view tsv, const std::string& file, Data& out, Diags
 // `header` is the file stem: data/synopsis/algorithm.toml holds <algorithm>.
 void parse_synopsis(std::string_view toml, const std::string& file, std::string_view header,
                     Data& out, Diags& d);
+// `file` must be the display path below data/evidence/: it names the card.
+void parse_evidence(std::string_view toml, const std::string& file, Data& out, Diags& d);
 // Reads every file below data_dir (PLAN §5) and sorts the tables by id.
 Data load(const std::filesystem::path& data_dir, Diags& d);
 void sort_tables(Data& data);
 
 // lint.cpp. `today` is YYYY-MM-DD.
 void lint(const Data& data, std::string_view today, Diags& d);
+
+// One claim field of a card, recipe or compare (PLAN §5.10 `field`).
+struct ClaimField {
+  std::string field;  // "summary", "gotcha[1]", "page.returns[0]", ...
+  std::string value;
+  std::optional<Level> level;  // gotchas only
+  bool needs_proof = false;    // gotcha, page.returns, page.throws: proof or no_proof
+  Loc loc;
+};
+
+// The evidence state of one card, recipe or compare.
+struct EvidenceTarget {
+  std::string id;
+  std::string evidence_file;  // where its evidence lives, e.g. data/evidence/algorithm/sort.toml
+  std::vector<ClaimField> fields;
+  const Evidence* evidence = nullptr;
+  bool verified = false;
+  Loc loc;
+};
+std::vector<EvidenceTarget> evidence_targets(const Data& data);
+
+// The `--check` progress line (PLAN §5.10).
+struct EvidenceProgress {
+  std::size_t cards = 0, cards_done = 0;
+  std::size_t gotchas = 0, gotchas_done = 0;
+  std::size_t ub = 0, ub_read = 0;
+};
+EvidenceProgress evidence_progress(const Data& data);
 
 // emit.cpp
 std::string normalize_key(std::string_view name);  // trim, drop a leading std::

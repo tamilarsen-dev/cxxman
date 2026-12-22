@@ -809,26 +809,37 @@ by       = "agent"
 
 | Field | Req | Rule |
 |---|---|---|
-| `field` | ✓ | The card field: `summary`, `complexity`, `signature[0].note`, `gotcha[1]`, `page.description`, `page.returns[0]`, `page.param[2]`, `page.history[0]`, … |
+| `field` | ✓ | The card field: `summary`, `complexity`, `signature[0].note`, `gotcha[1]`, `page.description`, `page.invalidates`, `page.returns[0]`, `page.throws[0]`, `page.requires[0]`, `page.notes[0]`, `page.param[2]`, `page.history[0]`; a recipe's `summary` and `gotcha[0]`; a compare's `row[0].values[1]` |
 | `text` | ✓ | The claim, copied from the card. A field that states several facts has several rows; together they cover the whole field (only spaces and punctuation may be left over). |
-| `source` | ✓ unless `observed` | 1–3 of `std:<label>/<paragraph>` (the standard draft), `cppref:<url>#<Section>` or `doc:<url>` (the official manual of libstdc++, libc++ or the MSVC STL; only for a claim that names that library). The first one carries the claim. |
+| `source` | ✓ unless `observed` | 1–3 of `std:<label>/<paragraph>` (the standard draft; `<paragraph>` is `7` or `3.1`, or `code` for a line of a declaration or synopsis in that section), `cppref:<path>#<Section>` (`<path>` as in a card's `url`) or `doc:<url>` (an `https://` page of the official manual of libstdc++, libc++ or the MSVC STL; only for a claim that names that library). The first one carries the claim. |
 | `quote` | ✓ with `source` | One per source: SHA-256 of the source sentence (1–3 in a row), whitespace collapsed. **The hash, never the sentence**: no upstream prose is stored. |
 | `conflict` | | When a source or a test disagrees with the claim: who, and what it says. |
 | `proof` | see below | Statements that show the claim. `PROVE(cond)` fails the run; it is not `assert` (which opens a dialog under MSVC and vanishes under `NDEBUG`). The card's `[test]` `includes`, `global` and `prelude` apply. |
-| `rejects` | | One statement that must **not** compile after `proof`. `proof` alone must compile, so a typo cannot pass as a rejection. |
+| `rejects` | | One statement (one line) that must **not** compile after `proof`. `proof` alone must compile, so a typo cannot pass as a rejection. It counts as a proof for the rule below. |
+| `std` | | The proof's standard, when it needs a newer one than the card's `since` (never below the snippet floor). |
 | `no_proof` | | Why the claim cannot be tested: `ub`, `complexity`, `invalidates`, `threads`, `noexcept`, `unspecified`, `external`. |
 | `skip` | | As in `[test]` (§5.5). |
 | `observed` | | `true`: no source settles it. Needs a `proof`, and the card must say it is what implementations do ("in practice", or the library's name). |
 | `checked`, `by` | ✓ | The date, and `agent` or `owner`. `owner` only after the owner read the claim next to its source and said it follows; an agent never sets it on its own. |
 
 Linter errors:
+- an evidence file with no card at the mirrored path, or another `id`;
+  a `field` the card does not have; two rows with the same field and
+  text;
 - a card with `verified` that has a claim field without evidence, or an
   evidence row whose `text` is no longer on the card (editing a claim
-  voids its evidence: that is the point);
+  voids its evidence: that is the point). `text` is compared with
+  whitespace collapsed;
 - a `gotcha`, `page.returns` or `page.throws` row with neither `proof`
   nor `no_proof`;
 - a `ub` gotcha with a `proof` (running undefined behavior shows
-  nothing), or any claim with `no_proof` and `observed` together;
+  nothing), or any claim with `no_proof` and `observed` together, or with
+  a `proof` and `no_proof`;
+- an `observed` claim without a `proof`, or whose `text` names neither
+  "in practice" nor a library; a `doc:` source on a claim that names no
+  library;
+- a source without its quote, more than 3 sources, an unknown
+  `no_proof` reason, `by` other than `agent` or `owner`;
 - an unknown field, a malformed source or hash, a future date.
 
 **Parked claims.** A claim that may be true but has no source yet leaves
@@ -1891,3 +1902,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-18 | `sync_synopsis.py` keeps the oldest `constexpr` and `deprecated` mark over every form of an overload number; `constexpr` in a form's text without a mark dates from that form's standard (from the start when the form has no `since`) | A replacing row (`since C++26`) drops the older row's `constexpr since C++20`, and some pages mark nothing but spell `constexpr` in the newer form (`forward`, `make_unique`, `<cmath>` in C++23); both read as constexpr since C++98 |
 | 2026-12-18 | `check_facts.py` compares `constexpr` only for functions, algorithms, members and classes. A class's badge comes from its page's "all member functions are constexpr" row or a `__cpp_lib_constexpr_*` row naming it, else every function on its member pages; adaptors (`views::`), objects, aliases, concepts, constants, enums and macros are not compared, and variables in a box (`constexpr bool enable_view<…>`) never count | A class's box declares only `class X;`; every <ranges> adaptor and object is constexpr from its first standard, so a badge there repeats `since`; a constexpr variable says nothing about calls |
 | 2026-12-22 | After the pilot: the judge's prompt carries the "When they disagree" table, quotes are checked by `evidence.py check` only, and a `ub` gotcha goes to two provers (other claims to one). Each header's report gives its token use | The owner's call on the pilot (10/10 caught, 0 right claims lost). Round 1's judge, without the table, called the true `search_n` fix contradicted; one rescue round said "every quote checked" after 3 tool calls; two provers disagreed on `views::istream`. A second prover doubles the cost, so it goes where no test can help: `ub`. Tokens per header show what the method costs before 568 gotchas depend on it |
+| 2026-12-22 | Evidence fields: `std:` cites a paragraph by its eel.is number (`7`, `3.1`) or `code` for a declaration line; a compare row's field is `row[i].values[j]`; a claim may carry `std` for its proof; `rejects` alone counts as a proof | eel.is numbers paragraphs and items but not code blocks; a card's `since` is too old for a proof of a later overload (`string` is C++98, `starts_with` C++20); a must-fail compile shows a claim as well as a run does |

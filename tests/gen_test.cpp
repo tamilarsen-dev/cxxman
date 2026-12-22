@@ -176,7 +176,10 @@ TEST_CASE("member cards need a class parent") {
 TEST_CASE("verified dates, support data and skips") {
   auto dated = paged(replace(card, "tags ", "verified = 2026-11-27\ntags "));
   CHECK(run({dated}, "2026-11-26").has("is in the future"));
-  CHECK(run({dated}, "2026-11-27").diags.all().empty());
+  // The date itself is fine; only the missing evidence is reported.
+  auto today = run({dated}, "2026-11-27");
+  CHECK(today.diags.all().size() == 1);
+  CHECK(today.has("verified, but there is no evidence file"));
   CHECK(run({replace(card, "tags ", "verified = \"2026-11-01\"\ntags ")}).has("must be a date"));
 
   auto support = card + "\n[support]\ngcc = \"13\"\nmsvc = \"19.x\"\nftm = \"cpp_lib_frob\"\nftm_value = \"2019L\"\n";
@@ -403,4 +406,159 @@ TEST_CASE("programs: own file with #line, expected output, manifest line") {
   // No std: the snippet floor.
   auto plain = make_snippets(run({paged(card)}).data);
   CHECK(std::ranges::find(plain, "program-frob", &SnippetFile::name)->std == Std::Cpp17);
+}
+
+// --- evidence (PLAN 5.10) --------------------------------------------------
+
+namespace {
+
+const std::string hash_a = "sha256:" + std::string(64, 'a');
+
+// Lines: 1 id, 3 [[claim]], 4 field, ...
+const std::string evidence = R"toml(id = "frob"
+
+[[claim]]
+field   = "gotcha[0]"
+text    = "frob is a test fixture"
+source  = ["std:utility.frob/2"]
+quote   = ["HASH"]
+proof   = "PROVE(true);"
+checked = 2026-11-20
+by      = "agent"
+)toml";
+
+Result run_evidence(const std::string& ev, std::string c = paged(card),
+                    std::string_view today = "2026-11-26",
+                    std::string ev_file = "data/evidence/utility/frob.toml") {
+  Result r;
+  parse_index(index_tsv, "data/index/names.tsv", r.data, r.diags);
+  parse_entry(c, "data/entries/utility/frob.toml", r.data, r.diags);
+  std::string text = ev;
+  for (auto pos = text.find("HASH"); pos != std::string::npos; pos = text.find("HASH"))
+    text.replace(pos, 4, hash_a);
+  parse_evidence(text, ev_file, r.data, r.diags);
+  sort_tables(r.data);
+  if (r.diags.errors() == 0) lint(r.data, today, r.diags);
+  return r;
+}
+
+std::string ub_card() { return replace(paged(card), "level = \"warn\"", "level = \"ub\""); }
+
+}  // namespace
+
+TEST_CASE("evidence: a valid file lints and does not reach data.cpp") {
+  auto r = run_evidence(evidence);
+  CHECK(r.diags.errors() == 0);
+  REQUIRE(r.data.evidence.size() == 1);
+  CHECK(r.data.evidence[0].claims[0].checked == "2026-11-20");
+  CHECK(emit_data_cpp(r.data, "").find("sha256") == std::string::npos);
+}
+
+TEST_CASE("evidence: the file must mirror a card and carry its id") {
+  CHECK(run_evidence(evidence, paged(card), "2026-11-26", "data/evidence/utility/nope.toml")
+            .has("no card, recipe or compare for this evidence file"));
+  CHECK(run_evidence(replace(evidence, "id = \"frob\"", "id = \"twiddle\"")).has("id 'twiddle' is not 'frob'", 1));
+}
+
+TEST_CASE("evidence: a row must name a field and a text still on the card") {
+  CHECK(run_evidence(replace(evidence, "gotcha[0]", "gotcha[3]")).has("field 'gotcha[3]' is not on 'frob'", 3));
+  CHECK(run_evidence(replace(evidence, "gotcha[0]", "colour")).has("field 'colour' is not on 'frob'"));
+  // Editing one word of the claim voids its evidence.
+  auto edited = replace(paged(card), "frob is a test fixture", "frob is a test helper");
+  CHECK(run_evidence(evidence, edited).has("text is no longer in gotcha[0] of 'frob'", 3));
+  // A part of the field is fine; spacing does not matter.
+  CHECK(run_evidence(replace(evidence, "\"frob is a test fixture\"", "\"a  test fixture\"")).diags.errors() == 0);
+  CHECK(run_evidence(evidence + evidence.substr(evidence.find("[[claim]]")))
+            .has("a second row for the same field and text"));
+}
+
+TEST_CASE("evidence: unknown and missing fields") {
+  CHECK(run_evidence(replace(evidence, "by      =", "who     =")).has("unknown field 'who' in [[claim]]", 10));
+  CHECK(run_evidence(replace(evidence, "checked = 2026-11-20\n", "")).has("missing required field 'checked'"));
+  CHECK(run_evidence(replace(evidence, "checked = 2026-11-20", "checked = \"2026-11-20\""))
+            .has("must be a date like 2026-11-26"));
+  CHECK(run_evidence(replace(evidence, "text    = \"frob is a test fixture\"\n", ""))
+            .has("missing required field 'text' in [[claim]]"));
+}
+
+TEST_CASE("evidence: sources and quotes") {
+  CHECK(run_evidence(replace(evidence, "source  = [\"std:utility.frob/2\"]\nquote   = [\"HASH\"]\n", ""))
+            .has("a claim needs a source, unless it is observed"));
+  for (auto bad : {"std:utility.frob", "std:utility.frob/", "std:utility.frob/2.", "std:/2",
+                   "cppref:utility/frob", "cppref:https://x/y#Notes", "doc:http://x", "wiki:x"})
+    CHECK(run_evidence(replace(evidence, "std:utility.frob/2", bad)).has("malformed source"));
+  for (auto good : {"std:utility.frob/2.1", "std:utility.frob/code", "cppref:utility/frob#Return_value"})
+    CHECK(run_evidence(replace(evidence, "std:utility.frob/2", good)).diags.errors() == 0);
+  CHECK(run_evidence(replace(evidence, "[\"HASH\"]", "[\"HASH\", \"HASH\"]")).has("needs one quote per source"));
+  CHECK(run_evidence(replace(evidence, "\"HASH\"", "\"sha256:abc\"")).has("malformed quote 'sha256:abc'"));
+  CHECK(run_evidence(replace(evidence, "\"HASH\"", "\"md5:" + std::string(64, 'a') + "\"")).has("malformed quote"));
+  const std::string four = "[\"std:a/1\", \"std:a/2\", \"std:a/3\", \"std:a/4\"]";
+  CHECK(run_evidence(replace(evidence, "[\"std:utility.frob/2\"]", four)).has("at most 3 sources, found 4"));
+  // doc: only for a claim that names the library.
+  CHECK(run_evidence(replace(evidence, "std:utility.frob/2", "doc:https://gcc.gnu.org/x"))
+            .has("a doc: source is only for a claim that names its library"));
+}
+
+TEST_CASE("evidence: proofs, no_proof and observed") {
+  auto no_proof = replace(evidence, "proof   = \"PROVE(true);\"", "no_proof = \"ub\"");
+  CHECK(run_evidence(no_proof).diags.errors() == 0);
+  CHECK(run_evidence(replace(evidence, "proof   = \"PROVE(true);\"\n", "")).has("gotcha[0] needs a proof or no_proof"));
+  CHECK(run_evidence(replace(no_proof, "\"ub\"", "\"hard\"")).has("no_proof must be ub, complexity"));
+  CHECK(run_evidence(replace(evidence, "proof   =", "no_proof = \"ub\"\nproof   ="))
+            .has("a claim with a proof cannot have no_proof"));
+  // A ub gotcha cannot be shown by running it.
+  CHECK(run_evidence(evidence, ub_card()).has("a ub gotcha cannot have a proof"));
+  CHECK(run_evidence(no_proof, ub_card()).diags.errors() == 0);
+  // observed: a proof, no no_proof, and the card says it is what libraries do.
+  auto observed = replace(evidence, "by      =", "observed = true\nby      =");
+  CHECK(run_evidence(observed).has("an observed claim must say it is what implementations do"));
+  auto practice = replace(paged(card), "frob is a test fixture", "in practice frob is a test fixture");
+  auto observed_practice = replace(observed, "\"frob is a test fixture\"", "\"in practice frob is a test fixture\"");
+  CHECK(run_evidence(observed_practice, practice).diags.errors() == 0);
+  CHECK(run_evidence(replace(observed_practice, "proof   = \"PROVE(true);\"", "no_proof = \"ub\""), practice)
+            .has("observed and no_proof do not go together"));
+  CHECK(run_evidence(replace(observed_practice, "proof   = \"PROVE(true);\"\n", ""), practice)
+            .has("an observed claim needs a proof"));
+  // rejects alone is a proof; it is one statement.
+  CHECK(run_evidence(replace(evidence, "proof   = \"PROVE(true);\"", "rejects = \"frob();\"")).diags.errors() == 0);
+  CHECK(run_evidence(replace(evidence, "proof   = \"PROVE(true);\"", "rejects = \"frob();\\nfrob();\""))
+            .has("rejects is one statement"));
+  CHECK(run_evidence(replace(evidence, "by      =", "std = \"C++14\"\nby      =")).has("std below the snippet floor"));
+}
+
+TEST_CASE("evidence: dates, by and skip") {
+  CHECK(run_evidence(evidence, paged(card), "2026-11-19").has("checked date 2026-11-20 is in the future"));
+  CHECK(run_evidence(replace(evidence, "\"agent\"", "\"claude\"")).has("by must be agent or owner, not 'claude'"));
+  auto skip = evidence + "\n[[claim.skip]]\ncompiler = \"icc\"\nreason = \"x\"\n";
+  CHECK(run_evidence(skip).has("skip compiler must be"));
+  CHECK(run_evidence(replace(skip, "\"icc\"", "\"msvc\"")).diags.errors() == 0);
+}
+
+TEST_CASE("evidence: a verified card needs every claim field covered") {
+  auto verified = replace(paged(card), "tags    = [\"frob\"]", "tags    = [\"frob\"]\nverified = 2026-11-20");
+  auto r = run_evidence(evidence, verified);
+  CHECK(r.has("verified, but summary has no evidence for 'Frob a value.'"));
+  CHECK(r.has("verified, but page.returns[0] has no evidence"));
+  CHECK_FALSE(r.has("verified, but gotcha[0]"));
+
+  Result none;
+  parse_index(index_tsv, "data/index/names.tsv", none.data, none.diags);
+  parse_entry(verified, "data/entries/utility/frob.toml", none.data, none.diags);
+  lint(none.data, "2026-11-26", none.diags);
+  CHECK(none.has("verified, but there is no evidence file data/evidence/utility/frob.toml"));
+}
+
+TEST_CASE("evidence: progress counts cards, gotchas and ub read by the owner") {
+  auto p = evidence_progress(run_evidence(evidence).data);
+  CHECK(p.cards == 1);
+  CHECK(p.cards_done == 0);
+  CHECK(p.gotchas == 1);
+  CHECK(p.gotchas_done == 1);
+  CHECK(p.ub == 0);
+  auto no_proof = replace(evidence, "proof   = \"PROVE(true);\"", "no_proof = \"ub\"");
+  auto agent = evidence_progress(run_evidence(no_proof, ub_card()).data);
+  CHECK(agent.ub == 1);
+  CHECK(agent.ub_read == 0);
+  auto owner = evidence_progress(run_evidence(replace(no_proof, "\"agent\"", "\"owner\""), ub_card()).data);
+  CHECK(owner.ub_read == 1);
 }
