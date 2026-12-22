@@ -489,8 +489,19 @@ TEST_CASE("evidence: sources and quotes") {
   for (auto bad : {"std:utility.frob", "std:utility.frob/", "std:utility.frob/2.", "std:/2",
                    "cppref:utility/frob", "cppref:https://x/y#Notes", "doc:http://x", "wiki:x"})
     CHECK(run_evidence(replace(evidence, "std:utility.frob/2", bad)).has("malformed source"));
-  for (auto good : {"std:utility.frob/2.1", "std:utility.frob/code", "cppref:utility/frob#Return_value"})
+  for (auto bad : {"std:utility.frob/footnote-", "std:utility.frob/footnote-1a", "std:utility.frob/tab:x",
+                   "std:utility.frob/tab:-row-1", "std:utility.frob/tab:x-row-", "std:utility.frob/tab:x y-row-1"})
+    CHECK(run_evidence(replace(evidence, "std:utility.frob/2", bad)).has("malformed source"));
+  for (auto good : {"std:utility.frob/2.1", "std:utility.frob/code", "cppref:utility/frob#Return_value",
+                    "std:input.iterators/tab:inputiterator-row-6", "std:container.reqmts/tab:container.req-row-3"})
     CHECK(run_evidence(replace(evidence, "std:utility.frob/2", good)).diags.errors() == 0);
+  // A footnote is not normative: it may support a claim, never carry it.
+  CHECK(run_evidence(replace(evidence, "std:utility.frob/2", "std:iterator.requirements.general/footnote-175"))
+            .has("a footnote cannot be the first source"));
+  CHECK(run_evidence(replace(replace(evidence, "[\"std:utility.frob/2\"]",
+                                     "[\"std:utility.frob/2\", \"std:iterator.requirements.general/footnote-175\"]"),
+                             "[\"HASH\"]", "[\"HASH\", \"HASH\"]"))
+            .diags.errors() == 0);
   CHECK(run_evidence(replace(evidence, "[\"HASH\"]", "[\"HASH\", \"HASH\"]")).has("needs one quote per source"));
   CHECK(run_evidence(replace(evidence, "\"HASH\"", "\"sha256:abc\"")).has("malformed quote 'sha256:abc'"));
   CHECK(run_evidence(replace(evidence, "\"HASH\"", "\"md5:" + std::string(64, 'a') + "\"")).has("malformed quote"));

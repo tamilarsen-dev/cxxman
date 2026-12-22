@@ -60,6 +60,15 @@ bool source_ok(std::string_view s) {
     auto label = rest.substr(0, slash), para = rest.substr(slash + 1);
     if (!word(label, "._") || !std::isalpha(static_cast<unsigned char>(label.front()))) return false;
     if (para == "code") return true;  // a declaration or synopsis line of the section
+    auto digits = [](std::string_view d) {
+      return !d.empty() && std::ranges::all_of(d, [](char c) { return std::isdigit(static_cast<unsigned char>(c)); });
+    };
+    if (para.starts_with("footnote-")) return digits(para.substr(9));
+    if (para.starts_with("tab:")) {  // a table row: tab:<table>-row-<n>, as eel.is names it
+      auto row = para.rfind("-row-");
+      if (row == std::string_view::npos || row <= 4) return false;
+      return word(para.substr(4, row - 4), ".-") && digits(para.substr(row + 5));
+    }
     return word(para, ".") && std::isdigit(static_cast<unsigned char>(para.front())) &&
            para.back() != '.' && para.find("..") == std::string_view::npos &&
            std::ranges::all_of(para, [](char c) { return c == '.' || std::isdigit(static_cast<unsigned char>(c)); });
@@ -714,6 +723,8 @@ class Linter {
       if (!source_ok(s))
         d_.error(at, "malformed source " + q(s) +
                          " (use std:<label>/<paragraph>, cppref:<path>#<Section> or doc:<url>)");
+      if (&s == &c.sources.front() && s.find("/footnote-") != std::string::npos)
+        d_.error(at, "a footnote cannot be the first source: it is not normative");
       if (s.starts_with("doc:") && !names_library(c.text))
         d_.error(at, "a doc: source is only for a claim that names its library "
                      "(libstdc++, libc++ or MSVC)");
