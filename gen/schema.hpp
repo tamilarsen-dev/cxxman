@@ -305,6 +305,10 @@ struct EvidenceTarget {
   Loc loc;
 };
 std::vector<EvidenceTarget> evidence_targets(const Data& data);
+// data/entries/x/y.toml -> data/evidence/x/y.toml; data/recipes/r.toml ->
+// data/evidence/recipes/r.toml; data/compare/c.toml -> data/evidence/compare/c.toml.
+// Empty for any other path.
+std::string evidence_path(std::string_view file);
 
 // The `--check` progress line (PLAN §5.10).
 struct EvidenceProgress {
@@ -320,13 +324,18 @@ std::string emit_data_cpp(const Data& data, std::string_view changelog);
 std::size_t synopsis_bytes(const Data& data);  // all declaration text
 
 struct SnippetFile {
+  enum class Kind {
+    snippet,  // compiled only
+    program,  // a [program] (PLAN §5.8): built and run; its stdout must equal `output`
+    proof,    // a card's proofs (PLAN §5.10): built and run; it must exit 0
+    rejects,  // one `rejects`: it must fail to compile
+  };
   std::string name;  // file stem, unique
   Std std = Std::Cpp17;
   std::vector<std::string> skip;  // compilers: gcc, clang, msvc
   std::string source;
-  // A [program] (PLAN §5.8): built as an executable and run; its stdout must
-  // equal `output`. `toml` names the file for the failure message.
-  bool program = false;
+  Kind kind = Kind::snippet;
+  // `toml` names the file (and for rejects the line) in failure messages.
   std::string output, toml;
 };
 std::vector<SnippetFile> make_snippets(const Data& data);

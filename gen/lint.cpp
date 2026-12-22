@@ -87,14 +87,6 @@ bool hash_ok(std::string_view h) {
   });
 }
 
-// data/entries/algorithm/sort.toml -> data/evidence/algorithm/sort.toml;
-// data/recipes/x.toml -> data/evidence/recipes/x.toml.
-std::string evidence_file(const std::string& file, std::string_view from, std::string_view to) {
-  auto pos = file.rfind(from);
-  if (pos == std::string::npos) return {};
-  return file.substr(0, pos) + "data/evidence/" + std::string(to) + file.substr(pos + from.size());
-}
-
 // The letters and digits of a field that no evidence row covers, as a short
 // excerpt; empty when the rows cover it all (spaces and punctuation may be left).
 std::string uncovered(const ClaimField& f, const Evidence& ev) {
@@ -654,6 +646,9 @@ class Linter {
       }
       sources(c);
       proofs(c, f == t.fields.end() ? nullptr : &*f);
+      if (t.evidence_file.find("data/evidence/compare/") != std::string::npos &&
+          (!c.proof.value.empty() || !c.rejects.value.empty()))
+        d_.error(at, "a compare row cannot have a proof or rejects: a compare has no [test]");
       if (!c.checked.empty() && c.checked > today_)
         d_.error(at, "checked date " + c.checked + " is in the future");
       if (!c.by.empty() && c.by != "agent" && c.by != "owner")
@@ -735,6 +730,18 @@ class Linter {
 
 void lint(const Data& data, std::string_view today, Diags& d) { Linter(data, today, d).run(); }
 
+std::string evidence_path(std::string_view file) {
+  for (auto [from, to] : {std::pair<std::string_view, std::string_view>{"data/entries/", ""},
+                          {"data/recipes/", "recipes/"},
+                          {"data/compare/", "compare/"}}) {
+    auto pos = file.rfind(from);
+    if (pos != std::string_view::npos)
+      return std::string(file.substr(0, pos)) + "data/evidence/" + std::string(to) +
+             std::string(file.substr(pos + from.size()));
+  }
+  return {};
+}
+
 std::vector<EvidenceTarget> evidence_targets(const Data& data) {
   std::map<std::string, const Evidence*> by_file;
   for (const auto& ev : data.evidence) by_file.emplace(ev.loc.file, &ev);
@@ -756,7 +763,7 @@ std::vector<EvidenceTarget> evidence_targets(const Data& data) {
       v.push_back({ix("gotcha", i), gs[i].text, gs[i].level, true, gs[i].loc});
   };
   for (const auto& e : data.entries) {
-    EvidenceTarget t{e.id, evidence_file(e.loc.file, "data/entries/", ""), {}, nullptr,
+    EvidenceTarget t{e.id, evidence_path(e.loc.file), {}, nullptr,
                      !e.verified.empty(), e.loc};
     auto& v = t.fields;
     field(v, "summary", e.summary, e.loc);
@@ -782,14 +789,14 @@ std::vector<EvidenceTarget> evidence_targets(const Data& data) {
     add(std::move(t));
   }
   for (const auto& r : data.recipes) {
-    EvidenceTarget t{r.id, evidence_file(r.loc.file, "data/recipes/", "recipes/"), {}, nullptr,
+    EvidenceTarget t{r.id, evidence_path(r.loc.file), {}, nullptr,
                      false, r.loc};
     field(t.fields, "summary", r.summary, r.loc);
     gotchas(t.fields, r.gotchas);
     add(std::move(t));
   }
   for (const auto& c : data.compares) {
-    EvidenceTarget t{c.id, evidence_file(c.loc.file, "data/compare/", "compare/"), {}, nullptr,
+    EvidenceTarget t{c.id, evidence_path(c.loc.file), {}, nullptr,
                      false, c.loc};
     for (std::size_t i = 0; i < c.rows.size(); ++i)
       for (std::size_t j = 0; j < c.rows[i].values.size(); ++j)

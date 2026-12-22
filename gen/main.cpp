@@ -141,7 +141,7 @@ int main(int argc, char** argv) {
         std::cerr << "cxxman-gen: cannot write " << p.string() << '\n';
         return 1;
       }
-      if (s.program) {  // the expected stdout, next to the program
+      if (s.kind == SnippetFile::Kind::program) {  // the expected stdout, next to it
         auto out = snippets_dir / (s.name + ".out");
         keep.insert(out);
         if (!write_if_changed(out, s.output)) {

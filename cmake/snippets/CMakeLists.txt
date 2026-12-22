@@ -64,6 +64,53 @@ function(cxxman_program name std skip toml)
     VERBATIM)
 endfunction()
 
+# A card's proofs (PLAN 5.10): an executable, run after it is built; the
+# build fails when a PROVE fails.
+function(cxxman_proof name std skip toml)
+  foreach(key IN LISTS compiler_keys)
+    if(key IN_LIST skip)
+      message(STATUS "proof skipped on ${compiler}: ${name}")
+      return()
+    endif()
+  endforeach()
+  add_executable(${name} ${CXXMAN_SNIPPET_DIR}/${name}.cpp)
+  set_target_properties(${name} PROPERTIES
+    CXX_STANDARD ${std} CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+  target_compile_options(${name} PRIVATE ${warnings})
+  add_custom_command(TARGET ${name} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:${name}> -DTOML=${toml}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/../run_proof.cmake
+    VERBATIM)
+endfunction()
+
+# A `rejects` (PLAN 5.10) must not compile. Checked while this project is
+# configured; the result is cached by the file's content, so an unchanged
+# file is not compiled again. Warnings are not errors here: a rejection is a
+# compile error.
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+if(MSVC)
+  set(rejects_flags /permissive- /utf-8)
+endif()
+function(cxxman_rejects name std skip where)
+  foreach(key IN LISTS compiler_keys)
+    if(key IN_LIST skip)
+      message(STATUS "rejects skipped on ${compiler}: ${name}")
+      return()
+    endif()
+  endforeach()
+  set(src ${CXXMAN_SNIPPET_DIR}/${name}.cpp)
+  file(SHA256 ${src} hash)
+  set(var CXXMAN_REJECTS_COMPILES_${hash})
+  if(NOT DEFINED ${var})
+    try_compile(${var} SOURCES ${src}
+      COMPILE_DEFINITIONS ${rejects_flags}
+      CXX_STANDARD ${std} CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+  endif()
+  if(${var})
+    message(SEND_ERROR "${where}: rejects compiles on ${compiler}; it must not")
+  endif()
+endfunction()
+
 include(${CXXMAN_SNIPPET_DIR}/manifest.cmake)
 
 get_property(standards GLOBAL PROPERTY cxxman_standards)

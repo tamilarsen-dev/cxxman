@@ -140,7 +140,8 @@ if(CXXMAN_CHECK_SNIPPETS)
             ${PROJECT_SOURCE_DIR}/cmake/check_snippets.cmake
             ${PROJECT_SOURCE_DIR}/cmake/snippets/CMakeLists.txt
             ${PROJECT_SOURCE_DIR}/cmake/run_program.cmake
-    COMMENT "Compiling card snippets and running programs"
+            ${PROJECT_SOURCE_DIR}/cmake/run_proof.cmake
+    COMMENT "Compiling card snippets, running programs and proofs"
     VERBATIM)
   add_custom_target(snippets ALL DEPENDS ${PROJECT_BINARY_DIR}/snippets.stamp)
   add_dependencies(snippets cxxman-generate)

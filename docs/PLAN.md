@@ -814,7 +814,7 @@ by       = "agent"
 | `source` | ✓ unless `observed` | 1–3 of `std:<label>/<paragraph>` (the standard draft; `<paragraph>` is `7` or `3.1`, or `code` for a line of a declaration or synopsis in that section), `cppref:<path>#<Section>` (`<path>` as in a card's `url`) or `doc:<url>` (an `https://` page of the official manual of libstdc++, libc++ or the MSVC STL; only for a claim that names that library). The first one carries the claim. |
 | `quote` | ✓ with `source` | One per source: SHA-256 of the source sentence (1–3 in a row), whitespace collapsed. **The hash, never the sentence**: no upstream prose is stored. |
 | `conflict` | | When a source or a test disagrees with the claim: who, and what it says. |
-| `proof` | see below | Statements that show the claim. `PROVE(cond)` fails the run; it is not `assert` (which opens a dialog under MSVC and vanishes under `NDEBUG`). The card's `[test]` `includes`, `global` and `prelude` apply. |
+| `proof` | see below | Statements that show the claim. `PROVE(cond)` fails the run; it is not `assert` (which opens a dialog under MSVC and vanishes under `NDEBUG`). The card's `[test]` `includes`, `global` and `prelude` apply. A compare row has no `[test]`, so no `proof` or `rejects`. |
 | `rejects` | | One statement (one line) that must **not** compile after `proof`. `proof` alone must compile, so a typo cannot pass as a rejection. It counts as a proof for the rule below. |
 | `std` | | The proof's standard, when it needs a newer one than the card's `since` (never below the snippet floor). |
 | `no_proof` | | Why the claim cannot be tested: `ub`, `complexity`, `invalidates`, `threads`, `noexcept`, `unspecified`, `external`. |
@@ -1348,8 +1348,12 @@ one artifact to verify. Separate data packs were rejected for v1.
 - **Snippets:** all three compilers (§5.5).
 - **Proofs (M10.6):** every claim's `proof` is built and run, and every
   `rejects` must fail to compile, on libstdc++, libc++ and the MSVC STL
-  (§5.10). CI cannot reach cppreference, so `evidence.py check` runs
-  locally.
+  (§5.10). The snippet build makes one executable per card, standard and
+  skip list, with one function per proof; a failed `PROVE` prints its
+  evidence file and line. A `rejects` is one file compiled while the
+  snippet project is configured (warnings allowed; the result is cached
+  by the file's content). CI cannot reach cppreference, so `evidence.py
+  check` runs locally.
 - **Smoke (CI, real binary):** `--version`, a card, `| head -1`, a miss
   (exit 1), `--json` parses (CI checks it with `python -m json.tool`), and
   `update --check` against the real GitHub (allowed to fail softly on

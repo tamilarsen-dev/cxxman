@@ -1,0 +1,27 @@
+id      = "frob"
+name    = "std::frob"
+kind    = "function"
+header  = "utility"
+since   = "C++11"
+summary = "Test fixture: a card with proofs in its evidence."
+url     = "utility/frob"
+tags    = ["frob"]
+
+[[signature]]
+text = "frob(x)"
+
+[[example]]
+code = "int y = frob(1);"
+
+[[gotcha]]
+level = "warn"
+text  = "frob adds one and takes no strings"
+
+[test]
+includes = ["utility"]
+global   = "inline int frob(int x) { return x + 1; }"
+
+[page]
+description = "Frobs x."
+returns     = ["x + 1"]
+throws      = ["none"]

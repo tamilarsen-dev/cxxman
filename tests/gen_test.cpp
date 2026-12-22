@@ -393,7 +393,7 @@ TEST_CASE("programs: own file with #line, expected output, manifest line") {
   auto snippets = make_snippets(r.data);
   const auto p = std::ranges::find(snippets, "program-frob", &SnippetFile::name);
   REQUIRE(p != snippets.end());
-  CHECK(p->program);
+  CHECK(p->kind == SnippetFile::Kind::program);
   CHECK(p->std == Std::Cpp20);
   CHECK(p->output == "done\n");
   // The code's first line is the line after `code = """`, like snippet blocks.
@@ -561,4 +561,97 @@ TEST_CASE("evidence: progress counts cards, gotchas and ub read by the owner") {
   CHECK(agent.ub_read == 0);
   auto owner = evidence_progress(run_evidence(replace(no_proof, "\"agent\"", "\"owner\""), ub_card()).data);
   CHECK(owner.ub_read == 1);
+}
+
+TEST_CASE("evidence: proofs become one executable per standard and skip list") {
+  auto two = evidence + R"toml(
+[[claim]]
+field   = "page.returns[0]"
+text    = "nothing"
+source  = ["std:utility.frob/3"]
+quote   = ["HASH"]
+proof   = "PROVE(1 + 1 == 2);"
+std     = "C++20"
+checked = 2026-11-20
+by      = "agent"
+
+[[claim]]
+field   = "page.throws[0]"
+text    = "none"
+source  = ["std:utility.frob/4"]
+quote   = ["HASH"]
+rejects = "frob();"
+checked = 2026-11-20
+by      = "agent"
+)toml";
+  auto r = run_evidence(two);
+  REQUIRE(r.diags.errors() == 0);
+  auto snippets = make_snippets(r.data);
+  auto find = [&](std::string_view name) { return std::ranges::find(snippets, name, &SnippetFile::name); };
+  const auto p17 = find("proof-frob-17");
+  REQUIRE(p17 != snippets.end());
+  CHECK(p17->kind == SnippetFile::Kind::proof);
+  CHECK(p17->source.find("#line 8 \"data/evidence/utility/frob.toml\"\nPROVE(true);\n") != std::string::npos);
+  CHECK(p17->source.find("void frob(int) {}") != std::string::npos);  // the card's global
+  CHECK(p17->source.find("PROVE(1 + 1") == std::string::npos);
+  const auto p20 = find("proof-frob-20");
+  REQUIRE(p20 != snippets.end());
+  CHECK(p20->std == Std::Cpp20);
+  const auto rej = find("rejects-frob");
+  REQUIRE(rej != snippets.end());
+  CHECK(rej->kind == SnippetFile::Kind::rejects);
+  CHECK(rej->source.find("frob();\n}\nint main() { reject(); }") != std::string::npos);
+  const auto manifest = emit_manifest(snippets);
+  CHECK(manifest.find("cxxman_proof(proof-frob-17 17 \"\" \"data/evidence/utility/frob.toml\")\n") != std::string::npos);
+  CHECK(manifest.find("cxxman_rejects(rejects-frob 17 \"\" \"data/evidence/utility/frob.toml:27\")\n") != std::string::npos);
+
+  // A claim's skip joins the card's: another executable.
+  auto skipped = make_snippets(run_evidence(evidence + "\n[[claim.skip]]\ncompiler = \"msvc\"\nreason = \"x\"\n").data);
+  REQUIRE(std::ranges::find(skipped, "proof-frob-17", &SnippetFile::name) != skipped.end());
+  CHECK(std::ranges::find(skipped, "proof-frob-17", &SnippetFile::name)->skip == std::vector<std::string>{"msvc"});
+}
+
+TEST_CASE("evidence: a compare row has no [test], so no proof") {
+  const std::string compare = R"toml(id       = "frob-vs-twiddle"
+title    = "frob vs twiddle"
+subjects = ["frob", "twiddle"]
+
+[[row]]
+label  = "Speed"
+values = ["fast", "slow"]
+
+[[row]]
+label  = "Size"
+values = ["small", "large"]
+
+[[row]]
+label  = "Use"
+values = ["often", "rarely"]
+
+[[verdict]]
+text = "Use frob."
+)toml";
+  const std::string row = R"toml(id = "frob-vs-twiddle"
+
+[[claim]]
+field   = "row[0].values[1]"
+text    = "slow"
+source  = ["std:utility.frob/2"]
+quote   = ["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+PROOF
+checked = 2026-11-20
+by      = "agent"
+)toml";
+  auto lint_row = [&](std::string_view proof) {
+    Result r;
+    parse_index(index_tsv, "data/index/names.tsv", r.data, r.diags);
+    parse_entry(paged(card), "data/entries/utility/frob.toml", r.data, r.diags);
+    parse_compare(compare, "data/compare/frob-vs-twiddle.toml", r.data, r.diags);
+    parse_evidence(replace(row, "PROOF", proof), "data/evidence/compare/frob-vs-twiddle.toml", r.data, r.diags);
+    sort_tables(r.data);
+    if (r.diags.errors() == 0) lint(r.data, "2026-11-26", r.diags);
+    return r;
+  };
+  CHECK(lint_row("no_proof = \"complexity\"").diags.errors() == 0);
+  CHECK(lint_row("proof = \"PROVE(true);\"").has("a compare row cannot have a proof or rejects"));
 }

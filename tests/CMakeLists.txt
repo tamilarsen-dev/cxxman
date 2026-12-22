@@ -72,4 +72,20 @@ if(CXXMAN_CHECK_SNIPPETS)
   endforeach()
   set_tests_properties(program-output-wrong PROPERTIES
     PASS_REGULAR_EXPRESSION "frob\\.toml: \\[program\\] output differs")
+
+  # PLAN 5.10: proofs are built and run; a rejects must not compile.
+  foreach(kind ok wrong rejects)
+    add_test(NAME proof-${kind}
+      COMMAND ${CMAKE_COMMAND} ${CXXMAN_SNIPPET_TOOLCHAIN}
+              -DCXXMAN_GEN=$<TARGET_FILE:cxxman-gen>
+              -DCXXMAN_DATA=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/proof-${kind}/data
+              -DCXXMAN_SNIPPET_DIR=${CMAKE_CURRENT_BINARY_DIR}/proof-${kind}/snippets
+              -DCXXMAN_SNIPPET_BUILD=${CMAKE_CURRENT_BINARY_DIR}/proof-${kind}/build
+              -DCXXMAN_CONFIG=$<CONFIG>
+              -P ${PROJECT_SOURCE_DIR}/cmake/check_snippets.cmake)
+  endforeach()
+  set_tests_properties(proof-wrong PROPERTIES
+    PASS_REGULAR_EXPRESSION "evidence/frob\\.toml:10: PROVE\\(two == 3\\) failed")
+  set_tests_properties(proof-rejects PROPERTIES
+    PASS_REGULAR_EXPRESSION "evidence/frob\\.toml:19: rejects compiles")
 endif()
