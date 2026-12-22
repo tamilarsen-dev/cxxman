@@ -30,7 +30,7 @@ std     = "C++20"
 
 [[gotcha]]
 level = "warn"
-text  = "reading m[key] for a missing key inserts it: use find, contains or at"
+text  = "reading m[key] of a missing key inserts it: use find, at, C++20 contains"
 
 [[gotcha]]
 level = "warn"
@@ -38,7 +38,7 @@ text  = "not usable on a const map or a const& parameter: use at() or find()"
 
 [[gotcha]]
 level = "warn"
-text  = "T must be default-constructible: else use try_emplace or insert"
+text  = "T must be default-constructible: else use insert or C++17 try_emplace"
 
 [test]
 includes = ["map", "string"]

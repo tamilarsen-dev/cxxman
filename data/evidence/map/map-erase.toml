@@ -1,0 +1,37 @@
+id = "map::erase"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "m.erase(it) then ++it uses a dead iterator"
+source   = ["cppref:container/map/erase#top", "std:iterator.requirements.general/footnote-175", "std:input.iterators/tab:inputiterator-row-6"]
+quote    = ["sha256:af87a80fe8c03abb65531a58eb68b8a8021c86349946e6ed6fc4ee953888cdab", "sha256:4730ff6178cd68e1c2be360b840a3a05e79c42c1c7463fa3ef7967ad1bed15c1", "sha256:f8e26b33a701ed6566e022ba4ecaa36c0bf2ff64a67915d144e8fb22fe8723dd"]
+no_proof = "ub"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "write it = m.erase(it)"
+source   = ["cppref:container/map/erase#Return_value"]
+quote    = ["sha256:2f2ab462828c907982b97583edab9abefda44e27ca6b0218cc104a6049dff7ab"]
+no_proof = "ub"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "erase(m.find(k)) on a missing k erases end()"
+source   = ["cppref:container/map/erase#top", "cppref:container/map/find#Return_value"]
+quote    = ["sha256:9ecb925f43602233bd2c80380a954046fd91ff1c0f4e9aaf8529f3fbbac88ff7", "sha256:a92a70cf3b79a4c6f47139472a076fa0b3b30d2ab97576fb843d61563c3b1f47"]
+no_proof = "ub"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "use erase(k)"
+source   = ["std:associative.reqmts.general/code", "std:associative.reqmts.general/119", "cppref:container/map/erase#top"]
+quote    = ["sha256:5d486d3b0a75d7dfca2471e19cc506a43ae822e1df6cf0b1bda3b38bc47900c1", "sha256:3c0ca85ed2cb18cd49893d54316210b04a707030577852a70ee0ecdf2183e3e4", "sha256:a7ba0b30ac2439fa353717febbdcad2669065be4b544182918b1a74545bc6496"]
+no_proof = "ub"
+checked  = 2026-12-22
+by       = "agent"

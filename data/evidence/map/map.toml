@@ -1,0 +1,79 @@
+id = "map"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "m[key] inserts a default T if key is missing"
+source   = ["cppref:container/map/operator_at#top", "cppref:container/map/operator_at#top"]
+quote    = ["sha256:d42f0eaa3995e0c54bf3670d15d81f42388d939d2c85106d671e006f8ae2ec62", "sha256:8f98e1416f380263b0345a62dca32b6d0d9721934be19c11c8973f9c48fdb1d0"]
+proof    = '''
+std::map<std::string, int> m{{"a", 1}};
+PROVE(m["zz"] == 0 && m.size() == 2);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "use find"
+source   = ["std:associative.reqmts.general/code", "std:associative.reqmts.general/142"]
+quote    = ["sha256:0070f39dc2e1b5656e6e9e30f1fc7e00ec84528eb5ab1d48c8cd0c09acd6bcb3", "sha256:7890432049d9bb175b7ed8b06fc233722b319cd683dc85295f166f586a7fe04f"]
+proof    = '''
+std::map<std::string, int> m{{"a", 1}};
+PROVE(m.find("zz") == m.end() && m.size() == 1);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "or C++20 contains"
+source   = ["cppref:container/map/contains#top", "cppref:container/map/contains#top"]
+quote    = ["sha256:b1c3c00ee53392ee73018e7ba11917b7246aa43169e7d3588026d3bd10c042dd", "sha256:dbcaf6f7937269a6b8248f18a193a778add32ac3cef180d3dd918190ff6f16da"]
+proof    = '''
+std::map<std::string, int> m{{"a", 1}};
+PROVE(!m.contains("q") && m.size() == 1);'''
+std      = "C++20"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "operator[] does not compile on a const map"
+source   = ["cppref:container/map/operator_at#Notes"]
+quote    = ["sha256:eab6a55d3514d320ba49ea7cbec70777ed7c3d0b28c8f6f5ff1fd9f0bbca43b8"]
+proof    = '''
+std::map<std::string, int> m{{"a", 1}};
+const auto& cm = m;
+PROVE(cm.at("a") == 1);'''
+rejects  = "cm[\"a\"];"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "use at() or find()"
+source   = ["std:map.access/code", "std:map.overview/code"]
+quote    = ["sha256:6c24e288d4bf1f7f1adc7a67959f8538f507bee7488cdaf156d94416974e75a7", "sha256:b93e80a2ac9fb43c62ee259865cc112e1b4a89e2c4bd9418c0c1afcea22120b2"]
+proof    = '''
+std::map<std::string, int> m{{"a", 1}};
+const auto& cm = m;
+PROVE(cm.at("a") == 1);
+PROVE(cm.find("a")->second == 1);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[2]"
+text     = "a node per element, O(log n) find"
+source   = ["cppref:container/map/extract#top", "cppref:container/map/find#Complexity"]
+quote    = ["sha256:2cecd016b5c3b4568ec29aa4cc6a5167dbacc8f3f91f3f382d3e62892fe39da3", "sha256:11f39400c9ee1b9d7bc99359366c511bcfb627ad2277ce643854b2d71e719905"]
+no_proof = "complexity"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[2]"
+text     = "unordered_map averages O(1)"
+source   = ["cppref:container/unordered_map#top"]
+quote    = ["sha256:bd176fcc7e04b82dd6fd31f60981f85514211889a92b105ae70c9acf38abb8f7"]
+no_proof = "complexity"
+checked  = 2026-12-22
+by       = "agent"

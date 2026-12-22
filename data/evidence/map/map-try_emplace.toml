@@ -1,0 +1,51 @@
+id = "map::try_emplace"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "never replaces an existing value"
+source   = ["std:map.modifiers/4"]
+quote    = ["sha256:75caeebc3705ee8e189387bc2f9ecec0688c8029f3b78f9e6998be32c74b3213"]
+proof    = '''
+m.try_emplace("a", 9);
+PROVE(m.at("a") == 1);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "use insert_or_assign for that"
+source   = ["std:map.modifiers/code", "std:map.modifiers/18"]
+quote    = ["sha256:36a5aa4985cc34c62766be717e527ae7ba75eeaf983102c8f1c5d7e5162ff46c", "sha256:68a2461a5e84bf12edcefa766bc8ea5d84e09c4fcd01e0838be56a80b65fd3e6"]
+proof    = '''
+m.insert_or_assign("a", 9);
+PROVE(m.at("a") == 9);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "args are still evaluated when key exists"
+source   = ["std:intro.execution/11"]
+quote    = ["sha256:2630990a3584c8d4f61019748a8c54771a25cd91f5b8eb66e096aab13576476e"]
+proof    = '''
+int calls = 0;
+auto f = [&calls] { ++calls; return 9; };
+m.try_emplace("a", f());
+PROVE(calls == 1);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "but T is not built from them"
+source   = ["std:map.modifiers/4"]
+quote    = ["sha256:75caeebc3705ee8e189387bc2f9ecec0688c8029f3b78f9e6998be32c74b3213"]
+proof    = '''
+struct T { T(int& c) { ++c; } };
+std::map<int, T> t;
+int built = 0;
+t.try_emplace(1, built);
+t.try_emplace(1, built);
+PROVE(built == 1);'''
+checked  = 2026-12-22
+by       = "agent"

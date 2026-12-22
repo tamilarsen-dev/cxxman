@@ -57,19 +57,11 @@ comment = "all with key a"
 
 [[gotcha]]
 level = "warn"
-text  = "no operator[] or at(): use find, equal_range or insert"
-
-[[gotcha]]
-level = "warn"
 text  = "erase(key) erases every match; erase(it) erases one"
 
 [[gotcha]]
 level = "warn"
 text  = "find(key) may return any of the equal keys: lower_bound is the first"
-
-[[gotcha]]
-level = "perf"
-text  = "a node per element: a sorted vector of pairs is often faster"
 
 [test]
 chain    = true

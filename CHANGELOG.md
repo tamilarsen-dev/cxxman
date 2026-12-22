@@ -76,6 +76,14 @@ the section of the running version.
   made them constexpr
 - Cards no longer carry a `verified` date: every claim is being checked
   again against a source (M10.6)
+- `<map>` gotchas have evidence (a source for each, a proof where it can
+  be tested): try_emplace no longer says only the move is skipped (T is
+  not built at all); the advice names when insert_or_assign, try_emplace
+  (C++17) and contains (C++20) arrived; map's speed note says what is
+  sourced (O(log n) find against unordered_map's average O(1)); three
+  gotchas left the cards until a source says them (multimap has no
+  operator[] or at(); range-for over const pair<K, V>& copies; a sorted
+  vector is often faster than multimap)
 
 ### App
 

@@ -12,3 +12,33 @@
 # missing = "a sentence that says it for C++20 too"
 # date    = 2026-12-20
 # misses  = 0
+
+[[parked]]
+id      = "map"
+field   = "gotcha"
+level   = "perf"
+text    = "for (const pair<K, V>& p : m) copies: the element is pair<const K, V>"
+tried   = ["std:map.overview", "std:dcl.init.ref", "std:pairs.pair", "std:stmt.ranged", "cppref:container/map"]
+missing = "a sentence that binding const pair<K, V>& to a pair<const K, V> element makes a copy (the judge would not take it from dcl.init.ref/5.4.1 and the pair converting constructor)"
+date    = 2026-12-22
+misses  = 0
+
+[[parked]]
+id      = "multimap"
+field   = "gotcha"
+level   = "warn"
+text    = "no operator[] or at(): use find, equal_range or insert"
+tried   = ["cppref:container/multimap", "std:multimap.overview", "std:associative.reqmts.general"]
+missing = "a sentence that says multimap has no operator[] or at(); the synopsis shows it only by absence (rejects m[1] and m.at(1) on MSVC STL and libstdc++)"
+date    = 2026-12-22
+misses  = 0
+
+[[parked]]
+id      = "multimap"
+field   = "gotcha"
+level   = "perf"
+text    = "a node per element: a sorted vector of pairs is often faster"
+tried   = ["cppref:container/multimap", "cppref:container/multimap/extract", "std:multimap.overview", "std:vector.overview"]
+missing = "a sentence that a sorted vector of pairs is often faster than multimap"
+date    = 2026-12-22
+misses  = 0

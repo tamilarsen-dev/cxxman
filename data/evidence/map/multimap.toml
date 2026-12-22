@@ -1,0 +1,44 @@
+id = "multimap"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "erase(key) erases every match"
+source   = ["cppref:container/multimap/erase#top"]
+quote    = ["sha256:242ca8091858c0456381d3b788e37df98442189194f8024949f86c847586a4c3"]
+proof    = '''
+std::multimap<int, int> m{{1, 1}, {1, 2}, {1, 3}, {2, 4}};
+PROVE(m.erase(1) == 3 && m.size() == 1);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "erase(it) erases one"
+source   = ["cppref:container/multimap/erase#top"]
+quote    = ["sha256:59f589451b66fceeed67bc0ae6ad88e8cbaa2711c8ae70a0e9f1c65186e98ae7"]
+proof    = '''
+std::multimap<int, int> m{{1, 1}, {1, 2}, {1, 3}, {2, 4}};
+m.erase(m.begin());
+PROVE(m.size() == 3);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "find(key) may return any of the equal keys"
+source   = ["cppref:container/multimap/find#top"]
+quote    = ["sha256:20af455a4e66550e1797a86c3e51daf700a2c9976dd108a88ac875a2b78ab5ae"]
+no_proof = "unspecified"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "lower_bound is the first"
+source   = ["std:associative.reqmts.general/code", "std:associative.reqmts.general/158"]
+quote    = ["sha256:55c1c416e4d6c6545c91a51ccf4d8434eddcae2e3e946ac8d71eccfdee06f6b5", "sha256:a09e0018a052564f7dbe9eda6a4861ba02df2b2e3e1435ea182f691c8edb0b47"]
+proof    = '''
+std::multimap<int, int> m{{1, 1}, {1, 2}, {1, 3}, {2, 4}};
+PROVE(m.lower_bound(1)->second == 1);'''
+checked  = 2026-12-22
+by       = "agent"

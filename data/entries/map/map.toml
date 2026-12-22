@@ -60,7 +60,7 @@ comment = "in key order"
 
 [[gotcha]]
 level = "warn"
-text  = "m[key] inserts a default value if key is missing: use find or contains"
+text  = "m[key] inserts a default T if key is missing: use find or C++20 contains"
 
 [[gotcha]]
 level = "warn"
@@ -68,11 +68,7 @@ text  = "operator[] does not compile on a const map: use at() or find()"
 
 [[gotcha]]
 level = "perf"
-text  = "for (const pair<K, V>& p : m) copies: the element is pair<const K, V>"
-
-[[gotcha]]
-level = "perf"
-text  = "a node per element: unordered_map or flat_map is often faster"
+text  = "a node per element, O(log n) find: unordered_map averages O(1)"
 
 [test]
 chain    = true

@@ -36,7 +36,7 @@ text  = "never replaces an existing value: use insert_or_assign for that"
 
 [[gotcha]]
 level = "warn"
-text  = "args are still evaluated when key exists: only the move is skipped"
+text  = "args are still evaluated when key exists, but T is not built from them"
 
 [test]
 includes = ["map", "memory", "string"]

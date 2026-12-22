@@ -40,11 +40,11 @@ comment = "several at once"
 
 [[gotcha]]
 level = "warn"
-text  = "an existing key keeps its value: use m[k] = v or insert_or_assign"
+text  = "existing key keeps its value: use m[k] = v or insert_or_assign (C++17)"
 
 [[gotcha]]
 level = "warn"
-text  = "insert(std::move(p)) may move from p even if the key exists: try_emplace"
+text  = "insert(std::move(p)) may move from p if key exists: C++17 try_emplace"
 
 [test]
 includes = ["map", "string"]

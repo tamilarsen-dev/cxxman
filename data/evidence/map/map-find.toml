@@ -1,0 +1,59 @@
+id = "map::find"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "*m.find(k) without comparing to end() first is undefined on a miss"
+source   = ["cppref:container/map/end#top", "cppref:container/map/find#Return_value"]
+quote    = ["sha256:b1ca42e586c9e2bbcdc61ed8b5b14de916b807da544bc747db2e8302c9caf425", "sha256:a92a70cf3b79a4c6f47139472a076fa0b3b30d2ab97576fb843d61563c3b1f47"]
+no_proof = "ub"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "std::find(m.begin(), m.end(), ...) is O(n) on pairs"
+source   = ["std:alg.find/3", "std:map.overview/2"]
+quote    = ["sha256:7b9869e4370062439899eb71021b303b5bcfffb6f392f5b315e97e2bf427a3d7", "sha256:b84489ae1dfc809c6d3df3408e323dac7ea78c0c9910b41620a44e6e5665654f"]
+no_proof = "complexity"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "use m.find(key)"
+source   = ["cppref:container/map/find#Complexity"]
+quote    = ["sha256:11f39400c9ee1b9d7bc99359366c511bcfb627ad2277ce643854b2d71e719905"]
+proof    = '''
+auto it = m.find("a");
+PROVE(it != m.end() && it->second == 1);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[2]"
+text     = "find then m[key] looks up twice"
+source   = ["cppref:container/map/operator_at#top", "cppref:container/map/operator_at#Complexity", "cppref:container/map/find#Complexity"]
+quote    = ["sha256:d42f0eaa3995e0c54bf3670d15d81f42388d939d2c85106d671e006f8ae2ec62", "sha256:11f39400c9ee1b9d7bc99359366c511bcfb627ad2277ce643854b2d71e719905", "sha256:11f39400c9ee1b9d7bc99359366c511bcfb627ad2277ce643854b2d71e719905"]
+proof    = '''
+int n = 0;
+auto cmp = [&n](int a, int b) { ++n; return a < b; };
+std::map<int, int, decltype(cmp)> c(cmp);
+c.insert({1, 2});
+n = 0;
+auto f = c.find(1);
+int once = n;
+int v = c[1];
+PROVE(v == f->second && once > 0 && n > once);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[2]"
+text     = "reuse it->second"
+source   = ["std:map.access/1", "cppref:container/map/find#Return_value"]
+quote    = ["sha256:fdc3b535f59640aed0364f1598791cd60f7ceeea90b4161667336b31d0e96d18", "sha256:4701885859e6333aaab28391841a47d2f068aff0a0f55ba7a014a7d53f3877d7"]
+proof    = '''
+auto it = m.find("a");
+PROVE(&it->second == &m["a"]);'''
+checked  = 2026-12-22
+by       = "agent"

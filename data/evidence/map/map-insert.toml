@@ -1,0 +1,59 @@
+id = "map::insert"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "existing key keeps its value"
+source   = ["cppref:container/map/insert#top"]
+quote    = ["sha256:0f53902f37dc6a07fa52a2c620efd92643a7d5719f7e0a6f495133f24e4cdd34"]
+proof    = '''
+PROVE(!m.insert({"a", 9}).second);
+PROVE(m.at("a") == 1);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "use m[k] = v"
+source   = ["cppref:container/map/operator_at#top"]
+quote    = ["sha256:d42f0eaa3995e0c54bf3670d15d81f42388d939d2c85106d671e006f8ae2ec62"]
+proof    = '''
+m["a"] = 5;
+PROVE(m.at("a") == 5);'''
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[0]"
+text     = "or insert_or_assign (C++17)"
+source   = ["std:map.modifiers/code", "std:map.modifiers/18", "cppref:container/map/insert_or_assign#top"]
+quote    = ["sha256:36a5aa4985cc34c62766be717e527ae7ba75eeaf983102c8f1c5d7e5162ff46c", "sha256:68a2461a5e84bf12edcefa766bc8ea5d84e09c4fcd01e0838be56a80b65fd3e6", "sha256:15e7bb4653777260bd6d9d7ca9cae72daa90cb406b0f73c06cb4d9d356ae9d9a"]
+proof    = '''
+m.insert_or_assign("a", 7);
+PROVE(m.at("a") == 7);'''
+std      = "C++17"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "insert(std::move(p)) may move from p if key exists"
+source   = ["cppref:container/map/try_emplace#Notes", "cppref:container/map/emplace#top", "std:map.modifiers/2"]
+quote    = ["sha256:a831e0fe4e77e44cdba95618d4a9c71ffdd296998855ca4f6da4d8c17809bb82", "sha256:304c159e5c2242da885b4e23862d7f810e81d1927fe8bc8c64715824ed846cfd", "sha256:60d7eec1289858c14eae58f0b06d7d017051a723a57e0593cdfe6ac521c278e3"]
+no_proof = "unspecified"
+checked  = 2026-12-22
+by       = "agent"
+
+[[claim]]
+field    = "gotcha[1]"
+text     = "C++17 try_emplace"
+source   = ["cppref:container/map/try_emplace#Notes", "cppref:container/map/try_emplace#top"]
+quote    = ["sha256:a831e0fe4e77e44cdba95618d4a9c71ffdd296998855ca4f6da4d8c17809bb82", "sha256:15e7bb4653777260bd6d9d7ca9cae72daa90cb406b0f73c06cb4d9d356ae9d9a"]
+proof    = '''
+PROVE(!m.try_emplace("a", 9).second);
+std::string s(64, 'x');
+std::map<int, std::string> t{{1, "k"}};
+t.try_emplace(1, std::move(s));
+PROVE(s.size() == 64);'''
+std      = "C++17"
+checked  = 2026-12-22
+by       = "agent"
