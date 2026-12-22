@@ -1,10 +1,12 @@
 """Evidence for the claims on cards (PLAN §5.10, §6.2, §6.7).
 
-    python tools/upstream/evidence.py hash <source> <text>
-    python tools/upstream/evidence.py show <id>
-    python tools/upstream/evidence.py check [<id> ...] [--offline]
-    python tools/upstream/evidence.py review [--count 10] [--seed N]
-    python tools/upstream/evidence.py parked
+    python tools/upstream/evidence.py [--offline] [--budget N] <command>
+
+    hash <source> <text>       check [<id> ...]      parked
+    show <id>                  review [--count 10] [--seed N]
+
+--offline (read only cached pages) and --budget come before the command:
+`evidence.py --offline check sort`, not `evidence.py check sort --offline`.
 
 A `quote` is the SHA-256 of 1-3 whole sentences of a source, whitespace
 collapsed. The sentence itself is never stored: `hash` finds a text in a
@@ -528,7 +530,9 @@ def cmd_parked() -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog="--offline and --budget come before the command, e.g. --offline check sort.")
     ap.add_argument("--offline", action="store_true", help="read only cached pages")
     ap.add_argument("--budget", type=int, default=up.DEFAULT_BUDGET)
     sub = ap.add_subparsers(dest="cmd", required=True)
