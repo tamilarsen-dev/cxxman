@@ -255,6 +255,15 @@ struct Evidence {
   Loc loc;  // loc.file is the evidence file
 };
 
+// One [[parked]] of data/evidence/parked.toml (PLAN §5.10): a claim that
+// left its card until a source is found. Readers never see it.
+struct Parked {
+  std::string id, field, level, text, missing, date;
+  std::vector<std::string> tried;
+  long long misses = 0;
+  Loc loc;
+};
+
 struct Data {
   // Prefix that turns a Loc::file into a path the compiler can open; used for
   // #line in snippets. Empty when the data came from strings (tests).
@@ -266,6 +275,7 @@ struct Data {
   std::vector<IndexName> index;
   std::vector<Synopsis> synopses;  // sorted by (header, name)
   std::vector<Evidence> evidence;  // sorted by file
+  std::vector<Parked> parked;
 };
 
 // parse.cpp: one function per file type. `file` is the display path.
@@ -279,6 +289,7 @@ void parse_synopsis(std::string_view toml, const std::string& file, std::string_
                     Data& out, Diags& d);
 // `file` must be the display path below data/evidence/: it names the card.
 void parse_evidence(std::string_view toml, const std::string& file, Data& out, Diags& d);
+void parse_parked(std::string_view toml, const std::string& file, Data& out, Diags& d);
 // Reads every file below data_dir (PLAN §5) and sorts the tables by id.
 Data load(const std::filesystem::path& data_dir, Diags& d);
 void sort_tables(Data& data);
@@ -315,6 +326,7 @@ struct EvidenceProgress {
   std::size_t cards = 0, cards_done = 0;
   std::size_t gotchas = 0, gotchas_done = 0;
   std::size_t ub = 0, ub_read = 0;
+  std::size_t parked = 0;
 };
 EvidenceProgress evidence_progress(const Data& data);
 

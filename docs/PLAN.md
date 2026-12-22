@@ -859,9 +859,13 @@ date    = 2026-12-20
 misses  = 0
 ```
 
-All fields are required (`level` only for gotchas). Linter errors: a
-parked `text` that is still on the card, an empty `tried` or `missing`,
-and `misses` of 2 or more (it should have been deleted).
+All fields are required (`level` only for gotchas, and only there).
+`field` is the field's name without an index (`gotcha`, `page.notes`,
+`row.values`); `tried` lists sources in the `source` form, a paragraph
+or section optional. Linter errors: an `id` that is no card, recipe or
+compare; a parked `text` that is still in one of its fields; an empty
+`tried` or `missing`; a future `date`; and `misses` of 2 or more (it
+should have been deleted).
 
 `cxxman-gen --check` prints one line of progress: cards with full
 evidence, gotchas with evidence, `ub` claims the owner has read, and

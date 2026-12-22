@@ -151,6 +151,17 @@ class Reader {
     return out;
   }
 
+  long long integer(std::string_view key, bool required) {
+    auto* n = t_.get(key);
+    if (!n) {
+      if (required) missing(key);
+      return 0;
+    }
+    if (auto* i = n->as_integer()) return i->get();
+    mistyped(*n, key, "a whole number");
+    return 0;
+  }
+
   bool boolean(std::string_view key) {
     auto* n = t_.get(key);
     if (!n) return false;
@@ -580,6 +591,28 @@ void parse_evidence(std::string_view src, const std::string& file, Data& out, Di
   out.evidence.push_back(std::move(ev));
 }
 
+void parse_parked(std::string_view src, const std::string& file, Data& out, Diags& d) {
+  auto tbl = parse_toml(src, file, d);
+  if (!tbl) return;
+  Reader r(*tbl, src, file, d, "parked file", {"parked"});
+  r.tables("parked", [&](const toml::table& t) {
+    Reader p(t, src, file, d, "[[parked]]",
+             {"id", "field", "level", "text", "tried", "missing", "date", "misses"});
+    Parked x;
+    x.loc = p.loc();
+    x.id = p.str("id", true);
+    x.field = p.str("field", true);
+    x.level = p.str("level", false);
+    x.text = p.str("text", true);
+    x.tried = p.strs("tried", true);
+    x.missing = p.str("missing", true);
+    x.date = p.date("date");
+    if (!t.contains("date")) p.missing("date");
+    x.misses = p.integer("misses", true);
+    out.parked.push_back(std::move(x));
+  });
+}
+
 void sort_tables(Data& data) {
   auto by = [](auto member) {
     return [member](const auto& a, const auto& b) { return a.*member < b.*member; };
@@ -631,6 +664,8 @@ Data load(const std::filesystem::path& data_dir, Diags& d) {
         parse_header(src, shown, data, d);
       else if (top == "synopsis")
         parse_synopsis(src, shown, p.stem().generic_string(), data, d);
+      else if (rel.generic_string() == "evidence/parked.toml")
+        parse_parked(src, shown, data, d);
       else if (top == "evidence")
         parse_evidence(src, shown, data, d);
       else

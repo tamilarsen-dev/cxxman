@@ -630,6 +630,50 @@ class Linter {
     }
     for (const auto& t : targets)
       if (t.verified) complete(t);
+    parked(targets);
+  }
+
+  // PLAN §5.10 "Parked claims".
+  void parked(const std::vector<EvidenceTarget>& targets) {
+    static constexpr std::string_view fields[] = {
+        "summary",        "complexity",    "signature.note", "gotcha",
+        "page.description", "page.invalidates", "page.returns", "page.throws",
+        "page.requires",  "page.notes",    "page.param",     "page.history",
+        "row.values"};
+    for (const auto& p : data_.parked) {
+      const Loc& at = p.loc;
+      auto t = std::ranges::find(targets, p.id, &EvidenceTarget::id);
+      if (!p.id.empty() && t == targets.end())
+        d_.error(at, q(p.id) + " is not a card, recipe or compare");
+      if (!p.field.empty() && std::ranges::find(fields, p.field) == std::end(fields))
+        d_.error(at, "parked field " + q(p.field) + " is not a field name (gotcha, page.notes, ...)");
+      if (p.field == "gotcha") {
+        if (p.level.empty())
+          d_.error(at, "a parked gotcha needs its level");
+        else if (!enum_from<Level>(level_names, p.level))
+          d_.error(at, "unknown gotcha level " + q(p.level) + " (use ub, warn or perf)");
+      } else if (!p.level.empty()) {
+        d_.error(at, "level is only for a parked gotcha");
+      }
+      if (t != targets.end() && !p.text.empty()) {
+        const auto text = collapse(p.text);
+        for (const auto& f : t->fields)
+          if (collapse(f.value).find(text) != std::string::npos) {
+            d_.error(at, "parked text is still on " + q(p.id) + " (" + f.field + ")");
+            break;
+          }
+      }
+      if (p.tried.empty()) d_.error(at, "tried must name at least one source");
+      for (const auto& s : p.tried)
+        if (!s.starts_with("std:") && !s.starts_with("cppref:") && !s.starts_with("doc:"))
+          d_.error(at, "tried source " + q(s) + " must start with std:, cppref: or doc:");
+      if (p.missing.empty()) d_.error(at, "missing must say what a source would have to say");
+      if (!p.date.empty() && p.date > today_) d_.error(at, "date " + p.date + " is in the future");
+      if (p.misses < 0) d_.error(at, "misses cannot be negative");
+      if (p.misses >= 2)
+        d_.error(at, "misses is " + std::to_string(p.misses) +
+                         ": a claim parked through two releases without evidence is deleted");
+    }
   }
 
   void claims(const Evidence& ev, const EvidenceTarget& t) {
@@ -809,6 +853,7 @@ std::vector<EvidenceTarget> evidence_targets(const Data& data) {
 
 EvidenceProgress evidence_progress(const Data& data) {
   EvidenceProgress p;
+  p.parked = data.parked.size();
   for (const auto& t : evidence_targets(data)) {
     if (t.evidence_file.find("/evidence/recipes/") == std::string::npos &&
         t.evidence_file.find("/evidence/compare/") == std::string::npos) {

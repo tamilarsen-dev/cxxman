@@ -175,7 +175,7 @@ int main(int argc, char** argv) {
     const auto p = evidence_progress(data);
     std::cout << "cxxman-gen: evidence: " << p.cards_done << "/" << p.cards << " cards complete, "
               << p.gotchas_done << "/" << p.gotchas << " gotchas, " << p.ub_read << "/" << p.ub
-              << " ub gotchas read by the owner\n";
+              << " ub gotchas read by the owner, " << p.parked << " parked\n";
   }
   return 0;
 }

@@ -1,0 +1,14 @@
+# Claims that may be true but have no source yet (PLAN 5.10, 6.7). They
+# left their card; readers never see them. Look at one again when its page
+# changes, when docs/LOOKUPS.md asks about it, or before a release; at
+# misses = 2 it is deleted (git keeps it).
+#
+# [[parked]]
+# id      = "views::filter"
+# field   = "gotcha"
+# level   = "warn"
+# text    = "..."
+# tried   = ["cppref:ranges/filter_view", "std:range.filter"]
+# missing = "a sentence that says it for C++20 too"
+# date    = 2026-12-20
+# misses  = 0

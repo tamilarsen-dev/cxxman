@@ -657,3 +657,46 @@ by      = "agent"
   CHECK(lint_row("no_proof = \"complexity\"").diags.errors() == 0);
   CHECK(lint_row("proof = \"PROVE(true);\"").has("a compare row cannot have a proof or rejects"));
 }
+
+TEST_CASE("parked claims: all fields, off the card, deleted at two misses") {
+  const std::string parked = R"toml([[parked]]
+id      = "frob"
+field   = "gotcha"
+level   = "warn"
+text    = "frob is slow on Tuesdays"
+tried   = ["cppref:utility/frob", "std:utility.frob"]
+missing = "a sentence about Tuesdays"
+date    = 2026-11-20
+misses  = 0
+)toml";
+  auto lint_parked = [&](const std::string& p, std::string_view today = "2026-11-26") {
+    Result r;
+    parse_index(index_tsv, "data/index/names.tsv", r.data, r.diags);
+    parse_entry(paged(card), "data/entries/utility/frob.toml", r.data, r.diags);
+    parse_parked(p, "data/evidence/parked.toml", r.data, r.diags);
+    sort_tables(r.data);
+    if (r.diags.errors() == 0) lint(r.data, today, r.diags);
+    return r;
+  };
+  auto ok = lint_parked(parked);
+  CHECK(ok.diags.errors() == 0);
+  CHECK(evidence_progress(ok.data).parked == 1);
+
+  CHECK(lint_parked(replace(parked, "\"frob is slow on Tuesdays\"", "\"a test fixture\""))
+            .has("parked text is still on 'frob' (gotcha[0])"));
+  CHECK(lint_parked(replace(parked, "\"frob\"", "\"nope\"")).has("'nope' is not a card, recipe or compare"));
+  CHECK(lint_parked(replace(parked, "\"gotcha\"", "\"gotcha[0]\"")).has("parked field 'gotcha[0]' is not a field name"));
+  CHECK(lint_parked(replace(parked, "level   = \"warn\"\n", "")).has("a parked gotcha needs its level"));
+  CHECK(lint_parked(replace(parked, "\"warn\"", "\"bad\"")).has("unknown gotcha level 'bad'"));
+  CHECK(lint_parked(replace(parked, "\"gotcha\"", "\"page.notes\"")).has("level is only for a parked gotcha"));
+  CHECK(lint_parked(replace(parked, "[\"cppref:utility/frob\", \"std:utility.frob\"]", "[]"))
+            .has("tried must name at least one source"));
+  CHECK(lint_parked(replace(parked, "\"std:utility.frob\"", "\"memory\"")).has("tried source 'memory' must start with"));
+  CHECK(lint_parked(replace(parked, "\"a sentence about Tuesdays\"", "\"\"")).has("missing must say what"));
+  CHECK(lint_parked(replace(parked, "missing = \"a sentence about Tuesdays\"\n", "")).has("missing required field 'missing'"));
+  CHECK(lint_parked(parked, "2026-11-19").has("date 2026-11-20 is in the future"));
+  CHECK(lint_parked(replace(parked, "misses  = 0", "misses  = 1")).diags.errors() == 0);
+  CHECK(lint_parked(replace(parked, "misses  = 0", "misses  = 2")).has("misses is 2: a claim parked through two releases"));
+  CHECK(lint_parked(replace(parked, "misses  = 0", "misses  = \"0\"")).has("must be a whole number"));
+  CHECK(lint_parked(replace(parked, "date    = 2026-11-20\n", "")).has("missing required field 'date'"));
+}
