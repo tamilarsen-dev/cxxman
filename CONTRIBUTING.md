@@ -147,15 +147,30 @@ box (cached pages only; `--online` fetches missing ones):
 python tools/upstream/check_facts.py [<card id> ...]
 ```
 
-After every claim on a card was checked one by one, record it:
+Evidence for a claim (PLAN §5.10, §6.7) is written with
+`tools/upstream/evidence.py`:
+
+```sh
+python tools/upstream/evidence.py hash std:alg.search/8 "At most last - first"
+python tools/upstream/evidence.py show <card id>     # each claim next to its sentences
+python tools/upstream/evidence.py check [<card id>]  # stale quotes, missing evidence
+python tools/upstream/evidence.py review             # ten ub claims for the owner
+python tools/upstream/evidence.py parked
+```
+
+`hash` prints the whole sentences around the text and the hash to store
+in `quote`; the sentence itself is never stored. A quote counts only when
+`evidence.py check` finds it, not when someone says they checked it.
+
+After every claim on a card went through PLAN §6.7, record it:
 
 ```sh
 python tools/upstream/accept.py <card id>
 ```
 
-This writes the page's revision to `data/index/upstream.lock` and sets
-the card's `verified` date. Until M10.6 step 3 no card has `verified` and
-`accept.py` is not run: it will then refuse a card without evidence.
+It refuses a card whose evidence is missing for any claim field or has
+a stale quote. Otherwise it writes the page's revision to
+`data/index/upstream.lock` and sets the card's `verified` date.
 
 ## Following upstream
 

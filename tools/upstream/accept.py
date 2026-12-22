@@ -1,10 +1,11 @@
 """Record that cards were re-verified against cppreference (PLAN §6.2).
 
-Run it only after every fact on the card was checked against the current
-upstream page (CLAUDE.md "To re-verify a stale item"). For each card id it
-fetches the page's current revision, writes the card's row in
-data/index/upstream.lock (url, revision, today, who) and sets the card's
-`verified` to today.
+Run it only after every claim on the card went through PLAN §6.7. It
+refuses a card whose evidence (data/evidence/, PLAN §5.10) is missing for
+any claim field, or has a quote no longer in its source. Otherwise, for
+each card id it fetches the page's current revision, writes the card's
+row in data/index/upstream.lock (url, revision, today, who) and sets the
+card's `verified` to today.
 
     python tools/upstream/accept.py <id> [<id> ...] [--by agent|owner]
 """
@@ -16,6 +17,7 @@ import datetime
 import re
 import sys
 
+import evidence
 import upstream as up
 from check_drift import cards
 
@@ -42,6 +44,17 @@ def main() -> int:
     unknown = [i for i in a.ids if i not in by_id]
     if unknown:
         raise SystemExit("not a card id: " + ", ".join(unknown))
+    sources = evidence.Sources(up.Fetcher())
+    refused = []
+    for t in evidence.by_id(a.ids):
+        if not t.evidence:
+            refused.append(f"{t.id}: no evidence file {t.evidence_path.relative_to(up.ROOT).as_posix()}")
+            continue
+        refused += [f"{t.id}: missing evidence for {m}" for m in evidence.missing(t)]
+        refused += [f"{t.id}: stale {s}" for s in evidence.stale(t, sources)]
+    if refused:
+        print("\n".join(refused), file=sys.stderr)
+        raise SystemExit(f"refused: {len(refused)} problem(s); nothing was accepted")
     today = datetime.date.today().isoformat()
     fetch = up.Fetcher(fresh_hours=0)  # the revision of now, not of the cache
     lock = {r.url: r for r in up.read_lock()}

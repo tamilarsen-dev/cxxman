@@ -1,7 +1,7 @@
 """The weekly upstream report (PLAN §6.2, §6.4): every check, read-only.
 
-Runs check_drift, check_facts, sync_index --check, sync_synopsis --check
-and sync_support (proposal only) with one shared request budget and prints a
+Runs check_drift, check_facts, evidence check, sync_index --check,
+sync_synopsis --check and sync_support (proposal only) with one shared request budget and prints a
 markdown report on stdout. Cached pages that no edit touched since they
 were fetched are not requested again (Fetcher.use_recent_changes), so a
 weekly run costs about one request per changed page.
@@ -24,6 +24,7 @@ import sys
 
 import check_drift
 import check_facts
+import evidence
 import sync_index
 import sync_support
 import sync_synopsis
@@ -65,6 +66,23 @@ def build(fetch: up.Fetcher) -> str:
     if missing:
         stopped.append("card facts")
     md += _list(facts) + [""]
+
+    md += ["## Evidence", "", "Quotes no longer in their source: re-check the claim (PLAN §6.7), "
+           "then fix it and its evidence. Then parked claims whose page changed.", ""]
+    try:
+        stale_lines, _, complete = evidence.check([], evidence.Sources(fetch))
+        if not complete:
+            stopped.append("evidence check")
+        md += _list(stale_lines)
+        everything = evidence.targets()
+        done = sum(1 for t in everything if t.evidence and not evidence.missing(t))
+        without = sum(len(evidence.missing(t)) for t in everything)
+        md += ["", f"Cards, recipes and compares with complete evidence: {done} of "
+               f"{len(everything)}. Claim fields without it: {without}.", ""]
+        md += _list(evidence.parked_changed(fetch)) + [""]
+    except up.BudgetExceeded as e:
+        stopped.append(f"evidence check: {e}")
+        md += [""]
 
     md += ["## Name index", "", "`python tools/upstream/sync_index.py --prune`, then review the "
            "`git diff` of `data/index/names.tsv`.", ""]

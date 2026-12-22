@@ -910,7 +910,7 @@ Shared rules:
 
 - The standard draft (eel.is/c++draft) and the library manuals are read
   by `evidence.py` under the same rules: cached, rate-limited, hashes
-  only. It is a moving draft, so
+  only. What a sentence is, per source, is in `evidence.py` and §14. It is a moving draft, so
   a paragraph can move; the `quote` hash shows it.
 
 ### 6.2 Scripts
@@ -1643,6 +1643,9 @@ and member cards compared so far.
    - `evidence.py` (§6.2; probe eel.is first, as §6.1 did for
      cppreference, and record how it is read in §14), its report section,
      and `accept.py` refusing a card whose evidence is missing or stale.
+   *Done 2026-12-22,* except that the `linux-clang-libcxx` job has not
+   run yet. Then: 0 of 263 cards, recipes and compares have complete
+   evidence; 2886 claim fields have none.
 4. *Gotchas.* All 568 on cards (127 `ub`, 363 `warn`, 78 `perf`) and the
    30 in recipes, header by header, one commit per header. Delete what is
    contradicted, rescue or park what is only unproven (§6.7). After every
@@ -1914,3 +1917,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-22 | After the pilot: the judge's prompt carries the "When they disagree" table, quotes are checked by `evidence.py check` only, and a `ub` gotcha goes to two provers (other claims to one). Each header's report gives its token use | The owner's call on the pilot (10/10 caught, 0 right claims lost). Round 1's judge, without the table, called the true `search_n` fix contradicted; one rescue round said "every quote checked" after 3 tool calls; two provers disagreed on `views::istream`. A second prover doubles the cost, so it goes where no test can help: `ub`. Tokens per header show what the method costs before 568 gotchas depend on it |
 | 2026-12-22 | Evidence fields: `std:` cites a paragraph by its eel.is number (`7`, `3.1`) or `code` for a declaration line; a compare row's field is `row[i].values[j]`; a claim may carry `std` for its proof; `rejects` alone counts as a proof | eel.is numbers paragraphs and items but not code blocks; a card's `since` is too old for a proof of a later overload (`string` is C++98, `starts_with` C++20); a must-fail compile shows a claim as well as a run does |
 | 2026-12-22 | The libc++ job is Clang 18 with `CXXFLAGS=-stdlib=libc++` and Ubuntu's `libc++-18-dev`; the snippet build knows it by that flag in `CMAKE_CXX_FLAGS`, which the main build now passes on | The same Clang as `linux-clang`, so the job differs only in the library; a flag check needs no test compile, and passing the flags on keeps a local libc++ build honest too |
+| 2026-12-22 | How `evidence.py` reads sources (probe of eel.is, 2026-12-22): eel.is serves static HTML per label (nginx, ETag and Last-Modified, 304 on a conditional GET; robots.txt blocks only ia_archiver) and marks every sentence (`id='7.sentence-1'`); a quote is 1–3 consecutive such sentences of the cited paragraph, an item without sentences is one, and `code` takes each line of the section's declarations and code blocks. On cppreference a section runs from the heading with that id to the next heading (`top` before the first); its blocks are split after `.`, `!` or `?` followed by a space and a capital, digit or bracket, and the hidden TeX of formulas is dropped. The draft's revision is the Eelis/draft commit in its source links | Sentence ids are the draft's own units, so a hash needs no splitting rules there; cppreference has no such marks, and a fixed rule makes `hash`, `show` and `check` agree. `hash` prints the fewest whole sentences around a text, so a writer never has to guess the boundaries |
