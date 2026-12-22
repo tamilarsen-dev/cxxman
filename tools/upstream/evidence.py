@@ -38,12 +38,15 @@ import json
 import random
 import re
 import sys
+import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import upstream as up
 
 STD_BASE = "https://eel.is/c++draft/"
+# doc: sources are the official manuals only (PLAN §5.10), over https.
+DOC_HOSTS = {"gcc.gnu.org", "libcxx.llvm.org", "learn.microsoft.com"}
 EVIDENCE = up.DATA / "evidence"
 WINDOW = 3  # a quote is 1-3 sentences
 
@@ -173,6 +176,14 @@ def cppref_units(page_html: str, section: str) -> list[str]:
     return _split(sections[section])
 
 
+def doc_url(url: str) -> str:
+    """`url` if it is an https page of an official manual, else SourceError."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or parts.hostname not in DOC_HOSTS:
+        raise SourceError(f"doc: must be an https page on {', '.join(sorted(DOC_HOSTS))}: {url}")
+    return url
+
+
 @dataclass
 class Source:
     ref: str
@@ -193,7 +204,7 @@ def parse_source(ref: str) -> Source:
             raise SourceError(f"malformed source {ref}")
         return Source(ref, "cppref", up.PAGE_BASE + path, section)
     if ref.startswith("doc:"):
-        return Source(ref, "doc", ref[4:], "")
+        return Source(ref, "doc", doc_url(ref[4:]), "")
     raise SourceError(f"malformed source {ref}")
 
 
@@ -460,7 +471,10 @@ def _tried_url(ref: str) -> str | None:
     if ref.startswith("cppref:"):
         return up.PAGE_BASE + ref[7:].split("#")[0]
     if ref.startswith("doc:"):
-        return ref[4:]
+        try:
+            return doc_url(ref[4:])
+        except SourceError:
+            return None
     return None
 
 

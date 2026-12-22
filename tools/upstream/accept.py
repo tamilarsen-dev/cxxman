@@ -44,7 +44,10 @@ def main() -> int:
     unknown = [i for i in a.ids if i not in by_id]
     if unknown:
         raise SystemExit("not a card id: " + ", ".join(unknown))
-    sources = evidence.Sources(up.Fetcher())
+    # One fetcher that revalidates every page: the quotes are checked against
+    # the pages of now, the same ones whose revision is locked below.
+    fetch = up.Fetcher(fresh_hours=0)
+    sources = evidence.Sources(fetch)
     refused = []
     for t in evidence.by_id(a.ids):
         if not t.evidence:
@@ -56,7 +59,6 @@ def main() -> int:
         print("\n".join(refused), file=sys.stderr)
         raise SystemExit(f"refused: {len(refused)} problem(s); nothing was accepted")
     today = datetime.date.today().isoformat()
-    fetch = up.Fetcher(fresh_hours=0)  # the revision of now, not of the cache
     lock = {r.url: r for r in up.read_lock()}
     for i in a.ids:
         card = by_id[i]

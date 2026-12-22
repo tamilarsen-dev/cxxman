@@ -665,8 +665,8 @@ class Linter {
       }
       if (p.tried.empty()) d_.error(at, "tried must name at least one source");
       for (const auto& s : p.tried)
-        if (!s.starts_with("std:") && !s.starts_with("cppref:") && !s.starts_with("doc:"))
-          d_.error(at, "tried source " + q(s) + " must start with std:, cppref: or doc:");
+        if (!s.starts_with("std:") && !s.starts_with("cppref:") && !s.starts_with("doc:https://"))
+          d_.error(at, "tried source " + q(s) + " must start with std:, cppref: or doc:https://");
       if (p.missing.empty()) d_.error(at, "missing must say what a source would have to say");
       if (!p.date.empty() && p.date > today_) d_.error(at, "date " + p.date + " is in the future");
       if (p.misses < 0) d_.error(at, "misses cannot be negative");
