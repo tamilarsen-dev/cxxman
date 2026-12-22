@@ -679,7 +679,8 @@ int main() {
   -Wno-unused-but-set-variable`; MSVC `/W4 /WX /wd4189 /permissive-`.
 - `skip = [{ compiler = "msvc", reason = "..." }]` is for real toolchain
   gaps only. Compilers: `gcc`, `clang` (every Clang, AppleClang too),
-  `apple_clang` (only AppleClang with its libc++), `msvc`. C++26 features without compiler support use the reason
+  `apple_clang` (only AppleClang with its libc++), `libcxx` (only Clang
+  with `-stdlib=libc++` outside Apple), `msvc`. C++26 features without compiler support use the reason
   `no compiler support as of <date>`. CI prints every skip in its
   summary so skips get revisited.
 - Snippets must not rely on undefined behavior. They are compiled, not
@@ -1369,8 +1370,9 @@ one artifact to verify. Separate data packs were rejected for v1.
 
 ### 11.1 CI (`ci.yml`, every push/PR)
 
-The matrix: ubuntu-24.04 (GCC 13, Clang 18 with libstdc++, and from M10.6
-Clang 18 with libc++), windows-2022 (MSVC x64, plus an x86 build-only
+The matrix: ubuntu-24.04 (GCC 13, Clang 18 with libstdc++, and
+`linux-clang-libcxx`: Clang 18 with `-stdlib=libc++`, passed to the
+snippet build too), windows-2022 (MSVC x64, plus an x86 build-only
 job), macos-15 (AppleClang). Steps: configure,
 build (the lint runs as part of it), build the snippets, ctest, smoke.
 
@@ -1907,3 +1909,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-18 | `check_facts.py` compares `constexpr` only for functions, algorithms, members and classes. A class's badge comes from its page's "all member functions are constexpr" row or a `__cpp_lib_constexpr_*` row naming it, else every function on its member pages; adaptors (`views::`), objects, aliases, concepts, constants, enums and macros are not compared, and variables in a box (`constexpr bool enable_view<…>`) never count | A class's box declares only `class X;`; every <ranges> adaptor and object is constexpr from its first standard, so a badge there repeats `since`; a constexpr variable says nothing about calls |
 | 2026-12-22 | After the pilot: the judge's prompt carries the "When they disagree" table, quotes are checked by `evidence.py check` only, and a `ub` gotcha goes to two provers (other claims to one). Each header's report gives its token use | The owner's call on the pilot (10/10 caught, 0 right claims lost). Round 1's judge, without the table, called the true `search_n` fix contradicted; one rescue round said "every quote checked" after 3 tool calls; two provers disagreed on `views::istream`. A second prover doubles the cost, so it goes where no test can help: `ub`. Tokens per header show what the method costs before 568 gotchas depend on it |
 | 2026-12-22 | Evidence fields: `std:` cites a paragraph by its eel.is number (`7`, `3.1`) or `code` for a declaration line; a compare row's field is `row[i].values[j]`; a claim may carry `std` for its proof; `rejects` alone counts as a proof | eel.is numbers paragraphs and items but not code blocks; a card's `since` is too old for a proof of a later overload (`string` is C++98, `starts_with` C++20); a must-fail compile shows a claim as well as a run does |
+| 2026-12-22 | The libc++ job is Clang 18 with `CXXFLAGS=-stdlib=libc++` and Ubuntu's `libc++-18-dev`; the snippet build knows it by that flag in `CMAKE_CXX_FLAGS`, which the main build now passes on | The same Clang as `linux-clang`, so the job differs only in the library; a flag check needs no test compile, and passing the flags on keeps a local libc++ build honest too |

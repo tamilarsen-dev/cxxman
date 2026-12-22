@@ -192,10 +192,12 @@ TEST_CASE("verified dates, support data and skips") {
 
   auto skip = card + "skip = [{ compiler = \"icc\" }]\n";
   auto s = run({skip});
-  CHECK(s.has("skip compiler must be gcc, clang, apple_clang or msvc"));
+  CHECK(s.has("skip compiler must be gcc, clang, apple_clang, libcxx or msvc"));
   CHECK(s.has("skip needs a reason"));
   auto apple = card + "skip = [{ compiler = \"apple_clang\", reason = \"r\" }]\n";
   CHECK_FALSE(run({apple}).has("skip compiler"));
+  auto libcxx = card + "skip = [{ compiler = \"libcxx\", reason = \"r\" }]\n";
+  CHECK_FALSE(run({libcxx}).has("skip compiler"));
 }
 
 TEST_CASE("snippets: #line points at the TOML, standard is the highest that applies") {

@@ -26,6 +26,13 @@ jobs:
             os: ubuntu-24.04
             cc: clang-18
             cxx: clang++-18
+          # The third standard library for snippets and proofs (PLAN 6.7).
+          - name: linux-clang-libcxx
+            os: ubuntu-24.04
+            cc: clang-18
+            cxx: clang++-18
+            cxxflags: -stdlib=libc++
+            apt: libc++-18-dev libc++abi-18-dev
           - name: windows-msvc-x64
             os: windows-2022
             arch: x64
@@ -38,8 +45,13 @@ jobs:
     env:
       CC: ${{ matrix.cc }}
       CXX: ${{ matrix.cxx }}
+      CXXFLAGS: ${{ matrix.cxxflags }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Install packages
+        if: ${{ matrix.apt }}
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.apt }}
 
       # The build lints data/; with CXXMAN_CHECK_SNIPPETS it also compiles every
       # card example and recipe variant (PLAN 5.5).

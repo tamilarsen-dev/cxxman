@@ -94,8 +94,8 @@ first (PLAN §12.3).
 
 ## Build and test
 
-Requirements: a C++20 compiler (CI uses GCC 13, Clang 18, MSVC 2022 and
-the Apple Clang of macOS 15) and CMake 3.25+. The first configure fetches
+Requirements: a C++20 compiler (CI uses GCC 13, Clang 18 with libstdc++
+and with libc++, MSVC 2022 and the Apple Clang of macOS 15) and CMake 3.25+. The first configure fetches
 toml++ and doctest.
 
 ```sh
@@ -115,9 +115,12 @@ ctest --preset dev
   60/80/100 columns. When output changes on purpose, rewrite them with
   `CXXMAN_UPDATE_GOLDEN=1 ctest --preset dev -R unit` and **read every
   diff** before you commit.
-- CI (`ci.yml`) builds on Linux (GCC, Clang), macOS (Apple Clang) and
-  Windows (MSVC x64, x86) with warnings as errors (the `dev` preset), and
-  runs the tests and the snippet checks on all but the x86 build.
+- CI (`ci.yml`) builds on Linux (GCC, Clang with libstdc++, Clang with
+  libc++), macOS (Apple Clang) and Windows (MSVC x64, x86) with warnings
+  as errors (the `dev` preset), and runs the tests and the snippet checks
+  on all but the x86 build. To try libc++ yourself, configure a fresh
+  build with `CXXFLAGS=-stdlib=libc++` and Clang; the flag reaches the
+  snippet build, where the `libcxx` skip key applies.
 
 ## Writing content
 

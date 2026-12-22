@@ -9,13 +9,17 @@ if(NOT CXXMAN_SNIPPET_DIR)
 endif()
 
 # A skip of "clang" covers every Clang (Linux and AppleClang); a skip of
-# "apple_clang" covers only AppleClang and its libc++.
+# "apple_clang" covers only AppleClang and its libc++; "libcxx" covers only
+# Clang with -stdlib=libc++ outside Apple.
 if(MSVC)
   set(compiler msvc)
   set(compiler_keys msvc)
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
   set(compiler apple_clang)
   set(compiler_keys clang apple_clang)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND CMAKE_CXX_FLAGS MATCHES "-stdlib=libc\\+\\+")
+  set(compiler libcxx)
+  set(compiler_keys clang libcxx)
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   set(compiler clang)
   set(compiler_keys clang)

@@ -256,8 +256,9 @@ class Linter {
   void skips(const std::vector<Skip>& list) {
     for (const auto& s : list) {
       if (s.compiler != "gcc" && s.compiler != "clang" && s.compiler != "apple_clang" &&
-          s.compiler != "msvc")
-        d_.error(s.loc, "skip compiler must be gcc, clang, apple_clang or msvc, not " + q(s.compiler));
+          s.compiler != "libcxx" && s.compiler != "msvc")
+        d_.error(s.loc, "skip compiler must be gcc, clang, apple_clang, libcxx or msvc, not " +
+                            q(s.compiler));
       if (s.reason.empty()) d_.error(s.loc, "skip needs a reason");
     }
   }
