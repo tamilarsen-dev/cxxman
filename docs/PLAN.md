@@ -969,27 +969,37 @@ mistakes, and a test shows what one library does, not what is promised.
 **Order.** For every claim:
 1. Find the sentence that says it: cppreference first (the page is
    cached), the standard draft when the page is silent, vague or
-   contradicted. What an agent remembers is never a source.
+   contradicted. What an agent remembers is never a source. A `ub`
+   gotcha goes to two provers who work apart; a finding of either one
+   counts.
 2. Write a `proof` unless the claim cannot be tested, and run it on the
    three standard libraries.
-3. Give the claim and the cited sentences, nothing else, to a judge: a
+3. Check every quote with `evidence.py check`: the sentence must be on
+   the cached page, word for word. An agent's "I checked the quotes" is
+   not a check.
+4. Give the claim and the cited sentences, nothing else, to a judge: a
    fresh agent that did not write them and sees neither the card nor the
-   reasoning. It answers `supported`, `contradicted` or `not stated`.
-   `contradicted` means the claim is wrong: fix or delete it. `not
-   stated` means it is unproven, not wrong: rescue it (below).
-4. Record the evidence (§5.10), then `accept.py`.
+   reasoning. Its prompt carries the "When they disagree" table below,
+   so a sentence of the standard outweighs cppreference. It answers
+   `supported`, `contradicted` or `not stated`. `contradicted` means the
+   claim is wrong: fix or delete it. `not stated` means it is unproven,
+   not wrong: rescue it (below).
+5. Record the evidence (§5.10), then `accept.py`.
 
 **Rescuing a claim no source states.** Gotchas are the most valuable
 lines on a card, so a claim is not thrown away because the first page
 did not say it. Try in this order and stop at the first that works; the
-result goes through steps 2–4 like any other claim:
+result goes through steps 2–5 like any other claim:
 1. *Look wider*: other sections of the page, related pages, the standard,
    then the official manuals of the three libraries.
 2. *Combine two sentences*, when the claim follows from both at a glance.
    Cite both.
 3. *Narrow the wording* to what the source supports. `views::transform`:
-   "you cannot assign through the view" was false; "if f returns by value
-   you cannot assign through the view" is true.
+   "you cannot assign through the view" is false (f may return a
+   reference), and so is "if f returns by value you cannot assign": for
+   a class type the assignment compiles and writes to a temporary. "If
+   f returns by value, `*it` is a temporary, not a reference into r" is
+   true.
 4. *Mark it `observed`*, when the proof gives the same result on all
    three libraries. Never for undefined behavior.
 5. *Park it* (§5.10): off the card, into `parked.toml`, with what was
@@ -1596,6 +1606,9 @@ and member cards compared so far.
    **Stop here and show the owner.** Go on only with the owner's yes;
    the bar is at least 9 of 10 caught and at most 1 in 10 right claims
    rejected. Below it, change the method and repeat.
+   *Done 2026-12-18:* 10 of 10 caught, 21 of 21 planted claims stopped,
+   no right claim deleted or parked. The owner said go on (2026-12-22),
+   with the method changes in the §14 row of that date.
 3. *Gate.* One commit each:
    - `cxxman-gen` parses and lints `data/evidence/` (§5.10), with
      fixtures for every error;
@@ -1613,6 +1626,8 @@ and member cards compared so far.
    30 in recipes, header by header, one commit per header. Delete what is
    contradicted, rescue or park what is only unproven (§6.7). After every
    two or three headers, offer the owner a session of ten `ub` claims.
+   Each header's report to the owner gives the tokens it took, split
+   into provers, judges and rescue, next to its claim count.
 5. *Release 1.1.0*, once every gotcha has evidence or is parked, the
    owner has read at least 30 `ub` claims (three sessions) and the parked
    list, and CI is green. It ships the cards added since 1.0.0: their
@@ -1875,3 +1890,4 @@ results (`→ ok`, `→ partial`, `→ miss`, with the commit).
 | 2026-12-17 | 1.1.0 is released after the gotchas are proven (M10.6 step 5), not after the whole milestone | Gotchas are where most false claims were found; the 97 new cards would otherwise wait for evidence on every remaining field |
 | 2026-12-18 | `sync_synopsis.py` keeps the oldest `constexpr` and `deprecated` mark over every form of an overload number; `constexpr` in a form's text without a mark dates from that form's standard (from the start when the form has no `since`) | A replacing row (`since C++26`) drops the older row's `constexpr since C++20`, and some pages mark nothing but spell `constexpr` in the newer form (`forward`, `make_unique`, `<cmath>` in C++23); both read as constexpr since C++98 |
 | 2026-12-18 | `check_facts.py` compares `constexpr` only for functions, algorithms, members and classes. A class's badge comes from its page's "all member functions are constexpr" row or a `__cpp_lib_constexpr_*` row naming it, else every function on its member pages; adaptors (`views::`), objects, aliases, concepts, constants, enums and macros are not compared, and variables in a box (`constexpr bool enable_view<…>`) never count | A class's box declares only `class X;`; every <ranges> adaptor and object is constexpr from its first standard, so a badge there repeats `since`; a constexpr variable says nothing about calls |
+| 2026-12-22 | After the pilot: the judge's prompt carries the "When they disagree" table, quotes are checked by `evidence.py check` only, and a `ub` gotcha goes to two provers (other claims to one). Each header's report gives its token use | The owner's call on the pilot (10/10 caught, 0 right claims lost). Round 1's judge, without the table, called the true `search_n` fix contradicted; one rescue round said "every quote checked" after 3 tool calls; two provers disagreed on `views::istream`. A second prover doubles the cost, so it goes where no test can help: `ub`. Tokens per header show what the method costs before 568 gotchas depend on it |
