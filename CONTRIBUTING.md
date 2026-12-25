@@ -29,6 +29,9 @@ grows by tier).
 
 ### Where it is going
 
+> cxxman is archived: work stopped on 22 December 2026, and the plan
+> below is kept only as a record of where it stood.
+
 Work goes milestone by milestone (PLAN §12.1). Done: the data pipeline,
 rendering, search, output modes, the finder, recipes and compares, the
 page layer, self-update and releases, upstream tracking, browsing

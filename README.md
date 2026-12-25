@@ -13,10 +13,16 @@ executable. cppreference is only opened when you ask for it (`--web`).
 
 ## Status
 
-**v1.0.0** is the first stable release of the C++ rewrite; it replaces
-the Python v0.3.1.
+**Archived.** cxxman was an experiment in building a tool with an AI
+coding agent, and work on it has stopped; the last work was on
+22 December 2026. The releases stay up, but nothing new is coming.
 
-What is there today:
+**v1.0.0** (11 December 2026) is the last release, and the first stable
+one of the C++ rewrite; it replaces the Python v0.3.1. Work went on in
+this branch (1.1.0-dev) until 22 December without another release, so
+what is listed below is more than v1.0.0 ships.
+
+What is in this branch:
 
 - 247 full cards, each with a man-style page and a program run in CI:
   the main containers (`vector`, `map`, `string`, …) and their key
@@ -33,7 +39,7 @@ What is there today:
   with their declarations, so `cxxman malloc` or
   `cxxman filesystem::path` shows the SYNOPSIS even without a card.
 
-More cards come milestone by milestone (`docs/PLAN.md` §12).
+No more cards are coming; `docs/PLAN.md` §12 shows where the plan stopped.
 
 ## Install
 
